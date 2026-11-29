@@ -102,7 +102,8 @@
     "bench:performance": "npm run build && node --expose-gc benchmarks/performance.mjs",
     "bench:refinement": "npm run build && node --expose-gc benchmarks/refinement.mjs",
     "check:editor": "tsc -p editors/vscode/tsconfig.json",
-    "package:editor": "node scripts/package-editor.mjs"
+    "package:editor": "node scripts/package-editor.mjs",
+    "website:build": "node website/build.mjs"
   },
   "dependencies": {
     "@fluxerjs/builders": "3.0.0",
