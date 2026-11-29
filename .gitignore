@@ -10,3 +10,6 @@ data/
 artifacts/
 bridges/lavalink/build/
 *.tsbuildinfo
+
+# website source data is code, not runtime data
+!website/src/data/
