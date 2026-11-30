@@ -1,7 +1,7 @@
 # Website do Yuzuha
 
 Site estático da biblioteca, preparado para GitHub Pages e `yuzuha.js.org`.
-A logo, a paisagem e os tokens visuais ficam em `assets/` e `BRAND.md`.
+A logo e os tokens visuais ficam em `assets/` e `BRAND.md`.
 
 ## Gerar
 

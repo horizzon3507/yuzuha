@@ -1,4 +1,13 @@
 const copyButtons = document.querySelectorAll('[data-copy]');
+const navMenu = document.querySelector('.nav-menu');
+
+if (navMenu) {
+  for (const link of navMenu.querySelectorAll('a')) {
+    link.addEventListener('click', () => {
+      navMenu.removeAttribute('open');
+    });
+  }
+}
 
 for (const button of copyButtons) {
   const originalLabel = button.textContent;

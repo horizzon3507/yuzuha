@@ -1,40 +1,47 @@
 # Branding do Yuzuha
 
-Direção visual extraída do PR #116, sem importar a implementação React/Vite daquele website.
+Direção visual do website estático. O branding anterior do PR #116 serviu como referência de auditoria, mas a implementação atual deriva do produto: framework TypeScript, CLI, terminal e bots Fluxer.
 
 ## Logo
 
 - Arquivo principal: `assets/logo.svg`
-- Marca geométrica em três planos, com contorno interno em forma de `Y`
+- Marca em forma de keycap/prompt, com `$` em amarelo yuzu e cursor em verde-folha
 - A mesma arte é usada como favicon
+- O wordmark é texto em Geist, sem gradiente ou efeito
 
-## Paisagem
+## Direção
 
-- Arquivo: `assets/landscape.svg`
-- Paisagem vetorial pintada, usada como momento visual da marca atrás de superfícies de produto
-- Sempre com filtro/overlay escuro para preservar contraste do conteúdo
+- **Produto:** framework TypeScript para criar bots Fluxer testáveis
+- **Caráter:** técnico, quieto, levemente cítrico
+- **Mundo:** terminal em execução noturna + yuzu como acento
+- **Momentos:** console de comando, execução e status de shards
+- **Assinatura:** prompt `$` e cursor de comando
 
 ## Tokens
 
 | Token | Valor | Uso |
 |---|---:|---|
-| `--ground` | `#14120b` | fundo principal |
-| `--surface` | `#1b1913` | superfície base |
-| `--surface-2` | `#211f19` | superfície elevada |
-| `--surface-4` | `#2c2922` | hover/elevação forte |
-| `--ink` | `#edecec` | texto principal |
-| `--muted` | `rgba(237, 236, 236, 0.62)` | texto secundário |
-| `--faint` | `rgba(237, 236, 236, 0.42)` | texto auxiliar |
-| `--line` | `rgba(237, 236, 236, 0.11)` | bordas |
-| `--line-strong` | `rgba(237, 236, 236, 0.22)` | bordas ativas |
-| `--accent` | `#d4a373` | acento principal |
-| `--accent-soft` | `#e6c29f` | hover/ênfase clara |
-| `--accent-tint` | `rgba(212, 163, 115, 0.1)` | fundo de ênfase |
+| `--ground` | `#0b0d14` | fundo principal |
+| `--ground-deep` | `#07080d` | consoles e superfícies profundas |
+| `--surface` | `#11141c` | superfície base |
+| `--surface-1` | `#151926` | superfície secundária |
+| `--surface-2` | `#1a1e28` | hover/elevação |
+| `--surface-3` | `#202635` | controles ativos |
+| `--ink` | `#eef0f5` | texto principal |
+| `--secondary` | `#a3a9b8` | texto secundário |
+| `--muted` | `#7a8296` | metadados |
+| `--line` | `rgba(238, 240, 245, 0.09)` | bordas |
+| `--line-strong` | `rgba(238, 240, 245, 0.18)` | bordas ativas |
+| `--accent` | `#e7c84a` | prompt, foco e figura-chave |
+| `--accent-soft` | `#f0d876` | código de ênfase |
+| `--leaf` | `#8fbf72` | cursor e estado online |
+| `--success` | `#79c98b` | sucesso em terminal |
 
 ## Tipografia e forma
 
-- Interface: Instrument Sans, com fallback de sistema
-- Código e metadados: JetBrains Mono, com fallback mono do sistema
-- Raios: `4px` em controles internos, `6px` em cards e inputs, `10px` em molduras de produto; botões pill
-- Tom: escuro, quieto, compacto e centrado em demonstração de produto
-- Motion: rápido e discreto, limitado a cor, superfície e pequenas mudanças de posição
+- Interface: Geist, com fallback de sistema
+- Código, comandos e metadados: Geist Mono, com fallback mono do sistema
+- Pesos: 400 e 500; 600 apenas na marca quando necessário
+- Labels em sentence case ou lowercase, sem tracking agressivo
+- Raios: `8px` em controles, `10px` em painéis internos, `12–16px` em cards e molduras
+- Motion: rápido e discreto, limitado a cor, superfície e pequenas mudanças de posição/escala em pressão
