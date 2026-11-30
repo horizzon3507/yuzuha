@@ -3,7 +3,7 @@
   "version": "0.8.0",
   "description": "Fluxer bots with simple scripts and typed JavaScript/TypeScript.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/horizzon3507/yuzuha.git"

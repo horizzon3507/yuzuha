@@ -2,7 +2,7 @@
 
 Yuzuha é uma biblioteca independente para criar bots do Fluxer em JavaScript e
 TypeScript. Usa o client do Fluxer.js e acrescenta comandos, contexto, serviços,
-persistência e ferramentas de teste. A licença é MIT.
+persistência e ferramentas de teste. A licença é Apache 2.0.
 
 ## Como a documentação está organizada
 
