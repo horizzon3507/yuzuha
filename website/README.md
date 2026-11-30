@@ -10,7 +10,9 @@ npm run website:build
 ```
 
 O comando cria `website/dist`, substituindo versão, ano e SHA do commit no HTML.
-Não há dependências extras de website.
+Também renderiza os Markdowns de `docs/` como páginas estáticas navegáveis em
+`docs/`, reescrevendo links internos para HTML e apontando arquivos fora de
+`docs/` para o repositório. Não há dependências extras de website.
 
 ## Publicar
 

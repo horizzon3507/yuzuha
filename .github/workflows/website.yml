@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - website/**
+      - docs/**
       - package.json
       - .github/workflows/website.yml
   pull_request:
     paths:
       - website/**
+      - docs/**
       - package.json
       - .github/workflows/website.yml
   workflow_dispatch:

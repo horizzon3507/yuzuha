@@ -1,3 +1,9 @@
+const docsNavigation = document.querySelector('.docs-sidebar details');
+
+if (docsNavigation && window.matchMedia('(max-width: 900px)').matches) {
+  docsNavigation.removeAttribute('open');
+}
+
 const copyButtons = document.querySelectorAll('[data-copy]');
 
 for (const button of copyButtons) {
