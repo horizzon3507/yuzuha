@@ -963,6 +963,116 @@ pre {
   font-size: 14px;
 }
 
+
+.function-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.function-breadcrumb a {
+  color: var(--accent-soft);
+  text-decoration: none;
+}
+
+.function-breadcrumb a:hover {
+  color: var(--ink);
+}
+
+.function-lede {
+  max-width: 680px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.function-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin: 26px 0 30px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--line-soft);
+}
+
+.function-facts div {
+  min-width: 0;
+  background: var(--surface);
+  padding: 13px 14px;
+}
+
+.function-facts dt {
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.function-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.function-list {
+  overflow: hidden;
+  margin-top: 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.function-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(190px, 1fr) minmax(220px, 1.4fr);
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 12px 14px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+
+.docs-content a.function-row {
+  text-decoration: none;
+}
+
+.function-row:last-child {
+  border-bottom: 0;
+}
+
+.function-row:hover {
+  background: var(--surface-2);
+}
+
+.function-row:hover .function-name {
+  color: var(--accent-soft);
+}
+
+.function-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.function-usage {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.function-description {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 @media (max-width: 980px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1009,6 +1119,15 @@ pre {
 
   .docs-content {
     max-width: none;
+  }
+
+  .function-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .function-facts {
+    grid-template-columns: 1fr;
   }
 }
 

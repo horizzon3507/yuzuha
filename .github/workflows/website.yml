@@ -6,12 +6,20 @@ on:
     paths:
       - website/**
       - docs/**
+      - editors/vscode/functions.json
+      - src/functions/**
+      - CHANGELOG.md
+      - VERSIONING.md
       - package.json
       - .github/workflows/website.yml
   pull_request:
     paths:
       - website/**
       - docs/**
+      - editors/vscode/functions.json
+      - src/functions/**
+      - CHANGELOG.md
+      - VERSIONING.md
       - package.json
       - .github/workflows/website.yml
   workflow_dispatch:

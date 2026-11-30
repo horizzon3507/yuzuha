@@ -12,7 +12,9 @@ npm run website:build
 O comando cria `website/dist`, substituindo versão, ano e SHA do commit no HTML.
 Também renderiza os Markdowns de `docs/` como páginas estáticas navegáveis em
 `docs/`, reescrevendo links internos para HTML e apontando arquivos fora de
-`docs/` para o repositório. Não há dependências extras de website.
+`docs/` para o repositório. A referência usa `editors/vscode/functions.json`
+para gerar uma página individual por função, agrupada por categoria, e integra
+`CHANGELOG.md`/`VERSIONING.md` ao histórico. Não há dependências extras de website.
 
 ## Publicar
 
