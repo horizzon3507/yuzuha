@@ -45,5 +45,6 @@ await writeFile(join(dist, 'index.html'), html);
 for (const file of ['styles.css', 'script.js', 'CNAME', '.nojekyll']) {
   await cp(join(root, file), join(dist, file));
 }
+await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 
 console.log(`website/dist gerado para v${version} (${sha})`);

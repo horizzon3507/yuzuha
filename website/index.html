@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yuzuha — Framework TypeScript para bots do Fluxer</title>
   <meta name="description" content="Yuzuha é um framework TypeScript para bots do Fluxer com comandos tipados, function mode opcional, moderação, dados, música e sharding nativo.">
-  <meta name="theme-color" content="#f5f0e4">
+  <meta name="theme-color" content="#14120b">
   <meta property="og:title" content="Yuzuha">
   <meta property="og:description" content="Framework TypeScript para bots do Fluxer, com comandos tipados e function mode opcional.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='31' cy='36' r='20' fill='%23e2aa18'/%3E%3Cpath d='M35 15c7-8 16-8 21-6-2 7-8 13-17 14' fill='%233d7a43'/%3E%3C/svg%3E">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -19,11 +22,7 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#topo" aria-label="Yuzuha, início">
-        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="31" cy="36" r="20"></circle>
-          <path d="M35 15c7-8 16-8 21-6-2 7-8 13-17 14"></path>
-          <path class="brand-shine" d="M22 31c2-5 6-8 11-8"></path>
-        </svg>
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="28" height="28">
         <span>yuzuha</span>
       </a>
       <nav class="nav" aria-label="Principal">
@@ -63,6 +62,7 @@
       </div>
 
       <div class="hero-visual" aria-label="Exemplo de comando em TypeScript">
+        <div class="hero-landscape" aria-hidden="true"></div>
         <div class="terminal-card">
           <div class="terminal-bar" aria-hidden="true">
             <span></span><span></span><span></span>
