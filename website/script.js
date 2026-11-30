@@ -4,6 +4,25 @@ if (docsNavigation && window.matchMedia('(max-width: 900px)').matches) {
   docsNavigation.removeAttribute('open');
 }
 
+for (const option of document.querySelectorAll('[data-install-command]')) {
+  option.addEventListener('click', () => {
+    const panel = option.closest('.install-panel');
+    const command = option.getAttribute('data-install-command') || '';
+    if (!panel || !command) return;
+
+    for (const item of panel.querySelectorAll('[data-install-command]')) {
+      item.classList.toggle('active', item === option);
+      item.setAttribute('aria-selected', item === option ? 'true' : 'false');
+    }
+
+    const code = panel.querySelector('.command-copy code');
+    const copy = panel.querySelector('.copy-button');
+    if (code) code.textContent = command;
+    if (copy) copy.setAttribute('data-copy', command);
+    for (const adopt of document.querySelectorAll('[data-adopt]')) adopt.setAttribute('data-copy', command);
+  });
+}
+
 const copyButtons = document.querySelectorAll('[data-copy]');
 
 for (const button of copyButtons) {

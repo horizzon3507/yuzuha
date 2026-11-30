@@ -455,6 +455,47 @@ pre {
   margin-bottom: 8px;
 }
 
+
+button.header-action {
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.install-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.runtime-switch {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--ground);
+  padding: 3px;
+}
+
+.runtime-option {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.runtime-option:hover,
+.runtime-option.active {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
 .command-copy {
   display: flex;
   align-items: center;

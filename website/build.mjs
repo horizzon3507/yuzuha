@@ -388,7 +388,7 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
         <a href="${navLink('#cli')}">CLI</a>
         <a href="${prefix}docs/">Documentação</a>
       </nav>
-      <a class="header-action" href="https://github.com/horizzon3507/yuzuha">GitHub</a>
+      <button class="header-action" type="button" data-copy="npm install yuzuha@${version}" data-adopt>Adotar</button>
     </div>
   </header>
   <main id="conteudo" class="docs-main shell">

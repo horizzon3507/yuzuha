@@ -29,9 +29,9 @@
         <a href="#recursos">Recursos</a>
         <a href="#comecar">Começar</a>
         <a href="#cli">CLI</a>
-        <a href="#documentacao">Documentação</a>
+        <a href="docs/">Documentação</a>
       </nav>
-      <a class="header-action" href="https://github.com/horizzon3507/yuzuha">GitHub</a>
+      <button class="header-action" type="button" data-copy="npm install yuzuha@{{VERSION}}" data-adopt>Adotar</button>
     </div>
   </header>
 
@@ -232,9 +232,17 @@
         <p class="section-kicker">Pronto para testar</p>
         <h2 id="final-title">Crie um bot, rode os testes e conecte quando estiver pronto</h2>
       </div>
-      <div class="command-copy large">
-        <code>npm install yuzuha@{{VERSION}}</code>
-        <button class="copy-button" type="button" data-copy="npm install yuzuha@{{VERSION}}">Copiar</button>
+      <div class="install-panel">
+        <div class="runtime-switch" role="tablist" aria-label="Formato de instalação">
+          <button class="runtime-option active" type="button" role="tab" aria-selected="true" data-install-command="npm install yuzuha@{{VERSION}}">npm</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="pnpm add yuzuha@{{VERSION}}">pnpm</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="yarn add yuzuha@{{VERSION}}">yarn</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="bun add yuzuha@{{VERSION}}">bun</button>
+        </div>
+        <div class="command-copy large">
+          <code>npm install yuzuha@{{VERSION}}</code>
+          <button class="copy-button" type="button" data-copy="npm install yuzuha@{{VERSION}}">Copiar</button>
+        </div>
       </div>
     </section>
   </main>
