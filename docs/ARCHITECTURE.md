@@ -1,6 +1,6 @@
 # Arquitetura
 
-O Yuzuha é uma biblioteca executada dentro do processo do bot. O núcleo coordena
+O Yuzuha roda dentro do processo do bot. O núcleo coordena
 mensagens e serviços; o function mode é um adaptador opcional carregado sob
 demanda. Não há servidor HTTP próprio nem serviço remoto do Yuzuha.
 
@@ -38,7 +38,7 @@ src/
   tooling/                 Análise textual para editores, sem execução de funções
 ```
 
-Os consumidores importam pelos exports públicos do pacote; a raiz nativa não
+Você importa pelos exports públicos do pacote; a raiz nativa não
 exporta parser nem runtime. O framework depende da linguagem apenas pelo port
 `ScriptEngine` (`src/ports/script-engine.ts`), satisfeito por `Runtime` e
 instalado via `engine: functions()` ou `bot.useEngine(...)` — a inversão impede
@@ -70,7 +70,7 @@ mesmos serviços; não duplicam autorização nem persistência. O contrato
 contratos ficam em `ports/resources/`, a implementação Fluxer em
 `infrastructure/fluxer/resources/` e os serviços transversais (scheduler e HTTP)
 em `services/`. `FluxerResources` compõe as áreas e é injetado em
-`CommandContext.resources` através de `bindAuthorizedResources`. Esse serviço
+`CommandContext.resources` por meio de `bindAuthorizedResources`. Esse serviço
 verifica autor/bot, servidor, permissões locais e hierarquia nas mutações de
 cargos, canais e webhooks. O acesso explícito a `bot.resources` preserva o port
 direto. `mockResources` substitui fatias nos testes; os guards continuam ativos.
@@ -115,12 +115,12 @@ flowchart LR
 ```
 
 As setas representam dependências de código. Em execução, os serviços chamam
-objetos fornecidos pelas interfaces `Store`, `Transport`, `RateLimiter` e `Lock`. Por isso, testes usam
+objetos fornecidos por `Store`, `Transport`, `RateLimiter` e `Lock`; por isso os testes usam
 `MockTransport`, `MemoryStore`, `MemoryRateLimiter` e `MemoryLock` (ou implementações assíncronas injetadas via `rateLimiter` e `lock`) sem substituir regras do núcleo.
 
-`npm run check:architecture` acompanha imports e reexports locais, inclusive
+`npm run check:architecture` verifica imports e reexports locais, inclusive
 caminhos que passam pelos arquivos de compatibilidade. Ele restringe domínio,
-ports, serviços e functions às camadas permitidas, além de exigir que só `canvas.ts` carregue o loader do peer. Não verifica a correção do
+ports, serviços e functions às camadas permitidas e exige que só `canvas.ts` carregue o loader do peer. Ele não verifica a correção do
 comportamento nem o conteúdo de dependências externas; isso depende dos testes.
 
 ## Percurso de uma mensagem
@@ -135,8 +135,8 @@ comportamento nem o conteúdo de dependências externas; isso depende dos testes
 8. O framework responde a guards/erros e chama os hooks de resultado.
 
 Bots, prefixos alheios e comandos ausentes retornam `ignored`. Um guard recusado
-retorna `guarded`; falhas operacionais retornam `error`; execução concluída retorna
-`success`. Esses resultados não garantem que não houve efeito parcial:
+retorna `guarded`; falhas operacionais retornam `error`; uma execução concluída retorna
+`success`. Esses resultados não excluem efeito parcial:
 uma API pode confirmar uma ação antes de o disco falhar.
 
 ## Percurso de um evento de script
@@ -166,8 +166,8 @@ a CLI e a [referência gerada](functions/FUNCTIONS.md), evitando assinaturas dup
 
 Cada operação monta um conjunto candidato e só troca o registro depois de
 carregar e validar todos os comandos. Colisões de nomes e aliases invalidam
-a operação inteira. Imports JS/TS podem produzir efeitos por conta própria;
-a troca atômica protege o registro, não desfaz efeitos externos do módulo.
+a operação inteira. Imports JS/TS podem produzir efeitos por conta própria:
+a troca atômica protege o registro, mas não desfaz efeitos externos do módulo.
 
 - `command` registra um comando manual.
 - `load(dir)` substitui todo o conjunto de comandos carregados.
@@ -176,8 +176,8 @@ a troca atômica protege o registro, não desfaz efeitos externos do módulo.
 
 O registro mantém a origem por diretório resolvido. O watcher usa `reload` para
 preservar comandos de `setup` e de outras pastas. Ao compilar o primeiro comando
-com `code`, o framework registra os builtins; bots nativos permanecem sem parser
-e sem registrar os 336 builtins de script.
+com `code`, o framework registra os builtins; bots nativos ficam sem parser
+e não registram os 336 builtins de script.
 Plugins preparam funções em um runtime candidato antes de compilar seus comandos,
 validam eventos nativos e compilam `scriptEvents` antes de aplicar o lote aos
 registros ativos. Comandos com `code` e eventos de script ativam os builtins
@@ -190,12 +190,12 @@ confirmar uma transação. Falha nessa preparação não grava dados. JSON usa f
 por instância e substituição de arquivo; SQLite usa transações entre conexões.
 
 `destroy` retira os listeners próprios, impede novos despachos, aborta os sinais
-cooperativos de comandos/eventos e espera os handlers ativos,
+cooperativos de comandos/eventos, espera os handlers ativos,
 encerra o client e fecha o store e o `MemoryRateLimiter` criados pelo próprio bot.
-Stores, `rateLimiter` e `lock` injetados continuam pertencendo ao chamador. A CLI encerra também o store da config.
-Chamadas externas repetidas aguardam a mesma operação. Uma chamada de dentro
-do próprio comando, middleware ou hook apenas solicita a parada e retorna,
-permitindo que o handler termine sem esperar por si mesmo. O login pendente
+Stores, `rateLimiter` e `lock` injetados continuam pertencendo ao chamador. A CLI também encerra o store da config.
+Chamadas externas repetidas aguardam a mesma operação. Uma chamada feita de dentro
+do próprio comando, middleware ou hook apenas pede a parada e retorna,
+para que o handler termine sem esperar por si mesmo. O login pendente
 recebe cancelamento.
 
 `NativeEvents` associa callbacks tipados do SDK às inscrições do framework.
@@ -226,5 +226,5 @@ streaming, multipart e políticas por comando. O runtime não isola plugins JS/T
 | Recarga, aliases ou despacho | `src/framework/` |
 | Nova opção de terminal | `src/cli/arguments.ts` e ação correspondente |
 
-Mantenha a API pública documentada em [API.md](API.md), acrescente teste do
+Documente a API pública em [API.md](API.md), acrescente um teste do
 comportamento afetado e execute as [verificações](TESTING.md).
