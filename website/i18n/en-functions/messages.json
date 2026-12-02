@@ -116,7 +116,7 @@
     "usage": "$crosspost[message;channel?]"
   },
   "crosspostSource": {
-    "description": "Looks up the source of a crossposted message in a visible channel.",
+    "description": "Looks up the source of a crossposted message; author and bot need ReadMessageHistory in the channel.",
     "usage": "$crosspostSource[message;channel?]"
   },
   "refreshAttachmentUrls": {
