@@ -12,27 +12,27 @@ export default defineConfig({
 });
 ```
 
-`name` seleciona o diretório padrão de dados. Escolha nomes distintos para bots
-distintos. `commands` é relativo à configuração. JS ESM (`.js`, `.mjs`), CommonJS
-(`.cjs`) e TS (`.ts`, `.mts`) são carregados; arquivos `.d.ts` são ignorados.
-Subpastas são percorridas, links simbólicos e pastas ocultas não são percorridos.
-O default export pode ser um comando ou um array de comandos.
-O carregador usa o suporte TS incluído no Yuzuha; `bot.load` não exige instalar
-ou registrar um transpiler no projeto consumidor.
+`name` define o diretório padrão de dados; use um nome diferente para cada bot.
+`commands` é relativo à configuração. O carregador aceita JS ESM (`.js`, `.mjs`),
+CommonJS (`.cjs`) e TS (`.ts`, `.mts`), e ignora arquivos `.d.ts`. Ele percorre
+subpastas, mas não links simbólicos nem pastas ocultas. O default export pode ser
+um comando ou um array de comandos. O suporte a TS vem embutido no Yuzuha:
+`bot.load` não exige transpiler instalado ou registrado no seu projeto.
 
-`yuzuha run` carrega `.env` ao lado da config, respeitando variáveis já definidas
-no ambiente. `check` não carrega `.env` nem chama login; importa os módulos de
-confiança e executa o `setup` da config para registrar plugins. Não é sandbox.
+`yuzuha run` carrega o `.env` ao lado da config sem sobrescrever variáveis já
+definidas no ambiente. `check` não carrega `.env` nem faz login: ele importa os
+módulos como código confiável e executa o `setup` da config para registrar
+plugins. Não é sandbox.
 
-`yuzuha dev` recarrega arquivos de comandos, validando o conjunto completo antes
-de substituir o anterior. Erros preservam os comandos anteriores. Alterações na
-configuração, plugins ou dependências importadas exigem reiniciar o processo.
-A recarga invalida os módulos de entrada ESM dos comandos; módulos transitivos
-seguem o cache do Node. Em CommonJS, reinicie para garantir a atualização do cache.
-Comandos registrados em `setup` ou manualmente são preservados: o modo `dev`
-usa `bot.reload(diretório)` e troca somente os comandos daquela origem.
-A importação TS compartilha o mesmo registro de transformação, preservando a
-identidade de classes de erro importadas por comandos e plugins.
+`yuzuha dev` recarrega os arquivos de comandos e valida o conjunto completo antes
+de substituir o anterior; em caso de erro, os comandos anteriores continuam ativos.
+Mudanças na configuração, em plugins ou em dependências importadas exigem reiniciar
+o processo. A recarga invalida os módulos de entrada ESM dos comandos; módulos
+transitivos seguem o cache do Node. Em CommonJS, reinicie para garantir a
+atualização do cache. Comandos registrados em `setup` ou manualmente são
+preservados: o modo `dev` usa `bot.reload(diretório)` e troca somente os comandos
+daquela origem. A importação TS compartilha o mesmo registro de transformação, o
+que preserva a identidade das classes de erro importadas por comandos e plugins.
 
 ## Uso como biblioteca
 
@@ -55,23 +55,23 @@ await bot.login();
 
 `bot.setPresence(input)` e `users.setPresence(input)` aceitam `PresenceInput`
 completo (`status`, `activities[]`, `activity`, `customStatus` como texto ou
-`{ text, emoji? }` e `afk`), mantendo `users.setPresence(status, activity?)`
+`{ text, emoji? }` e `afk`), e `users.setPresence(status, activity?)` continua
 retrocompatível. Para alternar presenças periodicamente com `this.timers`, use
-`bot.rotatePresence({ entries, intervalMs, random? })` (`intervalMs >= 5_000`),
-que aceita objetos `PresenceInput` ou callbacks `(bot) => PresenceInput |
+`bot.rotatePresence({ entries, intervalMs, random? })` (`intervalMs >= 5_000`):
+ele aceita objetos `PresenceInput` ou callbacks `(bot) => PresenceInput |
 Promise<PresenceInput>`, retorna um removedor idempotente e encerra
 automaticamente em `bot.destroy()`.
 
-O callback `onError` é para diagnóstico de confiança. Evite registrar tokens,
-mensagens ou dados pessoais em produção. O logger padrão do Yuzuha registra só
+Use o callback `onError` para diagnóstico de confiança. Não registre tokens,
+mensagens ou dados pessoais em produção; o logger padrão do Yuzuha registra só
 o código do erro. `onCommand(ctx, outcome)` recebe `success`, `guarded` ou `error`.
 `handle` retorna também `ignored` para mensagens que não executam comandos.
 
 ### Respostas de erro (`errorReply`)
 
-Para personalizar a resposta enviada ao usuário quando um comando é recusado por
-guard ou falha na execução, configure `errorReply(error, ctx?)` (tipo de retorno
-`ErrorReplyResult`):
+Configure `errorReply(error, ctx?)` (tipo de retorno `ErrorReplyResult`) para
+personalizar a resposta enviada ao usuário quando um comando é recusado por guard
+ou falha na execução:
 
 ```ts
 import { GuardError, Yuzuha, embed } from 'yuzuha';
@@ -86,14 +86,14 @@ const bot = new Yuzuha({
 ```
 
 - `string` ou `Payload` substitui a resposta padrão via `ctx.reply` (ou pelo transporte quando `ctx` ainda não existe, como em erro de aspas abertas).
-- `null` silencia a resposta ao usuário (sem afetar `onError` em falhas reais).
+- `null` silencia a resposta ao usuário, sem afetar `onError` em falhas reais.
 - `undefined` mantém a resposta padrão (`GuardError.message`, `PartialModerationError.message` ou mensagem genérica).
 - Se `errorReply` lançar erro, o framework reporta a falha em `onError` e envia a resposta padrão.
 
 ### Hooks de ciclo de comando (`hooks`)
 
 `YuzuhaOptions.hooks` (`YuzuhaHooks`) oferece pontos especializados para
-cooldown, recusas de guarda e comandos desconhecidos:
+cooldown, recusas de guard e comandos desconhecidos:
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -135,8 +135,8 @@ const bot = new Yuzuha({
 ### Mensagens customizáveis e idiomas (`messages` e `locale`)
 
 Todas as mensagens voltadas ao usuário fazem parte de `MessageCatalog`, com
-padrão `DEFAULT_LOCALE` (`'pt-BR'`) e `DEFAULT_MESSAGES`. Você pode sobrescrever
-apenas chaves pontuais no idioma padrão ou registrar múltiplos idiomas:
+padrão `DEFAULT_LOCALE` (`'pt-BR'`) e `DEFAULT_MESSAGES`. Sobrescreva só as chaves
+que precisar no idioma padrão ou registre vários idiomas:
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -183,10 +183,10 @@ const bot = new Yuzuha({
   `MESSAGES_OPTIONS`.
 
 `bot.load(dir)` substitui todos os comandos após validar o diretório inteiro.
-`bot.load(dir, false)` adiciona comandos, recusando colisões. `bot.reload(dir)`
-atualiza somente a pasta indicada e preserva comandos manuais e de outras pastas.
+`bot.load(dir, false)` adiciona comandos e recusa colisões. `bot.reload(dir)`
+atualiza só a pasta indicada e preserva comandos manuais e de outras pastas.
 `bot.command(...)` registra um comando. `listCommands()` e `help()` expõem a lista
-e a ajuda. Consulte os detalhes em [API.md](API.md).
+e a ajuda; veja os detalhes em [API.md](API.md).
 O [guia nativo JS/TS](NATIVE.md) cobre schemas `arg.*`, handlers com tipos
 inferidos, eventos, checks e middleware por comando.
 
@@ -240,7 +240,7 @@ bot.command(defineCommand({
 
 ### Formatação de ajuda (`helpRenderer`), menção (`mentionPrefix`) e mensagens de bots (`allowBots`)
 
-Para substituir a saída textual padrão de `bot.help(query?, prefix?)`, `ctx.help(query?, prefix?)`, `$help` e a resposta de grupos invocados sem subcomando, passe `helpRenderer` (`HelpRenderer`) nas opções do bot:
+Passe `helpRenderer` (`HelpRenderer`) nas opções do bot para substituir a saída textual padrão de `bot.help(query?, prefix?)`, `ctx.help(query?, prefix?)`, `$help` e a resposta de grupos invocados sem subcomando:
 
 ```ts
 import { Yuzuha, commandUsage } from 'yuzuha';
@@ -280,7 +280,7 @@ bot.command(defineCommand({
 ```
 
 `defineCommand` é o caminho principal. Comandos com `code` continuam válidos e
-ativam o function mode automaticamente. Veja o [guia nativo](NATIVE.md).
+ativam o function mode automaticamente; veja o [guia nativo](NATIVE.md).
 
 Na 0.1.5, `subcommands` organiza grupos como `!config prefixo ?`; cada folha
 declara seus `args` e `flags`. Os builders `arg.*` também inferem os tipos em
@@ -320,16 +320,17 @@ folha. As regras de herança, parsing e exemplos completos estão em
 | `ctx.get(key)`, `ctx.resolve(key)` | Leitura tipada de serviços registrados via `bot.provide` (`SERVICE_MISSING` ou `undefined`) |
 | `ctx.signal`, `ctx.assert` | Cancelamento cooperativo e recusa de execução |
 
-`moderate` aceita `ban`, `kick`, `timeout`, `unban`; opções: `record`, `duration`
-(ms) e `deleteMessageDays`. Com `record: true` retorna o caso. As permissões
-consultadas por guards são de servidor, adequadas à moderação; para permissões
-específicas de canal, use `GuildMember.permissionsIn` pelo client original.
+`moderate` aceita `ban`, `kick`, `timeout` e `unban`, com as opções `record`,
+`duration` (ms) e `deleteMessageDays`. Com `record: true`, retorna o caso. As
+permissões que os guards consultam são de servidor, adequadas à moderação; para
+permissões específicas de canal, use `GuildMember.permissionsIn` pelo client
+original.
 
 ### Estado local tipado (`ctx.locals` e `options.context`)
 
 Cada `CommandContext` (e `EventContext`) expõe um objeto isolado `ctx.locals`
-tipado por `YuzuhaLocals`. Em projetos TypeScript, estenda `YuzuhaLocals` via
-declaration merging e use `YuzuhaOptions.context` para popular valores antes da
+tipado por `YuzuhaLocals`. Em projetos TypeScript, estenda `YuzuhaLocals` por
+declaration merging e use `YuzuhaOptions.context` para preencher valores antes da
 preparação do comando:
 
 ```ts
@@ -397,15 +398,15 @@ lazy e memoizados, inclusive promessas. `call.ctx` expõe o contexto e
 
 Plugins podem incluir `commands`, `events`, `scriptEvents` e `middleware`, além
 de `dependsOn`, `setup(bot)` e `teardown(bot)`. A instalação valida o lote e as
-dependências antes de aplicar efeitos; funções do próprio plugin já são
-consideradas ao compilar seus scripts. Nomes de plugin, funções e comandos não
-podem colidir nos respectivos registros. Também é possível usar
+dependências antes de aplicar qualquer efeito; as funções do próprio plugin já
+entram na compilação de seus scripts. Nomes de plugin, de funções e de comandos
+não podem colidir nos respectivos registros. Você também pode chamar
 `bot.engine.registerAll(...)` diretamente. Registre as funções antes de carregar
-comandos que as utilizam.
+comandos que as usam.
 
 ### Ciclo de vida de plugins e injeção de serviços (`createServiceKey`)
 
-Para compartilhar clientes externos, caches ou adaptadores entre plugins, comandos e eventos sem globais mutáveis, crie chaves tipadas com `createServiceKey<T>(description)` e registre instâncias em `bot.provide(key, value)`:
+Para compartilhar clientes externos, caches ou adaptadores entre plugins, comandos e eventos sem globais mutáveis, crie chaves tipadas com `createServiceKey<T>(description)` e registre as instâncias em `bot.provide(key, value)`:
 
 ```ts
 import { Yuzuha, createServiceKey, defineCommand } from 'yuzuha';
@@ -460,11 +461,12 @@ bot.use(async (ctx, next) => {
 });
 ```
 
-Os guards declarativos e argumentos são preparados antes do middleware. Chamar
+Os guards declarativos e os argumentos são preparados antes do middleware. Chamar
 `next` executa o próximo middleware ou o comando; omitir `next` interrompe a cadeia.
-Cada middleware só pode chamar `next` uma vez e deve aguardar sua promessa.
-Checks do comando rodam após a preparação, seguidos pelos middlewares globais e
-pelos middlewares do comando. `false` ou uma string em um check recusam a execução.
+Cada middleware só pode chamar `next` uma vez e precisa aguardar sua promessa.
+Os checks do comando rodam após a preparação, seguidos pelos middlewares globais e
+pelos middlewares do comando. Um check que retorna `false` ou uma string recusa a
+execução.
 
 ## Instâncias próprias do Fluxer
 
@@ -492,27 +494,27 @@ await bot.login(process.env.FLUXER_BOT_TOKEN);
 
 `discovery` aceita uma URL HTTP(S) ou `{ api, version? }` em `YuzuhaOptions` e
 `defineConfig` (mutuamente exclusivo com `client` e `clientOptions.instance`;
-entradas inválidas lançam `ConfigError` com código `DISCOVERY_OPTIONS`). Na
-construção via `new Yuzuha({ discovery })`, a descoberta (`Client.fromDiscovery`)
-só ocorre em `bot.login()`, repassando `AbortSignal`, religando eventos e
-`voiceStates`, recriando `FluxerTransport`/`FluxerResources` padrão e adotando
-`endpoints.media` no CDN quando `cdn.mediaBase` não foi fixado. Também é
-possível injetar manualmente um `client` criado por `Client.fromDiscovery`.
+entradas inválidas lançam `ConfigError` com código `DISCOVERY_OPTIONS`). Com
+`new Yuzuha({ discovery })`, a descoberta (`Client.fromDiscovery`) só acontece em
+`bot.login()`: ela repassa o `AbortSignal`, religa eventos e `voiceStates`, recria
+`FluxerTransport`/`FluxerResources` padrão e adota `endpoints.media` no CDN quando
+`cdn.mediaBase` não foi fixado. Você também pode injetar manualmente um `client`
+criado por `Client.fromDiscovery`.
 
 Use um token emitido pela instância. Endpoints, REST, gateway e cache continuam
-sob responsabilidade do SDK. O Yuzuha conecta apenas quando `login` é chamado.
+sob responsabilidade do SDK, e o Yuzuha só conecta quando você chama `login`.
 `destroy(opções?)` remove o listener, recusa novas mensagens, aguarda os comandos
-ativos e encerra o client. Chamadas externas aguardam todo o encerramento;
-chamadas de dentro de um comando, middleware ou hook do próprio bot apenas
-solicitam o encerramento e retornam para o handler poder terminar. O login
+ativos e encerra o client. Uma chamada externa aguarda todo o encerramento; uma
+chamada feita de dentro de um comando, middleware ou hook do próprio bot apenas
+solicita o encerramento e retorna, para o handler poder terminar. O login
 pendente recebe um sinal de cancelamento.
 
-Passando `{ timeoutMs }` (inteiro entre `1` e `600_000`; valores inválidos
-rejeitam com `SHUTDOWN_OPTIONS`), o encerramento limita a drenagem de comandos,
-eventos e scheduler: se o prazo vencer antes do término, emite o evento
+Com `{ timeoutMs }` (inteiro entre `1` e `600_000`; valores inválidos rejeitam
+com `SHUTDOWN_OPTIONS`), o encerramento limita a drenagem de comandos, eventos e
+scheduler: se o prazo vencer antes do término, o bot emite o evento
 `shutdown.timeout` (`pending`) em nível `warn` e prossegue com o fechamento de
-música, voz, timers, client e store. Para encerrar processos próprios em
-resposta a sinais do sistema:
+música, voz, timers, client e store. Para encerrar o processo em resposta a
+sinais do sistema:
 
 ```ts
 const dispose = bot.handleSignals({
@@ -522,14 +524,14 @@ const dispose = bot.handleSignals({
 });
 ```
 
-`handleSignals` retorna um removedor idempotente e também é desconectado
-automaticamente quando `bot.destroy()` executa. O bot fecha seu store padrão,
-mas não um store fornecido pelo chamador. Veja [STORAGE.md](STORAGE.md) para
-propriedade e fechamento.
+`handleSignals` retorna um removedor idempotente e é desconectado
+automaticamente quando `bot.destroy()` executa. O bot fecha o store que ele
+mesmo criou, mas não um store fornecido por você. Veja propriedade e fechamento
+em [STORAGE.md](STORAGE.md).
 
 ### Cache de membros
 
-Por padrão, `FluxerTransport.member` consulta o servidor, cargos e membro via REST
+Por padrão, `FluxerTransport.member` consulta servidor, cargos e membro via REST
 a cada resolução. Para reduzir chamadas repetidas entre comandos, habilite
 `memberCache: { ttlMs, max? }` nas opções de `Yuzuha`:
 
@@ -549,9 +551,9 @@ removidas automaticamente, e eventos do gateway (`GuildMemberUpdate`,
 
 ### Sweepers periódicos de cache (`cacheSweepers`)
 
-Para limpar periodicamente os caches locais do SDK (`messages`, `members` e
-`users`) usando `this.timers`, configure `cacheSweepers` em `YuzuhaOptions` ou
-`defineConfig`:
+Configure `cacheSweepers` em `YuzuhaOptions` ou `defineConfig` para limpar
+periodicamente, usando `this.timers`, os caches locais do SDK (`messages`,
+`members` e `users`):
 
 ```ts
 const bot = new Yuzuha({
@@ -575,8 +577,8 @@ const bot = new Yuzuha({
 
 ### Limites de concorrência
 
-Para limitar execuções simultâneas de comandos, configure `concurrency` nas
-opções de `Yuzuha`:
+Configure `concurrency` nas opções de `Yuzuha` para limitar execuções
+simultâneas de comandos:
 
 ```ts
 const bot = new Yuzuha({
@@ -593,10 +595,9 @@ const bot = new Yuzuha({
   evento `dispatch.dropped` (`reason: 'concurrency'`, `guildID`, `channelID`).
 
 Ao liberar uma vaga, o limitador acorda o item mais antigo da fila cujo servidor
-tenha cota disponível, evitando que picos em um servidor bloqueiem os demais.
-Opções inválidas lançam `CONCURRENCY_OPTIONS`. Em `destroy()`, os itens em
-espera são liberados imediatamente como `'ignored'`, sem emitir
-`dispatch.dropped`.
+tenha cota disponível, o que evita que picos em um servidor bloqueiem os demais.
+Opções inválidas lançam `CONCURRENCY_OPTIONS`. Em `destroy()`, os itens em espera
+são liberados imediatamente como `'ignored'`, sem emitir `dispatch.dropped`.
 
 ### Cache de prefixos dinâmicos
 
@@ -617,16 +618,16 @@ const bot = new Yuzuha({
 - Opções inválidas lançam `PREFIX_CACHE_OPTIONS`.
 
 Com a entrada quente no cache por servidor (`guildID`) ou DM (`channelID`),
-mensagens que não acionam comandos retornam `'ignored'` sincronamente sem chamar
-`prefix`. Chame `bot.invalidatePrefix(guildID)` ao alterar o prefixo de um
-servidor ou `bot.invalidatePrefix()` para limpar todo o cache; resoluções em
-andamento antes da invalidação ou de `destroy()` não populam o cache. Arrays de
-prefixos validados também reutilizam um cache LRU interno de até 256 entradas.
+mensagens que não acionam comandos retornam `'ignored'` sincronamente, sem chamar
+`prefix`. Ao alterar o prefixo de um servidor, chame `bot.invalidatePrefix(guildID)`;
+para limpar todo o cache, chame `bot.invalidatePrefix()`. Resoluções em andamento
+antes da invalidação ou de `destroy()` não populam o cache. Arrays de prefixos
+validados também reutilizam um cache LRU interno de até 256 entradas.
 
 ### Retry de transporte
 
 Por padrão, `FluxerTransport` e os recursos de mensagens repetem operações
-idempotentes em falhas transitórias e envios não entregues usando backoff
+idempotentes em falhas transitórias e envios não entregues, com backoff
 exponencial. Configure `retry: false | TransportRetryPolicy` nas opções de
 `Yuzuha`:
 
@@ -663,10 +664,10 @@ Quando `onLog` está definido, cada repetição emite `transport.retry` com
 ### Rate limiter e deduplicação (`rateLimiter`)
 
 Por padrão, o bot cria um `MemoryRateLimiter` por instância usando `rateLimits`
-(`maxCooldowns`, `onCooldownCapacity`, `maxDedupe`, `dedupeWindowMs`) e o
-relógio `now`. Para compartilhar cooldowns e deduplicação de mensagens entre
-vários processos (por exemplo, sobre Redis com `SET PX NX` ou script Lua),
-injete uma implementação do port `RateLimiter` em `YuzuhaOptions.rateLimiter`:
+(`maxCooldowns`, `onCooldownCapacity`, `maxDedupe`, `dedupeWindowMs`) e o relógio
+`now`. Para compartilhar cooldowns e deduplicação de mensagens entre vários
+processos (por exemplo, sobre Redis com `SET PX NX` ou script Lua), injete uma
+implementação do port `RateLimiter` em `YuzuhaOptions.rateLimiter`:
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -714,9 +715,9 @@ const bot = new Yuzuha({ prefix: '!', rateLimiter });
 
 ### Lock distribuído do scheduler (`lock`)
 
-Para coordenar claims de tarefas agendadas entre várias instâncias (sem
-recorrer a disputa de escrita no store), injete uma implementação do port `Lock`
-em `YuzuhaOptions.lock` (ou diretamente em `SchedulerOptions.lock`):
+Para coordenar claims de tarefas agendadas entre várias instâncias sem disputa
+de escrita no store, injete uma implementação do port `Lock` em
+`YuzuhaOptions.lock` (ou diretamente em `SchedulerOptions.lock`):
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -771,16 +772,16 @@ console.log(transport.messages[0]?.payload.content);
 await bot.destroy();
 ```
 
-O mock usa IDs `1` para autor/dono, `2` para alvo, `999` para bot, `100` para
+O mock usa o ID `1` para autor/dono, `2` para alvo, `999` para bot, `100` para
 servidor e `200` para canal. Configure outros membros com `setMember`.
 
 
 ## Emojis personalizados
 
-Não feche sobre valores de emoji capturados no load do módulo: comandos
-são reimportados por `reload(dir)`, e o cache de emojis do SDK muda em
-runtime. Resolva em tempo de chamada — por exemplo um getter de módulo
-que lê `bot.client.guilds` → `guild.emojis` quando o comando executa.
+Não capture valores de emoji no load do módulo: `reload(dir)` reimporta os
+comandos, e o cache de emojis do SDK muda em runtime. Resolva o emoji na hora da
+chamada — por exemplo, com um getter de módulo que lê `bot.client.guilds` →
+`guild.emojis` quando o comando executa.
 
 ```ts
 const emoji = (guildID: string, name: string) =>
