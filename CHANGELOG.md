@@ -23,18 +23,26 @@ documentos. Veja a [política completa](VERSIONING.md).
 
 ## v0.9.0 · 02/12/2026
 
-Website estático compatível com js.org, documentação navegável gerada do próprio
-repositório, referência individual das 459 funções por categoria, changelog
-integrado e relicenciamento para Apache 2.0 — a atualização da biblioteca
-Yuzuha foi preparada em 02/12/2026 (v0.9.0).
+Bootstrap opcional para composição de bots, configuração aninhada compatível,
+integração de sharding com entrypoints `src/index`, website estático compatível
+com js.org, documentação navegável e relicenciamento para Apache 2.0 — a
+atualização da biblioteca Yuzuha foi preparada em 02/12/2026 (v0.9.0).
 
 **Notas de comportamento**
 - A licença do pacote e da extensão de editor muda de MIT para Apache 2.0.
   Revise avisos de copyright, redistribuição e compliance antes de publicar ou
   incorporar esta versão.
-- Não há mudança de runtime, gramática, schema persistido, SDK fixado ou
-  superfície pública de comandos nesta entrada.
+- `bootstrap()` e `config: {...}` são aditivos e compatíveis: configs planas com
+  `defineConfig()` continuam aceitas. Não há mudança de runtime, gramática,
+  schema persistido, SDK fixado ou comportamento de comandos existentes.
 
+- **Bootstrap e configuração aninhada:** `bootstrap()` cria o bot, executa
+  `setup` e prepara comandos para CLI ou login explícito; a CLI aceita instância
+  exportada de `src/index`, além de `yuzuha.config`, e organiza opções de
+  comportamento sob `config` sem remover o formato plano.
+- **Sharding no fluxo de bootstrap:** `yuzuha run --shards` descobre
+  `src/index` e reutiliza a instância preparada em cada processo filho,
+  carregando comandos uma única vez antes de anexar `ShardClientUtil` e logar.
 - **Website e documentação estática:** novo site sem dependências de build em
   `website/`, pronto para GitHub Pages e `yuzuha.js.org`, com instalação por
   npm/pnpm/yarn/bun, botão Adotar, navegação própria e artefato publicado por

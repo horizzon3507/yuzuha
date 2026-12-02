@@ -4,6 +4,9 @@ export type {
   PresenceRotationEntry,
   PresenceRotationOptions,
   YuzuhaOptions,
+  YuzuhaRuntimeOptions,
+  YuzuhaBehaviorOptions,
+  YuzuhaNestedOptions,
   ServiceKey,
   ServiceLookup,
   HealthMetricsSource,
@@ -184,6 +187,7 @@ export type { StoreStatistics, CleanupOptions, CleanupResult, StateBackup, Resto
 export { GuildSettings, guildPrefix } from './services/guild-settings.js';
 export type { GuildSettingsOptions, GuildSettingsRecord, GuildSettingsValidator } from './services/guild-settings.js';
 export type { ScheduleRecord, ScheduleExecutionRecord } from './domain/state.js';
+export { bootstrap } from './bootstrap.js';
 export { defineConfig } from './config.js';
 export type { YuzuhaConfig } from './config.js';
 export type * from './contracts.js';

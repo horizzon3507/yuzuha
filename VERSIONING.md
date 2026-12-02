@@ -44,14 +44,19 @@ gerado por `init` pertence ao consumidor e não precisa acompanhar a biblioteca.
 
 ### Migrar para 0.9.0
 
-A 0.9.0 não altera runtime, API pública, gramática do function mode, SDK fixado
-ou schema persistido. A mudança de comportamento jurídico é a relicença para
-Apache 2.0; documentação e distribuição ganham um website estático próprio.
+A 0.9.0 não altera runtime, gramática do function mode, SDK fixado ou schema
+persistido. Ela adiciona `bootstrap()` e `config: {...}` de forma compatível,
+mantendo `defineConfig()` e configs planas funcionais. A mudança de
+comportamento jurídico é a relicença para Apache 2.0; documentação e
+distribuição ganham um website estático próprio.
 
 - Revise avisos de copyright, redistribuição e compliance ao sair de MIT para
   Apache 2.0. O texto canônico fica em `LICENSE` e na extensão de editor.
 - O website em `website/` é artefato estático de documentação; ele não é
   necessário para executar bots nem altera o pacote consumido por Node.
+- Projetos novos usam `src/index` com `bootstrap()`, mas `yuzuha.config`
+  continua descoberto primeiro quando existe. Em `src/index`, `./commands`
+  aponta para a pasta `commands` na raiz do projeto.
 - Comandos de instalação documentados passam a apontar para `yuzuha@0.9.0`.
 
 ```sh

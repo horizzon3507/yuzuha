@@ -3,24 +3,37 @@
 ## Configuração e CLI
 
 ```ts
-import { defineConfig } from 'yuzuha';
+import { bootstrap } from 'yuzuha';
 
-export default defineConfig({
-  name: 'meu-bot',
-  prefix: ['!', 'y!'],
-  commands: './commands',
+export default bootstrap({
+  clientOptions: { defaultReplyPing: false },
+  config: {
+    name: 'meu-bot',
+    prefix: ['!', 'y!'],
+    commands: './commands',
+  },
 });
 ```
 
-`name` define o diretório padrão de dados; use um nome diferente para cada bot.
-`commands` é relativo à configuração. O carregador aceita JS ESM (`.js`, `.mjs`),
+Use o nível raiz para client e infraestrutura (`clientOptions`, `client`,
+`discovery`, `transport`, `store`) e `config` para comportamento do bot
+(`owners`, `prefix`, `commands`, caches, concorrência e hooks). Campos repetidos
+no nível raiz prevalecem sobre `config`. O formato antigo com `defineConfig()` e
+campos planos continua aceito.
+
+`bootstrap()` cria o `Yuzuha`, executa `setup(bot)` e prepara o carregamento do
+diretório `commands`. Ele não instala function mode por padrão; para scripts,
+passe `engine: functions()` em `config`. A CLI reutiliza a instância exportada;
+sem CLI, chame `await bot.login()` explicitamente. `name` define o diretório padrão de dados;
+use um nome diferente para cada bot. O carregador aceita JS ESM (`.js`, `.mjs`),
 CommonJS (`.cjs`) e TS (`.ts`, `.mts`), e ignora arquivos `.d.ts`. Ele percorre
 subpastas, mas não links simbólicos nem pastas ocultas. O default export pode ser
 um comando ou um array de comandos. O suporte a TS vem embutido no Yuzuha:
 `bot.load` não exige transpiler instalado ou registrado no seu projeto.
 
-`yuzuha run` carrega o `.env` ao lado da config sem sobrescrever variáveis já
-definidas no ambiente. `check` não carrega `.env` nem faz login: ele importa os
+`yuzuha run` carrega o `.env` ao lado da config — ou na raiz do projeto quando
+a entrada é `src/index` — sem sobrescrever variáveis já definidas no ambiente.
+`check` não carrega `.env` nem faz login: ele importa os
 módulos como código confiável e executa o `setup` da config para registrar
 plugins. Não é sandbox.
 

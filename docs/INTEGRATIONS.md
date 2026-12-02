@@ -79,6 +79,16 @@ demanda; se ausente, falha com `ConfigError('SHARDING_UNAVAILABLE')`). Em um
 processo filho do `ShardingManager`, `bot.login()` anexa `attachShardClientUtil`
 automaticamente quando necessário e notifica `notifyReady()` após conectar.
 
+Com a CLI, o supervisor também descobre `src/index` exportado por `bootstrap()`:
+
+```sh
+yuzuha run --shards 4
+yuzuha run --shards auto
+```
+
+Cada processo filho importa a mesma instância preparada pelo bootstrap, carrega
+os comandos uma única vez e anexa o `ShardClientUtil` antes do login.
+
 Não execute callbacks serializados ou `broadcastEval` com dados não confiáveis de
 usuários ou scripts. Para estado compartilhado entre shards, prefira um store
 transacional com `Lock` e `RateLimiter` distribuídos; veja o [guia do

@@ -20,7 +20,7 @@ yuzuha dev [config] [--health-port porta] [--health-host host] Recarrega comando
 
 Bases: ${Object.keys(botTemplates).join(', ')}.
 
-Config padrão: yuzuha.config.ts ou yuzuha.config.js. Node ${NODE_REQUIREMENT}.
+Config padrão: yuzuha.config ou src/index. Node ${NODE_REQUIREMENT}.
 init usa o pacote npm; --local vincula a instalação atual para desenvolvimento.
 `;
 

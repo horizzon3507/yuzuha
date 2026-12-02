@@ -49,7 +49,7 @@ npm install yuzuha@0.9.0
 ```
 
 Use `"type": "module"` no `package.json`. O [guia inicial](docs/QUICKSTART.md)
-mostra como configurar o bot e carregar comandos.
+mostra como configurar o bot com `bootstrap()` e carregar comandos.
 
 ## Escrever comandos
 

@@ -31,20 +31,25 @@ automaticamente.
 ## Descoberta da config
 
 Sem caminho explícito, a ordem é `yuzuha.config.ts`, `yuzuha.config.js`,
-`yuzuha.config.mjs`, no diretório atual. Outros nomes precisam ser informados:
+`yuzuha.config.mjs`, `src/index.ts`, `src/index.js` e `src/index.mjs`, no
+diretório atual. Outros nomes precisam ser informados:
 
 ```sh
 yuzuha check ./config/bot.ts
 yuzuha run ./config/bot.ts
 ```
 
-O campo `commands` é resolvido a partir da pasta da config. `setup(bot)`
-roda antes de carregar o diretório e pode registrar plugins, eventos e funções
-usados por function mode e comandos manuais. Os comandos da pasta entram no
-conjunto de `setup`; colisões recusam a carga.
+O export default pode ser um objeto de configuração ou uma instância criada por
+`bootstrap()`. Em `yuzuha.config`, o campo `commands` é resolvido a partir da
+pasta da config; em `src/index`, `./commands` aponta para a pasta `commands` na
+raiz do projeto. `setup(bot)` roda antes de carregar o diretório e pode
+registrar plugins, eventos e funções usados por function mode e comandos
+manuais. Os comandos da pasta entram no conjunto de `setup`; colisões recusam a
+carga.
 
-`run` e `dev` leem o `.env` da pasta da config; variáveis já definidas no
-processo têm prioridade. `check` não carrega `.env` automaticamente.
+`run` e `dev` leem o `.env` da pasta da config; em `src/index`, leem o `.env`
+da raiz do projeto. Variáveis já definidas no processo têm prioridade. `check`
+não carrega `.env` automaticamente.
 
 ## Execução com múltiplos shards
 
@@ -58,11 +63,12 @@ yuzuha run --shards auto
 aceita um inteiro entre `1` e `4096` e exige `--shards`. `dev` permanece restrito
 a processo único.
 
-Com `--shards` no processo principal, a CLI carrega o `.env` da pasta da
-config, valida `FLUXER_BOT_TOKEN`, importa dinamicamente o peer opcional
+Com `--shards` no processo principal, a CLI carrega o `.env` da pasta da config
+— ou da raiz do projeto em `src/index` —, valida `FLUXER_BOT_TOKEN`, importa dinamicamente o peer opcional
 `@fluxerjs/sharding` (falha com `SHARDING_UNAVAILABLE` se ausente) e inicia o
 `ShardingManager` apontando para o próprio binário da CLI
-(`yuzuha run <config>`). Em `--shards auto`, a contagem de servidores vem de
+(`yuzuha run <config>`), inclusive quando a config descoberta é `src/index` com
+`bootstrap()`. Em `--shards auto`, a contagem de servidores vem de
 `GET /users/@me/guilds` via REST antes do spawn. `SIGINT` e `SIGTERM` são
 repassados para `manager.destroy()`, que aguarda o encerramento limpo de todos
 os processos filhos.
@@ -221,8 +227,8 @@ yuzuha init ./meu-bot-js --js
 yuzuha init ./meu-bot-ts --ts
 ```
 
-A pasta deve ser nova. O scaffold inclui três comandos, config, `.env.example`,
-`.gitignore`, scripts de execução e `test/hello.test.js` ou `.ts` com `npm test`.
+A pasta deve ser nova. O scaffold inclui três comandos, `src/index`,
+`.env.example`, `.gitignore`, scripts de execução e `test/hello.test.js` ou `.ts` com `npm test`.
 TS inclui `tsconfig.json`, dependências de tipos e `tsx` para os testes;
 o JS roda como ESM diretamente no Node.
 

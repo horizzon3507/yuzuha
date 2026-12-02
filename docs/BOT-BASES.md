@@ -154,8 +154,8 @@ em segundos; datas inválidas são recusadas.
 
 ## Configuração, dados e testes
 
-`yuzuha.config.js` ou `.ts` define nome, prefixo e pasta dos comandos. Os comandos
-usam os serviços do contexto, e as bases com estado incluem `helpers/state.js`
+`src/index.js` ou `.ts` define nome, prefixo e pasta dos comandos dentro de
+`bootstrap({ config })`. Os comandos usam os serviços do contexto, e as bases com estado incluem `helpers/state.js`
 ou `.ts` para validar valores salvos. Ao mudar os helpers, reinicie o processo:
 o watcher observa os arquivos de comando e não invalida todo o grafo ESM.
 

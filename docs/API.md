@@ -9,7 +9,9 @@ As assinaturas completas estão nas declarações TypeScript distribuídas em
 
 ## Bot
 
-`Yuzuha` e `Bot` são a mesma classe.
+`Yuzuha` e `Bot` são a mesma classe. `bootstrap(config)` cria uma instância,
+executa `setup` e prepara o carregamento de `commands` para CLI ou para o
+primeiro `login()` explícito.
 
 | Opção de construção | Contrato |
 |---|---|
@@ -42,6 +44,7 @@ As assinaturas completas estão nas declarações TypeScript distribuídas em
 | `rateLimits` | Opções de capacidade e janela do `MemoryRateLimiter` padrão (`maxCooldowns`, `onCooldownCapacity`, `maxDedupe`, `dedupeWindowMs`) |
 | `rateLimiter` | Implementação síncrona ou assíncrona de `RateLimiter` para cooldowns e deduplicação distribuída |
 | `sharding` | `boolean` ou `{ leaderShardID?, schedulerMode?: 'leader' \| 'all' \| 'disabled', ids?, count?, shardUtil? }` para expor `bot.shard`/`ctx.shard` e coordenar o scheduler entre shards |
+| `config` | Objeto aninhado com opções de comportamento do bot (`owners`, `prefix`, caches, concorrência e hooks); campos repetidos no nível raiz prevalecem. `commands`/`setup` aninhados são consumidos por `bootstrap()` e pela CLI, não por `new Yuzuha()` |
 | `variables` | `false` ou `{ sweepIntervalMs?, sweepBatch? }` para varredura periódica de variáveis expiradas após `login()` |
 | `context(ctx)` | Fábrica sync/async chamada antes de `ctx.prepare()`, checks, middleware e eventos com contexto para popular `ctx.locals` |
 | `onError(error, ctx?, info)` | Observação de falhas internas e operacionais com metadados congelados `ErrorReportInfo` |

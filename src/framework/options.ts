@@ -121,7 +121,7 @@ export interface SignalHandlerOptions {
   target?: Pick<NodeJS.Process, 'on' | 'off'> | SignalHandlerTarget;
   onExit?: (code: number) => void;
 }
-export interface YuzuhaOptions {
+export interface YuzuhaRuntimeOptions {
   prefix?: string | string[] | ((message: IncomingMessage) => string | string[] | Promise<string | string[]>);
   mentionPrefix?: boolean;
   allowBots?: boolean;
@@ -170,4 +170,16 @@ export interface YuzuhaOptions {
   rateLimiter?: RateLimiter;
   sharding?: boolean | ShardingOptions;
   unsafeDisableResourceAuthorization?: boolean;
+}
+
+export type YuzuhaBehaviorOptions = Omit<YuzuhaRuntimeOptions, 'client' | 'clientOptions' | 'discovery'>;
+
+export interface YuzuhaNestedOptions extends YuzuhaBehaviorOptions {
+  commands?: string;
+  setup?: (bot: Yuzuha) => void | Promise<void>;
+}
+
+export interface YuzuhaOptions extends YuzuhaRuntimeOptions {
+  /** Preferência organizacional para opções de runtime; campos no nível raiz prevalecem em caso de repetição. */
+  config?: YuzuhaNestedOptions;
 }

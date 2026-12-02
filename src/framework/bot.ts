@@ -20,6 +20,7 @@ import type { IncomingMessage, Payload, Store, Transport } from '../contracts.js
 import { ConfigError, GuardError, PartialModerationError, YuzuhaError } from '../errors.js';
 import { JsonStore, defaultDataPath } from '../store.js';
 import { CommandRegistry, functionsRequired } from './command-registry.js';
+import { normalizeYuzuhaConfig } from './config.js';
 import type { CompiledCommand } from './command-registry.js';
 import { runMiddleware } from './middleware.js';
 import type {
@@ -238,6 +239,7 @@ export function resolveDestroyTimeout(options?: DestroyOptions): number | undefi
 }
 
 export class Yuzuha {
+  readonly options: YuzuhaOptions;
   readonly client: Client;
   readonly transport: Transport;
   readonly store: Store;
@@ -449,7 +451,9 @@ export class Yuzuha {
     emitMetric(this.options.metrics, m => m.onActiveExecutions?.(this.active.size));
   }
 
-  constructor(public readonly options: YuzuhaOptions = {}) {
+  constructor(input: YuzuhaOptions = {}) {
+    const options = normalizeYuzuhaConfig(input);
+    this.options = options;
     setMaxListeners(0, this.shutdown.signal);
     assertLogger(options.logger);
     assertMetricsSink(options.metrics);
@@ -1428,6 +1432,8 @@ export class Yuzuha {
     this.listening = true;
   }
 
+  protected prepareLogin(): void | Promise<void> {}
+
   login(token?: string): Promise<void> {
     if (this.closing) return Promise.reject(new YuzuhaError('BOT_CLOSED', 'O bot está encerrado.'));
     const env = this.shardingEnv ?? process.env;
@@ -1445,6 +1451,8 @@ export class Yuzuha {
     this.loginAbort = new AbortController();
     const signal = this.loginAbort.signal;
     const task = (async () => {
+      const preparation = this.prepareLogin();
+      if (preparation !== undefined) await preparation;
       if (this.discoveryOrigin !== undefined && !this.discoveryResolved) {
         const { instance: _omit, ...sdkOptions } = this.options.clientOptions ?? {};
         const discovered = await Client.fromDiscovery(

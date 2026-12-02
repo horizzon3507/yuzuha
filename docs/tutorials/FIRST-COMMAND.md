@@ -15,7 +15,7 @@ cd meu-bot
 npm install
 ```
 
-O scaffold inclui `yuzuha.config.ts`, `.env.example`, comandos e um teste
+O scaffold inclui `src/index.ts`, `.env.example`, comandos e um teste
 offline. Para testar uma cópia local da biblioteca, compile a biblioteca e execute
 na raiz dela:
 
@@ -63,16 +63,19 @@ de `.default(...)`. Flags e argumentos posicionais têm schemas separados.
 O scaffold já configura o diretório de comandos. A forma mínima é:
 
 ```ts
-import { defineConfig } from 'yuzuha';
+import { bootstrap } from 'yuzuha';
 
-export default defineConfig({
-  name: 'meu-bot',
-  prefix: '!',
-  commands: './commands',
+export default bootstrap({
+  config: {
+    name: 'meu-bot',
+    prefix: '!',
+    commands: './commands',
+  },
 });
 ```
 
-O caminho `commands` é relativo ao arquivo de configuração, não ao shell. Cada
+Em `src/index`, `./commands` aponta para a pasta `commands` na raiz do projeto,
+não para `src/commands`. Cada
 arquivo exporta um comando default ou um array de comandos. Arquivos de
 declaração `.d.ts`, diretórios ocultos e links simbólicos não são percorridos.
 Colisões de nomes ou aliases recusam a carga completa antes de trocar o

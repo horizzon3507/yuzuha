@@ -23,8 +23,9 @@ bot.command(script({ name: 'ola', code: '$reply[Olá, $username!]' }));
 
 Para instalar o engine depois, use `bot.useEngine(engine)`. Registrar `code`
 ou `scriptEvent` sem engine falha com `FUNCTIONS_REQUIRED`. A CLI injeta
-`functions()` automaticamente, então `yuzuha.config.js` e `init --functions`
-não exigem configuração extra.
+`functions()` automaticamente quando necessário. Projetos criados com
+`init --functions` também declaram `engine: functions()` em `src/index` para
+funcionar em login direto sem CLI.
 
 ## Documentos
 

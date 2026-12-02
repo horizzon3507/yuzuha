@@ -70,6 +70,10 @@ recursos. O runtime de scripts só é registrado quando você usa o function mod
 10. CLI: scaffolds JS/TS com `init`, execução/recarga com `run`/`dev`, diagnóstico
     com `check`/`doctor`, `lint` textual, catálogos de funções, cenários offline
     e manutenção de dados. Nenhuma ferramenta de validação faz login real.
+    Projetos novos exportam `bootstrap()` em `src/index`; a CLI também aceita
+    configs planas de `yuzuha.config` por compatibilidade. `bootstrap()` não
+    carrega function mode sozinho; a CLI injeta `functions()` quando a instância
+    ainda não tem engine, preservando a decisão 3.
 
 ## Entregas e dependências
 

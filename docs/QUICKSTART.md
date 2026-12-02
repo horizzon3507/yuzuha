@@ -79,7 +79,8 @@ meu-bot/
     hello.ts
   test/
     hello.test.ts
-  yuzuha.config.ts
+  src/
+    index.ts
   package.json
   tsconfig.json
   .env.example
@@ -93,19 +94,43 @@ O nome do diretório define o nome do bot e seu diretório de dados por padrão.
 
 ## Configurar o bot
 
-```ts
-import { defineConfig } from 'yuzuha';
+O scaffold cria `src/index.ts` com `bootstrap()`:
 
-export default defineConfig({
-  name: 'meu-bot',
-  prefix: '!',
-  commands: './commands',
+```ts
+import { bootstrap } from 'yuzuha';
+
+export default bootstrap({
+  clientOptions: {
+    defaultReplyPing: false,
+  },
+  config: {
+    name: 'meu-bot',
+    prefix: '!',
+    owners: ['123'],
+    commands: './commands',
+  },
 });
 ```
 
-O caminho `commands` é relativo à pasta da configuração. O mesmo código funciona
-em `.js` e `.ts`. Você pode usar um array de prefixos, como `['!', '?']`, ou uma
-função assíncrona que escolhe prefixos para cada mensagem.
+Use o nível raiz para client e infraestrutura (`clientOptions`, `client`,
+`discovery`, `transport`, `store`). Use `config` para o comportamento do bot
+(`owners`, `prefix`, `commands`, caches, concorrência e hooks). Campos repetidos
+no nível raiz prevalecem sobre `config`. Em `src/index`, `./commands` aponta
+para a pasta `commands` na raiz do projeto; em `yuzuha.config`, o caminho
+continua relativo ao próprio arquivo.
+
+`bootstrap()` prepara o bot, executa `setup(bot)` e carrega os comandos no
+primeiro login. Ele não instala function mode por padrão; para scripts, passe
+`engine: functions()` em `config`. A CLI entende esse export diretamente; um
+`yuzuha.config.ts` com `defineConfig()` continua compatível. Para executar sem
+a CLI, faça login explicitamente:
+
+```ts
+const bot = await bootstrap({
+  config: { name: 'meu-bot', prefix: '!', commands: './commands' },
+});
+await bot.login();
+```
 
 ## Criar um comando nativo JS/TS
 

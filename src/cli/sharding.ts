@@ -1,5 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import { REST } from '@fluxerjs/rest';
@@ -13,7 +13,7 @@ import {
   notifyClientShardReady,
 } from '../framework/sharding.js';
 import type { OptionalShardingModule, ShardClientUtilLike } from '../framework/sharding.js';
-import { exists, findConfig, loadEnvironment } from './config.js';
+import { configBaseDirectory, exists, findConfig, loadEnvironment } from './config.js';
 import type { RunnerTarget } from './runner.js';
 
 export { isShardingChildProcess, notifyClientShardReady };
@@ -119,7 +119,7 @@ export async function runShardedSupervisor(options: ShardedSupervisorOptions): P
   }
 
   const env = options.env ?? process.env;
-  await loadSupervisorEnv(dirname(configPath), env);
+  await loadSupervisorEnv(configBaseDirectory(configPath), env);
   const token = env.FLUXER_BOT_TOKEN?.trim();
   if (!token) {
     throw new ConfigError('TOKEN_MISSING', 'Defina FLUXER_BOT_TOKEN.');
