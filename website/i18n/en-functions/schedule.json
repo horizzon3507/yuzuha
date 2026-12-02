@@ -1,0 +1,46 @@
+{
+  "schedule": {
+    "description": "Schedules a one-time execution; retry accepts maxAttempts, retryDelayMs, retryBackoff, retryJitter, and priority (-1000 to 1000).",
+    "usage": "$schedule[duration;command;input?;retry?]"
+  },
+  "scheduleEvery": {
+    "description": "Schedules a recurring execution; retry accepts maxAttempts, retryDelayMs, retryBackoff, retryJitter, and priority (-1000 to 1000).",
+    "usage": "$scheduleEvery[duration;command;input?;retry?]"
+  },
+  "scheduleCron": {
+    "description": "Schedules a five-field cron in an IANA timezone; options accept missedRun (run-once or skip) and retry with jitter and priority.",
+    "usage": "$scheduleCron[expression;timezone;command;input?;options?]"
+  },
+  "unschedule": {
+    "description": "Cancels a schedule; returns true/false.",
+    "usage": "$unschedule[id]"
+  },
+  "editSchedule": {
+    "description": "Edits your schedule, cron/timezone, policy, and retry; setting interval or cron to null removes the corresponding recurrence.",
+    "usage": "$editSchedule[id;options]"
+  },
+  "pauseSchedule": {
+    "description": "Pauses your schedule, preserving its due time and retry policy.",
+    "usage": "$pauseSchedule[id]"
+  },
+  "resumeSchedule": {
+    "description": "Resumes your schedule; optional duration sets a new due time from now.",
+    "usage": "$resumeSchedule[id;duration?]"
+  },
+  "schedules": {
+    "description": "Lists schedules in the current server.",
+    "usage": "$schedules"
+  },
+  "scheduleHistory": {
+    "description": "Lists the history of your schedules in the current server.",
+    "usage": "$scheduleHistory"
+  },
+  "failedSchedules": {
+    "description": "Lists your scheduled executions that ended in failure.",
+    "usage": "$failedSchedules"
+  },
+  "retrySchedule": {
+    "description": "Reschedules one of your operational failures; guards and moderation side effects prevent re-execution.",
+    "usage": "$retrySchedule[execution;duration?]"
+  }
+}

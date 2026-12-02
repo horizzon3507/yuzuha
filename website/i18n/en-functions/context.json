@@ -1,0 +1,58 @@
+{
+  "authorID": {
+    "description": "Author ID.",
+    "usage": "$authorID"
+  },
+  "authorName": {
+    "description": "Author name.",
+    "usage": "$authorName"
+  },
+  "username": {
+    "description": "Author name.",
+    "usage": "$username"
+  },
+  "botID": {
+    "description": "Bot ID.",
+    "usage": "$botID"
+  },
+  "guildID": {
+    "description": "Server ID; empty in DM.",
+    "usage": "$guildID"
+  },
+  "channelID": {
+    "description": "Channel ID; empty if the event has no channel.",
+    "usage": "$channelID"
+  },
+  "messageID": {
+    "description": "Message ID.",
+    "usage": "$messageID"
+  },
+  "ping": {
+    "description": "Gateway latency in ms.",
+    "usage": "$ping"
+  },
+  "caseID": {
+    "description": "ID of the last case created in this execution.",
+    "usage": "$caseID"
+  },
+  "help": {
+    "description": "Help for registered commands.",
+    "usage": "$help"
+  },
+  "mentioned": {
+    "description": "Mention by position, starting at 1; empty if absent.",
+    "usage": "$mentioned[position]"
+  },
+  "message": {
+    "description": "Arguments text, or argument by position starting at 0.",
+    "usage": "$message[position?]"
+  },
+  "messageSlice": {
+    "description": "Slice of arguments, 0-based start index and exclusive end.",
+    "usage": "$messageSlice[start;end?]"
+  },
+  "arg": {
+    "description": "Converted declarative argument.",
+    "usage": "$arg[name]"
+  }
+}

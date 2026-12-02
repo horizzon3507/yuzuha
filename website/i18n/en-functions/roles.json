@@ -1,0 +1,58 @@
+{
+  "moveRole": {
+    "description": "Moves a role with author and bot authorization and hierarchy checks; position starts at 1.",
+    "usage": "$moveRole[role;position]"
+  },
+  "role": {
+    "description": "Resolves a role in the current server; returns the role or a property.",
+    "usage": "$role[role;property?]"
+  },
+  "roles": {
+    "description": "Lists server roles ordered by position.",
+    "usage": "$roles"
+  },
+  "hasRole": {
+    "description": "Checks whether the user has the role.",
+    "usage": "$hasRole[user;role]"
+  },
+  "addRole": {
+    "description": "Adds a role to the user.",
+    "usage": "$addRole[user;role]"
+  },
+  "removeRole": {
+    "description": "Removes a role from the user.",
+    "usage": "$removeRole[user;role]"
+  },
+  "createRole": {
+    "description": "Creates a role; color as #RRGGBB or number; comma-separated permissions.",
+    "usage": "$createRole[name;color?;permissions?]"
+  },
+  "editRole": {
+    "description": "Edits a role; empty text keeps each field unchanged.",
+    "usage": "$editRole[role;name?;color?;permissions?]"
+  },
+  "deleteRole": {
+    "description": "Deletes a role from the server.",
+    "usage": "$deleteRole[role]"
+  },
+  "roleHasPermission": {
+    "description": "Checks a role permission in the current server, respecting Administrator.",
+    "usage": "$roleHasPermission[role;permission]"
+  },
+  "setRolePositions": {
+    "description": "Repositions 1 to 100 roles by id/position; validates the entire batch, permissions, and hierarchy before calling the API.",
+    "usage": "$setRolePositions[positions]"
+  },
+  "setRoleHoistPositions": {
+    "description": "Sets hoist positions for 1 to 100 roles by id/position; null equals zero. Requires ManageRoles and hierarchy.",
+    "usage": "$setRoleHoistPositions[positions]"
+  },
+  "resetRoleHoistPositions": {
+    "description": "Resets role hoist positions to zero; requires ManageRoles and hierarchy over all affected roles.",
+    "usage": "$resetRoleHoistPositions"
+  },
+  "setMemberRoles": {
+    "description": "Atomically replaces a member's roles; up to 100 IDs as strings, empty array clears them. Requires ManageRoles and hierarchy.",
+    "usage": "$setMemberRoles[user;roles;reason]"
+  }
+}

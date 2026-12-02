@@ -1,0 +1,18 @@
+{
+  "cacheStats": {
+    "description": "Returns local cache statistics, limits, and cascade configuration; bot owners only.",
+    "usage": "$cacheStats"
+  },
+  "sweepCache": {
+    "description": "Clears local cache and returns the number of removed items; bot owners only. Optional scope: channel for messages or server for members. Age applies only to messages.",
+    "usage": "$sweepCache[messages|members|users|channels|guilds;scope?;ageMs?]"
+  },
+  "cascadeCache": {
+    "description": "Clears dependencies of the ID in the local cache without deleting entities on Fluxer; bot owners only.",
+    "usage": "$cascadeCache[channel|guild;id]"
+  },
+  "evictCachedChannel": {
+    "description": "Removes only the specified channel from the local cache and returns whether it existed; bot owners only.",
+    "usage": "$evictCachedChannel[channel]"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "canvasCreate": {
+    "description": "Creates a composition canvas private to the current execution.",
+    "usage": "$canvasCreate[id;width;height;options?]"
+  },
+  "canvasFont": {
+    "description": "Registers a TTF/OTF font in the scene without exposing its bytes to variables.",
+    "usage": "$canvasFont[id;family;source;options?]"
+  },
+  "canvasRect": {
+    "description": "Draws a filled or stroked rectangle.",
+    "usage": "$canvasRect[id;x;y;width;height;options?]"
+  },
+  "canvasCircle": {
+    "description": "Draws a circle by center and radius.",
+    "usage": "$canvasCircle[id;x;y;radius;options?]"
+  },
+  "canvasLine": {
+    "description": "Draws a line with optional width and cap style.",
+    "usage": "$canvasLine[id;x1;y1;x2;y2;options?]"
+  },
+  "canvasImage": {
+    "description": "Draws a configured local image, bytes, or a URL allowed by the HTTP service.",
+    "usage": "$canvasImage[id;source;x;y;width;height;options?]"
+  },
+  "canvasAvatar": {
+    "description": "Draws a square image with circular clipping and an optional border.",
+    "usage": "$canvasAvatar[id;source;x;y;size;options?]"
+  },
+  "canvasText": {
+    "description": "Draws text with fitting, wrapping, and grapheme-based overflow.",
+    "usage": "$canvasText[id;text;x;y;options?]"
+  },
+  "canvasBadges": {
+    "description": "Composes measured badges and reserves space for the +N counter.",
+    "usage": "$canvasBadges[id;items;x;y;maxWidth;options?]"
+  },
+  "canvasProgress": {
+    "description": "Draws progress clamped between zero and the given maximum.",
+    "usage": "$canvasProgress[id;x;y;width;height;value;max;options?]"
+  },
+  "canvasSend": {
+    "description": "Renders and sends an image without producing an additional automatic reply.",
+    "usage": "$canvasSend[id;options?]"
+  },
+  "canvasDispose": {
+    "description": "Disposes the execution's canvas to free its slot and reuse the ID.",
+    "usage": "$canvasDispose[id]"
+  }
+}

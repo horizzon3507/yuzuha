@@ -1,0 +1,30 @@
+{
+  "invite": {
+    "description": "Shows an invite by code or URL.",
+    "usage": "$invite[code]"
+  },
+  "createInvite": {
+    "description": "Creates an invite; duration like 1h, 0 never expires.",
+    "usage": "$createInvite[channel;maxUses?;duration?]"
+  },
+  "deleteInvite": {
+    "description": "Deletes an invite by code or URL.",
+    "usage": "$deleteInvite[code]"
+  },
+  "invites": {
+    "description": "Lists server invites; requires author and bot ManageGuild.",
+    "usage": "$invites"
+  },
+  "vanity": {
+    "description": "Gets the code and uses of the server's vanity invite.",
+    "usage": "$vanity"
+  },
+  "setVanity": {
+    "description": "Sets the vanity invite; empty removes it. Requires ManageGuild.",
+    "usage": "$setVanity[code]"
+  },
+  "inviteInfo": {
+    "description": "Reads a public field of an invite in the current server; objects are JSON and null is empty.",
+    "usage": "$inviteInfo[property;code]"
+  }
+}

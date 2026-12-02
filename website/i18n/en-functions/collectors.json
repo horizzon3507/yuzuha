@@ -1,0 +1,22 @@
+{
+  "awaitMessage": {
+    "description": "Waits for a message and returns its content, or empty on timeout.",
+    "usage": "$awaitMessage[seconds;user?;channel?]"
+  },
+  "awaitReaction": {
+    "description": "Waits for a reaction and returns the userID, or empty on timeout.",
+    "usage": "$awaitReaction[seconds;emoji?;message?]"
+  },
+  "confirm": {
+    "description": "Asks for confirmation with ✅/❌ and returns a boolean.",
+    "usage": "$confirm[seconds;text?]"
+  },
+  "collectMessages": {
+    "description": "Collects up to 20 messages in the current channel within up to 30000 ms; normalized data and declarative filters only.",
+    "usage": "$collectMessages[timeMs;max?;user?;contains?]"
+  },
+  "collectReactions": {
+    "description": "Collects up to 20 reactions in the current channel within up to 30000 ms; optional emojis is an array of up to 10 strings.",
+    "usage": "$collectReactions[message;timeMs;max?;user?;emojis?]"
+  }
+}

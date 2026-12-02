@@ -1,0 +1,26 @@
+{
+  "let": {
+    "description": "Sets a local variable without producing text.",
+    "usage": "$let[name;value]"
+  },
+  "get": {
+    "description": "Retrieves a local variable preserving its type.",
+    "usage": "$get[name]"
+  },
+  "if": {
+    "description": "Evaluates only the chosen branch.",
+    "usage": "$if[condition;then;else?]"
+  },
+  "stop": {
+    "description": "Ends execution without an automatic reply.",
+    "usage": "$stop"
+  },
+  "throw": {
+    "description": "Emits an explicit error.",
+    "usage": "$throw[message]"
+  },
+  "try": {
+    "description": "Catches operation errors; guards, limits, and partial actions remain errors.",
+    "usage": "$try[operation;fallback]"
+  }
+}
