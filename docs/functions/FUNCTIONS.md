@@ -1,9 +1,9 @@
 # Referência das funções
 
-Function mode opcional, importado de `yuzuha/functions`.
-Gerada do registro executável: **459 funções**. Atualize com `npm run docs:generate`.
+O function mode é opcional e é importado de `yuzuha/functions`.
+Esta referência é gerada do registro executável e cobre **459 funções**. Execute `npm run docs:generate` para atualizá-la.
 
-Aliases não contam como funções adicionais. Índices e semântica estão em [LANGUAGE.md](LANGUAGE.md).
+Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
 ## cache
 

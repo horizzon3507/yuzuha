@@ -1,10 +1,10 @@
 # Matriz automática de paridade
 
-Gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Atualize com `npm run docs:generate`; não edite à mão.
+Esta matriz é gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Execute `npm run docs:generate` para atualizá-la; não edite o resultado à mão.
 
 ## Contrato semântico do function mode
 
-Paridade significa toda operação segura do SDK alcançável por scripts, com exclusões justificadas. Não é inferida por nomes usados no código nativo. Cada ID inclui pacote, export e membro ou evento.
+Paridade significa que toda operação segura do SDK pode ser alcançada por scripts, com exclusões justificadas. A cobertura não é inferida por nomes usados no código nativo. Cada ID inclui pacote, export e membro ou evento.
 
 - **function**: operação alcançada pelas funções listadas.
 - **equivalent**: comportamento equivalente por composição de funções existentes, descrito na justificativa.
