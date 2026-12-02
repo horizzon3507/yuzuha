@@ -1,0 +1,26 @@
+{
+  "httpChunk": {
+    "description": "Current UTF-8 chunk of httpStream; empty outside the callback.",
+    "usage": "$httpChunk"
+  },
+  "httpChunkIndex": {
+    "description": "Zero-based index of the text chunk in httpStream; empty outside it.",
+    "usage": "$httpChunkIndex"
+  },
+  "httpStream": {
+    "description": "Consumes a response in UTF-8 chunks and re-evaluates callback; up to 1000 chunks, with backpressure, cancellation, and the command's HTTP policy.",
+    "usage": "$httpStream[method;url;callback;body?;headers?]"
+  },
+  "httpMultipart": {
+    "description": "Sends form parts with text value or binary base64; returns the response body.",
+    "usage": "$httpMultipart[method;url;parts;headers?]"
+  },
+  "http": {
+    "description": "Performs an HTTP request with timeout and response limit; returns the body.",
+    "usage": "$http[method;url;body?;headers?]"
+  },
+  "httpJson": {
+    "description": "Like $http, but decodes the response as JSON.",
+    "usage": "$httpJson[method;url;body?;headers?]"
+  }
+}

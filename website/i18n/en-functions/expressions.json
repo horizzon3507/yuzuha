@@ -1,0 +1,58 @@
+{
+  "createEmojisBulk": {
+    "description": "Creates 1 to 50 emojis with name and base64 image; returns success and failed without hiding partial failures.",
+    "usage": "$createEmojisBulk[emojis]"
+  },
+  "editEmoji": {
+    "description": "Renames a server emoji and returns its info.",
+    "usage": "$editEmoji[nameOrID;newName;reason?]"
+  },
+  "createSticker": {
+    "description": "Creates a sticker with a base64 image; comma-separated tags.",
+    "usage": "$createSticker[name;imageBase64;description?;tags?;reason?]"
+  },
+  "editSticker": {
+    "description": "Edits a sticker; empty name keeps the current one and empty description clears it.",
+    "usage": "$editSticker[nameOrID;newName?;description?;reason?]"
+  },
+  "deleteSticker": {
+    "description": "Deletes a server sticker.",
+    "usage": "$deleteSticker[nameOrID;reason?]"
+  },
+  "emoji": {
+    "description": "Finds a server emoji by ID, name, or mention.",
+    "usage": "$emoji[nameOrID;property?]"
+  },
+  "emojis": {
+    "description": "Lists emojis in the current server.",
+    "usage": "$emojis"
+  },
+  "createEmoji": {
+    "description": "Requires author and bot ManageExpressions before downloading the image over HTTP, converting to base64, and creating the emoji in the server.",
+    "usage": "$createEmoji[name;url]"
+  },
+  "deleteEmoji": {
+    "description": "Deletes a server emoji.",
+    "usage": "$deleteEmoji[nameOrID]"
+  },
+  "sticker": {
+    "description": "Finds a server sticker by ID or name.",
+    "usage": "$sticker[nameOrID;property?]"
+  },
+  "stickers": {
+    "description": "Lists stickers in the current server.",
+    "usage": "$stickers"
+  },
+  "cloneEmoji": {
+    "description": "Clones an expression from another server into the current one; requires ManageExpressions.",
+    "usage": "$cloneEmoji[sourceID]"
+  },
+  "cloneSticker": {
+    "description": "Clones an expression from another server into the current one; requires ManageExpressions.",
+    "usage": "$cloneSticker[sourceID]"
+  },
+  "createStickersBulk": {
+    "description": "Creates 1 to 50 base64 stickers, up to 10 MB; validates the entire batch, requires ManageExpressions, and preserves success/failed.",
+    "usage": "$createStickersBulk[stickers]"
+  }
+}

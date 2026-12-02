@@ -1,0 +1,74 @@
+{
+  "queryVars": {
+    "description": "Queries global/guild/user variable prefixes; options prefix, after, and limit (1–100); returns entries and nextCursor.",
+    "usage": "$queryVars[scope;options?]"
+  },
+  "case": {
+    "description": "Queries a case in the current server.",
+    "usage": "$case[number]"
+  },
+  "getVar": {
+    "description": "Reads a persistent variable from the scope.",
+    "usage": "$getVar[name;default?]"
+  },
+  "setVar": {
+    "description": "Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent.",
+    "usage": "$setVar[name;value;ttlMs?]"
+  },
+  "deleteVar": {
+    "description": "Removes a persistent variable from the scope.",
+    "usage": "$deleteVar[name]"
+  },
+  "ttlVar": {
+    "description": "Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired.",
+    "usage": "$ttlVar[name]"
+  },
+  "expireVar": {
+    "description": "Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed.",
+    "usage": "$expireVar[name;ttlMs]"
+  },
+  "getGuildVar": {
+    "description": "Reads a persistent variable from the scope.",
+    "usage": "$getGuildVar[name;default?]"
+  },
+  "setGuildVar": {
+    "description": "Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent.",
+    "usage": "$setGuildVar[name;value;ttlMs?]"
+  },
+  "deleteGuildVar": {
+    "description": "Removes a persistent variable from the scope.",
+    "usage": "$deleteGuildVar[name]"
+  },
+  "ttlGuildVar": {
+    "description": "Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired.",
+    "usage": "$ttlGuildVar[name]"
+  },
+  "expireGuildVar": {
+    "description": "Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed.",
+    "usage": "$expireGuildVar[name;ttlMs]"
+  },
+  "getUserVar": {
+    "description": "Reads a persistent variable from the scope.",
+    "usage": "$getUserVar[name;default?]"
+  },
+  "setUserVar": {
+    "description": "Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent.",
+    "usage": "$setUserVar[name;value;ttlMs?]"
+  },
+  "deleteUserVar": {
+    "description": "Removes a persistent variable from the scope.",
+    "usage": "$deleteUserVar[name]"
+  },
+  "ttlUserVar": {
+    "description": "Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired.",
+    "usage": "$ttlUserVar[name]"
+  },
+  "expireUserVar": {
+    "description": "Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed.",
+    "usage": "$expireUserVar[name;ttlMs]"
+  },
+  "dataTransaction": {
+    "description": "Atomically executes 1–100 JSON get/set/delete/increment/expire/ttl operations across scopes; returns results in order.",
+    "usage": "$dataTransaction[operations]"
+  }
+}

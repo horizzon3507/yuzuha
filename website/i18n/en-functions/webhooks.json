@@ -1,0 +1,38 @@
+{
+  "createWebhook": {
+    "description": "Creates a webhook in the channel and returns its info.",
+    "usage": "$createWebhook[channel;name]"
+  },
+  "webhooks": {
+    "description": "Lists webhooks in the channel (default: current channel).",
+    "usage": "$webhooks[channel?]"
+  },
+  "sendWebhook": {
+    "description": "Sends via a webhook in the current server with author and bot ManageWebhooks; token does not bypass authorization.",
+    "usage": "$sendWebhook[id;token;text]"
+  },
+  "editWebhook": {
+    "description": "Renames a webhook in the current server with ManageWebhooks; without a token, uses bot authentication.",
+    "usage": "$editWebhook[id;name;token?]"
+  },
+  "deleteWebhook": {
+    "description": "Deletes a webhook in the current server with ManageWebhooks; token does not bypass authorization.",
+    "usage": "$deleteWebhook[id;token?]"
+  },
+  "fetchWebhookMessage": {
+    "description": "Fetches a webhook message with author and bot ManageWebhooks; the script does not receive the token.",
+    "usage": "$fetchWebhookMessage[webhook;message;thread?]"
+  },
+  "editWebhookMessage": {
+    "description": "Edits up to 2000 characters of a webhook message, without automatic mentions; requires author and bot ManageWebhooks.",
+    "usage": "$editWebhookMessage[webhook;message;text;thread?]"
+  },
+  "deleteWebhookMessage": {
+    "description": "Deletes a webhook message with author and bot ManageWebhooks, without passing the token in the script.",
+    "usage": "$deleteWebhookMessage[webhook;message;thread?]"
+  },
+  "webhookInfo": {
+    "description": "Reads a webhook in the current server with author and bot ManageWebhooks; never exposes the token.",
+    "usage": "$webhookInfo[property;id]"
+  }
+}

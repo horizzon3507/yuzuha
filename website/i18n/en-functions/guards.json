@@ -1,0 +1,26 @@
+{
+  "onlyIf": {
+    "description": "Stops if the condition is false; accepts ==, !=, >, <, >=, and <=.",
+    "usage": "$onlyIf[condition;error]"
+  },
+  "requireGuild": {
+    "description": "Requires execution in a server.",
+    "usage": "$requireGuild[error?]"
+  },
+  "onlyPerms": {
+    "description": "Requires the author to have the permission in the server.",
+    "usage": "$onlyPerms[permission;error?]"
+  },
+  "onlyBotPerms": {
+    "description": "Requires the bot to have the permission in the server.",
+    "usage": "$onlyBotPerms[permission;error?]"
+  },
+  "cooldown": {
+    "description": "Cooldown per author/channel/server/command; error accepts {remaining}.",
+    "usage": "$cooldown[duration;error?]"
+  },
+  "requireBotReady": {
+    "description": "Stops execution if the bot is not ready yet.",
+    "usage": "$requireBotReady"
+  }
+}
