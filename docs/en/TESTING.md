@@ -1,10 +1,10 @@
-# Testes e validação
+# Testing and validation
 
-Os testes exercitam o núcleo sem token, pelo mesmo caminho de dispatch,
-runtime e moderação da execução normal. O transporte simula respostas da API;
-os stores usam memória ou diretórios temporários.
+The tests exercise the core without a token, following the same dispatch,
+runtime, and moderation paths as normal execution. The transport simulates
+API responses, and stores use memory or temporary directories.
 
-## Verificações do repositório
+## Repository checks
 
 ```sh
 npm ci
@@ -12,75 +12,77 @@ npm run check
 npm run smoke:package
 ```
 
-Os comandos da tabela abaixo são executados na raiz do repositório.
+Run the commands in this table from the repository root.
 
-| Comando | O que verifica |
+| Command | What it checks |
 |---|---|
-| `npm run typecheck` | TypeScript estrito, incluindo exemplos |
-| `npm run check:architecture` | Dependências entre camadas locais |
-| `npm test` | Comportamento de domínio, runtime, bot, CLI, adaptador e stores |
-| `npm run build` | Saída ESM, declarações e source maps; limpa `dist` antes |
-| `npm run docs:generate` | Regera a referência a partir dos metadados internos |
-| `npm run check:docs` | Links Markdown locais e versão manifest/lock/changelog |
-| `npm run check:editor` | Tipos da extensão contra a API do VS Code, após build |
-| `npm run check` | Executa as verificações acima e detecta referência gerada desatualizada |
-| `npm run smoke:package` | Empacota, instala e testa consumidores isolados JS/TS |
+| `npm run typecheck` | Strict TypeScript checking, including examples |
+| `npm run check:architecture` | Dependencies between local layers |
+| `npm test` | Behavior of the domain, runtime, bot, CLI, adapter, and stores |
+| `npm run build` | ESM output, declarations, and source maps; clears `dist` first |
+| `npm run docs:generate` | Regenerates the reference from internal metadata |
+| `npm run check:docs` | Local Markdown links and version consistency across the manifest, lockfile, and changelog |
+| `npm run check:editor` | Checks the extension's types against the VS Code API after building |
+| `npm run check` | Runs the checks above and detects stale generated reference docs |
+| `npm run smoke:package` | Packages, installs, and tests in isolated JS/TS consumer projects |
 
-`smoke:package` precisa do registry npm para instalar as dependências dos
-consumidores. Ele cria fixtures temporários, removidos ao concluir, e verifica
-imports públicos, paridade dos exports do SDK, CLI, scaffolds e comandos sem
-login. A partir do tarball instalado, exercita redução de arrays, usuários de
-reações e HTTP binário, além de `yuzuha/tooling`, TTL, transações declarativas
-e entre escopos, histórico/reexecução, pausa/retomada, `doctor`, catálogo do
-editor e os tipos novos de moderação, threads e perfis em um consumidor TS
-isolado.
+`smoke:package` needs the npm registry to install consumer dependencies. It
+creates temporary fixtures, removes them when done, and checks public
+imports, SDK export parity, the CLI, scaffolds, and commands without logging
+in. Using the installed tarball, it exercises array reduction, reaction
+users, binary HTTP, `yuzuha/tooling`, TTL, declarative and cross-scope
+transactions, history and reruns, pause and resume, `doctor`, the editor
+catalog, and the new moderation, thread, and profile types in an isolated
+TS consumer project.
 
-Na 0.1.6, o tarball também verifica `yuzuha/music`, filas e controles com
-`MockMusicBackend`, paginação, recuperação de sessão, tipos de música e construção de `FluxerVoice` sem carregar
-a dependência de áudio opcional. Testes Lavalink injetam fetch e socket;
-nenhum node real, bot logado ou codec é iniciado. `mockTrack` cria faixas
-determinísticas, `MockMusicBackend.emit` entrega eventos do protocolo e
-`emitLifecycle` simula retomada/perda da sessão. A suíte cobre estado REST inválido,
-respostas atrasadas, concorrência de recuperação e saturação de controles sem
-perder eventos de fim.
+In 0.1.6, the tarball check also covers `yuzuha/music`, queues and controls
+with `MockMusicBackend`, pagination, session recovery, music types, and
+construction of `FluxerVoice` without loading the optional audio
+dependency. Lavalink tests inject fetch and a socket; they start no real
+node, logged-in bot, or codec. `mockTrack` creates deterministic tracks,
+`MockMusicBackend.emit` delivers protocol events, and `emitLifecycle`
+simulates session resumption or loss. The suite covers invalid REST state,
+delayed responses, concurrent recovery, and control saturation without
+losing end events.
 
-`npm run music:integration` é uma verificação adicional, com JDK 17+ e
-`@fluxerjs/voice` 3.1.0 instalados. Compila o plugin, sobe um Lavalink 4.2.2
-temporário e reproduz um WAV sintético pelo decoder real do SDK. Verifica áudio,
-pausa/volume zero, seek/filtros, avanço da fila, reinício do servidor, headers,
-limites e encerramento. Apenas a publicação no LiveKit é simulada; não há bot
-logado. `YUZUHA_LAVALINK_JAR` permite usar o JAR oficial já baixado, sempre com
-SHA-256 verificado. O comando não faz parte de `npm run check`, que continua
-sem servidor ou codecs nativos.
+`npm run music:integration` is an additional check that requires JDK 17+
+and `@fluxerjs/voice` 3.1.0. It compiles the plugin, starts a temporary
+Lavalink 4.2.2 instance, and plays a synthetic WAV through the SDK's actual
+decoder. It checks audio, pause and zero volume, seeking and filters, queue
+advancement, server restart, headers, limits, and shutdown. Only publishing
+to LiveKit is simulated; no bot logs in. `YUZUHA_LAVALINK_JAR` lets you reuse
+an official JAR you've already downloaded; SHA-256 is always verified. This
+command is not part of `npm run check`, which still needs no server or
+native codecs.
 
-Na 0.1.4, o consumidor também cobre eventos em scripts, cron, streaming/multipart,
-manutenção de estado, novos tipos públicos e comandos de lint/catálogos/cenários.
-Os cenários JSON da CLI executam comandos de script sobre `MockTransport` e
-`MemoryStore`, com HTTP e scheduler desabilitados:
+In 0.1.4, the consumer also covers events in scripts, cron, streaming and
+multipart, state maintenance, new public types, and lint, catalog, and
+scenario commands. The CLI's JSON scenarios run script commands on
+`MockTransport` and `MemoryStore`, with HTTP and the scheduler disabled:
 
 ```sh
 yuzuha lint commands --json
 yuzuha test scenarios.json --json
 ```
 
-O formato versionado e as expectativas estão na [referência da CLI](CLI.md).
-Para plugins, exporte o catálogo com uma config confiável indicada
-explicitamente; depois, lint e editor usam somente o JSON declarativo.
+See the [CLI reference](CLI.md) for the versioned format and expectations.
+For plugins, export the catalog by explicitly selecting a trusted config.
+Afterward, the linter and editor use only the declarative JSON.
 
-`npm run bench` e `npm run bench:performance` medem dispatch/runtime, memória e
-concorrência separadamente dos testes de aceitação; veja
-[Benchmarks](BENCHMARKS.md). A extensão pode ser empacotada localmente com
-`npm run package:editor`; veja [Editor e diagnóstico local](EDITOR.md).
+`npm run bench` and `npm run bench:performance` measure dispatch and runtime,
+memory, and concurrency separately from the acceptance tests; see
+[Benchmarks](BENCHMARKS.md). To package the extension locally, run
+`npm run package:editor`; see [Editor and local diagnostics](EDITOR.md).
 
-A verificação de links confere arquivos locais; ela não valida páginas
-externas nem o significado do conteúdo. A verificação de arquitetura não
-substitui teste de comportamento.
+The link check verifies local files. It does not validate external pages or
+the meaning of the content. The architecture check does not replace
+behavioral tests.
 
-## Fixture para comandos nativos
+## Fixture for native commands
 
-`createTestBot`, em `yuzuha/testing`, cria um bot sem login, com `MockTransport`,
-`MemoryStore` isolado, recursos simulados e HTTP desabilitado por padrão.
-O scheduler executa apenas quando solicitado, sem iniciar polling.
+`createTestBot`, from `yuzuha/testing`, creates a bot without logging in,
+with `MockTransport`, an isolated `MemoryStore`, mocked resources, and HTTP
+disabled by default. The scheduler runs only on request, without polling.
 
 ```ts
 import test from 'node:test';
@@ -111,36 +113,37 @@ test('cooldown e expiração usam tempo controlado', async t => {
 });
 ```
 
-`send(content, overrides?)` retorna `DispatchResult`; os overrides escolhem autor,
-servidor, canal ou ID da mensagem. `message` nas opções define defaults da fixture.
-`messages`, `transport.actions`, `errors` e `results` permitem inspecionar os
-efeitos. Erros capturados são os enviados a `onError`; recusas normais de guards
-aparecem no resultado e nas respostas, sem virar erros internos.
+`send(content, overrides?)` returns a `DispatchResult`. The overrides select
+the author, server, channel, or message ID. The `message` option sets fixture
+defaults. Use `messages`, `transport.actions`, `errors`, and `results` to
+inspect effects. Captured errors are those sent to `onError`. Normal guard
+rejections appear in the result and replies without becoming internal
+errors.
 
-`clock.now()` retorna epoch em ms. `clock.advance(ms)` apenas avança o relógio;
-`await fixture.tick(ms)` também aguarda uma passagem do scheduler e seus handlers.
-Cooldown, TTL e o scheduler padrão usam esse relógio. Use `ctx.now()` em cálculos
-de prazo próprios; o relógio não altera `Date.now` global, timers de terceiros
-ou timeouts de HTTP. Um scheduler fornecido pelo chamador controla seu próprio
-relógio.
+`clock.now()` returns epoch time in milliseconds. `clock.advance(ms)` only
+advances the clock; `await fixture.tick(ms)` also waits for a scheduler pass
+and its handlers. Cooldowns, TTL, and the default scheduler use this clock.
+Use `ctx.now()` for your own deadline calculations. This clock does not
+change global `Date.now`, third-party timers, or HTTP timeouts. A
+caller-supplied scheduler manages its own clock.
 
-`resources` aceita overrides parciais como `mockResources`; métodos ausentes
-falham explicitamente. Para logs de auditoria, `mockAuditLogEntry` e
-`createMockAuditLogs` em `yuzuha/testing` simulam entradas e filtragem por
-`userID`, `actionType`, `before`, `after` e `limit`. `transport` aceita um `MockTransport` próprio. Stores
-fornecidos continuam sendo responsabilidade do chamador.
-`destroy()`, `close()` e `Symbol.asyncDispose` solicitam o encerramento e drenam
-o trabalho conforme o contrato do bot. Use `t.after` ou `await using` para
-garantir o descarte, inclusive quando uma asserção falhar.
+`resources` accepts partial overrides such as `mockResources`; missing
+methods fail explicitly. For audit logs, `mockAuditLogEntry` and
+`createMockAuditLogs` in `yuzuha/testing` simulate entries and filtering by
+`userID`, `actionType`, `before`, `after`, and `limit`. `transport` accepts
+your own `MockTransport`. Caller-supplied stores remain the caller's
+responsibility. `destroy()`, `close()`, and `Symbol.asyncDispose` request
+shutdown and drain pending work according to the bot's contract. Use
+`t.after` or `await using` to ensure cleanup even if an assertion fails.
 
-Os scaffolds JS/TS já incluem `test/hello.test.js` ou `.ts` com essa fixture;
-execute `npm test` no projeto gerado. Os cenários JSON da CLI continuam
-declarativos e atendem comandos de script; o helper testa handlers JS/TS e
-scripts pelo mesmo caminho de dispatch.
+The JS/TS scaffolds already include `test/hello.test.js` or `.ts` with this
+fixture. Run `npm test` in the generated project. The CLI's JSON scenarios
+are declarative and cover script commands. The helper tests JS/TS handlers
+and scripts through the same dispatch path.
 
-## Primeiro teste de comando com os ports
+## Your first command test using ports
 
-Salve em `test/ping.test.js` no seu bot:
+Save this as `test/ping.test.js` in your bot project:
 
 ```js
 import assert from 'node:assert/strict';
@@ -166,11 +169,11 @@ test('ping responde sem conectar', async () => {
 });
 ```
 
-Para function mode, registre comandos com `script()` de `yuzuha/functions`.
-Execute `node --test test/*.test.js`. Para testes TS, instale `tsx` no consumidor
-e execute `npx tsx --test test/*.test.ts`.
+For function mode, register commands with `script()` from `yuzuha/functions`.
+Run `node --test test/*.test.js`. For TS tests, install `tsx` in the consumer
+project and run `npx tsx --test test/*.test.ts`.
 
-## Testar moderação e registro
+## Testing moderation and case logging
 
 ```js
 import assert from 'node:assert/strict';
@@ -204,51 +207,52 @@ test('ban cria uma ação e um caso', async () => {
 });
 ```
 
-Fixtures padrão: autor/dono `1`, alvo `2`, bot `999`, servidor `100`, canal `200`.
-`mockMessage` gera IDs diferentes por chamada. Para testar deduplicação, reutilize
-o mesmo objeto ou sobrescreva `id` explicitamente.
+Default fixtures: author/owner `1`, target `2`, bot `999`, server `100`, and
+channel `200`. `mockMessage` generates a different ID on each call. To test
+deduplication, reuse the same object or explicitly override `id`.
 
-`transport.setMember(guildID, member)` altera permissões/hierarquia dos fixtures.
-`transport.failAction = true` simula falha da API. `messages`, `actions` e
-`reactions` registram os efeitos observados. Para simular falha de gravação após
-a ação, forneça um store de teste que aceite `read` e rejeite `update`.
+`transport.setMember(guildID, member)` changes fixture permissions and
+hierarchy. `transport.failAction = true` simulates an API failure.
+`messages`, `actions`, and `reactions` record observed effects. To simulate a
+write failure after the action, provide a test store that accepts `read` and
+rejects `update`.
 
-## Casos que merecem testes
+## What to test
 
-- Guards impedem efeitos antes da ação.
-- Ramos descartados de `$if` e funções lazy não chamam API.
-- Texto de usuário com `$...` continua sendo dado.
-- Erro de API não cria caso.
-- Ação confirmada com falha do store informa resultado parcial e não repete.
-- Recarga inválida preserva o conjunto anterior.
-- Transação inválida não altera estado.
-- Encerramento aguarda comandos ativos e não fecha store injetado.
+- Guard rejections prevent actions from taking effect.
+- Skipped branches of `$if` and lazy functions do not call the API.
+- User text containing `$...` remains data.
+- An API error does not create a case.
+- If the action succeeds but the store fails, the result is reported as partial and the action is not repeated.
+- An invalid reload preserves the previous command set.
+- An invalid transaction leaves the state unchanged.
+- Shutdown waits for active commands and does not close an injected store.
 
-Adicione testes quando houver regra, efeito, concorrência ou regressão real.
-Evite testes que apenas repetem uma declaração ou a estrutura da implementação.
+Add tests for actual rules, effects, concurrency, or regressions. Avoid
+tests that only restate a declaration or mirror the implementation.
 
-## Validação ao vivo e limites
+## Live validation and limitations
 
-Os testes locais não comprovam autenticação, autorização remota, reconexão ou
-diferenças entre instâncias Fluxer. Para isso, use um bot e servidor de teste
-autorizados, com alvos de teste e um store separado.
+Local tests do not verify authentication, remote authorization, reconnection,
+or differences between Fluxer instances. For those, use an authorized test
+bot and server, with test targets and a separate store.
 
-A matriz de CI está configurada para Node 22, 24 e 26. Execução configurada
-não equivale a execução remota concluída. Os resultados observados estão em
-[Validação local](VALIDATION.md).
+The CI matrix is configured for Node 22, 24, and 26. That configuration does
+not mean the jobs have completed remotely. See [Local validation](VALIDATION.md)
+for observed results.
 
 
-## Autorização em testes
+## Authorization in tests
 
-`createTestBot({ authorization: 'off' })` desliga o wrapper
-`bindAuthorizedResources`: `ctx.resources` expõe os recursos brutos do mock,
-sem simular o grafo de permissões. O padrão `'on'` mantém a autorização real;
-use-a para testar guards. A chave usa
-`YuzuhaOptions.unsafeDisableResourceAuthorization`, marcada apenas para testes
-e registrada via `onLog` `authorization.disabled`. Guards de comando,
-`ctx.mod` e `requirePermission` não são afetados.
+`createTestBot({ authorization: 'off' })` disables the
+`bindAuthorizedResources` wrapper. `ctx.resources` exposes the raw mock
+resources without simulating the permission graph. The default `'on'`
+keeps real authorization in place; use it when testing guards. This
+switch uses `YuzuhaOptions.unsafeDisableResourceAuthorization`, which is
+marked for tests only and logged via `onLog` as `authorization.disabled`.
+Command guards, `ctx.mod`, and `requirePermission` are unaffected.
 
-`CommandContextLike` (export de `yuzuha`) é um `Pick` estrutural de
+`CommandContextLike` (exported by `yuzuha`) is a structural `Pick` of
 `CommandContext` (`reply`, `send`, `args`, `members`, `mod`, `resources`,
-`cdn`, `tokens`, `command`, `executionID`, `message`, `event`...) para
-tipar helpers que também recebem fixtures.
+`cdn`, `tokens`, `command`, `executionID`, `message`, `event`, and so on)
+for typing helpers that also accept fixtures.

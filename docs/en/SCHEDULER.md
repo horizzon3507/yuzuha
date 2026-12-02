@@ -1,11 +1,11 @@
-# Agendamentos
+# Scheduled tasks
 
-`ctx.scheduler` e `bot.scheduler` compartilham o mesmo serviço. As tarefas
-guardam o autor e o servidor originais; funções de script só editam, cancelam e
-reexecutam tarefas do próprio autor no mesmo servidor. Comandos agendados passam
-de novo pelos guards e pelas permissões durante a execução.
+`ctx.scheduler` and `bot.scheduler` share the same service. Tasks retain their
+original author and server. Script functions can only edit, cancel, and rerun
+tasks belonging to the current author on the same server. Scheduled commands
+go through guards and permission checks again when they run.
 
-## Cron e fuso horário
+## Cron and time zones
 
 ```ts
 await ctx.scheduler.addCron({
@@ -24,45 +24,46 @@ await ctx.scheduler.addCron({
 $scheduleCron[0 18 * * 1-5;America/Bahia;resumo;;$object[missedRun;skip]]
 ```
 
-Os cinco campos são minuto (0–59), hora (0–23), dia do mês (1–31), mês (1–12) e
-dia da semana (0–7, domingo 0 ou 7). Você pode usar `*`, listas (`1,3,5`),
-faixas (`1-5`) e passos (`*/15`, `10-50/10`). Nomes de meses e dias, segundos,
-`@daily`, `L`, `W`, `#` e código JavaScript não fazem parte da sintaxe.
+The five fields are minute (0–59), hour (0–23), day of the month (1–31), month
+(1–12), and day of the week (0–7, with Sunday as 0 or 7). You can use `*`, lists
+(`1,3,5`), ranges (`1-5`), and steps (`*/15`, `10-50/10`). Month and day names,
+seconds, `@daily`, `L`, `W`, `#`, and JavaScript code are not part of the syntax.
 
-Quando dia do mês e dia da semana são ambos restritos, basta um dos dois
-corresponder; se um campo começa com `*`, os dois precisam corresponder.
-Expressões sem datas possíveis, fusos desconhecidos e cron junto com `interval`
-são recusados antes de salvar. O serviço busca a próxima ocorrência em até oito
-anos, e a ausência de ocorrência nessa janela produz `CRON_UNREACHABLE`. Se isso
-acontecer depois de um handler bem-sucedido, a tarefa termina com esse código no
-histórico, sem reexecução automática do handler.
+When day of the month and day of the week are both restricted, only one needs
+to match. If either field starts with `*`, both must match. The scheduler
+rejects expressions with no possible dates, unknown time zones, and cron
+combined with `interval` before saving. It looks up to eight years ahead for
+the next occurrence. If none falls in that window, it returns `CRON_UNREACHABLE`.
+If this happens after a handler succeeds, the task ends with that code in its
+history and the handler is not retried automatically.
 
-O fuso precisa ser um nome IANA reconhecido pelo `Intl` do Node, como
-`America/Bahia`, `America/New_York` ou `UTC`; deslocamentos como `+03:00` são
-recusados. Minutos locais que desaparecem numa transição de horário de verão são
-pulados, e minutos que aparecem duas vezes no recuo do relógio geram duas
-ocorrências, com instantes UTC distintos. Atualizações da base de fusos do Node
-podem alterar ocorrências futuras. O campo `after` de `addCron` define uma
-referência explícita e exclusiva em milissegundos; o padrão é o relógio atual.
+The time zone must be an IANA name recognized by Node's `Intl`, such as
+`America/Bahia`, `America/New_York`, or `UTC`. Offsets such as `+03:00` are
+rejected. Local minutes skipped during a daylight saving time transition do
+not run. Minutes that occur twice when clocks go back yield two occurrences
+at distinct UTC instants. Updates to Node's time zone database can change
+future occurrences. The `after` field of `addCron` sets an explicit, exclusive
+reference time in milliseconds. It defaults to the current clock time.
 
-## Execuções perdidas e edição
+## Missed runs and editing
 
-`missedRun: 'run-once'`, padrão de `addCron`, executa uma vez ao encontrar uma
-tarefa atrasada e avança para a primeira ocorrência posterior ao término.
-`'skip'` descarta minutos já encerrados, mas uma ocorrência do minuto atual
-ainda pode executar. Após uma indisponibilidade prolongada, não há replay de
-todas as ocorrências perdidas. Tentativas operacionais de retry não são
-descartadas por `skip`.
+`missedRun: 'run-once'`, the default for `addCron`, runs an overdue task once
+and advances to the first occurrence after it finishes. `'skip'` discards
+occurrences from minutes that have already ended, but an occurrence in the
+current minute can still run. After extended downtime, the scheduler does
+not replay every missed occurrence. `skip` does not discard retries of
+operational failures.
 
-`edit(id, { cron, timezone, missedRun, ...retry }, access?)` atualiza uma tarefa
-ociosa. Mudar a expressão ou o fuso recalcula o vencimento a partir do relógio
-atual, exceto quando `due` é informado explicitamente. `cron: null` remove cron,
-fuso e política; `interval: null` remove o intervalo. Para trocar intervalo por
-cron, remova o intervalo na mesma edição. Pausa e retomada mantêm a política, e
-a retomada pode receber um vencimento explícito. Uma tarefa com claim ativa
-recusa edição, pausa e retomada.
+`edit(id, { cron, timezone, missedRun, ...retry }, access?)` updates an idle
+task. Changing the expression or time zone recalculates the due time from
+the current clock unless `due` is specified explicitly. `cron: null` removes
+the cron expression, time zone, and policy. `interval: null` removes the
+interval. To switch from an interval to cron, remove the interval in the same
+edit. Pausing and resuming preserve the policy, and resuming can take an
+explicit due time. A task with an active claim cannot be edited, paused, or
+resumed.
 
-## Concorrência e retry
+## Concurrency and retries
 
 ```ts
 import { MemoryLock, Scheduler } from 'yuzuha';
@@ -77,85 +78,87 @@ const scheduler = new Scheduler(store, execute, {
 });
 ```
 
-`concurrency` limita os handlers simultâneos nesta instância, de 1 a 128, com
-padrão 1. Ticks sobrepostos compartilham a execução já em andamento; um tick
-posterior consulta as tarefas de novo. Cada worker reivindica sua tarefa numa
-transação imediatamente antes de executar. Instâncias que compartilham um store
-transacional não reivindicam a mesma tarefa ao mesmo tempo. SQLite é a opção
-para processos concorrentes; stores JSON exigem um único processo escritor.
+`concurrency` limits simultaneous handlers in this instance to a value from
+1 to 128, defaulting to 1. Overlapping ticks share the run already in progress;
+a later tick queries the tasks again. Each worker claims its task in a
+transaction immediately before running it. Instances that share a
+transactional store cannot claim the same task at the same time. Use SQLite
+for concurrent processes; JSON stores require a single writer process.
 
-Para coordenar reivindicações entre vários processos com um lock distribuído
-(por exemplo, Redis ou outro backend externo), injete `lock` (`Lock`) em
-`SchedulerOptions` ou `YuzuhaOptions`:
+To coordinate claims across processes with a distributed lock (for example,
+Redis or another external backend), inject `lock` (`Lock`) into
+`SchedulerOptions` or `YuzuhaOptions`:
 
-- Antes de reivindicar no store, o worker chama
-  ``lock.acquire(`schedule:${task.id}`, leaseMs)``. Se retornar `null`, a tarefa
-  já está bloqueada por outra instância e o worker a ignora sem gravar no store.
-- Durante a execução, o heartbeat chama `lease.renew?.(leaseMs)` antes de
-  atualizar `runningAt`; se `renew` retornar `false`, o sinal da execução é
-  abortado imediatamente.
-- Após persistir conclusão ou retry (e também se a reivindicação for recusada,
-  interrompida por `stop()` ou falhar), `lease.release()` é executado em
-  `finally`.
-- `recover()` também adquire `schedule:<taskID>` antes de limpar uma claim
-  órfã e libera o lock ao terminar, evitando roubar tarefas com lease ainda ativa
-  em outro processo.
-- `MemoryLock` implementa `Lock` em memória (com TTL via `now`, exclusão mútua
-  por chave e validação de token em `release`/`renew`) para desenvolvimento e
-  testes; opções ou objetos de lock inválidos lançam `ConfigError` com código
-  `LOCK_OPTIONS`. Veja também [FRAMEWORK.md](FRAMEWORK.md).
+- Before claiming the task in the store, the worker calls
+  ``lock.acquire(`schedule:${task.id}`, leaseMs)``. If it returns `null`,
+  another instance holds the lock, so the worker skips the task without
+  writing to the store.
+- While the task runs, the heartbeat calls `lease.renew?.(leaseMs)` before
+  updating `runningAt`. If `renew` returns `false`, the execution signal is
+  aborted immediately.
+- After completion or retry is persisted, or if the claim is rejected,
+  interrupted by `stop()`, or fails, `lease.release()` runs in `finally`.
+- `recover()` also acquires `schedule:<taskID>` before clearing an orphaned
+  claim and releases the lock when it finishes. This prevents recovery from
+  taking a task whose lease is still active in another process.
+- `MemoryLock` implements `Lock` in memory for development and tests. It
+  provides TTL via `now`, per-key mutual exclusion, and token validation in
+  `release`/`renew`. Invalid lock options or objects throw `ConfigError` with
+  code `LOCK_OPTIONS`. See also [FRAMEWORK.md](FRAMEWORK.md).
 
-`globalConcurrency` limita de 1 a 128 as claims ativas no store compartilhado.
-O padrão é omitido, o que preserva apenas o limite local. Todos os processos que
-usam esse store precisam configurar o mesmo teto e os mesmos tempos de lease.
-A contagem e a claim são feitas na mesma transação SQLite; o JSON continua sendo
-um store de escritor único. Com uma vaga ocupada, o candidato aguarda outro
-tick. Claims órfãs ocupam vagas até `recover()`; `start()` já chama a
-recuperação. Nesse modo, cancelar uma tarefa em execução retorna
-`SCHEDULE_RUNNING` e mantém a vaga ocupada até o handler terminar. Os handlers
-precisam cooperar com o cancelamento; uma lease recuperada após falha não
-garante execução exatamente uma vez.
+`globalConcurrency` limits the number of active claims in the shared store to
+a value from 1 to 128. It is unset by default, so only the local limit applies.
+Every process that uses the store must configure the same limit and lease
+timings. Counting and claiming take place in the same SQLite transaction;
+JSON remains a single-writer store. If no slot is available, the candidate
+waits for another tick. Orphaned claims occupy slots until `recover()` runs;
+`start()` already calls recovery. In this mode, canceling a running task
+returns `SCHEDULE_RUNNING` and keeps the slot occupied until the handler
+finishes. Handlers must cooperate with cancellation. Recovering a lease after
+a failure does not guarantee exactly-once execution.
 
-`priority` é um inteiro de -1000 a 1000, padrão 0, persistido na tarefa. Entre
-candidatos vencidos, valores maiores vêm primeiro; o empate usa o vencimento
-mais antigo e depois a ordem de inserção. A ordem se aplica à seleção do tick,
-sem interromper handlers ativos. Prioridades altas contínuas podem atrasar
-tarefas baixas. `add`, `addCron`, `edit` e as opções das funções de script
-aceitam o campo.
+`priority` is an integer from -1000 to 1000, defaults to 0, and is stored on
+the task. Among due tasks, higher values come first. Ties go to the earliest
+due time, then to insertion order. This order applies to selection within a
+tick and does not interrupt active handlers. A steady stream of high-priority
+tasks can delay lower-priority ones. `add`, `addCron`, `edit`, and the script
+function options accept this field.
 
-A política de retry aceita `maxAttempts` (1–100, padrão 5), `retryDelayMs`
-(1–604800000, padrão 30000), `retryBackoff` (1–10, padrão 1) e `retryJitter`
-(0–1, padrão 0). Um jitter de 0.25 varia o atraso calculado entre 75% e 125%, e
-o resultado permanece entre 1 ms e sete dias. `random` nas opções do scheduler
-permite uma fonte determinística de números entre 0 e 1 em testes. As funções
-`schedule`, `scheduleEvery` e `scheduleCron` aceitam a mesma política.
+The retry policy accepts `maxAttempts` (1–100, default 5), `retryDelayMs`
+(1–604800000, default 30000), `retryBackoff` (1–10, default 1), and
+`retryJitter` (0–1, default 0). A jitter of 0.25 varies the calculated delay
+between 75% and 125%; the result stays between 1 ms and seven days. The
+`random` scheduler option lets tests supply a deterministic source of numbers
+between 0 and 1. The `schedule`, `scheduleEvery`, and `scheduleCron` functions
+accept the same policy.
 
-Guards, falhas parciais de moderação e comandos que já produziram efeitos de
-moderação terminam sem retry. O histórico registra sucesso, retry e falha com
-códigos estáveis; `history`, `failed` e `retry` permitem inspecionar e
-reexecutar manualmente as falhas operacionais elegíveis. O limite padrão é de
-1000 registros.
+Guards, partial moderation failures, and commands that have already produced
+moderation effects end without a retry. The history records successes,
+retries, and failures with stable codes. Use `history`, `failed`, and `retry`
+to inspect and manually rerun eligible operational failures. The default limit
+is 1000 records.
 
-## Encerramento e recuperação
+## Shutdown and recovery
 
-`start(intervalMs?)` executa um ciclo inicial e agenda um único timer para o
-próximo vencimento conhecido, limitado por `pollMs` (1–3600000 ms, padrão
-30000 ms) ou pelo `intervalMs` informado em `start`. Mutações locais (`add`,
-`addCron`, `retry`, `edit`, `pause`, `resume`, `cancel` e conclusão de tarefa)
-rearmam o timer sem varredura fixa de 1 s; `timers` (`setTimeout`/`clearTimeout`)
-aceita relógios determinísticos como `FakeTimers`, e o bot injeta os próprios
-`timers` no scheduler padrão.
+`start(intervalMs?)` runs an initial cycle and schedules a single timer for
+the next known due time, capped by `pollMs` (1–3600000 ms, default 30000 ms)
+or the `intervalMs` passed to `start`. Local changes (`add`, `addCron`,
+`retry`, `edit`, `pause`, `resume`, `cancel`, and task completion) reset the
+timer instead of scanning at a fixed 1 s interval. `timers`
+(`setTimeout`/`clearTimeout`) accepts deterministic clocks such as
+`FakeTimers`, and the bot injects its own `timers` into the default scheduler.
 
-O heartbeat renova a claim enquanto o handler executa. `stop()` limpa o timer
-pendente, cancela os sinais dos handlers ativos e interrompe novas claims;
-`drain()` aguarda os ciclos, os handlers e a finalização persistida. Os handlers
-precisam respeitar o cancelamento cooperativo. O ciclo de vida do bot coordena
-essas operações durante `destroy()`.
+The heartbeat renews the claim while the handler runs. `stop()` clears the
+pending timer, aborts active handlers' signals, and stops new claims.
+`drain()` waits for cycles, handlers, and finalization to be persisted.
+Handlers must respect cooperative cancellation. The bot lifecycle coordinates
+these operations during `destroy()`.
 
-Uma claim expirada pode ser recuperada por outra instância. Isso não garante a
-execução exatamente uma vez após uma queda entre a chamada remota e a confirmação
-local: comandos com efeitos externos precisam ser idempotentes. Falhas automáticas
-de store chegam a `onError` e aos eventos do scheduler; elas não são descartadas.
+Another instance can recover an expired claim. This does not guarantee
+exactly-once execution after a crash between the remote call and the local
+commit: commands with external effects must be idempotent. Store failures
+during automatic operations are reported to `onError` and through scheduler
+events; they are not silently dropped.
 
-Veja também [armazenamento](STORAGE.md), [observabilidade](OBSERVABILITY.md) e
-[referência de funções](functions/FUNCTIONS.md).
+See also [storage](STORAGE.md), [observability](OBSERVABILITY.md), and the
+[function reference](functions/FUNCTIONS.md).
