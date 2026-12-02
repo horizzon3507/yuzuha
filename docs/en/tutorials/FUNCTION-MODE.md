@@ -1,12 +1,12 @@
-# Function mode: crie seu primeiro script
+# Function mode: write your first script
 
-Function mode é uma forma opcional de escrever o corpo de comandos com
-`$função[argumentos]`. O bot, o contexto e as regras de autorização continuam
-sendo os da Yuzuha. O caminho principal da biblioteca permanece JS/TS nativo.
+Function mode is an optional way to write command bodies using
+`$função[argumentos]`. The bot, context, and authorization rules are still
+Yuzuha's. Native JS/TS remains the primary way to use the library.
 
-## Registrar um comando
+## Register a command
 
-Salve este arquivo no diretório de comandos configurado:
+Save this file in the configured commands directory:
 
 ```ts
 import { script } from 'yuzuha/functions';
@@ -18,72 +18,71 @@ export default script({
 });
 ```
 
-Valide a configuração com `yuzuha check`. Registrar um comando com `code` ativa
-os builtins sob demanda. Misture esse arquivo com comandos `defineCommand`
-que usam um handler `run`.
+Validate the configuration with `yuzuha check`. Registering a command with
+`code` loads the built-ins on demand. You can use this file alongside
+`defineCommand` commands that use a `run` handler.
 
-## Ler a sintaxe
+## Read the syntax
 
-Em `$reply[$message]`, o runtime resolve `$message` e entrega seu resultado como
-argumento de `$reply`. O ponto e vírgula (`;`) separa argumentos, enquanto
-`[` e `]` delimitam uma chamada. Uma quebra de linha não separa argumentos, e
-aspas não têm significado especial para o parser da linguagem.
+In `$reply[$message]`, the runtime resolves `$message` and passes its result to
+`$reply` as an argument. A semicolon (`;`) separates arguments, while `[` and
+`]` delimit a call. A line break does not separate arguments, and quotation
+marks have no special meaning to the parser.
 
-Este exemplo grava e recupera uma variável local:
+This example sets and reads a local variable:
 
 ```text
 $let[nome;Ana]
 $reply[Olá, $get[nome]!]
 ```
 
-`$let` grava a variável e não produz texto. `$get` recupera o valor. Essas
-variáveis desaparecem ao fim da execução; não são dados persistentes.
+`$let` sets the variable without producing text. `$get` retrieves the value.
+These variables disappear when execution ends; they are not persisted.
 
-## Não executar dados recebidos
+## Incoming data does not execute
 
-Se alguém enviar `!eco $ban[123;motivo]`, o valor recebido por `$message`
-continua sendo texto. O runtime não recompila esse dado nem executa um
-banimento.
+If someone sends `!eco $ban[123;motivo]`, the value received by `$message`
+remains text. The runtime does not recompile it or ban anyone.
 
-Funções JS registradas por plugins são código confiável. Scripts não oferecem
-JavaScript embutido, `eval` ou acesso arbitrário ao processo.
+JS functions registered by plugins are trusted code. Scripts do not support
+embedded JavaScript, `eval`, or arbitrary access to the process.
 
-## Preservar valores tipados
+## Preserve typed values
 
 ```text
 $let[numeros;$array[1;2;3]]
 $reply[$jsonEncode[$get[numeros]]]
 ```
 
-Uma expressão isolada pode retornar array, objeto, número ou booleano. Quando o
-valor é interpolado em prosa, ele é convertido para texto. Use `$jsonEncode`
-quando precisar de uma representação JSON explícita.
+A standalone expression can return an array, object, number, or boolean.
+When interpolated into text, the value is converted to a string. Use
+`$jsonEncode` when you need an explicit JSON representation.
 
-Texto literal no nível principal pode virar resposta automática. Prefira
-`$reply` para controlar o envio.
+Top-level literal text may be sent as an automatic reply. Use `$reply` to
+control what gets sent.
 
-## Executar somente o ramo escolhido
+## Only the selected branch runs
 
 ```text
 $if[$eq[$message;oi];$reply[Olá!];$reply[Envie oi.]]
 ```
 
-Somente o ramo escolhido é executado. Esta gramática usa uma chamada `$if` com
-dois ou três argumentos, sem blocos `$endif` ou `$else`. Para comparar dados
-arbitrários, prefira `$eq` e `$ne` a condições textuais com operadores no meio.
+Only the selected branch runs. The syntax is a `$if` call with two or three
+arguments, without `$endif` or `$else` blocks. To compare arbitrary data, prefer
+`$eq` and `$ne` over text conditions with infix operators.
 
-## Tratar erros sem esconder recusas
+## Handle errors without hiding authorization failures
 
-`$try[operação;fallback]` trata falhas operacionais. Guards, limites de
-execução, cancelamento e moderação parcialmente concluída atravessam `$try`.
-O fallback não permite continuar um comando cuja autorização foi recusada.
+`$try[operação;fallback]` handles operational failures. Guard rejections,
+execution limits, cancellation, and partial moderation failures propagate
+through `$try`. The fallback cannot resume a command that failed authorization.
 
-O script inteiro compartilha os limites de chamadas, profundidade, saída e
-prazo.
+The entire script shares the same limits on calls, depth, output, and
+execution time.
 
-## Encontrar uma função
+## Find a function
 
-Use a busca da CLI:
+Use the CLI search:
 
 ```sh
 yuzuha functions --search mensagem
@@ -91,10 +90,11 @@ yuzuha functions --search reply --category messages
 yuzuha functions --search '$arrayMap' --json
 ```
 
-A busca ignora maiúsculas e procura em nome, aliases e descrição. Na documentação,
-a área Funções separa o catálogo por categoria e oferece uma página para cada
-assinatura. Aliases não aumentam a contagem canônica de funções.
+The search is case-insensitive and matches names, aliases, and descriptions.
+In the documentation, the Functions section groups the catalog by category
+and provides a page for each signature. Aliases do not increase the count of
+canonical functions.
 
-Consulte a [sintaxe e as regras de avaliação](../functions/LANGUAGE.md), o
-[catálogo completo de funções](../functions/FUNCTIONS.md) e os
-[eventos de script](../EVENTS.md).
+See the [syntax and evaluation rules](../functions/LANGUAGE.md),
+[complete function catalog](../functions/FUNCTIONS.md), and
+[script events](../EVENTS.md).

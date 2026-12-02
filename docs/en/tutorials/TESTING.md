@@ -1,13 +1,13 @@
-# Teste um comando sem token
+# Test a command without a token
 
-Verifique a resposta observável de um comando pelo dispatch real. O
-`createTestBot`, disponível em `yuzuha/testing`, prepara transporte simulado,
-estado e relógio controlável. Ele não conecta ao gateway nem valida credenciais
-reais.
+Verify a command's observable reply through the real dispatch path.
+`createTestBot`, available from `yuzuha/testing`, sets up a mock transport,
+state, and a controllable clock. It does not connect to the gateway or
+validate real credentials.
 
-## Definir uma unidade pequena
+## Define a small unit to test
 
-Este comando recebe um nome opcional e responde pelo contexto:
+This command takes an optional name and replies through the context:
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -21,11 +21,11 @@ export const hello = defineCommand({
 });
 ```
 
-Envie uma mensagem pela fixture em vez de chamar `run` diretamente quando o
-teste precisar verificar parsing, guards e roteamento. O dispatch exercita essas
-etapas antes do handler.
+Send a message through the fixture rather than calling `run` directly when
+the test needs to verify parsing, guards, and routing. Dispatch goes through
+those steps before calling the handler.
 
-## Preparar a fixture e conferir a resposta
+## Set up the fixture and check the reply
 
 ```ts
 import test from 'node:test';
@@ -45,40 +45,40 @@ test('hello responde com o argumento informado', async t => {
 });
 ```
 
-Cada teste recebe sua própria fixture. Registre a limpeza logo após criá-la para
-que ela rode mesmo quando uma asserção falhar. Não dependa da ordem dos testes
-nem reutilize um store de produção.
+Each test gets its own fixture. Register cleanup as soon as you create it so
+cleanup runs even if an assertion fails. Do not rely on test order or reuse
+a production store.
 
-## Cobrir situações diferentes
+## Cover different scenarios
 
-| Situação | Evidência a conferir |
+| Scenario | What to verify |
 |---|---|
-| Argumento informado | Conteúdo da resposta e resultado `success` |
-| Argumento omitido | Fallback documentado ou recusa de entrada obrigatória |
-| Prefixo diferente | Comando ignorado, sem respostas nem efeitos |
-| Flag inválida | Erro de parsing, sem executar o handler |
-| Guard recusado | Ausência da ação protegida e erro esperado |
-| Duas atualizações concorrentes | Ambos os incrementos presentes no estado |
-| Encerramento | Recursos drenados e nenhuma tarefa pendurada |
+| Argument provided | Reply content and the `success` result |
+| Argument omitted | Documented fallback or rejection of missing required input |
+| Different prefix | Command ignored, with no replies or side effects |
+| Invalid flag | Parsing error without running the handler |
+| Guard rejection | Protected action does not occur, and the expected error is raised |
+| Two concurrent updates | Both increments are present in state |
+| Shutdown | Resources are released and no tasks are left hanging |
 
-Moderação exige casos próprios para autor, bot, hierarquia e falha parcial. Se
-uma ação já foi aplicada antes de uma falha de persistência, o handler não deve
-repeti-la, e o teste precisa conferir que ela não se repete. Esse cenário é
-diferente de uma falha anterior à ação.
+Moderation requires separate cases for the author, bot, hierarchy, and partial
+failure. If an action has already been applied before a persistence failure,
+the handler must not repeat it, and the test needs to verify that it isn't
+repeated. This differs from a failure before the action takes place.
 
-## Controlar o relógio e simular serviços
+## Control the clock and mock services
 
-Para cooldown, TTL e tarefas, use o relógio controlável da fixture em vez de
-esperas longas. Para HTTP e recursos, injete os mocks apropriados. Em música,
-`MockMusicBackend` e `mockTrack` modelam filas e eventos sem um node Lavalink
-real.
+For cooldowns, TTL, and tasks, use the fixture's controllable clock instead
+of waiting. For HTTP and resources, inject the appropriate mocks. For music,
+`MockMusicBackend` and `mockTrack` model queues and events without a real
+Lavalink node.
 
-## Separar testes offline de validação ao vivo
+## Keep offline tests separate from live validation
 
-Os testes provam comportamento contra os contratos simulados. Permissões
-remotas, conexão ao Fluxer e publicação de áudio real exigem validações de
-integração separadas, que não devem acontecer automaticamente na suíte offline.
+The tests verify behavior against mocked contracts. Remote permissions,
+connecting to Fluxer, and publishing real audio require separate integration
+checks that should not run automatically in the offline suite.
 
-Consulte [a suíte e o smoke do pacote](../TESTING.md), os
-[contratos do framework](../FRAMEWORK.md) e o
-[tutorial completo do primeiro comando](FIRST-COMMAND.md).
+See the [package test suite and smoke test](../TESTING.md),
+[framework contracts](../FRAMEWORK.md), and
+[complete first-command tutorial](FIRST-COMMAND.md).

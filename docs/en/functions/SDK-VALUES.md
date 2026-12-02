@@ -1,11 +1,11 @@
-# Valores do SDK no function mode
+# SDK values in function mode
 
-Os helpers de valor não buscam recursos nem alteram o client, por isso
-funcionam em DMs e eventos sem mensagem e não exigem permissões de servidor.
-Ao inspecionar um erro com `$sdkError`, vale a autorização da operação
-original.
+Value helpers do not fetch resources or change the client. They work in DMs
+and events without a message and do not require server permissions. When you
+inspect an error with `$sdkError`, the original operation's authorization
+rules still apply.
 
-## URLs e instância
+## URLs and instances
 
 ```text
 $cdnURL[media]
@@ -16,15 +16,16 @@ $inviteURL[MeuConvite]
 $instanceValue[discoveryURL;https://fluxer.exemplo/api/v1]
 ```
 
-`$cdnURL` usa `media` e `static_cdn` da instância; `cdn.mediaBase` substitui
-somente `media`. `$inviteURL` usa `invite` da instância ou a base HTTP(S)
-informada, sem credenciais, consulta ou fragmento. Para recurso ausente, passe
-hash vazio: o resultado é `null`, exceto em `displayAvatar`, que usa o avatar
-padrão. Escreva IDs longos como texto decimal. O tamanho solicitado passa pelo
-ajuste automático do SDK para cada tipo de recurso. `$instanceValue[parse;...]`
-e `$instanceValue[resolve;...]` devolvem dados e não fazem discovery de rede.
+`$cdnURL` uses the instance's `media` and `static_cdn`; `cdn.mediaBase`
+overrides only `media`. `$inviteURL` uses the instance's `invite` or the
+supplied HTTP(S) base URL, without credentials, a query, or a fragment. For a
+missing resource, pass an empty hash. The result is `null`, except for
+`displayAvatar`, which uses the default avatar. Write long IDs as decimal text.
+The SDK automatically adjusts the requested size for each resource type.
+`$instanceValue[parse;...]` and `$instanceValue[resolve;...]` return data
+without performing network discovery.
 
-## Constantes e flags
+## Constants and flags
 
 ```text
 $sdkConstant[ChannelType;GuildText]
@@ -33,21 +34,21 @@ $flags[permissions;has;Administrator;SendMessages]
 $flags[bits;resolve;$jsonDecode[\["9007199254740993", "2"\]]]
 ```
 
-`$sdkConstant` aceita apenas nomes da lista do SDK exposta pelo builtin e lê
-somente chaves próprias. Constantes CDN hospedadas continuam distintas das
-bases do contexto. Os bitfields aceitam nomes exatos, máscaras decimais e
-listas de ambos. Em listas JSON, use strings para máscaras acima de
-(2^{53}-1): números arredondados são rejeitados. Resultados numéricos de
-máscaras sempre voltam como texto decimal, inclusive dentro de objetos.
+`$sdkConstant` accepts only names in the SDK list exposed by the built-in
+and reads only own keys. Hosted CDN constants remain distinct from the
+context's base URLs. Bitfields accept exact names, decimal masks, and lists
+of either or both. In JSON lists, use strings for masks above (2^{53}-1):
+rounded numbers are rejected. Numeric mask results are always returned as
+decimal text, even inside objects.
 
-## Coleções locais
+## Local collections
 
-Use um array de pares `[chave, valor]` na ordem de inserção, no máximo 1000
-pares; chaves são textos ou inteiros seguros, sem duplicatas. Para operadores
-como map, filter e sort, use os combinadores de array: nos callbacks,
-`$loopValue` contém o par inteiro. Em coleções com capacidade,
-`$sdkCollection[set;...]` retorna os novos pares em `entries` e o par removido
-em `evicted` (ou `null`). A entrada não é alterada.
+Use an array of up to 1000 `[chave, valor]` pairs in insertion order. Keys
+must be strings or safe integers, without duplicates. For operations such as
+map, filter, and sort, use the array combinators: in callbacks, `$loopValue`
+contains the whole pair. For collections with a capacity limit,
+`$sdkCollection[set;...]` returns the updated pairs in `entries` and the
+evicted pair in `evicted` (or `null`). The input is not mutated.
 
 ```text
 $let[pares;$array[$array[a;1];$array[b;2]]]
@@ -55,11 +56,11 @@ $sdkCollection[set;$get[pares];c;$jsonDecode[3];2]
 $jsonGet[$arrayFind[$get[pares];$arrayGet[$loopValue;0]==b];1]
 ```
 
-## Erros
+## Errors
 
-`$sdkError[info;operação]` executa a expressão uma vez e só serializa tipos
-reconhecidos do SDK: tipo do erro, código conhecido e metadados REST permitidos
-(status, método, possibilidade de retry e dados de rate limit). Sem erro,
-`info` e `text` retornam `null`; `isFluxer` só é verdadeiro para um
-`FluxerError` real. Mensagem, stack, URL, corpo e causa não são expostos.
-Guards, limites, cancelamentos e falhas parciais são propagados.
+`$sdkError[info;operação]` evaluates the expression once and serializes only
+recognized SDK error types: the error type, any known code, and allowed REST
+metadata (status, method, whether a retry is possible, and rate limit data).
+If no error occurs, `info` and `text` return `null`. `isFluxer` is true only for
+an actual `FluxerError`. The message, stack, URL, body, and cause are not
+exposed. Guards, limits, cancellations, and partial failures propagate.
