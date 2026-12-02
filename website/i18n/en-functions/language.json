@@ -1,0 +1,374 @@
+{
+  "jsonValues": {
+    "description": "Lists values or own key-value pairs from an object or array.",
+    "usage": "$jsonValues[value]"
+  },
+  "jsonEntries": {
+    "description": "Lists values or own key-value pairs from an object or array.",
+    "usage": "$jsonEntries[value]"
+  },
+  "object": {
+    "description": "Builds an object from key;value pairs. An odd number of arguments is an error.",
+    "usage": "$object[key;value;...]"
+  },
+  "jsonEncode": {
+    "description": "Encodes a value as JSON text.",
+    "usage": "$jsonEncode[value]"
+  },
+  "jsonDecode": {
+    "description": "Decodes JSON text. Invalid JSON is an error.",
+    "usage": "$jsonDecode[text]"
+  },
+  "jsonGet": {
+    "description": "Reads a path with dots and indexes, e.g. \"a.0.b\". Returns the default if the path is missing.",
+    "usage": "$jsonGet[value;path;default?]"
+  },
+  "jsonSet": {
+    "description": "Returns a copy with the value at the path updated, without mutating the original.",
+    "usage": "$jsonSet[value;path;newValue]"
+  },
+  "jsonDelete": {
+    "description": "Returns a copy with the path removed; removes the element at an array index. A missing path leaves the value unchanged.",
+    "usage": "$jsonDelete[value;path]"
+  },
+  "jsonMerge": {
+    "description": "Deep-merges objects without mutating them. The last value wins, and arrays are replaced.",
+    "usage": "$jsonMerge[value;...]"
+  },
+  "jsonKeys": {
+    "description": "Lists an object's own keys or an array's indexes.",
+    "usage": "$jsonKeys[value]"
+  },
+  "hasProp": {
+    "description": "Checks whether an object has an own property.",
+    "usage": "$hasProp[value;key]"
+  },
+  "array": {
+    "description": "Builds an array from the supplied values.",
+    "usage": "$array[value;...]"
+  },
+  "arrayPush": {
+    "description": "Returns a new array with the supplied values appended.",
+    "usage": "$arrayPush[array;value;...]"
+  },
+  "arrayGet": {
+    "description": "Gets an item by index. Returns the default if the item is missing.",
+    "usage": "$arrayGet[array;index;default?]"
+  },
+  "arrayLength": {
+    "description": "Returns the number of items in the array.",
+    "usage": "$arrayLength[array]"
+  },
+  "arraySlice": {
+    "description": "Returns a slice of the array with an exclusive end index.",
+    "usage": "$arraySlice[array;start;end?]"
+  },
+  "arrayIncludes": {
+    "description": "Checks whether the array contains the value.",
+    "usage": "$arrayIncludes[array;value]"
+  },
+  "arrayIndexOf": {
+    "description": "Returns the index of the first occurrence, or -1.",
+    "usage": "$arrayIndexOf[array;value]"
+  },
+  "arrayJoin": {
+    "description": "Converts items to text and joins them.",
+    "usage": "$arrayJoin[array;separator]"
+  },
+  "arraySort": {
+    "description": "Sorts a copy of the array in asc or desc order.",
+    "usage": "$arraySort[array;direction?]"
+  },
+  "arrayReverse": {
+    "description": "Returns a reversed copy of the array.",
+    "usage": "$arrayReverse[array]"
+  },
+  "arrayUnique": {
+    "description": "Removes duplicates, keeping the first occurrence.",
+    "usage": "$arrayUnique[array]"
+  },
+  "arrayUnion": {
+    "description": "Returns the union without duplicates, preserving the order of first occurrence. The two arrays can have at most 1000 items combined.",
+    "usage": "$arrayUnion[array;otherArray]"
+  },
+  "arrayIntersection": {
+    "description": "Returns unique items from the first array that are present in the second. The two arrays can have at most 1000 items combined.",
+    "usage": "$arrayIntersection[array;otherArray]"
+  },
+  "arrayDifference": {
+    "description": "Returns unique items from the first array that are absent from the second. The two arrays can have at most 1000 items combined.",
+    "usage": "$arrayDifference[array;otherArray]"
+  },
+  "range": {
+    "description": "Returns a sequence of at most 1000 numbers.",
+    "usage": "$range[start;end;step?]"
+  },
+  "paginate": {
+    "description": "Returns a page of the array, with page numbers starting at 1.",
+    "usage": "$paginate[array;page;size]"
+  },
+  "arrayConcat": {
+    "description": "Concatenates arrays without changing the originals.",
+    "usage": "$arrayConcat[array;...]"
+  },
+  "arrayFlat": {
+    "description": "Flattens arrays. The depth must be an integer from 0 to 64.",
+    "usage": "$arrayFlat[array;depth?]"
+  },
+  "arrayChunk": {
+    "description": "Splits an array into groups of the specified size.",
+    "usage": "$arrayChunk[array;size]"
+  },
+  "arrayMap": {
+    "description": "Returns an array containing the expression's result for each item. Uses $loopValue/$loopIndex; at most 1000 items.",
+    "usage": "$arrayMap[array;expression]"
+  },
+  "arrayFilter": {
+    "description": "Returns the items for which the expression is true. Uses $loopValue/$loopIndex; at most 1000 items.",
+    "usage": "$arrayFilter[array;expression]"
+  },
+  "arraySome": {
+    "description": "Returns true at the first item for which the expression is true, or false if none match. Uses $loopValue/$loopIndex; at most 1000 items.",
+    "usage": "$arraySome[array;expression]"
+  },
+  "arrayEvery": {
+    "description": "Returns false at the first item for which the expression is false, or true if it is true for every item, including when the array is empty. Uses $loopValue/$loopIndex; at most 1000 items.",
+    "usage": "$arrayEvery[array;expression]"
+  },
+  "arrayFind": {
+    "description": "Returns the first item for which the expression is true, or null if none match. Uses $loopValue/$loopIndex; at most 1000 items.",
+    "usage": "$arrayFind[array;expression]"
+  },
+  "arrayReduce": {
+    "description": "Reduces up to 1000 items using $loopAccumulator, $loopValue, and $loopIndex.",
+    "usage": "$arrayReduce[array;initial;expression]"
+  },
+  "arraySortBy": {
+    "description": "Sorts up to 1000 items by keys of the same type, either text or number, computed once per item. Both asc and desc preserve the order of ties.",
+    "usage": "$arraySortBy[array;key;direction?]"
+  },
+  "sortLeft": {
+    "description": "The left item in the arraySortWith comparator; empty outside it.",
+    "usage": "$sortLeft"
+  },
+  "sortRight": {
+    "description": "The right item in the arraySortWith comparator; empty outside it.",
+    "usage": "$sortRight"
+  },
+  "arraySortWith": {
+    "description": "Performs a stable sort using an expression that returns a negative number, zero, or a positive number. At most 1000 items and 10000 comparisons.",
+    "usage": "$arraySortWith[array;comparator]"
+  },
+  "split": {
+    "description": "Splits text. An empty separator returns individual characters.",
+    "usage": "$split[text;separator]"
+  },
+  "sliceText": {
+    "description": "Returns a slice of characters with an exclusive end index.",
+    "usage": "$sliceText[text;start;end?]"
+  },
+  "includes": {
+    "description": "Checks whether the text contains the search string.",
+    "usage": "$includes[text;search]"
+  },
+  "startsWith": {
+    "description": "Checks whether the text starts with the prefix.",
+    "usage": "$startsWith[text;prefix]"
+  },
+  "endsWith": {
+    "description": "Checks whether the text ends with the suffix.",
+    "usage": "$endsWith[text;suffix]"
+  },
+  "padStart": {
+    "description": "Pads the start of the text to the specified length.",
+    "usage": "$padStart[text;length;padding?]"
+  },
+  "padEnd": {
+    "description": "Pads the end of the text to the specified length.",
+    "usage": "$padEnd[text;length;padding?]"
+  },
+  "repeatText": {
+    "description": "Repeats text, up to 100000 characters.",
+    "usage": "$repeatText[text;times]"
+  },
+  "truncate": {
+    "description": "Cuts the text at the limit and appends a suffix.",
+    "usage": "$truncate[text;limit;suffix?]"
+  },
+  "escapeMarkdown": {
+    "description": "Escapes special Markdown characters.",
+    "usage": "$escapeMarkdown[text]"
+  },
+  "mention": {
+    "description": "Mentions a user, role, or channel. The ID must be numeric.",
+    "usage": "$mention[id;type?]"
+  },
+  "regexTest": {
+    "description": "Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output.",
+    "usage": "$regexTest[text;pattern;flags?;timeoutMs?]"
+  },
+  "regexMatch": {
+    "description": "Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output.",
+    "usage": "$regexMatch[text;pattern;flags?;timeoutMs?]"
+  },
+  "regexReplace": {
+    "description": "Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output.",
+    "usage": "$regexReplace[text;pattern;replacement;flags?;timeoutMs?]"
+  },
+  "round": {
+    "description": "Rounds to the specified number of decimal places.",
+    "usage": "$round[value;places?]"
+  },
+  "floor": {
+    "description": "Rounds down.",
+    "usage": "$floor[value]"
+  },
+  "ceil": {
+    "description": "Rounds up.",
+    "usage": "$ceil[value]"
+  },
+  "abs": {
+    "description": "Returns the absolute value.",
+    "usage": "$abs[value]"
+  },
+  "clamp": {
+    "description": "Clamps the value to the range.",
+    "usage": "$clamp[value;min;max]"
+  },
+  "fixed": {
+    "description": "Returns text with a fixed number of decimal places.",
+    "usage": "$fixed[value;places?]"
+  },
+  "formatNumber": {
+    "description": "Formats a number for the specified locale.",
+    "usage": "$formatNumber[value;locale?]"
+  },
+  "formatBytes": {
+    "description": "Formats nonnegative bytes with 0–6 decimal places and a base of 1024 (KiB) or 1000 (kB).",
+    "usage": "$formatBytes[bytes;places?;base?]"
+  },
+  "percent": {
+    "description": "Formats part/total × 100 with %. The total must be positive, and decimal places must be 0–6 (default 2).",
+    "usage": "$percent[part;total;places?]"
+  },
+  "toBase": {
+    "description": "Converts a safe integer or exact decimal text to base 2–36, with up to 1024 input digits.",
+    "usage": "$toBase[decimalInteger;base]"
+  },
+  "fromBase": {
+    "description": "Converts base 2–36 text to exact decimal text, with up to 1024 digits and no prefixes.",
+    "usage": "$fromBase[text;base]"
+  },
+  "date": {
+    "description": "Formats a date. The timestamp is in ms, and the format is date/time/datetime/iso/relative.",
+    "usage": "$date[timestamp?;format?;locale?]"
+  },
+  "relativeTime": {
+    "description": "Describes the time relative to now, e.g. \"2 days ago\".",
+    "usage": "$relativeTime[timestamp;locale?]"
+  },
+  "parseDate": {
+    "description": "Converts date text to milliseconds. Invalid text is an error.",
+    "usage": "$parseDate[text]"
+  },
+  "decimal": {
+    "description": "Performs exact decimal arithmetic on text with up to 1000 digits. Division uses 18 decimal places by default, and ties round away from zero.",
+    "usage": "$decimal[a;operator;b;places?]"
+  },
+  "decimalCompare": {
+    "description": "Compares decimals without converting them to Number. Returns -1, 0, or 1.",
+    "usage": "$decimalCompare[a;b]"
+  },
+  "decimalRound": {
+    "description": "Rounds a decimal represented as text. Ties round away from zero, and trailing zeros are removed.",
+    "usage": "$decimalRound[value;places]"
+  },
+  "break": {
+    "description": "Exits the innermost loop. Must be inside the body of repeat, forEach, or while.",
+    "usage": "$break"
+  },
+  "continue": {
+    "description": "Skips to the next iteration of the innermost loop.",
+    "usage": "$continue"
+  },
+  "while": {
+    "description": "Reevaluates the condition and body. At most 1000 iterations, with shared cancellation and budget.",
+    "usage": "$while[condition;body;...]"
+  },
+  "repeat": {
+    "description": "Repeats the body, reevaluating it on each iteration, and returns the concatenated results.",
+    "usage": "$repeat[times;body;...]"
+  },
+  "forEach": {
+    "description": "Concatenates the result of the body for each item, with $loopValue and $loopIndex.",
+    "usage": "$forEach[array;body;...]"
+  },
+  "loopIndex": {
+    "description": "The current iteration index; empty outside loops.",
+    "usage": "$loopIndex"
+  },
+  "loopValue": {
+    "description": "The current iteration value; empty outside loops.",
+    "usage": "$loopValue"
+  },
+  "loopAccumulator": {
+    "description": "The current $arrayReduce accumulator; empty outside the reduction.",
+    "usage": "$loopAccumulator"
+  },
+  "incrementVar": {
+    "description": "Atomically increments a persistent number and returns the new value.",
+    "usage": "$incrementVar[name;delta?]"
+  },
+  "pushVar": {
+    "description": "Adds an item to a persistent array, creating the array if it is missing.",
+    "usage": "$pushVar[name;value]"
+  },
+  "pullVar": {
+    "description": "Removes all occurrences of the value from a persistent array.",
+    "usage": "$pullVar[name;value]"
+  },
+  "setVarPath": {
+    "description": "Atomically updates a path in a persistent object, creates any missing structure, and returns the full value.",
+    "usage": "$setVarPath[name;path;newValue]"
+  },
+  "incrementGuildVar": {
+    "description": "Atomically increments a persistent number and returns the new value.",
+    "usage": "$incrementGuildVar[name;delta?]"
+  },
+  "pushGuildVar": {
+    "description": "Adds an item to a persistent array, creating the array if it is missing.",
+    "usage": "$pushGuildVar[name;value]"
+  },
+  "pullGuildVar": {
+    "description": "Removes all occurrences of the value from a persistent array.",
+    "usage": "$pullGuildVar[name;value]"
+  },
+  "setGuildVarPath": {
+    "description": "Atomically updates a path in a persistent object, creates any missing structure, and returns the full value.",
+    "usage": "$setGuildVarPath[name;path;newValue]"
+  },
+  "incrementUserVar": {
+    "description": "Atomically increments a persistent number and returns the new value.",
+    "usage": "$incrementUserVar[name;delta?]"
+  },
+  "pushUserVar": {
+    "description": "Adds an item to a persistent array, creating the array if it is missing.",
+    "usage": "$pushUserVar[name;value]"
+  },
+  "pullUserVar": {
+    "description": "Removes all occurrences of the value from a persistent array.",
+    "usage": "$pullUserVar[name;value]"
+  },
+  "setUserVarPath": {
+    "description": "Atomically updates a path in a persistent object, creates any missing structure, and returns the full value.",
+    "usage": "$setUserVarPath[name;path;newValue]"
+  },
+  "caseList": {
+    "description": "Lists the server's cases. Page numbers start at 1, and the page size defaults to 10 with a maximum of 100.",
+    "usage": "$caseList[page?;size?]"
+  },
+  "caseCount": {
+    "description": "Returns the number of cases in the current server.",
+    "usage": "$caseCount"
+  }
+}
