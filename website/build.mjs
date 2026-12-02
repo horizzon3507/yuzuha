@@ -98,15 +98,22 @@ function renderInline(source, markdownPath, outputPath, markdownFiles) {
     if (/^(https?:|mailto:)/.test(href)) return href;
     const [targetPath, hash] = href.split('#');
     const rewrittenHash = hash ? `#${slugify(hash)}` : '';
-    const resolved = posix.normalize(posix.join(posix.dirname(markdownPath), targetPath));
+    const englishSource = markdownPath === 'en' || markdownPath.startsWith('en/');
+    const virtualMarkdownPath = markdownPath === 'en/CHANGELOG.md'
+      ? '../CHANGELOG.md'
+      : markdownPath === 'en/VERSIONING.md'
+        ? '../VERSIONING.md'
+        : englishSource ? markdownPath.slice(3) : markdownPath;
+    const resolved = posix.normalize(posix.join(posix.dirname(virtualMarkdownPath), targetPath));
     if (resolved.startsWith('../')) {
       const githubPath = resolved.replace(/^(\.\.\/)+/, '');
-      if (githubPath === 'CHANGELOG.md') return `${relativeUrl(outputPath, 'docs/changelog.html')}${rewrittenHash}`;
-      if (githubPath === 'VERSIONING.md') return `${relativeUrl(outputPath, 'docs/versioning.html')}${rewrittenHash}`;
+      if (githubPath === 'CHANGELOG.md') return `${relativeUrl(outputPath, englishSource ? 'docs/en/changelog.html' : 'docs/changelog.html')}${rewrittenHash}`;
+      if (githubPath === 'VERSIONING.md') return `${relativeUrl(outputPath, englishSource ? 'docs/en/versioning.html' : 'docs/versioning.html')}${rewrittenHash}`;
       if (githubPath.startsWith('docs/')) {
         const documentedPath = githubPath.slice(5);
-        if (markdownFiles.has(documentedPath)) {
-          return `${relativeUrl(outputPath, outputPathFor(documentedPath))}${rewrittenHash}`;
+        const localizedPath = englishSource ? `en/${documentedPath}` : documentedPath;
+        if (markdownFiles.has(localizedPath)) {
+          return `${relativeUrl(outputPath, outputPathFor(localizedPath))}${rewrittenHash}`;
         }
       }
       const repositoryPath = join(repo, githubPath);
@@ -114,8 +121,9 @@ function renderInline(source, markdownPath, outputPath, markdownFiles) {
       return `https://github.com/horizzon3507/yuzuha/${githubType}/main/${githubPath}`;
     }
     if (!targetPath.endsWith('.md')) return href;
-    if (!markdownFiles.has(resolved)) return href;
-    const targetOutput = outputPathFor(resolved);
+    const localizedResolved = englishSource ? `en/${resolved}` : resolved;
+    if (!markdownFiles.has(localizedResolved)) return href;
+    const targetOutput = outputPathFor(localizedResolved);
     return `${relativeUrl(outputPath, targetOutput)}${rewrittenHash}`;
   };
 
@@ -274,7 +282,7 @@ async function listMarkdownFiles(dir = docsRoot, base = '') {
   const files = [];
   for (const entry of entries) {
     const relative = base ? `${base}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) files.push(...await listMarkdownFiles(join(dir, entry.name), relative));
+    if (entry.isDirectory() && !(base === '' && entry.name === 'en')) files.push(...await listMarkdownFiles(join(dir, entry.name), relative));
     if (entry.isFile() && entry.name.endsWith('.md')) files.push(relative);
   }
   return files.sort();
@@ -341,26 +349,98 @@ const docGroups = [
 const functionDocGroup = ['Funções', []];
 docGroups.splice(3, 0, functionDocGroup);
 
+const groupLabelsEn = {
+  'Começar': 'Get started',
+  'API nativa': 'Native API',
+  'Function mode': 'Function mode',
+  'Funções': 'Functions',
+  'Recursos': 'Resources',
+  'Referência': 'Reference',
+  'Histórico': 'History',
+  'Projeto': 'Project',
+};
+
+const uiText = {
+  pt: {
+    htmlLang: 'pt-BR',
+    titleSuffix: 'Documentação Yuzuha',
+    description: 'Documentação estática do Yuzuha',
+    skip: 'Pular para o conteúdo',
+    nav: ['Começar', 'Funções', 'Recursos', 'Changelog'],
+    adopt: 'Adotar',
+    theme: 'Tema',
+    themeLabel: 'Alternar tema',
+    copied: 'Copiado',
+    sidebar: 'Navegação da documentação',
+    sidebarTitle: 'Documentação',
+    toc: 'Nesta página',
+    overview: 'Visão geral',
+    language: 'EN',
+    languageLabel: 'Read this page in English',
+  },
+  en: {
+    htmlLang: 'en',
+    titleSuffix: 'Yuzuha documentation',
+    description: 'Yuzuha static documentation',
+    skip: 'Skip to content',
+    nav: ['Get started', 'Functions', 'Resources', 'Changelog'],
+    adopt: 'Adopt',
+    theme: 'Theme',
+    themeLabel: 'Toggle theme',
+    copied: 'Copied',
+    sidebar: 'Documentation navigation',
+    sidebarTitle: 'Documentation',
+    toc: 'On this page',
+    overview: 'Overview',
+    language: 'PT',
+    languageLabel: 'Leia esta página em português',
+  },
+};
+
 
 function stripHtml(value) {
   return value.replace(/<[^>]+>/g, '');
 }
 
-function extractToc(body) {
+function extractToc(body, label = 'Nesta página') {
   const headings = [...body.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]
     .map(([, level, id, content]) => ({ level, id, text: stripHtml(content).trim() }))
     .filter((heading) => heading.text);
   if (headings.length < 2) return '';
   const links = headings.map((heading) => `<a class="toc-level-${heading.level}" href="#${heading.id}">${heading.text}</a>`).join('');
-  return `<aside class="docs-toc" aria-label="Nesta página"><h2>Nesta página</h2><nav>${links}</nav></aside>`;
+  return `<aside class="docs-toc" aria-label="${escapeHtml(label)}"><h2>${escapeHtml(label)}</h2><nav>${links}</nav></aside>`;
 }
 
-function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pages }) {
+function localizedDocGroups(lang, categoryOrder) {
+  return docGroups.map(([group, files]) => {
+    const label = lang === 'en' ? (groupLabelsEn[group] ?? group) : group;
+    const sourceFiles = group === 'Funções' ? categoryOrder.map((category) => `function-category:${category}`) : files;
+    const localizedFiles = lang === 'en'
+      ? sourceFiles.map((file) => {
+          if (file.startsWith('function-category:')) return file;
+          if (file === '../CHANGELOG.md') return 'en/CHANGELOG.md';
+          if (file === '../VERSIONING.md') return 'en/VERSIONING.md';
+          return `en/${file}`;
+        })
+      : sourceFiles;
+    return [label, localizedFiles, group === 'Funções'];
+  });
+}
+
+function counterpartOutputPath(outputPath, lang) {
+  return lang === 'en'
+    ? outputPath.replace(/^docs\/en\//, 'docs/')
+    : outputPath.replace(/^docs\//, 'docs/en/');
+}
+
+function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pages, lang, categoryOrder, categoryLabels }) {
   const depth = outputPath.split('/').length - 1;
   const prefix = '../'.repeat(depth);
-  const sidebar = docGroups.map(([group, files]) => {
-    if (group === 'Funções') {
-      const groups = files
+  const text = uiText[lang];
+  const groups = localizedDocGroups(lang, categoryOrder);
+  const sidebar = groups.map(([group, files, isFunctions]) => {
+    if (isFunctions) {
+      const groupHtml = files
         .filter((file) => pages.has(file))
         .map((file) => {
           const category = file.replace('function-category:', '');
@@ -368,22 +448,22 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
           const categoryHref = relativeUrl(outputPath, page.outputPath);
           const categoryActive = page.outputPath === outputPath;
           const inCategory = outputPath.startsWith(`${posix.dirname(page.outputPath)}/`) || categoryActive;
-          const fns = functionsByCategory.get(category) ?? [];
+          const fns = functionsByCategory(lang).get(category) ?? [];
           const functionLinks = fns.map((fn) => {
-            const fnOutput = functionOutputPath(category, fn.name);
+            const fnOutput = functionOutputPath(category, fn.name, lang);
             const active = fnOutput === outputPath;
             return `<a href="${relativeUrl(outputPath, fnOutput)}"${active ? ' aria-current="page"' : ''}>$${escapeHtml(fn.name)}</a>`;
           }).join('');
           return `<details class="sidebar-function-category"${inCategory ? ' open' : ''}>
   <summary>${escapeHtml(page.title)}</summary>
   <div>
-    <a class="sidebar-category-overview" href="${categoryHref}"${categoryActive ? ' aria-current="page"' : ''}>Visão geral</a>
+    <a class="sidebar-category-overview" href="${categoryHref}"${categoryActive ? ' aria-current="page"' : ''}>${text.overview}</a>
     ${functionLinks}
   </div>
 </details>`;
         })
         .join('');
-      return `<section><h2>${group}</h2><div class="sidebar-function-groups">${groups}</div></section>`;
+      return `<section><h2>${group}</h2><div class="sidebar-function-groups">${groupHtml}</div></section>`;
     }
 
     const links = files
@@ -392,31 +472,39 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
         const page = pages.get(file);
         const href = relativeUrl(outputPath, page.outputPath);
         const active = page.outputPath === outputPath;
-        const label = file === 'README.md' ? 'Visão geral' : page.title;
+        const label = file === 'README.md' || file === 'en/README.md' ? text.overview : page.title;
         return `<a href="${href}"${active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`;
       })
       .join('');
     return `<section><h2>${group}</h2><div>${links}</div></section>`;
   }).join('');
-  const toc = extractToc(body);
+  const toc = extractToc(body, text.toc);
+  const docsPrefix = lang === 'en' ? 'docs/en/' : 'docs/';
+  const languageHref = relativeUrl(outputPath, counterpartOutputPath(outputPath, lang));
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${text.htmlLang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)} — Documentação Yuzuha</title>
-  <meta name="description" content="Documentação estática do Yuzuha ${version}.">
+  <title>${escapeHtml(title)} — ${text.titleSuffix}</title>
+  <meta name="description" content="${text.description} ${version}.">
   <meta name="theme-color" content="#14120b">
   <link rel="icon" href="${prefix}assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
+      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') document.documentElement.dataset.theme = yuzuhaTheme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="${prefix}styles.css">
   <script src="${prefix}script.js" defer></script>
 </head>
 <body class="docs-page">
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <a class="skip-link" href="#conteudo">${text.skip}</a>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="${prefix}index.html" aria-label="Yuzuha, início">
@@ -424,19 +512,23 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
         <span>yuzuha</span>
       </a>
       <nav class="nav" aria-label="Principal">
-        <a href="${prefix}docs/quickstart.html">Começar</a>
-        <a href="${prefix}docs/functions/functions.html">Funções</a>
-        <a href="${prefix}docs/integrations.html">Recursos</a>
-        <a href="${prefix}docs/changelog.html">Changelog</a>
+        <a href="${prefix}${docsPrefix}quickstart.html">${text.nav[0]}</a>
+        <a href="${prefix}${docsPrefix}functions/functions.html">${text.nav[1]}</a>
+        <a href="${prefix}${docsPrefix}integrations.html">${text.nav[2]}</a>
+        <a href="${prefix}${docsPrefix}changelog.html">${text.nav[3]}</a>
       </nav>
-      <button class="header-action" type="button" data-copy="npm install yuzuha@${version}" data-adopt>Adotar</button>
+      <div class="header-actions">
+        <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-full-navigation aria-label="${text.languageLabel}">${text.language}</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="${text.themeLabel}">${text.theme}</button>
+        <button class="header-action" type="button" data-copy="npm install yuzuha@${version}" data-copied-label="${text.copied}" data-adopt>${text.adopt}</button>
+      </div>
     </div>
   </header>
   <main id="conteudo" class="docs-main shell">
     <div class="docs-layout${toc ? ' has-toc' : ''}">
-      <aside class="docs-sidebar" aria-label="Navegação da documentação">
+      <aside class="docs-sidebar" aria-label="${text.sidebar}">
         <details open>
-          <summary>Documentação</summary>
+          <summary>${text.sidebarTitle}</summary>
           <nav>${sidebar}</nav>
         </details>
       </aside>
@@ -460,7 +552,6 @@ ${body}
 </html>`;
 }
 
-
 const functionCategoryLabels = {
   context: 'Contexto', flow: 'Fluxo', guards: 'Guardas', values: 'Valores',
   messages: 'Mensagens', embeds: 'Embeds', moderation: 'Moderação', storage: 'Armazenamento',
@@ -471,50 +562,109 @@ const functionCategoryLabels = {
   gateway: 'Gateway', voice: 'Voz', music: 'Música',
 };
 
-function functionOutputPath(category, name = null) {
-  return posix.join('docs/functions/reference', category, name ? `${name}.html` : 'index.html');
+const functionCategoryLabelsEn = {
+  context: 'Context', flow: 'Flow', guards: 'Guards', values: 'Values',
+  messages: 'Messages', embeds: 'Embeds', moderation: 'Moderation', storage: 'Storage',
+  users: 'Users', roles: 'Roles', channels: 'Channels', collectors: 'Collectors',
+  webhooks: 'Webhooks', expressions: 'Expressions', threads: 'Threads', invites: 'Invites',
+  language: 'Language', schedule: 'Scheduling', network: 'Network', canvas: 'Canvas',
+  events: 'Events', sdk: 'SDK', instance: 'Instance', cache: 'Cache',
+  gateway: 'Gateway', voice: 'Voice', music: 'Music',
+};
+
+const functionUi = {
+  pt: {
+    kicker: 'Referência de funções',
+    reference: 'Referência de funções',
+    count: count => `${count} funções da categoria`,
+    suffix: '. Cada função tem uma página individual com assinatura, aridade e aliases.',
+    usage: 'Uso',
+    args: 'Argumentos',
+    category: 'Categoria',
+    aliases: 'Aliases',
+    signature: 'Assinatura',
+    note: 'Aliases não contam como funções adicionais. A semântica geral de argumentos, índices e avaliação está no',
+    languageGuide: 'guia da linguagem',
+    breadcrumb: 'Trilha',
+  },
+  en: {
+    kicker: 'Function reference',
+    reference: 'Function reference',
+    count: count => `${count} functions in the category`,
+    suffix: '. Each function has an individual page with signature, arity and aliases.',
+    usage: 'Usage',
+    args: 'Arguments',
+    category: 'Category',
+    aliases: 'Aliases',
+    signature: 'Signature',
+    note: 'Aliases do not count as additional functions. The general semantics of arguments, indexes and evaluation are in the',
+    languageGuide: 'language guide',
+    breadcrumb: 'Breadcrumb',
+  },
+};
+
+function functionOutputPath(category, name = null, lang = 'pt') {
+  const base = lang === 'en' ? 'docs/en/functions/reference' : 'docs/functions/reference';
+  return posix.join(base, category, name ? `${name}.html` : 'index.html');
 }
 
-function renderFunctionCategoryBody(category, fns, outputPath) {
-  const label = functionCategoryLabels[category] ?? category;
-  const rows = fns.map((fn) => `<a class="function-row" href="${relativeUrl(outputPath, functionOutputPath(category, fn.name))}">
+function localizedFunction(fn, lang, overrides) {
+  if (lang !== 'en') return fn;
+  const override = overrides.get(fn.name);
+  if (!override) return fn;
+  return { ...fn, description: override.description ?? fn.description, usage: override.usage ?? fn.usage };
+}
+
+function categoryLabelsFor(lang) {
+  return lang === 'en' ? functionCategoryLabelsEn : functionCategoryLabels;
+}
+
+function renderFunctionCategoryBody(category, fns, outputPath, lang = 'pt') {
+  const labels = categoryLabelsFor(lang);
+  const copy = functionUi[lang];
+  const label = labels[category] ?? category;
+  const rows = fns.map((fn) => `<a class="function-row" href="${relativeUrl(outputPath, functionOutputPath(category, fn.name, lang))}">
   <span class="function-name"><code>$${escapeHtml(fn.name)}</code></span>
   <span class="function-usage"><code>${escapeHtml(fn.usage)}</code></span>
   <span class="function-description">${escapeHtml(fn.description)}</span>
 </a>`).join('\n');
-  return `<p class="section-kicker">Referência de funções</p>
+  return `<p class="section-kicker">${copy.kicker}</p>
 <h1>${escapeHtml(label)}</h1>
-<p>${fns.length} funções da categoria <strong>${escapeHtml(label)}</strong>. Cada função tem uma página individual com assinatura, aridade e aliases.</p>
+<p>${copy.count(fns.length)} <strong>${escapeHtml(label)}</strong>${copy.suffix}</p>
 <div class="function-list">${rows}</div>`;
 }
 
-function renderFunctionBody(fn, outputPath) {
-  const label = functionCategoryLabels[fn.category] ?? fn.category;
+function renderFunctionBody(fn, outputPath, lang = 'pt') {
+  const labels = categoryLabelsFor(lang);
+  const copy = functionUi[lang];
+  const label = labels[fn.category] ?? fn.category;
   const args = fn.minArgs === fn.maxArgs ? String(fn.minArgs) : `${fn.minArgs}–${fn.maxArgs}`;
   const aliases = fn.aliases?.length
-    ? `<div><dt>Aliases</dt><dd>${fn.aliases.map((alias) => `<code>$${escapeHtml(alias)}</code>`).join(' ')}</dd></div>`
+    ? `<div><dt>${copy.aliases}</dt><dd>${fn.aliases.map((alias) => `<code>$${escapeHtml(alias)}</code>`).join(' ')}</dd></div>`
     : '';
-  return `<nav class="function-breadcrumb" aria-label="Trilha">
-  <a href="${relativeUrl(outputPath, 'docs/functions/functions.html')}">Referência de funções</a>
+  const referencePath = lang === 'en' ? 'docs/en/functions/functions.html' : 'docs/functions/functions.html';
+  const languagePath = lang === 'en' ? 'docs/en/functions/language.html' : 'docs/functions/language.html';
+  return `<nav class="function-breadcrumb" aria-label="${copy.breadcrumb}">
+  <a href="${relativeUrl(outputPath, referencePath)}">${copy.reference}</a>
   <span>/</span>
-  <a href="${relativeUrl(outputPath, functionOutputPath(fn.category))}">${escapeHtml(label)}</a>
+  <a href="${relativeUrl(outputPath, functionOutputPath(fn.category, null, lang))}">${escapeHtml(label)}</a>
 </nav>
 <h1><code>$${escapeHtml(fn.name)}</code></h1>
 <p class="function-lede">${escapeHtml(fn.description)}</p>
 <dl class="function-facts">
-  <div><dt>Uso</dt><dd><code>${escapeHtml(fn.usage)}</code></dd></div>
-  <div><dt>Argumentos</dt><dd>${args}</dd></div>
-  <div><dt>Categoria</dt><dd>${escapeHtml(label)}</dd></div>
+  <div><dt>${copy.usage}</dt><dd><code>${escapeHtml(fn.usage)}</code></dd></div>
+  <div><dt>${copy.args}</dt><dd>${args}</dd></div>
+  <div><dt>${copy.category}</dt><dd>${escapeHtml(label)}</dd></div>
   ${aliases}
 </dl>
-<h2>Assinatura</h2>
+<h2>${copy.signature}</h2>
 <pre><code>${escapeHtml(fn.usage)}</code></pre>
-<p>Aliases não contam como funções adicionais. A semântica geral de argumentos, índices e avaliação está no <a href="${relativeUrl(outputPath, 'docs/functions/language.html')}">guia da linguagem</a>.</p>`;
+<p>${copy.note} <a href="${relativeUrl(outputPath, languagePath)}">${copy.languageGuide}</a>.</p>`;
 }
 
-function prepareChangelog(markdown) {
+function prepareChangelog(markdown, label = 'Versionamento') {
   return markdown
-    .replace(/<details>\s*<summary>[\s\S]*?<\/summary>/, '\n## Versionamento\n')
+    .replace(/<details>\s*<summary>[\s\S]*?<\/summary>/, `\n## ${label}\n`)
     .replace('</details>', '');
 }
 
@@ -554,106 +704,161 @@ for (const file of ['styles.css', 'script.js', 'CNAME', '.nojekyll']) {
 }
 await cp(join(root, 'assets'), join(dist, 'assets'), { recursive: true });
 
-const markdownList = await listMarkdownFiles();
-const markdownFiles = new Set(markdownList);
-const pages = new Map();
-for (const markdownPath of markdownList) {
-  const markdown = await readFile(join(docsRoot, markdownPath), 'utf8');
-  const titleMatch = /^#\s+(.+)$/m.exec(markdown);
-  const title = markdownPath === 'README.md'
-    ? 'Documentação'
-    : (titleMatch?.[1] ?? markdownPath).replace(/\s+/g, ' ').trim();
-  pages.set(markdownPath, {
-    markdown,
-    title,
-    outputPath: outputPathFor(markdownPath),
-  });
-}
-
-
-const rootDocs = [
-  ['../CHANGELOG.md', 'CHANGELOG.md', 'Changelog', 'docs/changelog.html', prepareChangelog],
-  ['../VERSIONING.md', 'VERSIONING.md', 'Versionamento', 'docs/versioning.html', (markdown) => markdown],
-];
-for (const [key, file, title, outputPath, prepare] of rootDocs) {
-  pages.set(key, {
-    markdown: prepare(await readFile(join(repo, file), 'utf8')),
-    title,
-    outputPath,
-  });
-}
-
 const functionsMetadata = JSON.parse(await readFile(join(repo, 'editors/vscode/functions.json'), 'utf8'));
 const categoryOrder = Object.keys(functionCategoryLabels).filter((category) => functionsMetadata.some((fn) => fn.category === category));
-const functionsByCategory = new Map(categoryOrder.map((category) => [
+const baseFunctionsByCategory = new Map(categoryOrder.map((category) => [
   category,
   functionsMetadata.filter((fn) => fn.category === category).sort((a, b) => a.name.localeCompare(b.name)),
 ]));
-for (const category of categoryOrder) {
-  const key = `function-category:${category}`;
-  pages.set(key, {
-    title: functionCategoryLabels[category] ?? category,
-    outputPath: functionOutputPath(category),
-  });
-}
-functionDocGroup[1] = categoryOrder.map((category) => `function-category:${category}`);
-
 const functionsByName = new Map(functionsMetadata.map((fn) => [fn.name, fn]));
-const generatedReference = pages.get('functions/FUNCTIONS.md');
-if (generatedReference) {
-  generatedReference.markdown = generatedReference.markdown.replace(/^\| `(\$([A-Za-z0-9_-]+)[^`]*)` \|/gm, (line, usage, name) => {
-    const fn = functionsByName.get(name);
-    if (!fn) return line;
-    return `| [\`${usage}\`](reference/${fn.category}/${fn.name}.html) |`;
-  });
+
+async function loadEnglishFunctionOverrides() {
+  const overrides = new Map();
+  const directory = join(root, 'i18n', 'en-functions');
+  if (!existsSync(directory)) return overrides;
+  for (const file of (await readdir(directory)).filter((name) => name.endsWith('.json')).sort()) {
+    const entries = JSON.parse(await readFile(join(directory, file), 'utf8'));
+    for (const [name, value] of Object.entries(entries)) overrides.set(name, value);
+  }
+  return overrides;
 }
 
-for (const [markdownPath, page] of pages) {
-  if (!page.markdown) continue;
-  const body = renderMarkdown(page.markdown, markdownPath, page.outputPath, markdownFiles);
-  const output = pageShell({
-    title: page.title,
-    body,
-    outputPath: page.outputPath,
-    version,
-    sha,
-    commitUrl,
-    year,
-    pages,
-  });
-  await writeOutput(page.outputPath, output);
+const englishFunctionOverrides = await loadEnglishFunctionOverrides();
+const localizedCategoryCache = new Map();
+function functionsByCategory(lang = 'pt') {
+  if (localizedCategoryCache.has(lang)) return localizedCategoryCache.get(lang);
+  const localized = new Map([...baseFunctionsByCategory].map(([category, fns]) => [
+    category,
+    fns.map((fn) => localizedFunction(fn, lang, englishFunctionOverrides)),
+  ]));
+  localizedCategoryCache.set(lang, localized);
+  return localized;
 }
 
-let functionPageCount = 0;
-for (const [category, fns] of functionsByCategory) {
-  const categoryOutputPath = functionOutputPath(category);
-  const categoryBody = renderFunctionCategoryBody(category, fns, categoryOutputPath);
-  await writeOutput(categoryOutputPath, pageShell({
-    title: `Funções: ${functionCategoryLabels[category] ?? category}`,
-    body: categoryBody,
-    outputPath: categoryOutputPath,
-    version,
-    sha,
-    commitUrl,
-    year,
-    pages,
-  }));
-  functionPageCount += 1;
+async function buildDocsLanguage(lang) {
+  const markdownList = lang === 'en'
+    ? await listMarkdownFiles(join(docsRoot, 'en'), 'en')
+    : await listMarkdownFiles();
+  const markdownFiles = new Set(markdownList);
+  const pages = new Map();
+  const labels = categoryLabelsFor(lang);
+  for (const markdownPath of markdownList) {
+    let markdown = await readFile(join(docsRoot, markdownPath), 'utf8');
+    if (posix.basename(markdownPath) === 'CHANGELOG.md') {
+      markdown = prepareChangelog(markdown, lang === 'en' ? 'Versioning' : 'Versionamento');
+    }
+    const titleMatch = /^#\s+(.+)$/m.exec(markdown);
+    const isReadme = markdownPath === 'README.md' || markdownPath === 'en/README.md';
+    const title = isReadme
+      ? (lang === 'en' ? 'Documentation' : 'Documentação')
+      : (titleMatch?.[1] ?? markdownPath).replace(/\s+/g, ' ').trim();
+    pages.set(markdownPath, {
+      markdown,
+      title,
+      outputPath: outputPathFor(markdownPath),
+    });
+  }
 
-  for (const fn of fns) {
-    const outputPath = functionOutputPath(category, fn.name);
-    await writeOutput(outputPath, pageShell({
-      title: `$${fn.name}`,
-      body: renderFunctionBody(fn, outputPath),
-      outputPath,
+  if (lang === 'pt') {
+    const rootDocs = [
+      ['../CHANGELOG.md', 'CHANGELOG.md', 'Changelog', 'docs/changelog.html'],
+      ['../VERSIONING.md', 'VERSIONING.md', 'Versionamento', 'docs/versioning.html'],
+    ];
+    for (const [key, file, title, outputPath] of rootDocs) {
+      const markdown = await readFile(join(repo, file), 'utf8');
+      pages.set(key, {
+        markdown: file === 'CHANGELOG.md' ? prepareChangelog(markdown) : markdown,
+        title,
+        outputPath,
+      });
+    }
+  }
+
+  for (const category of categoryOrder) {
+    pages.set(`function-category:${category}`, {
+      title: labels[category] ?? category,
+      outputPath: functionOutputPath(category, null, lang),
+    });
+  }
+
+  const generatedReference = pages.get(lang === 'en' ? 'en/functions/FUNCTIONS.md' : 'functions/FUNCTIONS.md');
+  if (generatedReference) {
+    generatedReference.markdown = generatedReference.markdown.replace(/^\| `(\$([A-Za-z0-9_-]+)[^`]*)` \|/gm, (line, usage, name) => {
+      const fn = functionsByName.get(name);
+      if (!fn) return line;
+      return `| [\`${usage}\`](reference/${fn.category}/${fn.name}.html) |`;
+    });
+  }
+
+  let pageCount = 0;
+  for (const [markdownPath, page] of pages) {
+    if (!page.markdown) continue;
+    const body = renderMarkdown(page.markdown, markdownPath, page.outputPath, markdownFiles);
+    const output = pageShell({
+      title: page.title,
+      body,
+      outputPath: page.outputPath,
       version,
       sha,
       commitUrl,
       year,
       pages,
+      lang,
+      categoryOrder,
+      categoryLabels: labels,
+    });
+    await writeOutput(page.outputPath, output);
+    pageCount += 1;
+  }
+
+  let functionPageCount = 0;
+  const localized = functionsByCategory(lang);
+  for (const [category, fns] of localized) {
+    const categoryOutputPath = functionOutputPath(category, null, lang);
+    const categoryBody = renderFunctionCategoryBody(category, fns, categoryOutputPath, lang);
+    await writeOutput(categoryOutputPath, pageShell({
+      title: `${lang === 'en' ? 'Functions' : 'Funções'}: ${labels[category] ?? category}`,
+      body: categoryBody,
+      outputPath: categoryOutputPath,
+      version,
+      sha,
+      commitUrl,
+      year,
+      pages,
+      lang,
+      categoryOrder,
+      categoryLabels: labels,
     }));
     functionPageCount += 1;
+
+    for (const fn of fns) {
+      const outputPath = functionOutputPath(category, fn.name, lang);
+      await writeOutput(outputPath, pageShell({
+        title: `$${fn.name}`,
+        body: renderFunctionBody(fn, outputPath, lang),
+        outputPath,
+        version,
+        sha,
+        commitUrl,
+        year,
+        pages,
+        lang,
+        categoryOrder,
+        categoryLabels: labels,
+      }));
+      functionPageCount += 1;
+    }
   }
+
+  return { pageCount, functionPageCount };
 }
 
-console.log(`website/dist gerado para v${version} (${sha}) com ${markdownList.length + rootDocs.length + functionPageCount} páginas de docs (${functionsMetadata.length} funções)`);
+let docPageCount = 0;
+let functionPageCount = 0;
+for (const lang of ['pt', 'en']) {
+  const result = await buildDocsLanguage(lang);
+  docPageCount += result.pageCount;
+  functionPageCount += result.functionPageCount;
+}
+
+console.log(`website/dist gerado para v${version} (${sha}) com ${docPageCount + functionPageCount} páginas de docs bilíngues (${functionsMetadata.length} funções por idioma)`);

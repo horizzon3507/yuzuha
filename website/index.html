@@ -13,6 +13,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
+      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') document.documentElement.dataset.theme = yuzuhaTheme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
@@ -30,8 +36,12 @@
         <a href="#comecar">Começar</a>
         <a href="#cli">CLI</a>
         <a href="docs/">Documentação</a>
+        <a href="docs/en/" hreflang="en">English</a>
       </nav>
-      <button class="header-action" type="button" data-copy="npm install yuzuha@{{VERSION}}" data-adopt>Adotar</button>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">Tema</button>
+        <button class="header-action" type="button" data-copy="npm install yuzuha@{{VERSION}}" data-adopt>Adotar</button>
+      </div>
     </div>
   </header>
 

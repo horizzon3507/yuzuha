@@ -1,3 +1,29 @@
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+
+function preferredTheme() {
+  const explicit = document.documentElement.getAttribute('data-theme');
+  if (explicit === 'light' || explicit === 'dark') return explicit;
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f4ed' : '#14120b');
+  for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+    button.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+  }
+}
+
+for (const button of themeButtons) {
+  button.setAttribute('aria-pressed', preferredTheme() === 'light' ? 'true' : 'false');
+  button.addEventListener('click', () => {
+    const next = preferredTheme() === 'light' ? 'dark' : 'light';
+    try { window.localStorage.setItem('yuzuha-theme', next); } catch {}
+    applyTheme(next);
+  });
+}
+
 const activeSidebarLink = document.querySelector('.docs-sidebar a[aria-current="page"]');
 const docsSidebar = document.querySelector('.docs-sidebar');
 
@@ -42,7 +68,7 @@ for (const button of copyButtons) {
 
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = 'Copiado';
+      button.textContent = button.getAttribute('data-copied-label') || 'Copiado';
       button.classList.add('copied');
     } catch {
       const textarea = document.createElement('textarea');
@@ -54,7 +80,7 @@ for (const button of copyButtons) {
       textarea.select();
       document.execCommand('copy');
       textarea.remove();
-      button.textContent = 'Copiado';
+      button.textContent = button.getAttribute('data-copied-label') || 'Copiado';
       button.classList.add('copied');
     }
 
@@ -131,7 +157,7 @@ if (document.body.classList.contains('docs-page')) {
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href]');
-    if (!link || link.target || link.hasAttribute('download')) return;
+    if (!link || link.target || link.hasAttribute('download') || link.hasAttribute('data-full-navigation')) return;
     const url = new URL(link.href, window.location.href);
     if (url.origin !== window.location.origin) return;
     const path = normalizeDocsPath(url.pathname);
