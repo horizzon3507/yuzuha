@@ -64,3 +64,84 @@ for (const button of copyButtons) {
     }, 1600);
   });
 }
+
+function normalizeDocsPath(pathname) {
+  if (pathname.endsWith('/')) return `${pathname}index.html`;
+  return pathname;
+}
+
+function sameDocsPath(left, right) {
+  return normalizeDocsPath(left) === normalizeDocsPath(right);
+}
+
+if (document.body.classList.contains('docs-page')) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  const layout = document.querySelector('.docs-layout');
+  const sidebar = document.querySelector('.docs-sidebar');
+
+  const markActiveLink = (pathname) => {
+    if (!sidebar) return;
+    for (const link of sidebar.querySelectorAll('a[aria-current="page"]')) {
+      link.removeAttribute('aria-current');
+    }
+    const active = [...sidebar.querySelectorAll('a[href]')].find((link) => {
+      const url = new URL(link.href, window.location.href);
+      return sameDocsPath(url.pathname, pathname);
+    });
+    if (!active) return;
+    active.setAttribute('aria-current', 'page');
+    const category = active.closest('.sidebar-function-category');
+    if (category) category.open = true;
+  };
+
+  const swapDocsPage = async (url, { push = true } = {}) => {
+    try {
+      const response = await fetch(url.pathname + url.search, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const html = await response.text();
+      const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+      const nextArticle = nextDocument.querySelector('.docs-content');
+      const nextToc = nextDocument.querySelector('.docs-toc');
+      const article = document.querySelector('.docs-content');
+      if (!nextArticle || !article || !layout) throw new Error('docs page incomplete');
+
+      article.replaceWith(document.importNode(nextArticle, true));
+      const currentToc = document.querySelector('.docs-toc');
+      if (currentToc) currentToc.remove();
+      if (nextToc) layout.append(document.importNode(nextToc, true));
+      layout.classList.toggle('has-toc', Boolean(nextToc));
+
+      document.title = nextDocument.title;
+      markActiveLink(url.pathname);
+      if (push) history.pushState({ docsPath: url.pathname }, '', url.pathname + url.search + url.hash);
+
+      if (url.hash) {
+        const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+        if (target) target.scrollIntoView();
+        else window.scrollTo(0, 0);
+      } else {
+        window.scrollTo(0, 0);
+      }
+    } catch {
+      window.location.href = url.href;
+    }
+  };
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    const path = normalizeDocsPath(url.pathname);
+    if (!/(^|\/)docs\//.test(path) || !path.endsWith('.html')) return;
+    if (sameDocsPath(url.pathname, window.location.pathname) && url.hash) return;
+    event.preventDefault();
+    swapDocsPage(url);
+  });
+
+  window.addEventListener('popstate', () => {
+    swapDocsPage(new URL(window.location.href), { push: false });
+  });
+}

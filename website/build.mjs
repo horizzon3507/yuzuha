@@ -358,7 +358,6 @@ function extractToc(body) {
 function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pages }) {
   const depth = outputPath.split('/').length - 1;
   const prefix = '../'.repeat(depth);
-  const navLink = (fragment) => `${prefix}index.html${fragment}`;
   const sidebar = docGroups.map(([group, files]) => {
     if (group === 'Funções') {
       const groups = files
@@ -425,10 +424,10 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
         <span>yuzuha</span>
       </a>
       <nav class="nav" aria-label="Principal">
-        <a href="${navLink('#recursos')}">Recursos</a>
-        <a href="${navLink('#comecar')}">Começar</a>
-        <a href="${navLink('#cli')}">CLI</a>
-        <a href="${prefix}docs/">Documentação</a>
+        <a href="${prefix}docs/quickstart.html">Começar</a>
+        <a href="${prefix}docs/functions/functions.html">Funções</a>
+        <a href="${prefix}docs/integrations.html">Recursos</a>
+        <a href="${prefix}docs/changelog.html">Changelog</a>
       </nav>
       <button class="header-action" type="button" data-copy="npm install yuzuha@${version}" data-adopt>Adotar</button>
     </div>
