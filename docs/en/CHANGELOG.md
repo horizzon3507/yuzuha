@@ -1,436 +1,441 @@
 # Changelog
 
-O Yuzuha segue [Semantic Versioning](https://semver.org/) e
-[Keep a Changelog](https://keepachangelog.com/). Biblioteca, SDK reexportado e CLI
-são entregues no mesmo pacote npm.
+Yuzuha follows [Semantic Versioning](https://semver.org/) and
+[Keep a Changelog](https://keepachangelog.com/). The library, re-exported SDK,
+and CLI ship in the same npm package.
 
 <details>
-<summary>Para saber mais sobre o versionamento, expanda aqui.</summary>
+<summary>Expand to learn more about versioning.</summary>
 
-As versões do pacote usam SemVer simples, como `0.1.0`. Os títulos do histórico
-e eventuais tags Git incluem `v`, como `v0.1.0`.
+Package versions use plain SemVer, such as `0.1.0`. Changelog headings and any
+Git tags include a `v` prefix, as in `v0.1.0`.
 
-O Yuzuha é uma biblioteca com CLI incluída. Não há sufixo `m`, divisão por
-superfícies ou canais `-alpha`, `-beta` e `-stable` no histórico. A série `0.x`
-continua em desenvolvimento inicial; ausência de sufixo não significa validação
-de operação no Fluxer real.
+Yuzuha is a library that includes a CLI. The changelog does not use an `m`
+suffix, separate entries by product surface, or use `-alpha`, `-beta`, or
+`-stable` channels. The `0.x` series is still in early development; the lack of
+a suffix does not mean the release has been validated on a live Fluxer instance.
 
-Cada entrada usa `## vX.Y.Z · DD/MM/YYYY`, um resumo humano e a lista de mudanças.
-Publicar um pacote ou criar uma tag é uma operação separada da atualização destes
-documentos. Veja a [política completa](VERSIONING.md).
+Each entry uses `## vX.Y.Z · DD/MM/YYYY`, followed by a plain-language summary
+and a list of changes. Publishing a package or creating a tag is separate from
+updating these documents. See the [full policy](VERSIONING.md).
 
 </details>
 
 ## v0.9.0 · 02/12/2026
 
-Fluxer.js 3.4.0 com paridade ampliada, bootstrap opcional para composição de
-bots, configuração aninhada compatível, integração de sharding com entrypoints
-`src/index`, website estático compatível com js.org, documentação navegável e
-relicenciamento para Apache 2.0 — a atualização da biblioteca Yuzuha foi
-preparada em 02/12/2026 (v0.9.0).
+This Yuzuha library update was prepared on 02/12/2026 (v0.9.0). It brings
+Fluxer.js 3.4.0 with broader parity, optional bootstrap for bot composition,
+backward-compatible nested configuration, sharding integration with `src/index`
+entry points, a js.org-compatible static website, browsable documentation, and
+a switch to the Apache 2.0 license.
 
-**Notas de comportamento**
-- A licença do pacote e da extensão de editor muda de MIT para Apache 2.0.
-  Revise avisos de copyright, redistribuição e compliance antes de publicar ou
-  incorporar esta versão.
-- O SDK fixado muda de 3.3.0 para 3.4.0. A série 3.4.0 passa a usar os
-  endpoints hospedados de fluxer.com por padrão, exige campos novos em alguns
-  tipos de API e valida IDs em resolve/fetch de managers; instâncias
-  auto-hospedadas devem continuar usando `discovery`/`clientOptions`.
-- `LimitedCollection` do SDK passa a promover entradas lidas/atualizadas como
-  LRU quando limitada. Coleções e caches que dependiam da ordem de inserção
-  devem ser revistos.
-- `bootstrap()` e `config: {...}` são aditivos e compatíveis: configs planas com
-  `defineConfig()` continuam aceitas. Gramática do function mode e schema
-  persistido não mudam.
+**Behavior notes**
+- The package and editor extension move from MIT to Apache 2.0. Review
+  copyright notices, redistribution terms, and compliance requirements before
+  publishing or incorporating this version.
+- The pinned SDK moves from 3.3.0 to 3.4.0. The 3.4.0 series uses hosted
+  fluxer.com endpoints by default, requires new fields in some API types, and
+  validates IDs in manager resolve/fetch operations. Self-hosted instances
+  should continue using `discovery`/`clientOptions`.
+- When capacity is limited, the SDK's `LimitedCollection` now promotes entries
+  it reads or updates under its LRU policy. Review collections and caches that
+  relied on insertion order.
+- `bootstrap()` and `config: {...}` are additive and backward-compatible:
+  flat configs using `defineConfig()` are still accepted. The function mode
+  grammar and persisted schema are unchanged.
 
-- **Bootstrap e configuração aninhada:** `bootstrap()` cria o bot, executa
-  `setup` e prepara comandos para CLI ou login explícito; a CLI aceita instância
-  exportada de `src/index`, além de `yuzuha.config`, e organiza opções de
-  comportamento sob `config` sem remover o formato plano.
-- **Sharding no fluxo de bootstrap:** `yuzuha run --shards` descobre
-  `src/index` e reutiliza a instância preparada em cada processo filho,
-  carregando comandos uma única vez antes de anexar `ShardClientUtil` e logar.
-- **Website e documentação estática:** novo site sem dependências de build em
-  `website/`, pronto para GitHub Pages e `yuzuha.js.org`, com instalação por
-  npm/pnpm/yarn/bun, botão Adotar, navegação própria e artefato publicado por
-  GitHub Actions.
-- **Documentação navegável:** os Markdowns de `docs/` passam a gerar páginas
-  internas com sidebar, links e âncoras reescritos, TOC por página e histórico
-  integrado de changelog/versionamento.
-- **Fluxer.js 3.4.0 e paridade ampliada:** todos os pacotes fixados sobem para
-  3.4.0; `yuzuha/sdk/sharding-redis` espelha o novo peer opcional; a cobertura
-  segura chega a 957/957 itens (100,00%, zero pending) em 1.874 itens de
-  inventário, com 471 funções canônicas.
-- **Novas operações 3.4.0:** crosspost e origem de crosspost, seguidores de
-  canais de anúncio, origem de emojis/stickers, categorias e busca de discovery,
-  experimentos, badges da instância, renovação de URLs de anexos e dados de
-  posts entram no function mode com guards e validação.
-- **Eventos e entidades 3.4.0:** `guildHealthUpdate`, `voiceSignal` e
-  `operatorPassUpdate` são aceitos como eventos de script com payloads redigidos;
-  `Role.icon`, `VoiceChannel.rtcP2p` e estados `partial` de usuário, servidor e
-  canal entram na normalização autorizada.
-- **Referência individual de funções:** as 471 funções do function mode ganham
-  páginas próprias, 27 categorias navegáveis e links diretos a partir da
-  referência gerada, sem backend ou serviço externo obrigatório.
-- **Licença Apache 2.0:** `LICENSE`, metadados do pacote, extensão VS Code,
-  README, documentação e website passam a declarar Apache 2.0 com copyright da
-  horyworks.
+- **Bootstrap and nested configuration:** `bootstrap()` creates the bot, runs
+  `setup`, and prepares commands for the CLI or an explicit login. The CLI
+  accepts a bot instance exported from `src/index` as well as `yuzuha.config`
+  and groups behavior options under `config` without dropping the flat format.
+- **Sharding with bootstrap:** `yuzuha run --shards` discovers `src/index` and
+  reuses the prepared instance in each child process, loading commands once
+  before attaching `ShardClientUtil` and logging in.
+- **Website and static documentation:** a new site in `website/` has no build
+  dependencies and is ready for GitHub Pages and `yuzuha.js.org`. It includes
+  npm/pnpm/yarn/bun installation instructions, an Adopt button, its own
+  navigation, and an artifact published through GitHub Actions.
+- **Browsable documentation:** Markdown files in `docs/` now generate pages
+  with a sidebar, rewritten links and anchors, a table of contents on each
+  page, and integrated changelog and versioning pages.
+- **Fluxer.js 3.4.0 and broader parity:** all pinned packages move to 3.4.0;
+  `yuzuha/sdk/sharding-redis` mirrors the new optional peer dependency. Safe
+  coverage reaches 957/957 items (100.00%, zero pending) out of 1,874 inventory
+  items, with 471 canonical functions.
+- **New 3.4.0 operations:** function mode adds crossposting and crosspost
+  sources, announcement channel followers, emoji and sticker sources,
+  discovery categories and search, experiments, instance badges, attachment URL
+  refresh, and post data, with guards and validation.
+- **3.4.0 events and entities:** `guildHealthUpdate`, `voiceSignal`, and
+  `operatorPassUpdate` are accepted as script events with redacted payloads.
+  Authorized normalization now includes `Role.icon`, `VoiceChannel.rtcP2p`,
+  and `partial` states for users, servers, and channels.
+- **Individual function reference pages:** all 471 function mode functions have
+  their own pages, organized into 27 browsable categories and linked directly
+  from the generated reference. No backend or external service is required.
+- **Apache 2.0 license:** `LICENSE`, package metadata, the VS Code extension,
+  the README, documentation, and the website now declare Apache 2.0 with
+  copyright held by horyworks.
 
 ## v0.8.0 · 19/11/2026
 
-Paridade segura do SDK no function mode, 459 funções, eventos redigidos,
-controles de voz e música e menor custo de despacho, execução de scripts e
-persistência — a atualização da biblioteca Yuzuha foi preparada em 19/11/2026
-(v0.8.0).
+This Yuzuha library update was prepared on 19/11/2026 (v0.8.0). It brings safe
+SDK parity to function mode, 459 functions, redacted event payloads, voice and
+music controls, and lower overhead for dispatch, script execution, and
+persistence.
 
-**Notas de comportamento**
-- Paridade significa toda operação segura alcançável por funções, com exclusões
-  documentadas; não autoriza login/destroy/emit, eval, internals, iteradores,
-  transporte cru, Routes ou credenciais/sudo em scripts. O inventário cobre nove
-  pacotes do SDK: 934/934 itens seguros, 100,00% e zero pending.
-- Operações administrativas de instância, cache, self, gateway e diagnóstico
-  exigem autorização compartilhada e, quando aplicável, dono do bot. Eventos
-  normalizam/redigem payloads; debug e WebAuthn não são eventos de script.
-  O SDK continua em 3.3.0 e o schema persistido do SQLiteStore permanece em 3.
+**Behavior notes**
+- Parity means every safe operation is available through functions, with
+  documented exclusions. Scripts do not gain access to login/destroy/emit, eval,
+  internals, iterators, raw transport, Routes, credentials, or sudo. The
+  inventory covers nine SDK packages: 934/934 safe items, 100.00%, zero pending.
+- Administrative operations for the instance, cache, self, gateway, and
+  diagnostics require shared authorization and, where applicable, bot ownership.
+  Events normalize and redact payloads; debug and WebAuthn are not script events.
+  The SDK stays at 3.3.0 and the persisted SQLiteStore schema stays at 3.
 
-- **Contrato semântico de paridade (#107):** classificações explícitas function,
-  equivalent, excluded e pending em JSONL por área, sem inferência por nomes;
-  inventário de core/builders/types e voice/sharding/rest/ws/collection/util,
-  porcentagem de cobertura segura, validação de IDs e funções, gate de release
-  com zero pending e receita para manter os mapeamentos.
-- **Persistência e testes Node 22 (#111):** escritas pontuais atômicas de
-  variáveis e casos no SQLite, com validação, rollback e fallback para stores
-  próprios; benchmarks com estados grandes e comparações registradas;
-  testes de timers de JsonStore, heartbeat/leases e gateway deixam de depender
-  de timers sem referência ou de tempo real para manter a execução viva.
-- **Despacho nativo e de funções (#106):** tokenização de argumentos entre
-  aspas/escapes com menos alocações, preservando apóstrofos, whitespace e
-  gramática existente, com novos testes e benchmarks de entradas longas.
-- **Runtime de scripts (#108):** resultados escalares síncronos sem passagem
-  assíncrona desnecessária, reutilização de serialização já validada na
-  interpolação, estado privado de canvas por execução e varredura de texto sem
-  trim; comparação de condições mantém o caminho curto, com testes de limites,
-  erros e cancelamento e benchmarks de workloads tipados.
-- **Operações puras (#110):** CDN, URLs de convite, constantes, flags/bitfields,
-  Snowflake, parsing/formatação, erros, helpers de instância/cache e coleções
-  por valores limitados; documentação de SDK values, sem instâncias mutáveis,
-  callbacks JavaScript ou acesso REST arbitrário.
-- **Recursos de contexto (#112):** funções autorizadas de instância/aplicação,
-  cache, self sem segredos sudo, gateway aguardável, mensagens de webhook,
-  coletores limitados e snapshots de shard/cluster; diagnósticos de prontidão e
-  gateway, normalização de dados e restrições administrativas.
-- **Entidades (#114):** leitura normalizada ampliada de guild, usuário, membro,
-  canal, mensagem, thread, convite, cargo e webhook; discovery, transferência de
-  dono, posições de cargos/canais, stickers em lote, grupos de DM, read-state,
-  pins e self settings de threads, preservando guards, hierarquia, contexto
-  parcial e falhas de lote. Exclusões de lifecycle/sessão permanecem explícitas.
-- **Eventos de script (#109):** cobertura dos eventos seguros de ClientEvents,
-  com ator/canal, payload imutável e redigido em `$eventData`, remoção simétrica
-  de listeners e documentação de contextos sem mensagem; debug e credenciais
-  WebAuthn ficam apenas no modo nativo.
-- **Voz e música (#113):** funções de estados/participantes, entrada/saída e
-  reprodução autorizada por adaptadores opcionais; busca, fila e controles de
-  música, seis eventos de voz normalizados, limpeza de listeners e integração
-  ao contexto sem expor áudio bruto, sessão ou processos.
+- **Semantic parity contract (#107):** JSONL records explicitly classify each
+  item by area as function, equivalent, excluded, or pending, without inferring
+  coverage from names. The contract includes an inventory of core/builders/types
+  and voice/sharding/rest/ws/collection/util, a safe coverage percentage,
+  validation for IDs and functions, a release gate requiring zero pending items,
+  and instructions for maintaining the mappings.
+- **Persistence and Node 22 tests (#111):** atomic targeted writes for variables
+  and cases in SQLite, with validation, rollback, and a fallback for custom
+  stores. Benchmarks cover large states and record comparisons. Timer tests for
+  JsonStore, heartbeats and leases, and the gateway no longer rely on
+  unreferenced timers or real time to keep the process alive.
+- **Native and function dispatch (#106):** argument tokenization handles quotes
+  and escapes with fewer allocations while preserving apostrophes, whitespace,
+  and the existing grammar, with new tests and benchmarks for long inputs.
+- **Script runtime (#108):** synchronous scalar results avoid unnecessary async
+  handoffs, interpolation reuses validated serialization, canvas state is
+  private to each execution, and text is scanned without trimming. Condition
+  comparisons retain their fast path, with tests for limits, errors, and
+  cancellation and benchmarks for typed workloads.
+- **Pure operations (#110):** CDN helpers, invite URLs, constants, flags and
+  bitfields, Snowflake, parsing and formatting, errors, helpers for instances
+  and caches, and bounded, value-based collection operations. SDK value
+  documentation covers these operations without exposing mutable instances,
+  JavaScript callbacks, or arbitrary REST access.
+- **Context resources (#112):** authorized functions for instances and
+  applications, caches, self without sudo secrets, awaitable gateway operations,
+  webhook messages, bounded collectors, and shard and cluster snapshots. Also
+  includes readiness and gateway diagnostics, data normalization, and
+  administrative restrictions.
+- **Entities (#114):** broader normalized reads for guilds, users, members,
+  channels, messages, threads, invites, roles, and webhooks. Adds discovery,
+  ownership transfer, role and channel positions, bulk sticker operations, group
+  DMs, read state, pins, and thread settings for the authenticated user, while
+  preserving guards, hierarchy, partial contexts, and batch failures. Lifecycle
+  and session exclusions remain explicit.
+- **Script events (#109):** covers safe ClientEvents, with actor and channel
+  context, an immutable redacted payload in `$eventData`, symmetric listener
+  removal, and documentation for contexts without a message. Debug and WebAuthn
+  credentials remain native-only.
+- **Voice and music (#113):** functions for voice states and participants,
+  joining and leaving, and authorized playback through optional adapters. Adds
+  search, queues, and music controls, six normalized voice events, listener
+  cleanup, and context integration without exposing raw audio, sessions, or
+  processes.
 
 ## v0.7.0 · 17/11/2026
 
-Sharding nativo na biblioteca e na CLI, supervisor multi-bot `YuzuhaCluster`, eventos com contexto generalizados para todo o SDK, logs de gateway, busca aguardável de membros, rastreamento de estados de voz, auditoria filtrada e protegida, webhooks ricos, filtros em collectors, rotação de presença, sweepers de cache e descoberta de instância — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.7.0).
+Native sharding in the library and CLI, the `YuzuhaCluster` multi-bot supervisor, context events across the SDK, gateway logs, awaitable member fetching, voice state tracking, authorized and filterable audit logs, rich webhooks, collector filters, presence rotation, cache sweepers, and instance discovery — this Yuzuha library update was prepared on 17/11/2026 (v0.7.0).
 
-**Notas de comportamento**
-- `ctx.resources.users.auditLogs(guildID, input?)` passa a validar o servidor atual e exigir `ViewAuditLog` para o autor e para o bot quando a autorização de recursos está ativa (padrão); chamadas administrativas confiáveis fora do contexto de um usuário devem usar `bot.resources.users.auditLogs(...)`.
-- Em topologias multi-shard sem `lock` distribuído, o `Scheduler` e a varredura periódica de variáveis iniciam apenas no shard líder por padrão (`schedulerMode: 'leader'`), evitando execuções duplicadas entre processos; `CollectedMessageInfo` passa a estender `IncomingMessage` com metadados completos, e o schema persistido do `SQLiteStore` permanece em `3` sem migração de dados.
+**Behavior notes**
+- `ctx.resources.users.auditLogs(guildID, input?)` now validates the current guild and requires `ViewAuditLog` for both the author and the bot when resource authorization is active (the default). Trusted administrative calls outside a user context should use `bot.resources.users.auditLogs(...)`.
+- In multi-shard deployments without a distributed `lock`, the `Scheduler` and periodic variable sweeps run only on the leader shard by default (`schedulerMode: 'leader'`), preventing duplicate executions across processes. `CollectedMessageInfo` now extends `IncomingMessage` with full metadata, and the persisted `SQLiteStore` schema remains at `3` with no data migration.
 
-- **Sharding nativo, CLI multiprocesso e `YuzuhaCluster`:** novos `bot.shard`, `ctx.shard`, `shardIdForGuild` e `YuzuhaOptions.sharding` (`BotShard` com `id`, `ids`, `count`, `isLeader`, `broadcastEval`, `fetchClientValues`, `respawn`, auto-attach de `ShardClientUtil` em processos filhos e códigos `SHARDING_OPTIONS` / `SHARDING_UNAVAILABLE`); novas flags `--shards <auto|1..4096>` e `--shards-per-process <1..4096>` em `yuzuha run` sobre `@fluxerjs/sharding` com paginação automática de `/users/@me/guilds` e repasse limpo de `SIGINT`/`SIGTERM`; novo supervisor `YuzuhaCluster` (`YuzuhaClusterEvents`, `CLUSTER_OPTIONS`, `CLUSTER_CLOSED`) sobre `ClientCluster` isolando comandos, prefixos e stores entre múltiplos bots no mesmo processo sem reter tokens em memória inspecionável.
-- **Eventos com contexto generalizados e logs de gateway:** `bot.contextEvent`, `defineContextEvent` e `YuzuhaPlugin.contextEvents` aceitam qualquer `ClientEventName` do SDK normalizado por `adaptClientEvent` (preservando inferência de argumentos em `run(ctx, ...args)` e `ctx.eventArgs`, `options.context`, DI `ctx.get`, localização e remoção em `bot.off` / `bot.unplugin`), enquanto operações de canal em `CommandContext` resolvem `this.channelID` por padrão; nova opção `YuzuhaOptions.gatewayLogs` (`boolean | GatewayLogOptions`, `GATEWAY_LOG_OPTIONS`) encaminha `gateway.ready`, `gateway.resumed`, `gateway.shard_*`, `gateway.sharding_required`, `sdk.warn` e `sdk.debug` (quando `debug: true`) para `onLog` e `logger` com limpeza simétrica de listeners.
-- **Membros via gateway, estados de voz e auditoria filtrada:** novo `resources.gateway.fetchMembers` consolida múltiplos eventos `guildMembersChunk` correlacionados por `nonce` único com suporte a `query`, `limit`, `userIDs`, `presences`, `timeoutMs` (`GATEWAY_TIMEOUT`) e `AbortSignal` combinado automaticamente em `ctx.resources.gateway`; novo `VoiceStateTracker` exposto em `bot.voiceStates` e `ctx.voiceStates` rastreia entrada, troca de canal, saída, `voiceStatesSync`, snapshot de `ready` e despejo em `channelDelete`/`guildDelete`/`destroy`; `users.auditLogs` aceita `AuditLogQueryInput` (`limit`, `userID`, `actionType`, `before`, `after` com `AUDIT_LOG_OPTIONS` / `AUDIT_LOG_CURSOR`), expõe `changes` e `options` normalizados, exige `ViewAuditLog` no contexto e ganha `mockAuditLogEntry` / `createMockAuditLogs` em `yuzuha/testing`.
-- **Webhooks ricos, filtros em collectors e presença rotativa:** `webhooks.send` e `webhooks.editMessage` aceitam payloads ricos (até 10 embeds, arquivos binários/URL, `allowedMentions` e `threadID`, validados com `WEBHOOK_ATTACHMENT` / `WEBHOOK_OPTIONS`), `webhooks.edit` aceita `{ name?, avatar?, channelID? }` e `reason` (verificando `ManageWebhooks` nos canais de origem e destino ao mover) e novo `webhooks.fetchMessage` lê mensagens normalizadas com autorização; `awaitMessage`, `awaitReaction` (posicional ou `AwaitReactionInput`), `collectMessages` e `collectReactions` expõem `IncomingMessage` completo e predicado síncrono `filter` com limpeza imediata de listeners e timers em exceções; `users.setPresence` e `bot.setPresence` aceitam `PresenceInput` completo (`activities`, `customStatus`, `afk`) ao lado de `bot.rotatePresence({ entries, intervalMs, random? })` (`PRESENCE_OPTIONS`).
-- **Sweepers periódicos de cache, discovery de instância e `doctor`:** nova opção `YuzuhaOptions.cacheSweepers` (`messages`, `members`, `users` com `CACHE_SWEEPER_OPTIONS`) e controles `bot.startCacheSweepers()` / `bot.stopCacheSweepers()` integrados ao ciclo de `login()` e `destroy()`; nova opção `YuzuhaOptions.discovery` e fábrica `Yuzuha.fromDiscovery(origin, options?, connectOptions?)` (`DISCOVERY_OPTIONS`) resolvem endpoints via `Client.fromDiscovery` rebindando transporte, recursos, CDN, eventos, logs e estados de voz; `defineConfig` aceita `clientOptions`, `discovery` e `cacheSweepers`, e `yuzuha doctor` adiciona a checagem offline `client` para diagnóstico de shards, discovery e caches.
+- **Native sharding, multiprocess CLI, and `YuzuhaCluster`:** new `bot.shard`, `ctx.shard`, `shardIdForGuild`, and `YuzuhaOptions.sharding` (`BotShard` with `id`, `ids`, `count`, `isLeader`, `broadcastEval`, `fetchClientValues`, and `respawn`, automatic attachment of `ShardClientUtil` in child processes, and error codes `SHARDING_OPTIONS` / `SHARDING_UNAVAILABLE`). New `--shards <auto|1..4096>` and `--shards-per-process <1..4096>` flags in `yuzuha run` use `@fluxerjs/sharding`, with automatic pagination of `/users/@me/guilds` and clean forwarding of `SIGINT`/`SIGTERM`. The new `YuzuhaCluster` supervisor (`YuzuhaClusterEvents`, `CLUSTER_OPTIONS`, `CLUSTER_CLOSED`) builds on `ClientCluster` and isolates commands, prefixes, and stores across bots in the same process without retaining tokens in inspectable memory.
+- **Context events across the SDK and gateway logs:** `bot.contextEvent`, `defineContextEvent`, and `YuzuhaPlugin.contextEvents` accept any SDK `ClientEventName` normalized by `adaptClientEvent`, preserving argument inference in `run(ctx, ...args)` and `ctx.eventArgs`, `options.context`, DI through `ctx.get`, localization, and removal through `bot.off` / `bot.unplugin`. Channel operations in `CommandContext` use `this.channelID` by default. The new `YuzuhaOptions.gatewayLogs` option (`boolean | GatewayLogOptions`, `GATEWAY_LOG_OPTIONS`) forwards `gateway.ready`, `gateway.resumed`, `gateway.shard_*`, `gateway.sharding_required`, `sdk.warn`, and `sdk.debug` (when `debug: true`) to `onLog` and `logger`, with symmetric listener cleanup.
+- **Gateway member fetching, voice states, and filtered audit logs:** the new `resources.gateway.fetchMembers` combines multiple `guildMembersChunk` events correlated by a unique `nonce`, with support for `query`, `limit`, `userIDs`, `presences`, `timeoutMs` (`GATEWAY_TIMEOUT`), and an `AbortSignal` automatically combined in `ctx.resources.gateway`. The new `VoiceStateTracker`, exposed through `bot.voiceStates` and `ctx.voiceStates`, tracks joins, channel changes, leaves, `voiceStatesSync`, the `ready` snapshot, and eviction on `channelDelete`/`guildDelete`/`destroy`. `users.auditLogs` accepts `AuditLogQueryInput` (`limit`, `userID`, `actionType`, `before`, `after` with `AUDIT_LOG_OPTIONS` / `AUDIT_LOG_CURSOR`), exposes normalized `changes` and `options`, requires `ViewAuditLog` in context, and adds `mockAuditLogEntry` / `createMockAuditLogs` in `yuzuha/testing`.
+- **Rich webhooks, collector filters, and presence rotation:** `webhooks.send` and `webhooks.editMessage` accept rich payloads (up to 10 embeds, binary or URL attachments, `allowedMentions`, and `threadID`, validated with `WEBHOOK_ATTACHMENT` / `WEBHOOK_OPTIONS`). `webhooks.edit` accepts `{ name?, avatar?, channelID? }` and `reason`, checking `ManageWebhooks` in both source and destination channels when moving a webhook. The new `webhooks.fetchMessage` reads normalized messages with authorization. `awaitMessage`, `awaitReaction` (positional arguments or `AwaitReactionInput`), `collectMessages`, and `collectReactions` expose the full `IncomingMessage` and a synchronous `filter` predicate, cleaning up listeners and timers immediately on exceptions. `users.setPresence` and `bot.setPresence` accept the full `PresenceInput` (`activities`, `customStatus`, `afk`), alongside `bot.rotatePresence({ entries, intervalMs, random? })` (`PRESENCE_OPTIONS`).
+- **Periodic cache sweepers, instance discovery, and `doctor`:** the new `YuzuhaOptions.cacheSweepers` option (`messages`, `members`, `users` with `CACHE_SWEEPER_OPTIONS`) and `bot.startCacheSweepers()` / `bot.stopCacheSweepers()` controls are integrated into `login()` and `destroy()`. The new `YuzuhaOptions.discovery` option and `Yuzuha.fromDiscovery(origin, options?, connectOptions?)` factory (`DISCOVERY_OPTIONS`) resolve endpoints via `Client.fromDiscovery` and rebind transport, resources, CDN, events, logs, and voice states. `defineConfig` accepts `clientOptions`, `discovery`, and `cacheSweepers`, and `yuzuha doctor` adds an offline `client` check to diagnose shards, discovery, and caches.
 
 ## v0.6.0 · 17/11/2026
 
-Catálogo de mensagens multi-idioma, argumentos tipados ricos e customizáveis, cooldowns por escopo, controle de donos e gate, ciclo de vida de plugins com container DI, métricas Prometheus, servidor HTTP de healthcheck e `GuildSettings` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.6.0).
+A multilingual message catalog, rich customizable typed arguments, scoped cooldowns, owner controls and an entry gate, plugin lifecycle with a DI container, Prometheus metrics, an HTTP health check server, and `GuildSettings` — this Yuzuha library update was prepared on 17/11/2026 (v0.6.0).
 
-**Notas de comportamento**
-- `ArgumentValue` passa a `unknown` para acomodar `arg.custom<T>(...)`, `arg.member()` (`MemberInfo`) e `arg.url()` (`URL`); `defineCommand` preserva a inferência estática completa em `ctx.args` e `ctx.flags`, enquanto chamadas diretas a `parseArgumentsAsync` / `parseFlagsAsync` atendem parsers assíncronos fora do despacho automático do bot.
-- `bot.plugin(...)` permanece síncrono para plugins declarativos ou com `setup` síncrono e retorna `Promise<this>` quando `plugin.setup` devolve uma `Promise` (`AsyncYuzuhaPlugin`).
-- `RateLimiter.cooldown(key, durationMs, maxUses?)` aceita `maxUses` opcional (compatível com limitadores existentes de 2 argumentos), e o schema persistido do `SQLiteStore` permanece em `3` sem migração de dados, preservando integralmente os textos padrão `pt-BR` em `DEFAULT_MESSAGES`.
+**Behavior notes**
+- `ArgumentValue` changes to `unknown` to accommodate `arg.custom<T>(...)`, `arg.member()` (`MemberInfo`), and `arg.url()` (`URL`). `defineCommand` preserves full static inference in `ctx.args` and `ctx.flags`, while direct calls to `parseArgumentsAsync` / `parseFlagsAsync` support async parsers outside automatic bot dispatch.
+- `bot.plugin(...)` remains synchronous for declarative plugins and those with synchronous `setup`, and returns `Promise<this>` when `plugin.setup` returns a `Promise` (`AsyncYuzuhaPlugin`).
+- `RateLimiter.cooldown(key, durationMs, maxUses?)` accepts an optional `maxUses` (compatible with existing 2-argument limiters), and the persisted `SQLiteStore` schema stays at `3` with no data migration. All default `pt-BR` messages in `DEFAULT_MESSAGES` are preserved.
 
-- **Catálogo de mensagens e multi-idioma (`messages` e `locale`):** novos `MessageCatalog`, `DEFAULT_LOCALE` (`'pt-BR'`), `DEFAULT_MESSAGES`, `createTranslator`, `YuzuhaOptions.messages` (catálogo parcial direto ou `{ defaultLocale?, locales? }` com fallback em cascata por subtag), `YuzuhaOptions.locale` (fixo ou função sync/async resolvida antes da tokenização e de `ctx.prepare()`, validados com `ConfigError('MESSAGES_OPTIONS')`), `ctx.locale`, `ctx.t(key, ...args)` e localização completa de erros de argumentos, flags, `ArgumentBag`, `commandUsage`/`commandHelp`, guardas de autorização/cooldown/eventos, moderação, `PartialModerationError` e `userError`.
-- **Argumentos customizados, builders nativos e `ctx.locals`:** `bot.argumentType(name, definition)` e `arg.custom<T>(name)` suportam parsers síncronos e assíncronos com inferência estática (`YuzuhaError('ARGUMENT_TYPE')`); novos builders `arg.channel()`, `arg.role()`, `arg.member()` (resolvendo `MemberInfo` via `resources.users.member` ou `transport.member`), `arg.url({ protocols? })` (bloqueando esquemas perigosos e credenciais) e `arg.enum([...])`, acompanhados de `channelID`, `roleID` e `parseArgumentsAsync`/`parseFlagsAsync`; nova interface aberta `YuzuhaLocals` em `ctx.locals` e fábrica `YuzuhaOptions.context` executada por despacho em comandos e eventos.
-- **Cooldowns por escopo, donos e `gate` de entrada:** `Command.cooldown` e `ctx.cooldown(...)` aceitam `CooldownOptions` (`duration`, `scope`: `'user' | 'channel' | 'guild' | 'global'`, `uses` em `MemoryRateLimiter` / `RateLimiter` e predicado sync/async `bypass`) com herança em subcomandos; novas opções `owners`, `devGuilds`, `bot.isOwner(userID)`, `ctx.isOwner()`, `Command.ownerOnly` (`GuardReason` `'OWNER_ONLY'`), `Command.devOnly` (`'DEV_ONLY'`) e filtro pré-roteamento `YuzuhaOptions.gate` executado antes de prefixo dinâmico, deduplicação e `onUnknownCommand`.
-- **Renderizador de ajuda, despacho, DI e ciclo de vida de plugins:** `YuzuhaOptions.helpRenderer` personaliza `bot.help`, `ctx.help`, `$help` e a ajuda de grupos filtrando comandos ocultos, ao lado de `mentionPrefix` (`<@botID>` / `<@!botID>`) e `allowBots` (sempre bloqueando o próprio `transport.botID`); novo container DI tipado com `createServiceKey<T>(description)`, `bot.provide`/`hasService`/`get`/`resolve` e `ctx.get`/`resolve`; `YuzuhaPlugin` ganha `dependsOn`, `setup` sync/async com rollback atômico em falhas, `teardown` reverso (LIFO) em `destroy()` e `await bot.unplugin(name)` removendo comandos, middlewares, eventos, funções (`unregisterAll`), tipos de argumento e serviços do plugin.
-- **Observabilidade (`MetricsSink`, `yuzuha/metrics`, `health`) e `GuildSettings`:** novo port `MetricsSink` (`YuzuhaOptions.metrics`, resiliente a exceções) e exportador texto Prometheus 0.0.4 sem dependências em `yuzuha/metrics` (`PrometheusMetrics`, `createPrometheusMetrics`); `bot.health()`, `startHealthServer` (`/health`, `/healthz`, `/metrics`) e flags `--health-port` / `--health-host` em `yuzuha run` e `yuzuha dev`; novo serviço `GuildSettings<Schema>` sobre `Store` com validação declarativa, cache LRU+TTL, coalescência por servidor, invalidação explícita e auxiliar `guildPrefix(settings, key, fallback)` integrado a `prefixCache`.
+- **Message catalog and localization (`messages` and `locale`):** new `MessageCatalog`, `DEFAULT_LOCALE` (`'pt-BR'`), `DEFAULT_MESSAGES`, `createTranslator`, `YuzuhaOptions.messages` (an inline partial catalog or `{ defaultLocale?, locales? }` with cascading subtag fallback), `YuzuhaOptions.locale` (fixed or a sync/async function resolved before tokenization and `ctx.prepare()`, with message and locale options validated by `ConfigError('MESSAGES_OPTIONS')`), `ctx.locale`, and `ctx.t(key, ...args)`. Localization covers argument and flag errors, `ArgumentBag`, `commandUsage`/`commandHelp`, authorization, cooldown, and event guards, moderation, `PartialModerationError`, and `userError`.
+- **Custom arguments, native builders, and `ctx.locals`:** `bot.argumentType(name, definition)` and `arg.custom<T>(name)` support synchronous and asynchronous parsers with static inference (`YuzuhaError('ARGUMENT_TYPE')`). New builders are `arg.channel()`, `arg.role()`, `arg.member()` (resolving `MemberInfo` via `resources.users.member` or `transport.member`), `arg.url({ protocols? })` (blocking dangerous schemes and credentials), and `arg.enum([...])`, along with `channelID`, `roleID`, and `parseArgumentsAsync`/`parseFlagsAsync`. The open `YuzuhaLocals` interface is available on `ctx.locals`, and the `YuzuhaOptions.context` factory runs for each command and event dispatch.
+- **Scoped cooldowns, owners, and the entry `gate`:** `Command.cooldown` and `ctx.cooldown(...)` accept `CooldownOptions` (`duration`, `scope`: `'user' | 'channel' | 'guild' | 'global'`, `uses` in `MemoryRateLimiter` / `RateLimiter`, and a sync/async `bypass` predicate), inherited by subcommands. Adds `owners`, `devGuilds`, `bot.isOwner(userID)`, `ctx.isOwner()`, `Command.ownerOnly` (`GuardReason` `'OWNER_ONLY'`), `Command.devOnly` (`'DEV_ONLY'`), and a `YuzuhaOptions.gate` pre-routing filter that runs before dynamic prefix resolution, deduplication, and `onUnknownCommand`.
+- **Help rendering, dispatch, DI, and plugin lifecycle:** `YuzuhaOptions.helpRenderer` customizes `bot.help`, `ctx.help`, `$help`, and group help while filtering hidden commands, alongside `mentionPrefix` (`<@botID>` / `<@!botID>`) and `allowBots` (which always blocks the bot's own `transport.botID`). The new typed DI container offers `createServiceKey<T>(description)`, `bot.provide`/`hasService`/`get`/`resolve`, and `ctx.get`/`resolve`. `YuzuhaPlugin` gains `dependsOn`, sync/async `setup` with atomic rollback on failure, reverse-order (LIFO) `teardown` in `destroy()`, and `await bot.unplugin(name)` to remove the plugin's commands, middleware, events, functions (`unregisterAll`), argument types, and services.
+- **Observability (`MetricsSink`, `yuzuha/metrics`, `health`) and `GuildSettings`:** a new `MetricsSink` port (`YuzuhaOptions.metrics`, resilient to exceptions) and a dependency-free Prometheus 0.0.4 text exporter in `yuzuha/metrics` (`PrometheusMetrics`, `createPrometheusMetrics`). Adds `bot.health()`, `startHealthServer` (`/health`, `/healthz`, `/metrics`), and `--health-port` / `--health-host` flags in `yuzuha run` and `yuzuha dev`. The new `GuildSettings<Schema>` service builds on `Store` with declarative validation, LRU+TTL caching, per-guild coalescing, explicit invalidation, and a `guildPrefix(settings, key, fallback)` helper integrated with `prefixCache`.
 
 ## v0.5.0 · 17/11/2026
 
-Snapshots copy-on-write em memória, coalescência compacta no `JsonStore`, SQLite normalizado em schema 3 e ports distribuídos `RateLimiter` e `Lock` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.5.0).
+In-memory copy-on-write snapshots, coalesced writes and compact JSON in `JsonStore`, normalized SQLite schema 3, and distributed `RateLimiter` and `Lock` ports — this Yuzuha library update was prepared on 17/11/2026 (v0.5.0).
 
-**Notas de comportamento**
-- **Mudança de schema interno do SQLite (`schema 3`):** ao abrir um banco SQLite legado (`yuzuha_state`, schema 2) em modo de escrita, o `SQLiteStore` migra automaticamente e em transação para tabelas normalizadas; versões anteriores da biblioteca não abrem bancos já migrados para v3. Faça backup prévio (`yuzuha data backup`). `State` e `StateBackup` permanecem compatíveis.
-- `JsonStore` agora serializa JSON compacto por padrão (`pretty: false`; passe `{ pretty: true }` para identar) e recusa operações após `close()` com `StoreError('STORE_CLOSED')`.
-- Com o limitador padrão em memória ou qualquer `RateLimiter` síncrono, `ctx.cooldown(...)` permanece síncrono; com um `RateLimiter` assíncrono (ex.: Redis), comandos nativos que chamam `ctx.cooldown` diretamente devem usar `await ctx.cooldown(...)`.
+**Behavior notes**
+- **SQLite internal schema change (`schema 3`):** when opening a legacy SQLite database (`yuzuha_state`, schema 2) for writing, `SQLiteStore` automatically migrates it to normalized tables in a transaction. Earlier library versions cannot open databases migrated to v3. Back up first (`yuzuha data backup`). `State` and `StateBackup` remain compatible.
+- `JsonStore` now serializes compact JSON by default (`pretty: false`; pass `{ pretty: true }` for indentation) and rejects operations after `close()` with `StoreError('STORE_CLOSED')`.
+- With the default in-memory limiter or any synchronous `RateLimiter`, `ctx.cooldown(...)` stays synchronous. With an asynchronous `RateLimiter` (such as Redis), native commands that call `ctx.cooldown` directly must use `await ctx.cooldown(...)`.
 
-- **Snapshots e validação incremental (`MemoryStore`):** leituras em `MemoryStore` usam snapshots estruturais copy-on-write e `update()` valida somente as fatias/chaves modificadas (`validateVariableValue`, `validateExpiration`, `validateCasesForGuild`, `validateSchedules`, `validateScheduleHistory`), preservando isolamento contra mutações do chamador, clonagem do retorno antes de confirmar e rollback em falhas.
-- **Coalescência e formato compacto (`JsonStore`):** `new JsonStore(path?, options?)` aceita `JsonStoreOptions` (`flushMs`, `pretty`, `onError`, `timers`, validado com `ConfigError('JSON_STORE_OPTIONS')`), agrupa rajadas concorrentes de `update()` em um único commit atômico em disco e expõe `flush()` e `close()` determinísticos.
-- **SQLite normalizado (`schema 3`):** `SQLiteStore` persiste dados em `yuzuha_meta`, `yuzuha_variables` (`WITHOUT ROWID`), `yuzuha_raw_variables`, `yuzuha_cases`, `yuzuha_schedules` e `yuzuha_schedule_history`, reutiliza `StatementSync`s em cache, implementa `readVariable` e `queryVariables` diretamente em SQL sem hidratar o estado completo, oferece claims e recuperações atômicas (`claimDueSchedules` e `recoverSchedules`) usadas pelo `Scheduler` quando `lock` externo não está ativo, sincroniza atualizações por delta e mantém inspeção somente leitura na CLI (`v2` e `v3`) sem tocar nos bytes do arquivo.
-- **Ports distribuídos (`RateLimiter` e `Lock`):** novos contratos `RateLimiter` (`MemoryRateLimiter`, `YuzuhaOptions.rateLimiter`) para cooldowns e deduplicação síncronos ou assíncronos e `Lock` / `LockLease` (`MemoryLock`, `YuzuhaOptions.lock`, `SchedulerOptions.lock`, validados com `ConfigError('LOCK_OPTIONS')`) para exclusão mútua, renovação de lease no heartbeat e coordenação entre processos no `Scheduler`, preservando a posse do chamador sobre instâncias injetadas.
-- **Benchmark de stores:** `benchmarks/store-throughput.mjs` mede vazão (`updateSingle`, `readVariable` e `queryPrefix`) e tamanho em disco para 100 a 100.000 variáveis em `MemoryStore`, `JsonStore` e `SQLiteStore`.
+- **Snapshots and incremental validation (`MemoryStore`):** reads in `MemoryStore` use structural copy-on-write snapshots, and `update()` validates only the changed slices or keys (`validateVariableValue`, `validateExpiration`, `validateCasesForGuild`, `validateSchedules`, `validateScheduleHistory`). This preserves isolation from caller mutations, cloning of return values before committing, and rollback on failure.
+- **Coalescing and compact format (`JsonStore`):** `new JsonStore(path?, options?)` accepts `JsonStoreOptions` (`flushMs`, `pretty`, `onError`, `timers`, validated with `ConfigError('JSON_STORE_OPTIONS')`), groups concurrent bursts of `update()` into a single atomic disk commit, and exposes deterministic `flush()` and `close()` methods.
+- **Normalized SQLite (`schema 3`):** `SQLiteStore` persists data in `yuzuha_meta`, `yuzuha_variables` (`WITHOUT ROWID`), `yuzuha_raw_variables`, `yuzuha_cases`, `yuzuha_schedules`, and `yuzuha_schedule_history`. It reuses cached `StatementSync` objects, implements `readVariable` and `queryVariables` directly in SQL without hydrating the full state, offers atomic claims and recovery (`claimDueSchedules` and `recoverSchedules`) for the `Scheduler` when no external `lock` is active, synchronizes only changed data, and preserves read-only CLI inspection (`v2` and `v3`) without modifying the file.
+- **Distributed ports (`RateLimiter` and `Lock`):** new `RateLimiter` contracts (`MemoryRateLimiter`, `YuzuhaOptions.rateLimiter`) support synchronous or asynchronous cooldowns and deduplication. `Lock` / `LockLease` (`MemoryLock`, `YuzuhaOptions.lock`, `SchedulerOptions.lock`, validated with `ConfigError('LOCK_OPTIONS')`) provide mutual exclusion, heartbeat lease renewal, and cross-process coordination in the `Scheduler`, while injected instances remain caller-owned.
+- **Store benchmark:** `benchmarks/store-throughput.mjs` measures throughput (`updateSingle`, `readVariable`, and `queryPrefix`) and on-disk size for 100 to 100,000 variables in `MemoryStore`, `JsonStore`, and `SQLiteStore`.
 
 ## v0.4.0 · 17/11/2026
 
-Despacho de alto volume, redução de chamadas REST, erros tipados, hooks de guarda, logger compatível com Pino e encerramento limitado — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.4.0).
+High-volume dispatch, fewer REST calls, typed errors, guard hooks, Pino-compatible logging, and bounded shutdown — this Yuzuha library update was prepared on 17/11/2026 (v0.4.0).
 
-**Notas de comportamento**
-- `onCooldownCapacity` em `rateLimits` passa a usar `'evict'` como padrão ao atingir `maxCooldowns` (despejando o vencimento mais próximo e registrando `rate_limit.evicted` em vez de derrubar comandos com `COOLDOWN_CAPACITY`); passe `onCooldownCapacity: 'throw'` para manter o erro.
-- Falhas de configuração, persistência e transporte agora usam `ConfigError`, `StoreError` e `TransportError` (todas subclasses de `YuzuhaError`, com os mesmos códigos listados em `YUZUHA_ERROR_CODES`).
-- `onError(error, ctx, info)` passa a receber `ErrorReportInfo` congelado no terceiro parâmetro (`source`, `event?`, `ctx?`, `executionID?`); callbacks existentes de 1 ou 2 parâmetros permanecem compatíveis.
-- `FluxerTransport.edit`, `delete` e `react` enviam requisições diretas às rotas REST sem `fetchMessage` prévio.
+**Behavior notes**
+- `onCooldownCapacity` in `rateLimits` now defaults to `'evict'` when `maxCooldowns` is reached, evicting the entry that expires soonest and logging `rate_limit.evicted` instead of failing commands with `COOLDOWN_CAPACITY`. Pass `onCooldownCapacity: 'throw'` to retain the error.
+- Configuration, storage, and transport failures now use `ConfigError`, `StoreError`, and `TransportError` (all subclasses of `YuzuhaError`, with the same codes listed in `YUZUHA_ERROR_CODES`).
+- `onError(error, ctx, info)` now receives a frozen `ErrorReportInfo` object as its third argument (`source`, `event?`, `ctx?`, `executionID?`). Existing callbacks with 1 or 2 arguments remain compatible.
+- `FluxerTransport.edit`, `delete`, and `react` make direct requests to REST routes without first calling `fetchMessage`.
 
-- **Transporte e permissões:** `FluxerTransport.member()` ordena cargos em passagem única com `compareSnowflake` (sem `BigInt`) e busca o canal em paralelo via `Promise.all`; `AuthorizationService`, `CommandContext.prepare()` e `bindAuthorizedResources` compartilham `MemberMemo` por execução com deduplicação de promessas em voo e invalidação após mutações de cargos/overwrites; novo `MemberCache` (`YuzuhaOptions.memberCache`) oferece cache LRU+TTL invalidado automaticamente por eventos do gateway. `MockTransport` expõe contadores `calls` e `resetCalls()`, acompanhado do benchmark `benchmarks/rest-calls.mjs`.
-- **Agendamento e limpeza de TTL:** `Scheduler` substitui o polling fixo de 1s por timer calculado para o próximo vencimento (limitado a `pollMs` padrão de 30s) usando os `timers` injetados do bot, espaça recuperações em segundo plano por `leaseMs / 3` e escaneia claims/saturação de `globalConcurrency` em passada única. `VariableService` passa a purgar chaves com TTL vencido preguiçosamente em transações de escrita, e `YuzuhaOptions.variables` + `bot.sweepVariables()` executam varredura incremental em segundo plano.
-- **Concorrência, prefixos, rate limits e coletores:** novo `YuzuhaOptions.concurrency` (`max`, `perGuild`, `maxPending`) garante justiça por servidor com fila FIFO e evento `dispatch.dropped`; `YuzuhaOptions.prefixCache` (`ttlMs`, `max?`) + `bot.invalidatePrefix()` cacheiam prefixos dinâmicos via LRU e `ValidatedPrefixCache` de 256 entradas reaproveita arrays congelados; deduplicação usa dois baldes temporais geracionais configuráveis via `rateLimits`; coletores passam a usar fila circular limitada (`maxBuffer`, padrão `1_000`) e limpam `collector.collected`; o gateway pré-filtra mensagens de bots e prefixos estáticos antes de `incoming()`, o registro pré-compila mapas de flags e `route()`/`CommandRegistry` substituem regex de corte por varredura de índices.
-- **Erros, hooks e retry:** adicionados `YUZUHA_ERROR_CODES`, `isYuzuhaError(error, ...codes)`, `TransportError`, `StoreError` e `ConfigError`; `YuzuhaOptions.errorReply` personaliza respostas de erro; `YuzuhaOptions.hooks` (`onCooldown`, `onDenied`, `onUnknownCommand`) junto com `GuardError.remainingMs` e reason `'CHECK_FAILED'` interceptam guardas e comandos desconhecidos antes do erro padrão; `TransportRetryPolicy` adiciona `backoff`, `maxDelayMs`, `jitter`, `random`, `retryOn` e campo `delayMs` em `transport.retry`.
-- **Observabilidade e ciclo de vida:** novo `YuzuhaOptions.logger` (compatível com Pino, `false` para silenciar fallbacks) e `createConsoleLogger({ level? })` encaminham logs por nível sem alterar o resultado dos comandos; `currentExecution()` (`AsyncLocalStorage`) propaga `executionID`, origem e dono em handlers, retries, erros, TTL e agendamentos (`destroy()` só retorna antecipado para o dono da execução); `destroy({ timeoutMs })`, `bot.handleSignals()` e handlers de `timeoutMs`, `unhandledRejection` e `uncaughtException` na CLI limitam a drenagem e registram `shutdown.timeout`.
+- **Transport and permissions:** `FluxerTransport.member()` sorts roles in a single pass with `compareSnowflake` (without `BigInt`) and fetches the channel in parallel via `Promise.all`. `AuthorizationService`, `CommandContext.prepare()`, and `bindAuthorizedResources` share a per-execution `MemberMemo` that deduplicates in-flight promises and invalidates them after role or overwrite mutations. The new `MemberCache` (`YuzuhaOptions.memberCache`) provides an LRU+TTL cache automatically invalidated by gateway events. `MockTransport` exposes `calls` counters and `resetCalls()`, alongside the `benchmarks/rest-calls.mjs` benchmark.
+- **Scheduling and TTL cleanup:** the `Scheduler` replaces fixed 1s polling with a timer set to the next due time (capped by `pollMs`, which defaults to 30s) using the bot's injected `timers`. It spaces background recoveries by `leaseMs / 3` and scans claims and `globalConcurrency` saturation in a single pass. `VariableService` now lazily purges expired TTL keys during write transactions, and `YuzuhaOptions.variables` and `bot.sweepVariables()` support incremental background sweeps.
+- **Concurrency, prefixes, rate limits, and collectors:** the new `YuzuhaOptions.concurrency` (`max`, `perGuild`, `maxPending`) provides per-guild fairness with a FIFO queue and a `dispatch.dropped` event. `YuzuhaOptions.prefixCache` (`ttlMs`, `max?`) and `bot.invalidatePrefix()` provide LRU caching for dynamic prefixes, and the 256-entry `ValidatedPrefixCache` reuses frozen arrays. Deduplication uses two time buckets that rotate and can be configured via `rateLimits`. Collectors use a bounded ring buffer (`maxBuffer`, default `1_000`) and clear `collector.collected`. The gateway prefilters bot messages and static prefixes before `incoming()`, the registry precompiles flag maps, and `route()`/`CommandRegistry` use index scanning instead of regular expressions to split input.
+- **Errors, hooks, and retries:** adds `YUZUHA_ERROR_CODES`, `isYuzuhaError(error, ...codes)`, `TransportError`, `StoreError`, and `ConfigError`. `YuzuhaOptions.errorReply` customizes error replies. `YuzuhaOptions.hooks` (`onCooldown`, `onDenied`, `onUnknownCommand`), along with `GuardError.remainingMs` and the reason `'CHECK_FAILED'`, let callers intercept guard failures and unknown commands before the default error. `TransportRetryPolicy` adds `backoff`, `maxDelayMs`, `jitter`, `random`, `retryOn`, and a `delayMs` field on `transport.retry`.
+- **Observability and lifecycle:** the new `YuzuhaOptions.logger` (Pino-compatible, with `false` to silence fallback logging) and `createConsoleLogger({ level? })` route logs by level without changing command results. `currentExecution()` (`AsyncLocalStorage`) propagates `executionID`, source, and owner through handlers, retries, errors, TTL, and scheduling (`destroy()` returns early only for the execution owner). `destroy({ timeoutMs })`, `bot.handleSignals()`, and CLI handlers for `timeoutMs`, `unhandledRejection`, and `uncaughtException` bound shutdown draining and log `shutdown.timeout`.
 
 ## v0.3.2 · 09/11/2026
 
-Limpeza de mensagens com `ctx.purge`, TTL de mensagens existentes, resolver com autor padrão e registro de emoji — a atualização da biblioteca Yuzuha foi preparada em 09/11/2026 (v0.3.2).
+Message cleanup with `ctx.purge`, TTL for existing messages, a resolver that can default to the author, and an emoji registry — this Yuzuha library update was prepared on 09/11/2026 (v0.3.2).
 
-**Notas de comportamento**
-- `messages.bulkDelete` aceita um terceiro parâmetro opcional `{ fallback?: 'each' }`; a assinatura anterior continua válida.
-- `MessagesResources.purge` é opcional (`purge?`): adaptadores sem ele fazem `ctx.purge` falhar com `NATIVE_UNAVAILABLE` — não quebra implementações existentes.
-- `MemberService.resolveUser` aceita consulta opcional e `{ default?: 'author' | userID }`; a chamada com um argumento continua igual.
+**Behavior notes**
+- `messages.bulkDelete` accepts an optional third argument, `{ fallback?: 'each' }`. The original signature remains valid.
+- `MessagesResources.purge` is optional (`purge?`). With adapters that omit it, `ctx.purge` fails with `NATIVE_UNAVAILABLE` without breaking existing implementations.
+- `MemberService.resolveUser` accepts an optional query and `{ default?: 'author' | userID }`. Calls with one argument behave as before.
 
-- `ctx.purge(count, { of? })` apaga as últimas `count` mensagens do canal (1 a 1000, opcionalmente só de um autor) e inclui a mensagem do comando fora da contagem; devolve `{ deleted, via }` — `via` é `'bulk'` ou `'each'` quando a rota em lote falha e a exclusão recai por mensagem.
-- `messages.purge(channelID, { limit, authorID?, include? })` lista as últimas `limit` mensagens, filtra por autor, prefixa os `include` deduplicados e tenta a rota em lote; falha de rota (ex.: 404/405) recai para exclusão por mensagem, falhas por ID propagam como antes e `deleted` exclui os `include` removidos (`deletedIDs` os contém).
-- `messages.bulkDelete(channelID, ids, { fallback: 'each' })` repete a exclusão mensagem a mensagem só quando a própria rota em lote falha; `ctx.resources` exige `ManageMessages` de autor e bot para `purge` e `bulkDelete` em canais de servidor.
-- `ctx.expire(messageID, ttlMs, channelID?)` agenda a exclusão de uma mensagem existente — par agendado de `ctx.delete` com a mesma validação de `ttlMs` (1s–24h) e o mesmo `deleteLater` injetável de `send`/`reply`.
-- `ctx.members.resolveUser(query?, { default? })` resolve menção ou ID como antes e, com consulta vazia ou ausente, `default: 'author'` resolve o autor do contexto — inclusive em DMs, sem exigir servidor; um ID ou menção em `default` também serve de substituto.
-- `YuzuhaOptions.emoji` registra um mapa nome → emoji exposto por `bot.emoji` e `ctx.emoji` em comandos e eventos com contexto; o mapa é vivo — mutações refletem-se nos contextos, então ajustes em tempo de execução usam `bot.emoji` ou um novo bot com novas opções.
-- `CommandContextLike` tipa `purge`, `expire` e `emoji` junto aos membros anteriores.
+- `ctx.purge(count, { of? })` deletes the latest `count` messages in the channel (1 to 1000, optionally from a single author) and also deletes the command message without counting it toward the limit. Returns `{ deleted, via }`: `via` is `'bulk'` or `'each'` if the bulk route fails and deletion falls back to one message at a time.
+- `messages.purge(channelID, { limit, authorID?, include? })` lists the latest `limit` messages, filters by author, prepends the deduplicated `include` IDs, and tries the bulk route. A route failure (such as 404/405) falls back to deleting messages individually. Per-ID failures propagate as before, and `deleted` does not count the removed `include` messages (`deletedIDs` contains them).
+- `messages.bulkDelete(channelID, ids, { fallback: 'each' })` retries deletion one message at a time only when the bulk route itself fails. `ctx.resources` requires `ManageMessages` for both the author and the bot for `purge` and `bulkDelete` in guild channels.
+- `ctx.expire(messageID, ttlMs, channelID?)` schedules deletion of an existing message. It is the scheduled counterpart to `ctx.delete`, with the same `ttlMs` validation (1s–24h) and injectable `deleteLater` as `send`/`reply`.
+- `ctx.members.resolveUser(query?, { default? })` resolves a mention or ID as before. When the query is empty or omitted, `default: 'author'` resolves the context author, including in DMs without a guild. An ID or mention in `default` can also serve as a fallback.
+- `YuzuhaOptions.emoji` registers a map of names to emojis, exposed through `bot.emoji` and `ctx.emoji` in commands and context events. The map is live, so mutations appear in contexts. To change it at runtime, update `bot.emoji` or create a new bot with new options.
+- `CommandContextLike` types `purge`, `expire`, and `emoji` alongside its existing members.
 
 ## v0.3.1 · 06/11/2026
 
-Erros tipados de guarda, retentativa de transporte, resolvers e helpers de canais e CDN — a atualização da biblioteca Yuzuha foi preparada em 06/11/2026 (v0.3.1).
+Typed guard errors, transport retries, resolvers, and channel and CDN helpers — this Yuzuha library update was prepared on 06/11/2026 (v0.3.1).
 
-**Notas de comportamento**
-- `GuardError.reason` é aditivo (`code: 'GUARD'` inalterado); `ctx.mod.can*` devolve `false` para `MEMBER_NOT_FOUND`.
-- `YuzuhaOptions.retry` fica LIGADO por padrão (`{ requests: 1, delayMs: 750 }`) só em falhas de rede transitórias; `send`/`reply` reenviam só quando a falha prova que a mensagem não saiu.
-- `Resources` ganhou métodos exigidos — `users.bannerURL`, `users.resolveBan`, `channels.lock`/`unlock` e a opção `merge` de `overwrite`; adapters completos devem implementá-los.
+**Behavior notes**
+- `GuardError.reason` is an additive change (`code: 'GUARD'` is unchanged). `ctx.mod.can*` returns `false` for `MEMBER_NOT_FOUND`.
+- `YuzuhaOptions.retry` is ON by default (`{ requests: 1, delayMs: 750 }`) for transient network failures only. `send`/`reply` retry only when the failure proves the message was not sent.
+- `Resources` adds required methods: `users.bannerURL`, `users.resolveBan`, `channels.lock`/`unlock`, and the `merge` option for `overwrite`. Full adapters must implement these additions.
 
-- `GuardError` ganhou `reason` tipado (`GuardReason`, ex.: `PERMISSION_MISSING_AUTHOR`, `HIERARCHY`, `SELF_TARGET`, `MEMBER_NOT_FOUND`, `NOT_BANNED`, `COOLDOWN`) e o helper `isGuardReason(error, ...reasons)`; mensagens e `code: 'GUARD'` inalterados.
-- Falhas de alvo ausente em moderação agora viram `GuardError` — `MEMBER_NOT_FOUND` (`Membro não encontrado.`) e `NOT_BANNED` (`Este usuário não está banido.`) — mapeadas pelo adaptador via `code`/`status` do SDK; `ctx.mod.can*` devolve `false` nesses casos.
-- `ctx.deleteCommandMessage()` apaga a mensagem de comando e degrada `reply` para `send`; `transport.reply` reenvia sem referência quando o alvo já não existe (404).
-- `ctx.send`/`ctx.reply` aceitam `{ ttlMs }` (1s–24h) e agendam a exclusão via `timers` injetável do bot; pendências são canceladas em `bot.destroy()` e falhas viram `onLog` `message.ttl_failed`.
-- `YuzuhaOptions.retry` controla retentativas de transporte (`{ requests: 1, delayMs: 750 }` por padrão; `false` desliga) só em falhas transitórias de rede, detectadas por `error.code`/`cause.code` — erros de API nunca repetem; emissões por `onLog` `transport.retry`.
-- `ctx.members.resolve`, `resolveUser` e `resolveBan` resolvem texto livre (menção, ID, nome exato ou prefixo, insensível a caixa e acentos) em `found`/`ambiguous`/`missing`; `users.resolveBan` expõe o mesmo em recursos com guarda `BanMembers`.
-- `createTestBot({ authorization: 'off' })` expõe os recursos brutos nos testes (`unsafeDisableResourceAuthorization`, só para testes, registrado como `authorization.disabled`); `CommandContextLike` tipa helpers de contexto.
-- `arg.user().anywhere()` liga menção ou ID em qualquer posição ao argumento (`purge 2 @user`), removendo o token antes do parse posicional e do `rest()`.
-- `users.bannerURL(userID, guildID?)` resolve o banner pelo perfil (servidor primeiro) e `UserProfileInfo` traz `bannerURL`; assets animados (`a_*`) saem como `.gif` em todos os objetos de info.
-- Novo `cdn`/`ctx.cdn` monta URLs do CDN sem cliente nativo (`avatar`, `banner`, `guildIcon`, `memberBanner`, `emoji`, `sticker`, `asset(url, { size, format })`); `YuzuhaOptions.cdn.mediaBase` define a base.
-- `channels.overwrite` ganhou `merge: true` para PATCH de bits (`allow`/`deny`/`neutral`) preservando bits não relacionados; `channels.lock`/`unlock` bloqueiam a permissão por tipo de canal (`SendMessages`/`Connect`) de forma idempotente.
-- Novo `cleanReason(texto, { maxLength? })` remove menções e trunca no limite de motivos para compor razões de moderação.
-- Novos exports `formatDuration(ms)` (pt-BR, ex.: `10 minutos`) e `MAX_TIMEOUT_MS` (28 dias), junto a `parseDuration`; `CaseRecord.duration` é sempre em milissegundos.
+- `GuardError` gains a typed `reason` (`GuardReason`, e.g. `PERMISSION_MISSING_AUTHOR`, `HIERARCHY`, `SELF_TARGET`, `MEMBER_NOT_FOUND`, `NOT_BANNED`, `COOLDOWN`) and the `isGuardReason(error, ...reasons)` helper. Messages and `code: 'GUARD'` are unchanged.
+- Missing moderation targets now result in `GuardError`: `MEMBER_NOT_FOUND` (`Membro não encontrado.`) and `NOT_BANNED` (`Este usuário não está banido.`). The adapter maps them using the SDK's `code`/`status`. `ctx.mod.can*` returns `false` in these cases.
+- `ctx.deleteCommandMessage()` deletes the command message and falls back from `reply` to `send`. `transport.reply` resends without a reference when the target no longer exists (404).
+- `ctx.send`/`ctx.reply` accept `{ ttlMs }` (1s–24h) and schedule deletion through the bot's injectable `timers`. Pending deletions are canceled in `bot.destroy()`, and failures reach `onLog` as `message.ttl_failed`.
+- `YuzuhaOptions.retry` controls transport retries (`{ requests: 1, delayMs: 750 }` by default; `false` disables them) for transient network failures only, as detected by `error.code`/`cause.code`. API errors are never retried. Retries emit `onLog` event `transport.retry`.
+- `ctx.members.resolve`, `resolveUser`, and `resolveBan` resolve free text (mention, ID, exact name, or prefix, ignoring case and accents) to `found`/`ambiguous`/`missing`. `users.resolveBan` exposes the same behavior in resources with a `BanMembers` guard.
+- `createTestBot({ authorization: 'off' })` exposes raw resources in tests (`unsafeDisableResourceAuthorization`, test-only and logged as `authorization.disabled`). `CommandContextLike` types the context helpers.
+- `arg.user().anywhere()` binds a mention or ID anywhere in the input to the argument (`purge 2 @user`), removing the token before positional parsing and `rest()`.
+- `users.bannerURL(userID, guildID?)` resolves the profile banner (guild first), and `UserProfileInfo` includes `bannerURL`. Animated assets (`a_*`) use `.gif` in all info objects.
+- The new `cdn`/`ctx.cdn` builds CDN URLs without a native client (`avatar`, `banner`, `guildIcon`, `memberBanner`, `emoji`, `sticker`, `asset(url, { size, format })`). `YuzuhaOptions.cdn.mediaBase` sets the base URL.
+- `channels.overwrite` gains `merge: true` to PATCH bits (`allow`/`deny`/`neutral`) without changing unrelated bits. `channels.lock`/`unlock` idempotently lock or unlock the permission for the channel type (`SendMessages`/`Connect`).
+- The new `cleanReason(texto, { maxLength? })` strips mentions and truncates text to the moderation reason length limit.
+- New exports `formatDuration(ms)` (pt-BR, e.g. `10 minutos`) and `MAX_TIMEOUT_MS` (28 days) alongside `parseDuration`. `CaseRecord.duration` is always in milliseconds.
 
 ## v0.3.0 · 04/11/2026
 
-Function mode isolado da raiz e `yuzuha/canvas` compatível com `@napi-rs/canvas`. Esta atualização da biblioteca Yuzuha foi preparada em 04/11/2026 (v0.3.0).
+Function mode is separate from the root entry point, and `yuzuha/canvas` is compatible with `@napi-rs/canvas`. This Yuzuha library update was prepared on 04/11/2026 (v0.3.0).
 
-- `yuzuha/canvas` agora expõe a API napi em processo: `createCanvas`, `loadImage`, `registerFonts`, `GlobalFonts`, `Path2D`, `ImageData`, `DOMMatrix` e os demais exports de `@napi-rs/canvas`. `loadImage` baixa URLs HTTP(S) por `HttpService` com guarda de rede privada, limite de bytes, inspeção de formato e cancelamento. Sem o peer, os exports falham com `CANVAS_DEPENDENCY`.
-- `ctx.canvas.send(canvas)` aceita um canvas napi e envia o anexo com as mesmas opções do builder; `ctx.canvas.loadImage(source)` usa o HTTP e o sinal do contexto. `ctx.canvas` continua oferecendo o builder (`create`/`send(builder)`) sem alterações.
-- O builder de cartões migrou para `yuzuha/canvas/card` e continua renderizando em processo filho com os mesmos limites.
-- O function mode fica isolado em `src/functions/`: `yuzuha/functions` exporta `functions()` que devolve um `ScriptEngine` com os builtins registrados. `new Yuzuha({ engine: functions() })` ou `bot.useEngine(engine)` instalam o engine; comandos com `code`, subcomandos com `code`, eventos de script e `plugin.functions` sem engine falham com `FUNCTIONS_REQUIRED`. A CLI injeta `functions()` automaticamente, preservando a UX de `yuzuha.config.js`.
-- **Mudanças incompatíveis:** `import { createCanvas } from 'yuzuha/canvas'` passa a criar um canvas napi em processo — para o builder, migre para `import { createCard } from 'yuzuha/canvas/card'`. `bot.runtime`, `bot.enableFunctions()` e `YuzuhaOptions.limits` foram removidos — instale o engine explicitamente e use `bot.engine` ou `functions({ limits })`. Sem engine, `code:` e `scriptEvent` lançam `FUNCTIONS_REQUIRED`.
-- Recursos nativos novos: `channels.sendTyping`, `channels.slowmode` (leitura), `channels.rtcRegions`, `messages.bulkDelete`/`bulkDeleteOwn`/`acknowledgePins`/`clearReadState`, `users.createDM` e `cache.sweepUsers`/`sweepChannels`/`sweepGuilds`. `bulkDelete` exige `ManageMessages` de autor e bot no canal, deduplica os ids e limita o lote a 100 (`BULK_DELETE_LIMIT`).
-- A matriz de paridade agora distingue `coberto-recurso` (alcançado por `ctx.resources`, usado também pelas funções) de `coberto-nativo`, e marca como `só-SDK` as constantes, helpers puros e classes de dados reexportados por `yuzuha/sdk`. Membros internos (`_`, `Flags`, `fromOrCreate`, `[Symbol.iterator]`) e propriedades de dados de objetos do SDK foram classificados como só-SDK; eventos do SDK sem função contam como cobertos nativamente via `bot.on`/`bot.client.on`.
-- Recursos nativos adicionais: `webhooks.editMessage`/`deleteMessage`, `channels.addRecipient`/`removeRecipient` (grupos de DM; dono exigido para incluir e para remover terceiros, `channels.get` devolve DMs com `recipientIDs`/`ownerID`), `messages.purgeDM` (canal de anotações), `threads.setLocked`/`editSelf`/`editDefaults`, `channels.editThreadDefaults`/`setDefaultForumLayout`, `expressions.createStickersBulk` (lote validado, falhas parciais preservadas), `users.discoveryStatus`/`applyForDiscovery`/`editDiscoveryApplication` e `RoleInfo.hoistPosition`. Segunda leva: `users.me`/`transferOwnership`/`withdrawDiscoveryApplication`, `roles.setRoleHoistPositions`/`resetRoleHoistPositions` (ManageRoles + hierarquia), `messages.deleteAttachment` (ManageMessages salvo mensagem própria)/`sendTo`, `cache.cascadeChannel`/`cascadeGuild` e `stats().cascading`, `bot.isReady()`/`bot.uptime`/`bot.assertReady()` (`BOT_NOT_READY`), `ctx.mod.canBan`/`canKick`/`canModerate` (booleanos, mesma hierarquia), `spoiler` em `AttachmentSpec`/`BinaryAttachmentSpec`. A matriz ganhou `coberto-equivalente` (mapeamentos verificados em `scripts/parity-equivalents.json`) e chega a zero `lacuna`.
-- **Contrato público**: as interfaces `Resources` ganharam métodos obrigatórios em toda a cadeia (`channels.sendTyping`/`slowmode`/`rtcRegions`/`addRecipient`/`removeRecipient`/`editThreadDefaults`/`setDefaultForumLayout`, `messages.bulkDelete`/`bulkDeleteOwn`/`acknowledgePins`/`clearReadState`/`purgeDM`/`deleteAttachment`/`sendTo`, `webhooks.editMessage`/`deleteMessage`, `threads.setLocked`/`editSelf`/`editDefaults`, `expressions.createStickersBulk`, `users.createDM`/`me`/`transferOwnership`/`discoveryStatus`/`applyForDiscovery`/`editDiscoveryApplication`/`withdrawDiscoveryApplication`, `roles.setRoleHoistPositions`/`resetRoleHoistPositions`, `cache.sweepUsers`/`sweepChannels`/`sweepGuilds`/`cascadeChannel`/`cascadeGuild`). Adaptadores `Resources` completos precisam implementá-los.: 7 exports de tipos via `yuzuha/sdk/types` e membros internos/de dados como `só-SDK`.
-- Documentação refeita com foco na experiência nativa JS/TS: os guias do function mode foram para `docs/functions/`, com índice explicando ativação por `engine: functions()`.
-- SDK 3.3.0, Node >=22.13 e schema persistido 2 permanecem compatíveis. Veja [VERSIONING.md](VERSIONING.md#migrar-para-030) antes de atualizar.
+- `yuzuha/canvas` now exposes the in-process N-API API: `createCanvas`, `loadImage`, `registerFonts`, `GlobalFonts`, `Path2D`, `ImageData`, `DOMMatrix`, and the remaining exports from `@napi-rs/canvas`. `loadImage` downloads HTTP(S) URLs through `HttpService` with a private network guard, byte limit, format inspection, and cancellation. Without the peer dependency, the exports fail with `CANVAS_DEPENDENCY`.
+- `ctx.canvas.send(canvas)` accepts an N-API canvas and sends it as an attachment with the same options as the builder. `ctx.canvas.loadImage(source)` uses the context's HTTP service and signal. `ctx.canvas` still offers the builder (`create`/`send(builder)`) unchanged.
+- The card builder moved to `yuzuha/canvas/card` and still renders in a child process with the same limits.
+- Function mode is isolated in `src/functions/`. `yuzuha/functions` exports `functions()`, which returns a `ScriptEngine` with builtins registered. `new Yuzuha({ engine: functions() })` or `bot.useEngine(engine)` installs the engine. Commands with `code`, subcommands with `code`, script events, and `plugin.functions` fail with `FUNCTIONS_REQUIRED` without an engine. The CLI injects `functions()` automatically, so `yuzuha.config.js` works as before.
+- **Breaking changes:** `import { createCanvas } from 'yuzuha/canvas'` now creates an in-process N-API canvas. To use the builder, migrate to `import { createCard } from 'yuzuha/canvas/card'`. `bot.runtime`, `bot.enableFunctions()`, and `YuzuhaOptions.limits` were removed. Install the engine explicitly and use `bot.engine` or `functions({ limits })`. Without an engine, `code:` and `scriptEvent` throw `FUNCTIONS_REQUIRED`.
+- New native resources: `channels.sendTyping`, `channels.slowmode` (read), `channels.rtcRegions`, `messages.bulkDelete`/`bulkDeleteOwn`/`acknowledgePins`/`clearReadState`, `users.createDM`, and `cache.sweepUsers`/`sweepChannels`/`sweepGuilds`. `bulkDelete` requires `ManageMessages` for both the author and the bot in the channel, deduplicates IDs, and limits the batch to 100 (`BULK_DELETE_LIMIT`).
+- The parity matrix now distinguishes `coberto-recurso` (covered through `ctx.resources`, which functions also use) from `coberto-nativo` and uses `só-SDK` for constants, pure helpers, and data classes re-exported by `yuzuha/sdk`. Internal members (`_`, `Flags`, `fromOrCreate`, `[Symbol.iterator]`) and data properties of SDK objects are classified as SDK-only. SDK events without a script function count as covered natively through `bot.on`/`bot.client.on`.
+- Additional native resources: `webhooks.editMessage`/`deleteMessage`, `channels.addRecipient`/`removeRecipient` (group DMs; only the owner can add recipients or remove others, and `channels.get` returns DMs with `recipientIDs`/`ownerID`), `messages.purgeDM` (notes channel), `threads.setLocked`/`editSelf`/`editDefaults`, `channels.editThreadDefaults`/`setDefaultForumLayout`, `expressions.createStickersBulk` (validates batches and preserves partial failures), `users.discoveryStatus`/`applyForDiscovery`/`editDiscoveryApplication`, and `RoleInfo.hoistPosition`. A second batch adds `users.me`/`transferOwnership`/`withdrawDiscoveryApplication`, `roles.setRoleHoistPositions`/`resetRoleHoistPositions` (ManageRoles and hierarchy), `messages.deleteAttachment` (ManageMessages unless it is your own message)/`sendTo`, `cache.cascadeChannel`/`cascadeGuild` and `stats().cascading`, `bot.isReady()`/`bot.uptime`/`bot.assertReady()` (`BOT_NOT_READY`), `ctx.mod.canBan`/`canKick`/`canModerate` (boolean results, same hierarchy), and `spoiler` in `AttachmentSpec`/`BinaryAttachmentSpec`. The matrix adds `coberto-equivalente` (verified mappings in `scripts/parity-equivalents.json`) and reaches zero `lacuna` entries.
+- **Public contract**: the `Resources` interfaces add required methods across the entire chain (`channels.sendTyping`/`slowmode`/`rtcRegions`/`addRecipient`/`removeRecipient`/`editThreadDefaults`/`setDefaultForumLayout`, `messages.bulkDelete`/`bulkDeleteOwn`/`acknowledgePins`/`clearReadState`/`purgeDM`/`deleteAttachment`/`sendTo`, `webhooks.editMessage`/`deleteMessage`, `threads.setLocked`/`editSelf`/`editDefaults`, `expressions.createStickersBulk`, `users.createDM`/`me`/`transferOwnership`/`discoveryStatus`/`applyForDiscovery`/`editDiscoveryApplication`/`withdrawDiscoveryApplication`, `roles.setRoleHoistPositions`/`resetRoleHoistPositions`, `cache.sweepUsers`/`sweepChannels`/`sweepGuilds`/`cascadeChannel`/`cascadeGuild`). Full `Resources` adapters must implement them. There are 7 type exports through `yuzuha/sdk/types`, and internal and data members are classified as `só-SDK`.
+- The documentation was rewritten around the native JS/TS experience. Function mode guides moved to `docs/functions/`, with an index explaining how to enable it with `engine: functions()`.
+- SDK 3.3.0, Node >=22.13, and persisted schema 2 remain compatible. See [VERSIONING.md](VERSIONING.md#migrar-para-030) before updating.
 
 ## v0.2.1 · 03/11/2026
 
-Paridade nativa ampliada com o Fluxer.js: subpaths do SDK espelhados, pacotes satélites reexportados e novas áreas de recursos para gateway, instância, usuário autenticado e cache. Esta atualização da biblioteca Yuzuha foi preparada em 03/11/2026 (v0.2.1).
+Broader native parity with Fluxer.js: mirrored SDK subpaths, re-exported companion packages, and new resource areas for the gateway, instance, authenticated user, and cache. This Yuzuha library update was prepared on 03/11/2026 (v0.2.1).
 
-- `yuzuha/sdk` passa a espelhar os subpaths de `@fluxerjs/core`: `yuzuha/sdk/client`, `/errors`, `/message`, `/cluster` e `/internal`. O teste de consumidor agora compara os exports de cada subpath ao pacote correspondente.
-- Os pacotes satélites do monorepo são reexportados como `yuzuha/sdk/types` (com `/routes`), `yuzuha/sdk/rest` (com `/request-manager`), `yuzuha/sdk/ws`, `yuzuha/sdk/builders`, `yuzuha/sdk/collection` e `yuzuha/sdk/util`, que viram dependências diretas. `yuzuha/sdk/voice` e `yuzuha/sdk/sharding` reexportam os peers opcionais homônimos.
-- Quatro áreas novas em `ctx.resources` e `bot.resources`: `gateway` envia pedidos brutos ao gateway (membros, contagens, não lidos de fórum, assinatura de threads e payload por shard); `instance` descreve a instância, o gateway, a aplicação e metadados de emoji/sticker; `self` cobre o usuário autenticado com verificação sudo; `cache` expõe estatísticas, limites e limpezas.
-- `collectors.collectMessages` e `collectReactions` devolvem `AsyncIterable` sobre os coletores do SDK, com limites `timeMs`/`max`/`signal` e limpeza garantida. Reações exigem `messageID`, como no coletor do SDK. `ReactionVote` ganha `messageID` opcional.
-- `messages.bulkFetch` busca janelas de mensagens por canal com hidratação por padrão ou payloads brutos com `hydrate: false`. `messages.searchAll` usa a busca global do client com os mesmos filtros e paginação de `search`.
-- As novas áreas passam pela autorização compartilhada como autoridade direta, mesmo contrato de `users` e `messages`; o sinal do comando cancela os streams.
-- **Adaptação de integrações:** implementações completas próprias de `Resources` devem fornecer `gateway`, `instance`, `self` e `cache`; `CollectorsResources` e `MessagesResources` ganharam métodos. `@fluxerjs/sharding` declara peer exato em `@fluxerjs/core` 3.0.0 — consumidores que o instalarem precisam de `overrides` para o core fixado. Veja [VERSIONING.md](VERSIONING.md) antes de atualizar.
+- `yuzuha/sdk` now mirrors the subpaths of `@fluxerjs/core`: `yuzuha/sdk/client`, `/errors`, `/message`, `/cluster`, and `/internal`. The consumer test now compares each subpath's exports with the corresponding package.
+- The monorepo's companion packages are re-exported as `yuzuha/sdk/types` (with `/routes`), `yuzuha/sdk/rest` (with `/request-manager`), `yuzuha/sdk/ws`, `yuzuha/sdk/builders`, `yuzuha/sdk/collection`, and `yuzuha/sdk/util`. They become direct dependencies. `yuzuha/sdk/voice` and `yuzuha/sdk/sharding` re-export the corresponding optional peers.
+- Four new areas in `ctx.resources` and `bot.resources`: `gateway` sends raw gateway requests for members, counts, unread forum items, thread subscriptions, and per-shard payloads; `instance` describes the instance, gateway, application, and emoji/sticker metadata; `self` covers the authenticated user with sudo verification; and `cache` exposes statistics, limits, and cleanup.
+- `collectors.collectMessages` and `collectReactions` return an `AsyncIterable` over SDK collectors with `timeMs`/`max`/`signal` limits and guaranteed cleanup. Reactions require `messageID`, as in the SDK collector. `ReactionVote` gains an optional `messageID`.
+- `messages.bulkFetch` fetches message windows by channel, hydrated by default or as raw payloads with `hydrate: false`. `messages.searchAll` uses the client's global search with the same filters and pagination as `search`.
+- The new areas act as direct authorities under the shared authorization layer, following the same contract as `users` and `messages`. The command signal cancels streams.
+- **Updating integrations:** full custom `Resources` implementations must provide `gateway`, `instance`, `self`, and `cache`. `CollectorsResources` and `MessagesResources` also gain methods. `@fluxerjs/sharding` declares an exact peer dependency on `@fluxerjs/core` 3.0.0. Consumers who install it need `overrides` for the pinned core version. See [VERSIONING.md](VERSIONING.md) before updating.
 
 ## v0.2.0 · 02/11/2026
 
-Embeds completos em uma API só, nos modos nativo e function mode, com uma matriz automática de paridade com o SDK. Esta atualização da biblioteca Yuzuha foi preparada em 02/11/2026 (v0.2.0); a tag Git `v0.2.0` aponta para esta versão.
+Full embed support through one API in native and function mode, with an automatically generated SDK parity matrix. This Yuzuha library update was prepared on 02/11/2026 (v0.2.0); the Git tag `v0.2.0` points to this version.
 
-- `Embed` aceita `url`, `timestamp`, `author` com ícone e link, `footer.iconURL`, texto alternativo em imagem e miniatura, e `fields[].inline` opcional. Na função `$color` e em `$embedFromObject`, a cor aceita `#RRGGBB`, tupla `r,g,b` ou nome simples; o tipo `Embed` nativo continua recebendo número. `embed()` valida um embed tipado na API nativa e `yuzuha/sdk` continua expondo o `EmbedBuilder` do SDK.
-- Mensagens aceitam até 10 embeds, `tts`, `stickerIds`, `flags`, `allowedMentions` e `reply` na API nativa. O padrão continua sem menções e sem ping ao autor respondido. Relaxar menções exige `MentionEveryone` do autor, e TTS exige `SendTtsMessages`.
-- Catorze funções novas: `$url`, `$embedTimestamp`, `$author`, `$footerIcon`, `$imageAlt`, `$thumbnailAlt`, `$fields`, `$addField`, `$removeField`, `$editField`, `$embedFromObject`, `$embeds`, `$addEmbed` e `$messageOptions`. `$field` aceita valor vazio quando é inline.
-- `$fetchMessage` e `$messages` devolvem `embeds` normalizados, com `type`, `provider`, `video`, `audio`, `nsfw` e `children` somente leitura.
-- Mudança incompatível: `MessageInfo.embeds` é obrigatório para implementações próprias de `MessagesResources`. Objetos de mensagem em script rejeitam chaves desconhecidas, que antes viravam embed sem validação. Veja [VERSIONING.md](VERSIONING.md#migrar-para-020).
-- `npm run docs:generate` gera [PARITY-MATRIX.md](PARITY-MATRIX.md), que classifica cada export do SDK como coberto por script, coberto pelo código nativo, só-SDK ou lacuna. Um teste falha quando o SDK ganha export sem área.
-- Catálogo do function mode: de 322 para **336** funções. [FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md) foi atualizado com a contagem real.
+- `Embed` accepts `url`, `timestamp`, `author` with an icon and link, `footer.iconURL`, alt text for images and thumbnails, and optional `fields[].inline`. In `$color` and `$embedFromObject`, colors can be `#RRGGBB`, an `r,g,b` tuple, or a simple name. The native `Embed` type still takes a number. `embed()` validates a typed embed in the native API, and `yuzuha/sdk` still exposes the SDK's `EmbedBuilder`.
+- The native API accepts up to 10 embeds per message, as well as `tts`, `stickerIds`, `flags`, `allowedMentions`, and `reply`. By default, mentions remain disabled and replies do not ping the original author. Allowing mentions requires `MentionEveryone` for the author, and TTS requires `SendTtsMessages`.
+- Fourteen new functions: `$url`, `$embedTimestamp`, `$author`, `$footerIcon`, `$imageAlt`, `$thumbnailAlt`, `$fields`, `$addField`, `$removeField`, `$editField`, `$embedFromObject`, `$embeds`, `$addEmbed`, and `$messageOptions`. `$field` accepts an empty value for inline fields.
+- `$fetchMessage` and `$messages` return normalized `embeds`, with read-only `type`, `provider`, `video`, `audio`, `nsfw`, and `children`.
+- Breaking change: `MessageInfo.embeds` is required for custom `MessagesResources` implementations. Script message objects reject unknown keys; previously, such keys became an embed without validation. See [VERSIONING.md](VERSIONING.md#migrar-para-020).
+- `npm run docs:generate` generates [PARITY-MATRIX.md](PARITY-MATRIX.md), which classifies each SDK export as covered by scripts, covered by native code, SDK-only, or a gap. A test fails if the SDK adds an export without an area.
+- The function mode catalog grows from 322 to **336** functions. [FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md) now reflects the actual count.
 
 ## v0.1.9 · 29/10/2026
 
-Composição opcional de cartões para comandos, eventos e function mode, com fontes locais e renderização isolada. Esta atualização da biblioteca Yuzuha foi preparada em 29/10/2026 (v0.1.9).
+Optional card composition for commands, events, and function mode, with local fonts and isolated rendering. This Yuzuha library update was prepared on 29/10/2026 (v0.1.9).
 
-- `yuzuha/canvas` oferece builder tipado para texto, imagens, avatares, formas, gradientes, sombras, badges e progresso. A raiz e o function mode continuam importáveis sem instalar `@napi-rs/canvas`; o backend carrega somente no processo filho durante a renderização.
-- `ctx.canvas.send` e `bot.contextEvent` permitem anexar imagens em comandos e eventos sem mensagem. O canal é explícito quando o evento não o fornece.
-- Doze funções `$canvas*` mantêm cenas privadas por execução e elevam o catálogo canônico de 310 para **322**. Quotas, cancelamento e limites atravessam `$try`.
-- Inter 4.1 Regular e Bold acompanham os arquivos originais e a licença OFL. Fontes próprias podem vir de bytes, aliases configurados ou HTTP submetido à política do contexto.
-- Canvas e Sharp compartilham no máximo dois processos simultâneos, sem fila implícita. Canvas não depende de Sharp; `yuzuha/images` preserva seu contrato.
-- Perfil, boas-vindas e ranking têm versões JS, TS e function mode e geram nove PNGs offline. O tarball verifica imports sem os peers e renderização real com Canvas sem Sharp.
-- SDK 3.3.0, Node >=22.13 e schema persistido 2 permanecem compatíveis.
+- `yuzuha/canvas` offers a typed builder for text, images, avatars, shapes, gradients, shadows, badges, and progress indicators. The root entry point and function mode can still be imported without installing `@napi-rs/canvas`. The backend loads only in the child process during rendering.
+- `ctx.canvas.send` and `bot.contextEvent` let you attach images in commands and in events without a message. Specify the channel explicitly if the event does not provide one.
+- Twelve `$canvas*` functions keep scenes private to each execution and expand the canonical catalog from 310 to **322**. Quotas, cancellation, and limits propagate through `$try`.
+- Inter 4.1 Regular and Bold ship with their original files and the OFL license. Custom fonts may come from raw bytes, configured aliases, or HTTP subject to the context's policy.
+- Canvas and Sharp share a limit of two concurrent processes, with no implicit queue. Canvas does not depend on Sharp, and `yuzuha/images` keeps its existing contract.
+- The profile, welcome, and ranking examples are available in JS, TS, and function mode and generate nine PNGs offline. Tarball tests verify imports without peer dependencies and actual Canvas rendering without Sharp.
+- SDK 3.3.0, Node >=22.13, and persisted schema 2 remain compatible.
 
 ## v0.1.8 · 28/10/2026
 
-Bases de bots, buscas e páginas do Fluxer.js, com autorização compartilhada e correções de limites, streams e cooldowns. Esta atualização da biblioteca Yuzuha foi preparada em 28/10/2026 (v0.1.8).
+Bot templates, Fluxer.js search and pagination, shared authorization, and fixes to limits, streams, and cooldowns. This Yuzuha library update was prepared on 28/10/2026 (v0.1.8).
 
-- A CLI oferece sete bases JS/TS com `templates` e `init --template`: simple, multifunctional, moderation, community, economy, entertainment e utility. A multifuncional reúne 24 comandos raiz; os projetos incluem configuração, exemplos e testes offline. O scaffold padrão e `--functions` continuam disponíveis.
-- A distribuição preserva o modo executável da CLI e testa a instalação, os tipos e o dispatch dos 14 pares de base/linguagem a partir do tarball.
-- Quatro funções novas levam o catálogo de 306 a **310**: `$searchMessagesAdvanced`, `$pinnedMessagesPage`, `$reactionUsersPage` e `$threadMember`. Seus recursos e tipos também estão disponíveis na API nativa.
-- A busca aceita filtros de conteúdo, frases, autores, canais, menções, anexos, IDs e ordenação sem exigir texto. A validação é compartilhada entre scripts e adaptador, copia arrays e limita as opções a 32 KiB; a busca anterior continua disponível, incluindo cursor vazio.
-- Páginas de fixadas preservam ordem de fixação, timestamps, `hasMore` e cursor ISO. Páginas de reações preservam `hasMore`/`nextAfter`, incluindo respostas legadas em array. A consulta individual de membros de threads inclui flags e metadados de mute, com o autor do contexto como padrão nos scripts.
-- Mutações de emojis e stickers pelo contexto exigem `ManageExpressions` de autor e bot no servidor atual. Criar emoji verifica as permissões antes do download e revalida antes de criar o recurso. Guards não são capturados por `$try`.
-- `$jsonEncode` preserva guards, limites, cancelamento, controle de loops e `PartialModerationError`. Incrementos, remoções/inclusões em arrays e atualizações por caminho verificam a saída antes do commit, preservando valor, TTL e ausência quando recusados.
-- O prazo cooperativo do runtime usa relógio monotônico. Esperas externas sobrepostas ou aninhadas descontam seu intervalo uma única vez, sem conceder tempo duplicado.
-- HTTP valida sub-redes IPv4/IPv6, inclusive IPv4 mapeado, link-local e redes especiais. Literais IPv6 públicos funcionam sem consulta DNS; credenciais na URL e corpos em GET/HEAD são recusados.
-- Redirects preservam os métodos conforme o padrão Fetch e removem cabeçalhos de conteúdo quando descartam o corpo. Respostas binárias copiam chunks reutilizados; cancelamento libera readers mesmo quando a fonte não conclui a limpeza.
-- Anexos por stream mantêm os metadados validados durante a leitura e não deixam um timeout agendado quando a fonte já está bloqueada por outro reader.
-- Deduplicação de mensagens e consultas de cooldown ativo deixam de varrer o mapa de cooldowns. A coleta considera vencimentos e pressão de capacidade; renovação e admissão reutilizam entradas expiradas, mantendo o teto de 100 mil. Flags malformadas geram `GuardError` antes do handler.
-- Um benchmark reproduzível compara a implementação anterior e a atual com amostras intercaladas. O ganho é localizado na manutenção removida; cenários comuns tiveram resultados mistos, registrados sem alegação de aceleração geral.
-- Referências, catálogo do editor, guias e consumidores JS/TS acompanham os novos contratos. O SDK continua fixado em 3.3.0, o schema persistido em 2 e os sete entrypoints permanecem disponíveis.
-- **Adaptação de integrações:** implementações completas próprias de `MessagesResources` devem acrescentar `pinnedPage` e `reactionUsersPage`; `ThreadsResources` deve acrescentar `member`. Comandos antes autorizados apenas pelo bot podem receber `GuardError` nas mutações de expressões. Apesar da numeração patch, esta entrega altera esses contratos; veja [VERSIONING.md](VERSIONING.md) antes de atualizar.
+- The CLI offers seven JS/TS templates through `templates` and `init --template`: simple, multifunctional, moderation, community, economy, entertainment, and utility. The multifunctional template has 24 root commands. Projects include configuration, examples, and offline tests. The default scaffold and `--functions` remain available.
+- The distribution preserves the CLI's executable bit and tests installation, types, and dispatch for all 14 template/language pairs from the tarball.
+- Four new functions grow the catalog from 306 to **310**: `$searchMessagesAdvanced`, `$pinnedMessagesPage`, `$reactionUsersPage`, and `$threadMember`. Their resources and types are also available in the native API.
+- Search supports content, phrase, author, channel, mention, attachment, ID, and sort filters without requiring search text. Scripts and the adapter share validation, which copies arrays and limits the options to 32 KiB. The previous search remains available and still accepts an empty cursor.
+- Pinned-message pages preserve pin order, timestamps, `hasMore`, and the ISO cursor. Reaction pages preserve `hasMore`/`nextAfter`, including for legacy array responses. Individual thread-member lookups include flags and mute metadata and default to the context author in scripts.
+- Context-based emoji and sticker mutations require `ManageExpressions` for both the author and the bot in the current guild. Emoji creation checks permissions before downloading and rechecks them before creating the resource. Guards are not caught by `$try`.
+- `$jsonEncode` preserves guards, limits, cancellation, loop control, and `PartialModerationError`. Increments, array removals and additions, and path updates validate their output before committing. Rejected operations preserve the previous value, TTL, or absence.
+- The runtime's cooperative deadline uses a monotonic clock. Overlapping or nested external waits subtract their elapsed time only once, without granting extra time twice.
+- HTTP validates IPv4/IPv6 subnets, including IPv4-mapped addresses, link-local addresses, and special-purpose networks. Public IPv6 literals work without a DNS lookup. URL credentials and GET/HEAD request bodies are rejected.
+- Redirects preserve methods as specified by the Fetch standard and remove content headers when dropping the body. Binary responses copy reused chunks. Cancellation releases readers even if the source does not finish cleanup.
+- Streamed attachments retain validated metadata while being read and do not leave a timeout scheduled if another reader already holds the source lock.
+- Message deduplication and active cooldown lookups no longer scan the cooldown map. Cleanup accounts for expiration and capacity pressure. Renewal and admission reuse expired entries while maintaining the 100,000-entry cap. Malformed flags raise `GuardError` before the handler runs.
+- A reproducible benchmark compares the old and new implementations with interleaved samples. The gain is limited to the maintenance work removed. Common scenarios had mixed results, which are documented without claiming a general speedup.
+- References, the editor catalog, guides, and JS/TS consumers reflect the new contracts. The SDK stays pinned to 3.3.0, the persisted schema stays at 2, and all seven entry points remain available.
+- **Updating integrations:** full custom `MessagesResources` implementations must add `pinnedPage` and `reactionUsersPage`, and `ThreadsResources` must add `member`. Commands formerly authorized for the bot alone may receive `GuardError` on expression mutations. Despite the patch version number, this release changes those contracts. See [VERSIONING.md](VERSIONING.md) before updating.
 
 ## v0.1.7 · 23/10/2026
 
-Loops controláveis, comparadores de arrays, regex isolada, decimais exatos e busca pela CLI, com o conteúdo preparado na 0.1.6. Esta atualização da biblioteca Yuzuha foi preparada em 23/10/2026 (v0.1.7).
+Controllable loops, array comparators, isolated regex, exact decimals, and CLI search, together with the changes prepared in 0.1.6. This Yuzuha library update was prepared on 23/10/2026 (v0.1.7).
 
-- `yuzuha functions --search <termo>` filtra nomes, aliases e descrições por trecho, sem distinguir maiúsculas e minúsculas. Aceita `$` inicial e combina com categoria, JSON, exportação de catálogo e filtros de plugins, preservando a ordem dos resultados.
-- Buscas sem resultados encerram com sucesso e retornam uma mensagem no terminal ou uma lista vazia em JSON. Termos vazios, ausentes ou repetidos são recusados; categorias desconhecidas continuam sendo erros.
-- Consultas paginadas de variáveis por prefixo, com TTL e cursor; índice SQLite derivado do snapshot e invalidado por trigger. Streaming UTF-8 em scripts, com backpressure, controle de loop e cancelamento.
-- `yuzuha/images` adiciona transformação opcional de PNG/JPEG/WebP com Sharp em processos limitados e canceláveis. `ctx.sendStream` lê anexos com orçamento e prazo antes do upload de bytes exigido pelo SDK.
-- Auditoria de integrações documenta configuração de shards já suportada pelo core, gerenciamento externo de processos e ausência de contratos para componentes/comandos de aplicação.
-- Tarefas aceitam prioridade persistida; `globalConcurrency` coordena claims no store compartilhado, preservando o limite local.
-- **18 funções novas**, totalizando **306**: `guildFeatures`, `leaveGuild`, `while`, `break`, `continue`, `arraySortWith`, `sortLeft`, `sortRight`, `regexTest`, `regexMatch`, `regexReplace`, `decimal`, `decimalCompare`, `decimalRound`, `queryVars`, `httpStream`, `httpChunk` e `httpChunkIndex`.
-- `ctx.guildFeatures()` copia as features do servidor; `ctx.leaveGuild()` só permite a saída solicitada pelo dono do servidor, com a mesma autorização nos scripts. Ports customizados antigos continuam válidos; ausência do recurso retorna `NATIVE_UNAVAILABLE`.
-- Loops restauram o contexto ao sair; `break` e `continue` atravessam `$try` e afetam o corpo do loop mais próximo. Comparadores usam ordenação estável e orçamento compartilhado. Decimais retornam texto e usam até 1000 dígitos, sem perda por `Number`.
-- Regex roda em workers limitados, com cancelamento, prazo e limites de entrada, correspondências e saída. O worker é incluído no tarball e não executa JavaScript fornecido pelo script.
-- Inclui as otimizações de dispatch, runtime e estado, as APIs nativas de música, a integração Lavalink v4 e a ponte de áudio descritas na entrada 0.1.6. SDK 3.3.0, schema 2 e imports anteriores permanecem compatíveis.
-- Erros do gateway e de shards chegam aos hooks `onError`/`onLog` mesmo sem listeners do usuário. Os listeners padrão permanecem ativos durante o encerramento e preservam os listeners de clients injetados.
-- O parser salta trechos de texto comum mantendo offsets, escapes e diagnósticos. A limpeza de `$httpStream` não bloqueia o comando quando a fonte deixa o cancelamento pendente.
-- Biblioteca e CLI voltam à raiz do repositório, com instalação npm, guias Markdown e exemplos incluídos no pacote. O site fica arquivado para uma etapa futura.
+- `yuzuha functions --search <termo>` filters names, aliases, and descriptions by case-insensitive substring. It accepts a leading `$` and works with category, JSON, catalog export, and plugin filters while preserving result order.
+- Searches with no matches exit successfully and return a terminal message or an empty JSON array. Empty, missing, or repeated search terms are rejected. Unknown categories still produce errors.
+- Paginated prefix queries for variables include TTL and a cursor. The SQLite index is derived from the snapshot and invalidated by a trigger. Scripts support UTF-8 streaming with backpressure, loop control, and cancellation.
+- `yuzuha/images` adds optional PNG/JPEG/WebP transformations with Sharp in bounded, cancellable processes. `ctx.sendStream` reads attachments within a budget and deadline before uploading the bytes required by the SDK.
+- The integration audit documents the shard configuration already supported by the core, external process management, and the lack of contracts for components and application commands.
+- Tasks support persisted priorities. `globalConcurrency` coordinates claims in the shared store while preserving the local limit.
+- **18 new functions**, for a total of **306**: `guildFeatures`, `leaveGuild`, `while`, `break`, `continue`, `arraySortWith`, `sortLeft`, `sortRight`, `regexTest`, `regexMatch`, `regexReplace`, `decimal`, `decimalCompare`, `decimalRound`, `queryVars`, `httpStream`, `httpChunk`, and `httpChunkIndex`.
+- `ctx.guildFeatures()` copies the guild's features. `ctx.leaveGuild()` only allows a departure requested by the guild owner, with the same authorization in scripts. Existing custom ports remain valid; a missing resource returns `NATIVE_UNAVAILABLE`.
+- Loops restore context on exit. `break` and `continue` propagate through `$try` and affect the innermost loop body. Comparators use stable sorting and a shared budget. Decimals return text and support up to 1000 digits without precision loss from `Number`.
+- Regex runs in bounded workers with cancellation, a deadline, and limits on input, matches, and output. The worker ships in the tarball and does not execute JavaScript supplied by a script.
+- Includes the dispatch, runtime, and state optimizations, native music APIs, Lavalink v4 integration, and audio bridge described in the 0.1.6 entry. SDK 3.3.0, schema 2, and existing imports remain compatible.
+- Gateway and shard errors reach `onError`/`onLog` even without user listeners. Default listeners stay active during shutdown and preserve listeners on injected clients.
+- The parser skips runs of plain text while preserving offsets, escapes, and diagnostics. `$httpStream` cleanup does not block the command if the source leaves cancellation pending.
+- The library and CLI return to the repository root, with npm installation, Markdown guides, and examples included in the package. The website is archived for future work.
 
 ## v0.1.6 · 22/10/2026
 
-Dispatch, argumentos, runtime e leituras de estado mais rápidos, com ferramentas nativas para música e integração Lavalink v4. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.6).
+Faster dispatch, argument handling, script execution, and state reads, plus native music tools and Lavalink v4 integration. This Yuzuha library update was prepared on 22/10/2026 (v0.1.6).
 
-- Deduplicação usa uma fila circular de 10000 entradas; mensagens ignoradas seguem um caminho curto. Prefixos estáticos são reaproveitados, o sinal de encerramento é compartilhado e serviços, mapas de argumentos e variáveis do contexto são criados sob demanda.
-- Registro individual de comandos valida conflitos antes de inserir, sem copiar todo o catálogo. Carga e recarga continuam atômicas. Argumentos simples usam tokenização por trechos; o caminho de aspas/apóstrofos evita inspecionar repetidamente a palavra em construção. Escapes, flags e erros de entrada são preservados.
-- Parser acumula trechos de texto; evaluator evita promises para literais e resolve funções com cache fraco por AST. A validação continua ativa para ASTs externos ou editados, com ordem, tipos, guards, orçamento e falhas parciais preservados.
-- Leituras pontuais em memória e JSON copiam somente o valor solicitado e respeitam TTL e ordenação das transações. Stores próprios conservam o caminho anterior; `readVariable` é uma capacidade opcional. SQLite reutiliza statements sem alterar schema, WAL ou validação antes do commit.
-- `yuzuha/music` entrega cliente Lavalink v4 com REST/WebSocket autenticados, retomada de sessão, reconexão limitada, cancelamento, limite de respostas/requisições, cache LRU com orçamento de bytes e compartilhamento de buscas simultâneas.
-- Gerenciador de música com distribuição de novos players entre nodes disponíveis, filas limitadas por servidor, avanço automático, loop, pause, skip, stop, seek, volume e filtros. Controles e eventos são serializados; falhas de PATCH preservam as faixas pendentes.
-- Sessões Lavalink perdidas são reconstruídas com concorrência limitada, posição, pausa, filtros e renovação de voz. Sessões retomadas preservam a reprodução; eventos aguardam a confirmação do handshake. Respostas antigas não alteram a fila.
-- Filas permitem remover, mover, embaralhar e consultar páginas sem copiar todo o catálogo. Controles pendentes são limitados por player; eventos de fim mantêm capacidade reservada. Nodes consideram CPU, players e frames ao distribuir carga; saídas pelo plugin ignoram os contadores de voz Discord, evitando perda falsa no balanceamento.
-- Buscas com signals distintos compartilham a requisição, com cancelamento por chamada e aborto quando todos desistem. Decode de faixas/lotes e diagnósticos de cache/rede completam a API; parsing de flags evita mapas e objetos temporários por valor.
-- `FluxerVoice` carrega `@fluxerjs/voice` opcionalmente para áudio WebM/Opus nativo. `ctx.voice` e `ctx.music` recebem serviços configurados e participam do encerramento.
-- `FluxerLavalinkBridge` e o plugin `yuzuha-audio` conectam a saída Opus do Lavalink 4.2.2 ao SDK do Fluxer. Mantêm uma publicação entre faixas, pausa, seek e filtros; transmissão incremental, limites, cancelamento e reconexão liberam os recursos por servidor. A integração local usa áudio e decoder reais, com publicação LiveKit simulada.
-- `MockMusicBackend`, `mockTrack`, exemplo offline, guia de música e benchmarks adicionais acompanham a versão. Relatórios anteriores/atuais e método estão em [BENCHMARKS.md](BENCHMARKS.md). SDK 3.3.0, schema 2 e 288 funções de script permanecem compatíveis.
+- Deduplication uses a ring buffer with 10000 entries, and ignored messages take a fast path. Static prefixes are reused, the shutdown signal is shared, and services, argument maps, and context variables are created on demand.
+- Individual command registration checks for conflicts before insertion without copying the entire catalog. Loading and reloading remain atomic. Simple arguments are tokenized in slices; the quote and apostrophe path avoids repeatedly scanning the token being built. Escapes, flags, and input errors are preserved.
+- The parser accumulates text in chunks. The evaluator avoids promises for literals and resolves functions using a weak cache keyed by AST. Validation remains active for external or edited ASTs, preserving order, types, guards, budgets, and partial failures.
+- Targeted reads in memory and JSON copy only the requested value and respect TTL and transaction order. Custom stores retain the previous path; `readVariable` is optional. SQLite reuses statements without changing the schema, WAL, or pre-commit validation.
+- `yuzuha/music` provides a Lavalink v4 client with authenticated REST and WebSocket connections, session resumption, bounded reconnects, cancellation, request and response limits, byte-budgeted LRU caching, and coalescing of concurrent searches.
+- The music manager distributes new players across available nodes and supports bounded per-guild queues, automatic advancement, looping, pause, skip, stop, seek, volume, and filters. Controls and events are serialized. Failed PATCH requests leave pending tracks intact.
+- Lost Lavalink sessions are rebuilt with bounded concurrency, restoring position, pause state, and filters and refreshing voice connections. Resumed sessions preserve playback. Events wait for handshake confirmation. Stale responses do not modify the queue.
+- Queues support removing, moving, shuffling, and querying pages without copying the entire catalog. Pending controls are capped per player, with capacity reserved for end events. Nodes weigh CPU, players, and frames when distributing load. Playback through the plugin ignores Discord voice counters so it is not incorrectly treated as lost during load balancing.
+- Searches with different signals share a request. Each caller can cancel independently, and the request is aborted when all callers cancel. Track and batch decoding and cache and network diagnostics round out the API. Flag parsing avoids temporary maps and objects for each value.
+- `FluxerVoice` optionally loads `@fluxerjs/voice` for native WebM/Opus audio. `ctx.voice` and `ctx.music` use configured services and participate in shutdown.
+- `FluxerLavalinkBridge` and the `yuzuha-audio` plugin connect Lavalink 4.2.2's Opus output to the Fluxer SDK. They keep a single publication active across track changes, pauses, seeks, and filter changes. Incremental streaming, limits, cancellation, and reconnection release resources per guild. The local integration uses real audio and a real decoder, with simulated LiveKit publication.
+- `MockMusicBackend`, `mockTrack`, an offline example, a music guide, and additional benchmarks ship with this version. Before-and-after reports and methodology are in [BENCHMARKS.md](BENCHMARKS.md). SDK 3.3.0, schema 2, and the 288 script functions remain compatible.
 
 ## v0.1.5 · 22/10/2026
 
-Subcomandos e flags tipadas, ajuda derivada das definições e testes nativos com relógio controlável, com projetos gerados prontos para compartilhar. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.5).
+Subcommands and typed flags, help derived from command definitions, and native tests with a controllable clock, plus generated projects ready to share. This Yuzuha library update was prepared on 22/10/2026 (v0.1.5).
 
-- Comandos aceitam árvores de subcomandos e flags com inferência de tipos, aliases, valores entre aspas e separador `--`. As restrições dos grupos são preservadas na execução dos filhos.
-- Ajuda detalha argumentos, flags, escolhas, valores padrão, exemplos e subcomandos. Erros de entrada incluem o uso esperado; metadados também ficam disponíveis no JSON de `check`.
-- `createTestBot`, em `yuzuha/testing`, reúne transporte, recursos simulados, estado isolado, mensagens, erros e resultados. O relógio controlável permite verificar cooldown, TTL e tarefas sem aguardar tempo real; o descarte aguarda o encerramento.
-- `init` usa dependência npm por padrão; `--local` seleciona a instalação local explicitamente. Projetos JS/TS incluem teste offline de exemplo e `npm test`.
-- SDK permanece em 3.3.0 e o catálogo mantém 288 funções. Os contratos e exemplos novos são compartilhados com a documentação e a validação do pacote instalado.
+- Commands support subcommand trees and flags with type inference, aliases, quoted values, and the `--` separator. Group restrictions still apply when child commands run.
+- Help lists arguments, flags, choices, default values, examples, and subcommands. Input errors include expected usage, and the metadata is also available in the JSON output of `check`.
+- `createTestBot` in `yuzuha/testing` brings together transport, mock resources, isolated state, messages, errors, and results. The controllable clock lets tests verify cooldowns, TTL, and tasks without waiting in real time. Disposal waits for shutdown.
+- `init` uses an npm dependency by default, while `--local` explicitly selects a local installation. JS/TS projects include an example offline test and `npm test`.
+- The SDK stays at 3.3.0 and the catalog remains at 288 functions. The new contracts and examples are reflected in the documentation and installed-package validation.
 
 ## v0.1.4 · 22/10/2026
 
-Eventos em scripts, cron com fuso, HTTP em streaming e ferramentas de manutenção e testes offline, com autorização compartilhada nos recursos. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.4).
+Script events, time zone-aware cron, streaming HTTP, and offline maintenance and testing tools, with shared resource authorization. This Yuzuha library update was prepared on 22/10/2026 (v0.1.4).
 
-- **19 funções novas**, totalizando **288**: eventos, cron, HTTP multipart, conjuntos de arrays, bytes, percentuais, conversão exata de bases, pré-carga de mensagens e criação de emojis em lote. O SDK permanece em **3.3.0**.
-- Mutações de cargos, canais e webhooks em `ctx.resources` verificam autor e bot, servidor, permissões locais e hierarquia aplicável, tanto em scripts quanto em comandos nativos. IDs autorizados são usados na operação final; tokens de webhook não dispensam os guards.
-- `bot.scriptEvent` e `plugin.scriptEvents` atendem seis eventos do SDK com dados próprios e imutáveis. Payloads parciais mantêm campos ausentes como `null`; reply exige mensagem disponível. Cancelamento, erros, logs e encerramento seguem o ciclo de vida do bot.
-- Scheduler aceita cron de cinco campos, fusos IANA, políticas de execuções atrasadas, concorrência limitada e jitter de retry. Mantém claims, heartbeat e proteção de efeitos parciais; trata transições de horário de verão e expressões sem ocorrência válida.
-- `HttpService.stream` entrega o corpo incrementalmente, mantendo timeout, limite e cancelamento durante a leitura. Multipart aceita texto e bytes; políticas por comando só restringem hosts e limites existentes. `$try` continua sem capturar guards e cancelamento.
-- Transações reduzem cópias redundantes mantendo isolamento e rollback. `StateMaintenance` oferece estatísticas, limpeza paginada por cursor e backup versionado; restore valida conflitos e claims antes de aplicar, com simulação por padrão.
-- CLI acrescenta `lint --json`, exportação de catálogo de plugins, `test` com cenários JSON offline e `data` para manutenção. Lint e cenários não importam código do usuário; exportar funções de uma config exige indicar o arquivo confiável explicitamente.
-- Ports próprios precisam implementar os novos métodos e o campo `RoleInfo.managed`; o SDK fixado não expõe esse metadado. As mudanças de autorização e migração estão em [VERSIONING.md](VERSIONING.md).
-- Correções de integração preservam IDs reais em eventos sem cache, recusam autor ausente antes de consultas ou dados de usuário, rejeitam arrays esparsos antes de persistir e descartam corpos HTTP também em falhas de redirecionamento.
-- Catálogo do editor, referência gerada, documentação e testes do pacote instalado atualizados. Instruções de instalação pelo npm e de uso local incluídas; a validação funcional é offline, sem login no Fluxer.
-- Manifest usa o caminho normalizado da CLI para evitar avisos no publish; o teste do pacote instalado também verifica `npm exec --offline -- yuzuha --version`.
+- **19 new functions**, for a total of **288**: events, cron, multipart HTTP, array set operations, bytes, percentages, exact base conversion, message preloading, and bulk emoji creation. The SDK stays at **3.3.0**.
+- Role, channel, and webhook mutations in `ctx.resources` check the author and bot, guild, local permissions, and applicable hierarchy in both scripts and native commands. The final operation uses authorized IDs; webhook tokens do not bypass guards.
+- `bot.scriptEvent` and `plugin.scriptEvents` support six SDK events with their own immutable data. Partial payloads keep missing fields as `null`. Replies require an available message. Cancellation, errors, logging, and shutdown follow the bot lifecycle.
+- The scheduler supports five-field cron, IANA time zones, policies for missed runs, bounded concurrency, and retry jitter. It retains claims, heartbeats, and protection against partial effects, and handles daylight saving time transitions and expressions with no valid occurrence.
+- `HttpService.stream` delivers the body incrementally, enforcing timeouts, limits, and cancellation throughout the read. Multipart accepts text and bytes. Per-command policies can only tighten existing host rules and limits. `$try` still does not catch guards or cancellation.
+- Transactions reduce redundant copying while preserving isolation and rollback. `StateMaintenance` provides statistics, cursor-based cleanup, and versioned backups. Restore validates conflicts and claims before applying changes and defaults to a dry run.
+- The CLI adds `lint --json`, plugin catalog export, `test` with offline JSON scenarios, and `data` for maintenance. Lint and scenario tests do not import user code. Exporting functions from a config requires explicitly naming the trusted file.
+- Custom ports must implement the new methods and the `RoleInfo.managed` field; the pinned SDK does not expose that metadata. Authorization and migration changes are documented in [VERSIONING.md](VERSIONING.md).
+- Integration fixes preserve real IDs in uncached events, reject missing authors before lookups or access to user data, reject sparse arrays before persistence, and discard HTTP bodies even when redirects fail.
+- The editor catalog, generated reference, documentation, and installed-package tests are updated. npm installation and local usage instructions are included. Functional validation runs offline, without logging in to Fluxer.
+- The manifest uses the normalized CLI path to avoid publish warnings. The installed-package test also checks `npm exec --offline -- yuzuha --version`.
 
 ## v0.1.3 · 21/10/2026
 
-Histórico de tarefas, diagnósticos no editor, variáveis com expiração e mais recursos do Fluxer, com cancelamento e logs integrados. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.3).
+Task history, editor diagnostics, expiring variables, and more Fluxer resources, with integrated cancellation and logging. This Yuzuha library update was prepared on 21/10/2026 (v0.1.3).
 
-- **24 funções novas**, totalizando **269**: moderação de voz, threads ativas/arquivadas, canais de link, avisos de conteúdo, perfis, contagens ao vivo, TTL, transações declarativas e histórico/reexecução de tarefas.
-- `ctx.mod.move`, `mute` e `deafen` compartilham guards de autor/bot, hierarquia, proteção de alvos e casos; falhas parciais continuam escapando de `$try` e impedem retry.
-- Threads arquivadas preservam membros, paginação e cursores; perfis normalizados e contagens de gateway incluem timeout e cancelamento. O SDK permanece em **3.3.0**.
-- Scheduler persiste histórico limitado, oferece consulta de falhas e reexecução manual segura, renova a claim por heartbeat e encaminha falhas de manutenção aos hooks. Encerramento cancela e aguarda a finalização das execuções rastreadas.
-- Variáveis recebem TTL consistente em memória, JSON e SQLite; `userFor` escolhe outro usuário explicitamente. `$dataTransaction` executa até 100 operações entre escopos com rollback, validação e limite de saída antes do commit.
-- Editor aponta sintaxe, nomes desconhecidos e aridade em arquivos e strings JS/TS, com posições UTF-16. Catálogos JSON de plugins atualizam sugestões e diagnósticos sem importar código do workspace.
-- HTTP e collectors recebem automaticamente `ctx.signal`; cancelamento encerra esperas, remove listeners e não é capturado por `$try`. Respostas HTTP que chegam após o cancelamento têm o corpo descartado.
-- `onLog` fornece eventos estruturados com correlação, resultado e duração, sem incluir entrada de comandos, mensagens de erro ou tokens automaticamente. Não há serviço de telemetria.
-- Contextos criam os adaptadores de HTTP/collectors sob demanda. Benchmarks acrescentam catálogo grande, payload maior, séries de memória e comparação com baseline compatível, com limiar opcional de regressão.
-- Documentação, exemplos de migração e verificações do pacote/editor atualizados. Validação continua offline, sem login ou publicação.
+- **24 new functions**, for a total of **269**: voice moderation, active and archived threads, link channels, content warnings, profiles, live counts, TTL, declarative transactions, and task history and reruns.
+- `ctx.mod.move`, `mute`, and `deafen` share guards for author and bot permissions, hierarchy, target protection, and case handling. Partial failures still propagate through `$try` and prevent retries.
+- Archived threads preserve members, pagination, and cursors. Normalized profile lookups and gateway counts support timeouts and cancellation. The SDK stays at **3.3.0**.
+- The scheduler persists bounded history, supports failure queries and safe manual reruns, renews claims with a heartbeat, and reports maintenance failures to hooks. Shutdown cancels outstanding work and waits for all tracked executions to finish.
+- Variables have consistent TTL across memory, JSON, and SQLite. `userFor` explicitly selects another user. `$dataTransaction` runs up to 100 operations across scopes, with rollback, validation, and an output limit before commit.
+- The editor reports syntax errors, unknown names, and arity errors in files and JS/TS strings, using UTF-16 positions. JSON plugin catalogs update suggestions and diagnostics without importing workspace code.
+- HTTP and collectors automatically receive `ctx.signal`. Cancellation ends waits, removes listeners, and is not caught by `$try`. HTTP response bodies that arrive after cancellation are discarded.
+- `onLog` emits structured events with correlation, outcome, and duration, without automatically including command input, error messages, or tokens. There is no telemetry service.
+- Contexts create HTTP and collector adapters on demand. Benchmarks add a large catalog, a larger payload, memory measurements over time, and comparison with a compatible baseline, with an optional regression threshold.
+- Documentation, migration examples, and package and editor checks are updated. Validation stays offline, with no login or publishing.
 
 ## v0.1.2 · 21/10/2026
 
-Busca e envio de mensagens, gestão de membros e threads, tarefas editáveis, transações entre chaves e ferramentas de desenvolvimento. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.2).
+Message search and sending, member and thread management, editable tasks, transactions across keys, and development tools. This Yuzuha library update was prepared on 21/10/2026 (v0.1.2).
 
-- **21 funções novas**, totalizando **245**: mensagens diretas, encaminhamento, buscas, apelidos, servidor, threads, convites/vanity, clonagem, anexos e controles de agendamento.
-- Histórico com cursores `before`, `after` ou `around`; buscas preservam paginação e o estado de indexação do Fluxer.
-- `ctx.members.setNickname` e `$nickname` compartilham motivo, permissões do autor/bot, hierarquia e proteção do dono. `ctx.members.search` acrescenta busca por nome.
-- Edição de servidor e threads, entrada/saída do bot em threads, convites/vanity e clonagem de expressões sobre **@fluxerjs/core 3.3.0**.
-- `$fileBase64`, `$sendFileBase64`, `$sendAttachments` e `sendBytes`/`sendAttachments` nativos: até dez anexos URL/binários na mesma mensagem, com descrições e menções desabilitadas.
-- Scheduler com edição, pausa, retomada e política persistente de retry/backoff por tarefa. Alterações recusam tarefas em execução; scripts só alteram tarefas do mesmo autor e servidor.
-- Falhas de dispatch agora chegam ao scheduler. Guards e moderação aplicada ou parcialmente concluída encerram a tarefa sem retry automático; claims impedem que uma conclusão antiga apague uma tarefa reivindicada novamente.
-- `ctx.data.transaction` oferece operações síncronas entre várias chaves e escopos, com rollback, validação antes do commit e isolamento em memória, JSON e SQLite.
-- `yuzuha doctor [config] [--json]` verifica Node, SDK, configuração, comandos, permissões declaradas, presença de token e acesso ao caminho do store, sem login ou exposição de segredos.
-- Extensão VS Code incluída no pacote e instalador VSIX local: autocomplete, argumentos em snippets, hover e assinatura ativa para `.yz`/`.yuzuha` e strings JS/TS. Catálogo gerado do registro; `yuzuha/tooling` expõe os auxiliares de linguagem.
-- Benchmarks reproduzíveis de dispatch, compilação, avaliação, memória e transações concorrentes, com aquecimento, amostras e JSON. Resultados locais não representam desempenho em rede.
-- Guias de migração, editor, benchmarks e cobertura atualizados; validação offline dos contratos novos e do tarball instalado.
+- **21 new functions**, for a total of **245**: direct messages, forwarding, search, nicknames, guilds, threads, invites and vanity URLs, cloning, attachments, and scheduling controls.
+- Message history supports `before`, `after`, or `around` cursors. Search preserves pagination and Fluxer's indexing state.
+- `ctx.members.setNickname` and `$nickname` share reason handling, author and bot permissions, hierarchy, and owner protection. `ctx.members.search` adds search by name.
+- Guild and thread editing, joining and leaving threads as the bot, invites and vanity URLs, and expression cloning build on **@fluxerjs/core 3.3.0**.
+- `$fileBase64`, `$sendFileBase64`, `$sendAttachments`, and native `sendBytes`/`sendAttachments` support up to ten URL or binary attachments in a single message, with attachment descriptions and with mentions disabled.
+- The scheduler supports editing, pausing, resuming, and persistent per-task retry and backoff policies. Running tasks cannot be changed. Scripts can only change tasks belonging to the same author and guild.
+- Dispatch failures now reach the scheduler. Guards and fully or partially applied moderation end the task without an automatic retry. Claims prevent a stale completion from deleting a task that has since been claimed again.
+- `ctx.data.transaction` offers synchronous operations across multiple keys and scopes, with rollback, pre-commit validation, and isolation in memory, JSON, and SQLite.
+- `yuzuha doctor [config] [--json]` checks Node, the SDK, configuration, commands, declared permissions, token presence, and access to the store path without logging in or exposing secrets.
+- The VS Code extension ships in the package with a local VSIX installer. It provides autocomplete, argument placeholders in snippets, hover information, and signature help for `.yz`/`.yuzuha` and JS/TS strings. The catalog is generated from the registry, and `yuzuha/tooling` exposes language helpers.
+- Reproducible benchmarks cover dispatch, compilation, evaluation, memory, and concurrent transactions, with warmups, samples, and JSON output. Local results do not represent network performance.
+- Migration, editor, benchmark, and coverage guides are updated, with offline validation of the new contracts and the installed tarball.
 
 ## v0.1.1 · 21/10/2026
 
-Mais recursos do Fluxer.js nos modos nativo e script, operações de arrays e correções de execução, JSON e HTTP. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.1).
+More Fluxer.js resources in native and script modes, array operations, and fixes to execution, JSON, and HTTP. This Yuzuha library update was prepared on 21/10/2026 (v0.1.1).
 
-- **26 funções novas**, totalizando **224**: reações de mensagens, membros de threads, edição de emojis, criação/edição/exclusão de stickers, posição de canais/cargos e categorias.
-- `$arrayMap`, `$arrayFilter`, `$arraySome`, `$arrayEvery`, `$arrayFind`, `$arrayReduce` e `$arraySortBy`, com expressões reavaliadas por item, curto-circuito, restauração de variáveis e os mesmos orçamentos do runtime. `$loopAccumulator` expõe o acumulador da redução.
-- `$arrayConcat`, `$arrayFlat`, `$arrayChunk`, `$jsonValues` e `$jsonEntries` para compor e consultar dados sem alterar os valores originais.
-- Os recursos de `ctx.resources` compartilham as novas operações com scripts. Listas de usuários de reações e membros de threads aceitam limite e cursor de paginação.
-- `$createEmoji[nome;url]` baixa bytes respeitando a política HTTP e envia base64 ao SDK; corrige o envio da URL como se fosse uma imagem codificada. `ctx.http.requestBytes` permite downloads binários sem conversão UTF-8.
-- HTTP remove credenciais ao seguir redirecionamentos para outra origem, cancela streams que excedem o tamanho permitido e identifica timeout durante a leitura do corpo.
-- Caminhos JSON deixam de seguir propriedades herdadas; `$object` e `$jsonMerge` preservam `__proto__` como dado. Escritas em arrays por caminho aceitam índices de **0 a 9999**, evitando alocações descontroladas.
-- `$range` termina corretamente nos extremos de inteiros seguros; loops verificam a saída entre iterações, e `$loopValue` preserva itens `null`.
-- Deduplicação de valores primitivos em `$arrayUnique` usa um conjunto, mantendo igualdade profunda para objetos. Arquivar e bloquear uma thread usa uma única chamada ao SDK.
-- Resolução de emojis, stickers e cargos preserva erros de transporte; buscas por ID deixam de disparar listagens extras após falha.
-- `mockResources` aceita implementações parciais por método, mantém `this` para campos privados e informa recursos ausentes com `NATIVE_UNAVAILABLE`.
-- Referência gerada, inventário de lacunas, exemplos e testes offline atualizados. O SDK continua fixado em **@fluxerjs/core 3.3.0**; os wrappers ampliam a cobertura sem prometer uma função para cada método do SDK.
+- **26 new functions**, for a total of **224**: message reactions, thread members, emoji editing, sticker creation, editing, and deletion, channel and role positions, and categories.
+- `$arrayMap`, `$arrayFilter`, `$arraySome`, `$arrayEvery`, `$arrayFind`, `$arrayReduce`, and `$arraySortBy` evaluate expressions anew for each item, with short-circuiting, variable restoration, and the same runtime budgets. `$loopAccumulator` exposes the reduction accumulator.
+- `$arrayConcat`, `$arrayFlat`, `$arrayChunk`, `$jsonValues`, and `$jsonEntries` combine and query data without changing the original values.
+- `ctx.resources` shares the new operations with scripts. Reaction user and thread member lists accept a limit and pagination cursor.
+- `$createEmoji[nome;url]` downloads bytes under the HTTP policy and sends base64 to the SDK, fixing a bug that treated the URL as an encoded image. `ctx.http.requestBytes` supports binary downloads without UTF-8 conversion.
+- HTTP strips credentials on cross-origin redirects, cancels streams that exceed the size limit, and detects timeouts while reading the body.
+- JSON paths no longer follow inherited properties. `$object` and `$jsonMerge` preserve `__proto__` as data. Path-based array writes accept indices from **0 to 9999** to prevent unbounded allocations.
+- `$range` terminates correctly at the safe integer bounds. Loops check output between iterations, and `$loopValue` preserves `null` items.
+- `$arrayUnique` uses a set to deduplicate primitive values while retaining deep equality for objects. Archiving and locking a thread takes a single SDK call.
+- Emoji, sticker, and role resolution preserve transport errors. Failed ID lookups no longer trigger additional list requests.
+- `mockResources` accepts partial implementations by method, preserves `this` for private fields, and reports missing resources with `NATIVE_UNAVAILABLE`.
+- The generated reference, gap inventory, examples, and offline tests are updated. The SDK remains pinned to **@fluxerjs/core 3.3.0**. The wrappers broaden coverage without promising a function for every SDK method.
 
 ## v0.1.0 · 20/10/2026
 
-Primeira versão do Yuzuha como framework para Fluxer.js com function mode opcional. Um bot nativo ganha comandos tipados, guards, estado, moderação, recursos, agendamentos e HTTP sem carregar o runtime de scripts; quem quiser a sintaxe curta ativa `yuzuha/functions`.
+The first version of Yuzuha as a Fluxer.js framework with optional function mode. Native bots get typed commands, guards, state, moderation, resources, scheduling, and HTTP without loading the script runtime. To use the concise scripting syntax, enable `yuzuha/functions`.
 
-- Entrypoint `yuzuha` focado em JS/TS: `Yuzuha`, `defineCommand`, `arg`, eventos, contexto, plugins, middleware, recursos, stores, scheduler, HTTP e `yuzuha/sdk`.
-- Function mode isolado em `yuzuha/functions`: parser, AST, evaluator, `Runtime`, `registerBuiltins`, `script()` e **198 funções**.
-- Builtins registrados sob demanda: comandos nativos não pagam o custo nem expõem a linguagem; `code` ativa o modo automaticamente e `bot.enableFunctions()` permite pré-carregar.
-- Comandos com prefixos, aliases, argumentos tipados, cooldowns, permissões, checks, middleware e recarga atômica de diretórios.
-- Eventos tipados, plugins com comandos/eventos/funções e encerramento idempotente.
-- Moderação compartilhada entre JS/TS e scripts, com permissões efetivas, hierarquia, proteção do alvo e casos por servidor.
-- Recursos de usuários, membros, servidor, banimentos, auditoria, presença, cargos, canais, mensagens, fixados, anexos, convites, webhooks, emojis, stickers, threads e fóruns.
-- Coletores com timeout e filtro por autor, `$confirm`, JSON, arrays, texto, números, datas, loops e caminhos persistentes.
-- Agendamentos persistentes com retry e recuperação de tarefas órfãs; HTTP com timeout, limite de bytes, allowlist e bloqueio de hosts privados.
-- Estado em memória, JSON e SQLite com schema 2, transações, snapshots isolados e migração automática do schema 1.
-- CLI `init`, `check`, `functions`, `run` e `dev`; scaffolds JS/TS com `--functions` opcional.
-- `MockTransport`, `mockResources` e `MemoryStore` para validação offline, sem login ou ações reais.
-- **168 testes** offline, **198 funções** na referência gerada e documentação de linguagem, framework, API, arquitetura, estado, paridade, CLI e validação.
+- JS/TS-focused `yuzuha` entry point: `Yuzuha`, `defineCommand`, `arg`, events, context, plugins, middleware, resources, stores, scheduler, HTTP, and `yuzuha/sdk`.
+- Function mode is isolated in `yuzuha/functions`: parser, AST, evaluator, `Runtime`, `registerBuiltins`, `script()`, and **198 functions**.
+- Builtins are registered on demand. Native commands incur no overhead from them and do not expose the language. `code` enables the mode automatically, and `bot.enableFunctions()` can preload it.
+- Commands support prefixes, aliases, typed arguments, cooldowns, permissions, checks, middleware, and atomic directory reloads.
+- Typed events, plugins with commands, events, and functions, and idempotent shutdown.
+- Shared moderation for JS/TS and scripts, with effective permissions, hierarchy, target protection, and per-guild cases.
+- Resources for users, members, guilds, bans, audit logs, presence, roles, channels, messages, pins, attachments, invites, webhooks, emojis, stickers, threads, and forums.
+- Collectors with timeouts and author filters, `$confirm`, JSON, arrays, text, numbers, dates, loops, and persistent paths.
+- Persistent schedules with retries and orphaned task recovery. HTTP with timeouts, byte limits, an allowlist, and private host blocking.
+- In-memory, JSON, and SQLite state with schema 2, transactions, isolated snapshots, and automatic migration from schema 1.
+- CLI commands `init`, `check`, `functions`, `run`, and `dev`. JS/TS scaffolds with optional `--functions`.
+- `MockTransport`, `mockResources`, and `MemoryStore` for offline validation without logging in or taking real actions.
+- **168 offline tests**, **198 functions** in the generated reference, and documentation for the language, framework, API, architecture, state, parity, CLI, and validation.
