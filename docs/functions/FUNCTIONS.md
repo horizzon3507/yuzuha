@@ -342,7 +342,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$clearReadState` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
 | `$createDM[usuário]` | Abre DM com usuário por ID, sem enviar mensagem; retorna canal normalizado. |  |
 | `$crosspost[mensagem;canal?]` | Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal. |  |
-| `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada em canal visível. |  |
+| `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada; exige ReadMessageHistory de autor e bot no canal. |  |
 | `$deleteAttachment[mensagem;anexo;canal?]` | Remove anexo de mensagem; autor próprio ou ManageMessages, sempre com autoridade do bot. |  |
 | `$deleteMessage[canalID;mensagemID]` | Apaga mensagem. |  |
 | `$dm[usuário;conteúdo]` | Envia mensagem direta e retorna o ID; não menciona usuários automaticamente. |  |

@@ -3065,7 +3065,7 @@
     "minArgs": 1,
     "maxArgs": 2,
     "usage": "$crosspostSource[mensagem;canal?]",
-    "description": "Consulta a origem de uma mensagem crosspostada em canal visível."
+    "description": "Consulta a origem de uma mensagem crosspostada; exige ReadMessageHistory de autor e bot no canal."
   },
   {
     "name": "followAnnouncement",
