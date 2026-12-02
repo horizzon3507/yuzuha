@@ -37,9 +37,9 @@ Se `logger.debug` for omitido, eventos `debug` são ignorados sem erro. Falhas
 lançadas por métodos do `logger` são contidas e não alteram o resultado do
 comando.
 
-Quando `onError` não está configurado, falhas reportadas passam a chamar
-`logger.error({ code, source, trigger?, executionID?, command?, err }, '[yuzuha]')`. Com
-`logger: false`, o fallback padrão em `console.error` e as mensagens de ciclo de
+Sem `onError` configurado, as falhas reportadas chamam
+`logger.error({ code, source, trigger?, executionID?, command?, err }, '[yuzuha]')`.
+Com `logger: false`, o fallback em `console.error` e as mensagens de ciclo de
 vida/recarga da CLI ficam silenciosos; com `logger: undefined`, o comportamento
 anterior via `console` é preservado.
 
@@ -75,12 +75,12 @@ Os registros têm `timestamp` ISO e um `event`:
 
 ## Ciclo de vida do gateway e shards (`gatewayLogs`)
 
-Por padrão, eventos informativos e de reconexão do gateway não geram registros em
-`onLog`/`logger`. Configure `gatewayLogs: true` ou `gatewayLogs: { debug?: boolean }`
-(`GatewayLogOptions`) em `YuzuhaOptions` para encaminhar `Ready`, `Resumed`,
-`ShardReady`, `ShardResumed`, `ShardReconnecting`, `ShardDisconnect`,
-`ShardingRequired` e `'warn'` do client. Opções inválidas lançam `ConfigError`
-com código `GATEWAY_LOG_OPTIONS`.
+Por padrão, eventos informativos e de reconexão do gateway não geram registros
+em `onLog`/`logger`. Configure `gatewayLogs: true` ou
+`gatewayLogs: { debug?: boolean }` (`GatewayLogOptions`) em `YuzuhaOptions`
+para encaminhar `Ready`, `Resumed`, `ShardReady`, `ShardResumed`,
+`ShardReconnecting`, `ShardDisconnect`, `ShardingRequired` e `'warn'` do
+client. Opções inválidas lançam `ConfigError` com código `GATEWAY_LOG_OPTIONS`.
 
 ```ts
 const bot = new Yuzuha({
@@ -89,13 +89,13 @@ const bot = new Yuzuha({
 });
 ```
 
-Eventos `Events.Debug` (`sdk.debug`) só recebem listener quando `debug: true` é
-habilitado explicitamente em `gatewayLogs`. Cada emissão cria um `executionID`
-próprio com `source: 'gateway'` e `event` igual ao nome do evento do SDK em
-`currentExecution()`. Tanto `destroy()` quanto falhas em `login()` drenam os
-registros em andamento e removem 100% dos listeners anexados pelo bot (preservando
-listeners do consumidor em um `Client` injetado); uma nova chamada a `login()`
-reconecta os listeners sem duplicação.
+Eventos `Events.Debug` (`sdk.debug`) só ganham listener quando `debug: true`
+é habilitado explicitamente em `gatewayLogs`. Cada emissão cria um
+`executionID` próprio com `source: 'gateway'` e `event` igual ao nome do evento
+do SDK em `currentExecution()`. Tanto `destroy()` quanto falhas em `login()`
+drenam os registros em andamento e removem todos os listeners anexados pelo bot,
+preservando os do consumidor em um `Client` injetado; uma nova chamada a
+`login()` reconecta os listeners sem duplicar.
 
 ## Correlação implícita (`currentExecution`)
 
@@ -124,48 +124,48 @@ function registrarOperacao() {
 Fora de uma execução do bot, `currentExecution()` retorna `undefined`. Falhas
 reportadas sem `ctx` e eventos `transport.retry` herdam automaticamente o
 `executionID` da execução corrente. O escopo também registra o bot dono da
-execução: chamar `botA.destroy()` dentro de um handler de `botA` retorna
-imediatamente para evitar deadlock, enquanto chamar `botB.destroy()` a partir do
-mesmo handler aguarda a drenagem de `botB`.
+execução: `botA.destroy()` chamado dentro de um handler de `botA` retorna
+imediatamente para evitar deadlock; `botB.destroy()` chamado do mesmo handler
+aguarda a drenagem de `botB`.
 
 `ctx.executionID` continua disponível diretamente no contexto. Uma execução
-agendada compartilha o ID da claim com seu despacho, ligando os eventos de tarefa
-e comando. O resultado de comando pode ser `success`, `guarded` ou
-`error`; mensagens ignoradas não criam contexto ou eventos de comando.
+agendada compartilha o ID da claim com seu despacho, ligando os eventos de
+tarefa e comando. O resultado de comando pode ser `success`, `guarded` ou
+`error`; mensagens ignoradas não criam contexto nem eventos de comando.
 
-Os campos automáticos de comandos, eventos e erros não contêm o conteúdo da
+Os campos automáticos de comandos, eventos e erros não contêm conteúdo da
 mensagem, argumentos, cabeçalhos, token, stack ou mensagem de erro (`sdk.warn` e
 `sdk.debug`, quando `gatewayLogs` está ativo, repassam o texto `message` emitido
-pelo SDK). Erros conhecidos usam um código; os demais recebem `UNEXPECTED_ERROR`.
-O histórico persistente do scheduler contém a tarefa original, incluindo `input`,
-e deve receber a mesma proteção do store.
+pelo SDK). Erros conhecidos usam um código; os demais recebem
+`UNEXPECTED_ERROR`. O histórico persistente do scheduler contém a tarefa
+original, incluindo `input`, e deve receber a mesma proteção do store.
 
 `onError(error, ctx, info)` continua disponível para diagnóstico com a causa
 original; o código do bot decide o que registrar desse objeto. O terceiro
 parâmetro `info` (`ErrorReportInfo`) é congelado e traz `source`
 (`'command' | 'event' | 'gateway' | 'scheduler' | 'hook'`), além de `event?`,
-`ctx?` e `executionID?` quando disponíveis; assinaturas com um ou dois parâmetros
-permanecem compatíveis. Nos registros de log de `error`, `source` identifica a
-origem e `trigger?` traz o nome do evento disparador (como `'error'`,
-`'shardError'`, `'messageCreate'` ou o evento registrado). Eventos nativos podem
-não ter contexto de comando. `onCommand(ctx, outcome)` mantém seu contrato
-anterior. Eventos de script e `contextEvent` fornecem `EventContext` a
+`ctx?` e `executionID?` quando disponíveis; assinaturas com um ou dois
+parâmetros permanecem compatíveis. Nos registros de log de `error`, `source`
+identifica a origem e `trigger?` traz o nome do evento disparador (como
+`'error'`, `'shardError'`, `'messageCreate'` ou o evento registrado). Eventos
+nativos podem não ter contexto de comando. `onCommand(ctx, outcome)` mantém seu
+contrato anterior. Eventos de script e `contextEvent` fornecem `EventContext` a
 `onError`, incluindo `ctx.event`, mas não chamam `onCommand`. O payload do
-evento não é incluído nos logs automáticos. Veja [EVENTS.md](EVENTS.md).
+evento não entra nos logs automáticos. Veja [Eventos](EVENTS.md).
 
 Callbacks são confiáveis e aguardados. Uma falha de `onLog` gera apenas
 `LOG_HANDLER_FAILED` no stderr e não altera o resultado do comando. Hooks podem
-pedir `bot.destroy()`; o pedido interno retorna e o encerramento drena o trabalho
-após o retorno do hook. Evite I/O lento nesse caminho se o tempo dos comandos
-for relevante para seu bot.
+pedir `bot.destroy()`; o pedido interno retorna e o encerramento drena o
+trabalho após o retorno do hook. Evite I/O lento nesse caminho se o tempo dos
+comandos for relevante para o seu bot.
 
 ## Métricas operacionais (`MetricsSink` e `yuzuha/metrics`)
 
-`YuzuhaOptions.metrics` aceita qualquer objeto compatível com a porta `MetricsSink`
-(reexportada em `yuzuha` e `yuzuha/metrics`). Opções inválidas lançam `ConfigError`
-com código `METRICS_OPTIONS`. Exceções síncronas ou promises rejeitadas por um
-`MetricsSink` customizado são contidas e nunca derrubam comandos, eventos ou o
-agendador.
+`YuzuhaOptions.metrics` aceita qualquer objeto compatível com a porta
+`MetricsSink` (reexportada em `yuzuha` e `yuzuha/metrics`). Opções inválidas
+lançam `ConfigError` com código `METRICS_OPTIONS`. Exceções síncronas ou
+promises rejeitadas por um `MetricsSink` customizado são contidas e nunca
+derrubam comandos, eventos ou o agendador.
 
 | Método de `MetricsSink` | Campos observados |
 |---|---|
@@ -197,8 +197,8 @@ const exposition = metrics.render();
 
 `PrometheusMetricsOptions` aceita `prefix` (padrão `'yuzuha'`), `buckets` em
 milissegundos (estritamente crescentes, positivos e finitos) e `maxSeries`
-(padrão `10_000`, limitando a cardinalidade por família). Valores de labels
-escapam `\\`, `\n` e `"` conforme o formato Prometheus text exposition `0.0.4`, e
+(padrão `10_000`, que limita a cardinalidade por família). Valores de labels
+escapam `\\`, `\n` e `"` conforme o formato Prometheus text exposition `0.0.4`;
 `metrics.reset()` zera contadores, histogramas e gauges em testes.
 
 Séries emitidas com o prefixo padrão `yuzuha`:
@@ -248,8 +248,8 @@ Campos de `HealthReport`:
 
 `startHealthServer(bot, options?)` sobe um servidor `node:http` vinculado por
 padrão a `127.0.0.1` (`port` inteiro `0..65535`, `path` padrão `'/health'`,
-aceitando também `'/healthz'`). Opções inválidas lançam `ConfigError` com código
-`HEALTH_OPTIONS`.
+aceitando também `'/healthz'`). Opções inválidas lançam `ConfigError` com
+código `HEALTH_OPTIONS`.
 
 - `GET` e `HEAD` em `/health` ou `/healthz`: respondem `200` com
   `application/json; charset=utf-8` quando `status === 'ok'` e `503` quando
