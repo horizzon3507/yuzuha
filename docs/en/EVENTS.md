@@ -1,9 +1,9 @@
-# Eventos no function mode
+# Events in function mode
 
-`bot.scriptEvent` registra scripts para os payloads normalizados do Fluxer.js.
-O registro ativa o function mode sob demanda e compila o script antes de instalar
-o listener. Ele não faz login nem busca mensagens ou membros para preencher
-campos que não vieram no evento.
+`bot.scriptEvent` registers scripts for Fluxer.js's normalized payloads.
+Registering one enables function mode on demand and compiles the script before
+installing the listener. It does not log in, nor does it fetch messages or
+members to fill in fields that were not included in the event.
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -16,110 +16,113 @@ bot.scriptEvent({
 });
 ```
 
-`bot.scriptEvent` aceita todo `ClientEventName` seguro do SDK (64 eventos).
-Ficam fora apenas `debug` — log interno do gateway, sem contrato estável, que
-pode conter IDs de sessão e URLs de resume — e `webauthnCredentialsUpdate`, que
-carrega material de autenticação. Ambos continuam disponíveis em `bot.on` e
-`bot.contextEvent`; veja [NATIVE.md](NATIVE.md#eventos-tipados-e-erros-assíncronos).
+`bot.scriptEvent` accepts every safe SDK `ClientEventName` (64 events). The only
+exclusions are `debug` — the gateway's internal log, which has no stable
+contract and may contain session IDs and resume URLs — and
+`webauthnCredentialsUpdate`, which carries authentication material. Both remain
+available through `bot.on` and `bot.contextEvent`; see
+[NATIVE.md](NATIVE.md#eventos-tipados-e-erros-assíncronos).
 
-| Opção | Comportamento |
+| Option | Behavior |
 |---|---|
-| `event` | Qualquer evento listado em [Famílias e payloads](#famílias-e-payloads) |
-| `code` | Script compilado no registro; funções precisam estar registradas |
-| `channelID` | Destino da saída automática; substitui o canal original para essa saída |
-| `actorID` | Principal fixo para autorização e escopo de dados de usuário; por padrão usa o usuário do evento |
-| `ignoreBots` | `true` por padrão; ignora eventos cujo usuário foi identificado como bot |
-| `once` | Remove o listener na primeira ocorrência bruta do SDK, inclusive quando `ignoreBots` descarta essa ocorrência |
-| `http` | Política de rede restritiva do handler, no mesmo formato da política de um comando |
+| `event` | Any event listed in [Families and payloads](#famílias-e-payloads) |
+| `code` | Script compiled at registration; functions must already be registered |
+| `channelID` | Destination for automatic output; replaces the original channel for that output |
+| `actorID` | Fixed principal for authorization and user data scope; defaults to the event's user |
+| `ignoreBots` | `true` by default; ignores events whose user was identified as a bot |
+| `once` | Removes the listener on the first raw SDK occurrence, even when `ignoreBots` discards that occurrence |
+| `http` | Restrictive network policy for the handler, in the same format as a command's policy |
 
-O objeto de definição é copiado no registro. As execuções dos listeners são
-concorrentes: a conclusão de um handler não bloqueia os demais handlers do evento.
+The definition object is copied at registration. Listener executions run
+concurrently: one handler finishing does not block the event's other handlers.
 
-## Campos e mensagens parciais
+## Fields and partial messages
 
-| Função | Retorno |
+| Function | Returns |
 |---|---|
-| `$eventName` | Nome do evento |
-| `$eventUserID` | ID do membro, autor conhecido ou usuário que reagiu |
-| `$eventGuildID` | Servidor, quando disponível |
-| `$eventChannelID` | Canal original do evento, quando disponível |
-| `$eventMessageID` | Mensagem envolvida, quando disponível |
-| `$eventContent` | Conteúdo conhecido da mensagem |
-| `$eventOldContent` | Conteúdo anterior conhecido em `messageUpdate` |
-| `$eventEmoji` | Unicode ou `nome:id` para emoji customizado |
-| `$eventData[caminho?;padrão?]` | Payload normalizado e redigido; caminho com pontos e índices, ex. `old.name` ou `reactions.0.emoji.name` |
+| `$eventName` | Event name |
+| `$eventUserID` | ID of the member, known author or reacting user |
+| `$eventGuildID` | Server, when available |
+| `$eventChannelID` | The event's original channel, when available |
+| `$eventMessageID` | Message involved, when available |
+| `$eventContent` | Known message content |
+| `$eventOldContent` | Known previous content in `messageUpdate` |
+| `$eventEmoji` | Unicode, or `nome:id` for a custom emoji |
+| `$eventData[caminho?;padrão?]` | Normalized, redacted payload; dotted path with indexes, e.g. `old.name` or `reactions.0.emoji.name` |
 
-Ausências retornam `null`, inclusive autores de mensagens fora do cache. A
-interpolação em texto transforma `null` em texto vazio; um argumento formado só
-pela função preserva o valor tipado. Em funções JS de plugins, `ctx.event` contém
-esses metadados como objeto imutável. Essas funções `$event*` recusam contextos
-comuns de comando.
+Missing values return `null`, including authors of uncached messages. Text
+interpolation turns `null` into empty text; an argument made up solely of the
+function keeps the typed value. In plugin JS functions, `ctx.event` holds this
+metadata as an immutable object. These `$event*` functions reject regular
+command contexts.
 
-`$eventData` sem argumentos retorna o objeto inteiro (uma cópia; o original é
-imutável). Um caminho ausente retorna o padrão ou `null`; só chaves próprias são
-lidas, então `__proto__` e `constructor` contam como ausências. Um caminho
-malformado, como `a..b`, gera erro. Listas são limitadas a 100 itens e trazem um
-campo `<lista>Count` com o total recebido; textos são limitados a 4000 caracteres.
-Datas viram ISO-8601 e campos aninhados desconhecidos viram `null`.
+`$eventData` with no arguments returns the whole object (a copy; the original is
+immutable). A missing path returns the default or `null`; only own keys are
+read, so `__proto__` and `constructor` count as missing. A malformed path, such
+as `a..b`, raises an error. Lists are capped at 100 items and come with a
+`<lista>Count` field holding the total received; strings are capped at 4000
+characters. Dates become ISO-8601 and unknown nested fields become `null`.
 
-## Famílias e payloads
+<a id="famílias-e-payloads"></a>
 
-O ator (`$eventUserID` e o principal de autorização) é o usuário identificado
-pelo evento. Sem usuário, o principal fica vazio e funções que exigem permissão
-do autor recusam com guard, a menos que você defina `actorID`. Eventos sem canal
-(servidor, gateway, presença em massa, usuário) exigem `channelID` ou
-`$sendMessage` com canal explícito para produzir saída.
+## Families and payloads
 
-| Família | Eventos | `$eventData` | Ator |
+The actor (`$eventUserID` and the authorization principal) is the user
+identified by the event. Without a user, the principal is empty and functions
+that require author permissions refuse with a guard, unless you set `actorID`.
+Events without a channel (server, gateway, bulk presence, user) require
+`channelID` or `$sendMessage` with an explicit channel to produce output.
+
+| Family | Events | `$eventData` | Actor |
 |---|---|---|---|
-| Gateway | `ready`, `resumed`, `error`, `shardReady`, `shardResumed`, `shardReconnecting`, `shardDisconnect`, `shardError`, `shardingRequired` | `{}`, `shardID`, `code`, `numShards`, `error.{name,message,code}` | nenhum |
-| Mensagens | `messageCreate`, `messageUpdate`, `messageDelete`, `messageDeleteBulk` | `message` ou `old`/`new` com `id`, `channelID`, `guildID`, `authorID`, `content`, `partial`; bulk: `ids`, `count`, `messages` | autor conhecido |
-| Reações | `messageReactionAdd`, `messageReactionAddMany`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji` | `messageID`, `channelID`, `guildID`, `emoji`, `user`, `member`, `message`, `reactions` | quem reagiu |
-| Servidores | `guildCreate`, `guildAvailable`, `guildUnavailable`, `guildUpdate`, `guildDelete`, `guildCountsUpdate`, `guildHealthUpdate`, `guildAuditLogEntryCreate` | `guild` ou `old`/`new`; `counts`; auditoria com `actionType`, `userID`, `targetID`, `reason`, `options` e `changes` escalares | executor da auditoria |
-| Canais e threads | `channelCreate`, `channelUpdate`, `channelDelete`, `channelPinsUpdate`, `channelRecipientAdd`, `channelRecipientRemove`, `channelMemberCountsUpdate`, `threadCreate`, `threadUpdate`, `threadDelete`, `threadListSync`, `threadMemberUpdate`, `threadMembersUpdate`, `threadMemberListUpdate`, `forumUnreads` | `channel` ou `old`/`new` com `id`, `name`, `type`, `guildID`, `parentID`, `ownerID`; membros de thread com `threadID`, `userID`, `flags` | destinatário ou membro de thread |
-| Membros e moderação | `guildMemberAdd`, `guildMemberUpdate`, `guildMemberRemove`, `guildMembersChunk`, `guildBanAdd`, `guildBanRemove` | `member` ou `old`/`new` com `id`, `user`, `nick`, `joinedAt`, `communicationDisabledUntil`; ban com `user`, `reason`, `expiresAt` | membro ou usuário banido |
-| Cargos e expressões | `guildRoleCreate`, `guildRoleUpdate`, `guildRoleDelete`, `guildEmojisUpdate`, `guildStickersUpdate` | `role` com `permissions` em texto; `roleID`; `emojis`, `stickers` | nenhum |
-| Voz | `voiceStateUpdate`, `voiceStateAck`, `voiceServerUpdate`, `voiceStatesSync`, `entranceSoundPlay`, `voiceSignal` | `state` com `guildID`, `channelID`, `userID`, `mute`, `deaf`, `selfMute`, `selfDeaf`, `suppress`, `selfVideo`, `selfStream`, `nick`; servidor: `guildID`, `channelID`, `hasEndpoint`, `redacted` | usuário da voz |
-| Presença e usuário | `presenceUpdate`, `presenceUpdateBulk`, `typingStart`, `userUpdate`, `userConnectionsUpdate`, `operatorPassUpdate` | `presence` com `status`, `activities`, `customStatus`; `user`; `connections` com `type`, `name`, `verified`; `operatorPassUpdate` só expõe `redacted` | usuário; `userUpdate` é o próprio bot e é ignorado por `ignoreBots` |
-| Convites e webhooks | `inviteCreate`, `inviteDelete`, `webhooksUpdate` | `code`, `guildID`, `channelID`, `inviter`, `uses`, `maxUses`, `maxAge`, `temporary`, `expiresAt` | quem convidou |
+| Gateway | `ready`, `resumed`, `error`, `shardReady`, `shardResumed`, `shardReconnecting`, `shardDisconnect`, `shardError`, `shardingRequired` | `{}`, `shardID`, `code`, `numShards`, `error.{name,message,code}` | none |
+| Messages | `messageCreate`, `messageUpdate`, `messageDelete`, `messageDeleteBulk` | `message` or `old`/`new` with `id`, `channelID`, `guildID`, `authorID`, `content`, `partial`; bulk: `ids`, `count`, `messages` | known author |
+| Reactions | `messageReactionAdd`, `messageReactionAddMany`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji` | `messageID`, `channelID`, `guildID`, `emoji`, `user`, `member`, `message`, `reactions` | reacting user |
+| Servers | `guildCreate`, `guildAvailable`, `guildUnavailable`, `guildUpdate`, `guildDelete`, `guildCountsUpdate`, `guildHealthUpdate`, `guildAuditLogEntryCreate` | `guild` or `old`/`new`; `counts`; audit log with `actionType`, `userID`, `targetID`, `reason`, `options` and scalar `changes` | audit log executor |
+| Channels and threads | `channelCreate`, `channelUpdate`, `channelDelete`, `channelPinsUpdate`, `channelRecipientAdd`, `channelRecipientRemove`, `channelMemberCountsUpdate`, `threadCreate`, `threadUpdate`, `threadDelete`, `threadListSync`, `threadMemberUpdate`, `threadMembersUpdate`, `threadMemberListUpdate`, `forumUnreads` | `channel` or `old`/`new` with `id`, `name`, `type`, `guildID`, `parentID`, `ownerID`; thread members with `threadID`, `userID`, `flags` | recipient or thread member |
+| Members and moderation | `guildMemberAdd`, `guildMemberUpdate`, `guildMemberRemove`, `guildMembersChunk`, `guildBanAdd`, `guildBanRemove` | `member` or `old`/`new` with `id`, `user`, `nick`, `joinedAt`, `communicationDisabledUntil`; ban with `user`, `reason`, `expiresAt` | member or banned user |
+| Roles and expressions | `guildRoleCreate`, `guildRoleUpdate`, `guildRoleDelete`, `guildEmojisUpdate`, `guildStickersUpdate` | `role` with `permissions` as a string; `roleID`; `emojis`, `stickers` | none |
+| Voice | `voiceStateUpdate`, `voiceStateAck`, `voiceServerUpdate`, `voiceStatesSync`, `entranceSoundPlay`, `voiceSignal` | `state` with `guildID`, `channelID`, `userID`, `mute`, `deaf`, `selfMute`, `selfDeaf`, `suppress`, `selfVideo`, `selfStream`, `nick`; server: `guildID`, `channelID`, `hasEndpoint`, `redacted` | voice user |
+| Presence and user | `presenceUpdate`, `presenceUpdateBulk`, `typingStart`, `userUpdate`, `userConnectionsUpdate`, `operatorPassUpdate` | `presence` with `status`, `activities`, `customStatus`; `user`; `connections` with `type`, `name`, `verified`; `operatorPassUpdate` only exposes `redacted` | user; `userUpdate` is the bot itself and is ignored by `ignoreBots` |
+| Invites and webhooks | `inviteCreate`, `inviteDelete`, `webhooksUpdate` | `code`, `guildID`, `channelID`, `inviter`, `uses`, `maxUses`, `maxAge`, `temporary`, `expiresAt` | inviter |
 
-### Redação
+### Redaction
 
-Scripts nunca recebem `token`, `endpoint`, `connection_id` nem `e2ee_key` de
-`voiceServerUpdate`; `session_id`, `connection_id` e `viewer_stream_keys` de
-estados de voz; `from` e `data` de `voiceSignal`; ofertas, preços e demais
-campos de `operatorPassUpdate`; IDs internos ou tokens de conexões de usuário; nem objetos
-brutos do SDK. `$eventData` é montado por uma lista de campos permitidos, então
-um campo novo do SDK só aparece depois de adicionado e testado. `ctx.eventArgs`
-continua com os objetos originais apenas para funções JS de plugins.
+Scripts never receive `token`, `endpoint`, `connection_id` or `e2ee_key` from
+`voiceServerUpdate`; `session_id`, `connection_id` or `viewer_stream_keys` from
+voice states; `from` or `data` from `voiceSignal`; offers, prices or other
+`operatorPassUpdate` fields; internal IDs or tokens of user connections; or raw
+SDK objects. `$eventData` is built from an allowlist of fields, so a new SDK
+field only shows up after it has been added and tested. `ctx.eventArgs` still
+holds the original objects, for plugin JS functions only.
 
-`$reply` funciona em `messageUpdate` com mensagem completa e em reações quando o
-SDK forneceu uma mensagem completa em cache. Ele responde à mensagem original,
-mesmo quando `channelID` define outro destino para a saída automática. Eventos
-de membro, exclusões e mensagens parciais recusam `$reply` com um guard.
+`$reply` works in `messageUpdate` with a full message and in reactions when the
+SDK provided a full cached message. It replies to the original message, even
+when `channelID` sets another destination for automatic output. Member events,
+deletions and partial messages refuse `$reply` with a guard.
 
-Para enviar sem uma mensagem completa, informe um canal explicitamente:
+To send without a full message, specify a channel explicitly:
 
 ```text
 $let[id;$sendMessage[123456789012345678;Saiu: $eventUserID]]
 ```
 
-`$sendMessage` retorna um ID; `$let` consome esse retorno para não reenviá-lo
-como saída automática. O texto restante do script vai para o `channelID`
-configurado ou para o canal conhecido do evento. Uma saída sem destino conhecido
-produz um guard. Conteúdo de usuário continua sendo dado: retornar
-`$eventContent` com um texto como `$ban[...]` não executa esse texto.
+`$sendMessage` returns an ID; `$let` consumes that return value so it is not
+sent again as automatic output. The rest of the script's text goes to the
+configured `channelID` or to the event's known channel. Output with no known
+destination produces a guard. User content is still data: returning
+`$eventContent` with text such as `$ban[...]` does not execute that text.
 
-## Permissões e plugins
+## Permissions and plugins
 
-Os serviços de moderação e os recursos autorizados usam o principal definido em
-`actorID` ou o usuário do evento. Não há substituição automática pelo bot: um
-evento de exclusão sem autor conhecido não ganha permissões de outro usuário.
-Use `actorID` para declarar um principal fixo em automações; permissões,
-hierarquia, motivos e casos continuam verificados pelos mesmos serviços.
-Guards, limites e `PartialModerationError` escapam de `$try`.
+The moderation services and authorized resources use the principal set in
+`actorID` or the event's user. There is no automatic fallback to the bot: a
+deletion event without a known author does not gain another user's permissions.
+Use `actorID` to declare a fixed principal in automations; permissions,
+hierarchy, reasons and cases are still checked by the same services.
+Guards, limits and `PartialModerationError` escape `$try`.
 
-Plugins podem registrar funções, comandos, eventos nativos e eventos de script:
+Plugins can register functions, commands, native events and script events:
 
 ```ts
 bot.plugin({
@@ -132,39 +135,39 @@ bot.plugin({
 });
 ```
 
-As funções do próprio plugin ficam disponíveis durante a compilação de seus
-scripts. Todos os comandos e eventos são validados em staging: uma falha de
-validação ou de compilação impede a instalação de funções, comandos e listeners
-desse plugin.
+The plugin's own functions are available while its scripts compile. All
+commands and events are validated in staging: a validation or compilation
+failure prevents that plugin's functions, commands and listeners from being
+installed.
 
-## Erros e encerramento
+## Errors and shutdown
 
-Erros de execução chegam a `onError(error, ctx)` com `ctx.event`. Os logs
-opcionais emitem `event.start` e `event.finish`, com correlação e duração;
-consulte [OBSERVABILITY.md](OBSERVABILITY.md).
+Runtime errors reach `onError(error, ctx)` with `ctx.event`. The optional logs
+emit `event.start` and `event.finish`, with correlation and duration; see
+[OBSERVABILITY.md](OBSERVABILITY.md).
 
-`destroy()` remove os listeners e cancela o sinal das execuções ativas. Chamado
-de fora de um handler, aguarda a drenagem; dentro do próprio handler, confirma o
-pedido e conclui o encerramento após o retorno, como em comandos nativos.
-Stores fornecidos por você continuam sob a sua responsabilidade.
+`destroy()` removes the listeners and aborts the signal of active executions.
+Called from outside a handler, it waits for draining; inside the handler itself,
+it acknowledges the request and completes shutdown after the handler returns,
+just as in native commands. Stores you provide remain your responsibility.
 
-A validação offline usa instâncias dos payloads do SDK e `MockTransport`, sem
-token, conexão ao gateway ou ações reais. Veja a distinção entre eventos nativos
-e wrappers de script em [PARITY.md](PARITY.md).
+Offline validation uses instances of the SDK payloads and `MockTransport`, with
+no token, gateway connection or real actions. See the distinction between native
+events and script wrappers in [PARITY.md](PARITY.md).
 
-O normalizador preserva `reaction.guildId` e `PartialMessage.authorId` quando
-os objetos correspondentes não estão no cache. Um ID conhecido não fornece nome
-nem status de bot: `userName` permanece `null` e `userBot` fica `false`, e
-`ignoreBots` só descarta usuários identificados como bots. Quando nem o ID do
-autor está disponível, o escopo de dados de usuário e as operações que exigem a
-autorização do autor recusam com guard antes de consultar membros. Dados globais
-e de servidor, assim como `userFor(id)` explícito, continuam disponíveis no
-escopo apropriado.
+The normalizer preserves `reaction.guildId` and `PartialMessage.authorId` when
+the corresponding objects are not cached. A known ID does not provide a name or
+bot status: `userName` stays `null` and `userBot` stays `false`, and
+`ignoreBots` only discards users identified as bots. When not even the author ID
+is available, the user data scope and operations that require the author's
+authorization refuse with a guard before querying members. Global and server
+data, as well as an explicit `userFor(id)`, remain available in the appropriate
+scope.
 
-## Erros do gateway
+## Gateway errors
 
-Além dos erros de script, o bot encaminha `Events.Error` e `Events.ShardError`
-do client para `onError(error)`, sem `ctx`. Uma falha de shard emitida nos dois
-eventos é reportada uma única vez. Sem callback configurado, o framework usa
-`console.error`. O encerramento aguarda os relatórios pendentes; veja também
-[eventos nativos](NATIVE.md#eventos-tipados-e-erros-assíncronos).
+Beyond script errors, the bot forwards the client's `Events.Error` and
+`Events.ShardError` to `onError(error)`, without `ctx`. A shard failure emitted
+on both events is reported only once. With no callback configured, the
+framework uses `console.error`. Shutdown waits for pending reports; see also
+[native events](NATIVE.md#eventos-tipados-e-erros-assíncronos).

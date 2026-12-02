@@ -1,11 +1,12 @@
-# Bases de bots
+# Bot bases
 
-A CLI gera sete bases JS/TS. Cada projeto inclui comandos nativos, configuração,
-`.env.example`, `.gitignore`, README com exemplos, scripts e testes offline.
-Você não precisa configurar banco externo nem instalar dependências de voz.
+The CLI generates seven JS/TS bases. Each project includes native commands,
+configuration, `.env.example`, `.gitignore`, a README with examples, scripts and
+offline tests. You do not need to configure an external database or install
+voice dependencies.
 
-As bases são distribuídas a partir da versão 0.1.8. Para usá-las a partir de uma
-cópia local da biblioteca:
+The bases ship starting with version 0.1.8. To use them from a local copy of the
+library:
 
 ```sh
 npm run build
@@ -19,38 +20,38 @@ npm run typecheck
 npm test
 ```
 
-Para JavaScript, use `--js` e omita `npm run typecheck`. `--functions` acrescenta
-um comando `eco` que usa o interpretador do Yuzuha; os demais continuam nativos.
-Sem `--template`, o scaffold original vem com ping, hello e ban.
-A pasta de destino precisa ser nova: o gerador não sobrescreve projetos.
+For JavaScript, use `--js` and skip `npm run typecheck`. `--functions` adds an
+`eco` command that uses the Yuzuha interpreter; the others stay native.
+Without `--template`, the original scaffold comes with ping, hello and ban.
+The destination folder must be new: the generator does not overwrite projects.
 
-| Base | Arquivos de comandos | Finalidade |
+| Base | Command files | Purpose |
 |---|---:|---|
-| `simple` | 4 | Ping, ajuda em embed, informações do bot e avatar |
-| `multifunctional` | 24 | Todos os conjuntos abaixo, incluindo subcomandos |
-| `moderation` | 11 | Informações, moderação com casos e autorização compartilhada |
-| `community` | 9 | Informações, regras, sugestões e enquetes |
-| `economy` | 10 | Informações e moedas virtuais por servidor |
-| `entertainment` | 10 | Informações, dados, moeda, escolhas e bola 8 |
-| `utility` | 8 | Informações, notas pessoais em DM e datas |
+| `simple` | 4 | Ping, embed help, bot info and avatar |
+| `multifunctional` | 24 | All the sets below, including subcommands |
+| `moderation` | 11 | Info, moderation with cases and shared authorization |
+| `community` | 9 | Info, rules, suggestions and polls |
+| `economy` | 10 | Info and per-server virtual currency |
+| `entertainment` | 10 | Info, dice, coin, choices and 8-ball |
+| `utility` | 8 | Info, personal notes in DMs and dates |
 
-As contagens são de comandos raiz; regras, sugestões, enquetes e notas incluem
-subcomandos adicionais. `--functions` acrescenta um arquivo a cada base, e
-`templates --json` informa nome, descrição e caminhos dos comandos de cada uma.
+The counts are of root commands; rules, suggestions, polls and notes include
+additional subcommands. `--functions` adds one file to each base, and
+`templates --json` reports each base's name, description and command paths.
 
-## Comandos comuns e informações
+## Common and info commands
 
-Todas as bases incluem `!ping`, `!ajuda` (`help`, `comandos`), `!sobre`
-(`botinfo`) e `!avatar [@usuario]`. Todas, exceto simple, também incluem
-`!perfil [@usuario]` (`userinfo`) e `!servidor` (`serverinfo`).
-Ajuda, informações e imagens usam embeds. Sem menção, avatar e perfil consultam
-o autor. Quando o avatar não existe, a resposta é textual; quando a quantidade
-de membros não existe, ela aparece como indisponível. O comando servidor recusa
-mensagens diretas.
+Every base includes `!ping`, `!ajuda` (`help`, `comandos`), `!sobre`
+(`botinfo`) and `!avatar [@usuario]`. All except simple also include
+`!perfil [@usuario]` (`userinfo`) and `!servidor` (`serverinfo`).
+Help, info and images use embeds. Without a mention, avatar and profile look up
+the author. When the avatar does not exist, the reply is plain text; when the
+member count is missing, it is shown as unavailable. The server command refuses
+direct messages.
 
-## Moderação
+## Moderation
 
-Disponível em moderation e multifunctional:
+Available in moderation and multifunctional:
 
 ```text
 !ban @usuario motivo
@@ -60,20 +61,21 @@ Disponível em moderation e multifunctional:
 !caso 1
 ```
 
-Ban e unban exigem BanMembers, kick exige KickMembers e timeout exige
-ModerateMembers, sempre para autor e bot. As ações sobre membros verificam
-hierarquia, dono, autor e bot. Unban opera pelo ID e não exige a presença do
-alvo no servidor. Timeout aceita de 1 segundo a 28 dias. O motivo é obrigatório.
-A consulta de casos exige ManageGuild e só consulta o servidor atual.
+Ban and unban require BanMembers, kick requires KickMembers and timeout requires
+ModerateMembers, always for both author and bot. Actions on members check
+hierarchy, owner, author and bot. Unban works by ID and does not require the
+target to be in the server. Timeout accepts 1 second to 28 days. The reason is
+required. Looking up cases requires ManageGuild and only covers the current
+server.
 
-As ações usam `ctx.mod`, com registro de caso. Se a ação remota funcionar, mas
-salvar o caso falhar, o erro é parcial: não repita a ação para tentar salvar.
-Os testes gerados verificam autor, bot, hierarquia e falha parcial, sem executar
-moderação real.
+The actions use `ctx.mod`, with case recording. If the remote action succeeds
+but saving the case fails, the error is partial: do not repeat the action to try
+to save it. The generated tests check author, bot, hierarchy and partial
+failure, without running real moderation.
 
-## Comunidade
+## Community
 
-Disponível em community e multifunctional:
+Available in community and multifunctional:
 
 ```text
 !regras definir Respeite os membros e evite spam.
@@ -87,19 +89,20 @@ Disponível em community e multifunctional:
 !enquete fechar
 ```
 
-Definir regras e criar enquete exigem ManageGuild. Regras aceitam até 3000
-caracteres. Sugestões são públicas e guardam as últimas 10 entradas de até
-250 caracteres, com cooldown de 30 segundos por autor/canal.
+Setting rules and creating a poll require ManageGuild. Rules accept up to 3000
+characters. Suggestions are public and keep the last 10 entries of up to
+250 characters, with a 30-second cooldown per author/channel.
 
-Cada canal tem no máximo uma enquete de sim/não. Um voto substitui o anterior do
-mesmo usuário, e até 1000 pessoas participam. Só o criador encerra a enquete, e
-ninguém vota depois do encerramento. Para criar outra, encerre a atual primeiro.
-O resultado fica disponível até a próxima criação. Regras, sugestões e enquetes
-persistem e são isoladas por servidor; enquetes também por canal.
+Each channel has at most one yes/no poll. A vote replaces the same user's
+previous vote, and up to 1000 people can take part. Only the creator can close
+the poll, and nobody can vote after it closes. To create another, close the
+current one first. The result stays available until the next poll is created.
+Rules, suggestions and polls persist and are isolated per server; polls are also
+isolated per channel.
 
-## Economia
+## Economy
 
-Disponível em economy e multifunctional:
+Available in economy and multifunctional:
 
 ```text
 !saldo
@@ -109,20 +112,20 @@ Disponível em economy e multifunctional:
 !pagar @usuario 25
 ```
 
-São moedas virtuais, sem valor monetário nem pagamentos externos. O diário
-concede 100 moedas a cada 24 horas; trabalhar concede 25 a cada hora.
-Os prazos ficam no store e continuam após reinício. Créditos e pagamentos
-usam transações: duas solicitações simultâneas não duplicam uma recompensa nem
-permitem gastar o mesmo saldo duas vezes.
+These are virtual coins, with no monetary value and no external payments. The
+daily reward grants 100 coins every 24 hours; working grants 25 every hour.
+The deadlines live in the store and survive restarts. Credits and payments use
+transactions: two simultaneous requests cannot duplicate a reward or spend the
+same balance twice.
 
-Saldo e prazos são por servidor. Pagamentos aceitam inteiros de 1 a 1000000 e
-recusam autoenvio, bots, saldo insuficiente e overflow. Um erro de validação
-não confirma débito parcial. Os testes verificam concorrência, reinício,
-expiração e isolamento de servidor.
+Balance and deadlines are per server. Payments accept integers from 1 to 1000000
+and refuse self-transfers, bots, insufficient balance and overflow. A validation
+error does not commit a partial debit. The tests check concurrency, restarts,
+expiration and server isolation.
 
-## Diversão
+## Entertainment
 
-Disponível em entertainment e multifunctional:
+Available in entertainment and multifunctional:
 
 ```text
 !dado 20
@@ -131,14 +134,14 @@ Disponível em entertainment e multifunctional:
 !bola8 Vai chover?
 ```
 
-Dado aceita de 2 a 100 lados, com padrão de 6 (alias roll). Moeda responde cara
-ou coroa (alias coinflip). Escolher aceita de 2 a 20 opções não vazias, com até
-100 caracteres cada. Bola 8 (alias 8ball) responde aleatoriamente, só por
-diversão. Nenhum desses comandos avalia expressões nem código do usuário.
+Dice accepts 2 to 100 sides, defaulting to 6 (alias roll). Coin answers heads
+or tails (alias coinflip). Choose accepts 2 to 20 non-empty options, up to
+100 characters each. 8-ball (alias 8ball) answers randomly, just for fun. None
+of these commands evaluates user expressions or code.
 
-## Utilidades
+## Utilities
 
-Disponível em utility e multifunctional:
+Available in utility and multifunctional:
 
 ```text
 !data 2026-01-20T18:30:00-03:00
@@ -147,23 +150,24 @@ Disponível em utility e multifunctional:
 !notas apagar 1
 ```
 
-Notas funcionam somente em DM e são isoladas por usuário, com até 10 entradas
-de 300 caracteres. Apagar uma entrada renumera as seguintes, e a listagem recusa
-canais de servidor. Datas exigem ISO com fuso explícito e retornam UTC e Unix
-em segundos; datas inválidas são recusadas.
+Notes work only in DMs and are isolated per user, with up to 10 entries of 300
+characters. Deleting an entry renumbers the following ones, and listing refuses
+server channels. Dates require ISO with an explicit time zone and return UTC and
+Unix time in seconds; invalid dates are refused.
 
-## Configuração, dados e testes
+## Configuration, data and tests
 
-`src/index.js` ou `.ts` define nome, prefixo e pasta dos comandos dentro de
-`bootstrap({ config })`. Os comandos usam os serviços do contexto, e as bases com estado incluem `helpers/state.js`
-ou `.ts` para validar valores salvos. Ao mudar os helpers, reinicie o processo:
-o watcher observa os arquivos de comando e não invalida todo o grafo ESM.
+`src/index.js` or `.ts` sets the name, prefix and commands folder inside
+`bootstrap({ config })`. Commands use the context services, and the stateful
+bases include `helpers/state.js` or `.ts` to validate saved values. After
+changing the helpers, restart the process: the watcher observes the command
+files and does not invalidate the whole ESM graph.
 
-O store padrão da CLI persiste os dados no diretório XDG do bot. Troque `name`
-na config para separar instalações independentes. Não compartilhe o mesmo store
-JSON entre processos escritores; veja [STORAGE.md](STORAGE.md).
+The CLI's default store persists data in the bot's XDG directory. Change `name`
+in the config to separate independent installations. Do not share the same JSON
+store between writer processes; see [STORAGE.md](STORAGE.md).
 
-`npm run check` importa a config sem fazer login. `npm test` usa MockTransport,
-recursos simulados e MemoryStore. TypeScript também oferece `npm run typecheck`.
-Para a execução real, defina FLUXER_BOT_TOKEN no ambiente ou no `.env` e rode
-`npm run dev` ou `npm start`. Veja [QUICKSTART.md](QUICKSTART.md).
+`npm run check` imports the config without logging in. `npm test` uses
+MockTransport, simulated resources and MemoryStore. TypeScript also offers
+`npm run typecheck`. For a real run, set FLUXER_BOT_TOKEN in the environment or
+in `.env` and run `npm run dev` or `npm start`. See [QUICKSTART.md](QUICKSTART.md).
