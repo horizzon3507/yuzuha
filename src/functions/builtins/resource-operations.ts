@@ -334,10 +334,10 @@ export const resourceOperations = defineFunctions(fn => {
     if (!c.ctx.resources.messages.crosspost) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de mensagens não implementa crosspost.');
     return c.ctx.resources.messages.crosspost(id, messageID);
   });
-  fn('crosspostSource', 'messages', 1, 2, '[mensagem;canal?]', 'Consulta a origem de uma mensagem crosspostada em canal visível.', async c => {
+  fn('crosspostSource', 'messages', 1, 2, '[mensagem;canal?]', 'Consulta a origem de uma mensagem crosspostada; exige ReadMessageHistory de autor e bot no canal.', async c => {
     const messageID = snowflake(await c.text(0));
     const id = c.count > 1 ? snowflake(await c.text(1)) : c.ctx.message.channelID;
-    await guildChannel(c, id);
+    await guildChannel(c, id, 'ReadMessageHistory');
     if (!c.ctx.resources.messages.crosspostSource) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de mensagens não implementa origem de crosspost.');
     return c.ctx.resources.messages.crosspostSource(id, messageID);
   });
