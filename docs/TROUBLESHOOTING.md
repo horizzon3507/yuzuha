@@ -4,7 +4,7 @@ Comece com `node --version`, `yuzuha --version` e `yuzuha check`. Para erros
 de execução, configure `onError` para integrar seus logs; sem esse callback,
 o framework escreve os erros em `console.error`. A mensagem enviada ao usuário
 omite detalhes internos. Para filtrar códigos conhecidos em handlers, use
-`isYuzuhaError(error, ...)` (com o catálogo `YUZUHA_ERROR_CODES`) ou verifique
+`isYuzuhaError(error, ...)` com o catálogo `YUZUHA_ERROR_CODES`, ou verifique
 as subclasses `ConfigError`, `StoreError` e `TransportError`.
 
 ## Instalação e runtime
@@ -26,7 +26,7 @@ internos não são parte do contrato distribuído.
 Erros de configuração, validação de opções do bot e token ausente são lançados
 como `ConfigError` (subclasse de `YuzuhaError`).
 
-`CONFIG_MISSING` significa que a CLI não achou config no diretório atual.
+`CONFIG_MISSING` significa que a CLI não encontrou config no diretório atual.
 Passe o caminho explicitamente ou rode na pasta do bot. `commands` é relativo
 à pasta da config, não necessariamente ao diretório de onde o comando foi chamado.
 `CONFIG_INVALID` aponta exportação ou tipos inválidos na config; códigos como
@@ -99,14 +99,14 @@ Sem nome, a pasta é `default`. Trocar `name` muda o local padrão; um nome
 inválido falha com `STORE_NAME`.
 
 `STORE_CORRUPT` preserva o arquivo em vez de reiniciar vazio. Pare os escritores,
-faça backup e inspecione schema/conteúdo. Não apague o arquivo como primeira
+faça backup e inspecione schema e conteúdo. Não apague o arquivo na primeira
 tentativa. JSON exige uma única instância escritora por arquivo.
 
-`STORE_INVALID` indica que a transação produziu dados fora do schema/JSON;
-`STORE_ASYNC` indica callback assíncrono; `STORE_CLOSED` indica uso após
-`close()` no SQLite; `STORE_READONLY` indica escrita em leitura somente
-leitura na CLI. Nesses casos, a atualização não é confirmada. Faça chamadas de
-rede fora de `update`.
+`STORE_INVALID` indica que a transação produziu dados fora do schema ou do
+JSON; `STORE_ASYNC` indica callback assíncrono; `STORE_CLOSED` indica uso após
+`close()` no SQLite; `STORE_READONLY` indica escrita em modo somente leitura
+na CLI. Nesses casos, a atualização não é confirmada. Faça chamadas de rede
+fora de `update`.
 
 SQLite pode aguardar até 5 segundos por um lock. Transações devem ser curtas
 e síncronas. Para backup por cópia, feche todos os escritores primeiro e
@@ -128,8 +128,8 @@ um store, feche-o após `destroy`; a biblioteca não assume sua propriedade.
 ## Falhas do gateway
 
 O bot já trata os eventos `error` e `shardError` do client. Eles chegam a
-`onError(error)` sem contexto de comando; teste a presença de `ctx` antes de
-acessar seus campos. Quando o SDK emite ambos para a mesma falha de shard,
-o framework reporta essa falha uma vez. Sem `onError`, confira a saída de erro
+`onError(error)` sem contexto de comando; verifique a presença de `ctx` antes
+de acessar seus campos. Quando o SDK emite os dois para a mesma falha de shard,
+o framework reporta a falha uma só vez. Sem `onError`, confira a saída de erro
 do processo. `destroy()` aguarda callbacks de erro pendentes, portanto um
-callback que nunca termina também impede a conclusão do encerramento.
+callback que nunca termina impede a conclusão do encerramento.
