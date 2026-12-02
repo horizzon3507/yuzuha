@@ -3,7 +3,7 @@
 Este é o caminho principal do Yuzuha: comandos e eventos em JS/TS, sem funções
 `$...`. O function mode é opcional, importado de `yuzuha/functions`, e compartilha
 transporte, persistência, guards e moderação com os comandos nativos.
-O acesso ao client Fluxer.js continua disponível para recursos específicos do SDK.
+O client Fluxer.js continua acessível para recursos específicos do SDK.
 
 Os exemplos usam imports públicos de **Yuzuha 0.2.0**. JavaScript usa os mesmos
 imports e objetos; TypeScript acrescenta inferência e validação estática.
@@ -33,7 +33,7 @@ await bot.login();
 ```
 
 `!somar 10 5` responde `15`; `!somar 10` responde `11`. Em TypeScript, a chave
-passada a `get` também é conferida. Não é necessário `Number(...)` ou cast.
+passada a `get` também é conferida; você não precisa de `Number(...)` nem de cast.
 Um argumento opcional sem valor padrão inclui `undefined` em seu tipo.
 
 Use schemas de objeto em `defineCommand` ou diretamente em `bot.command`: ambos
@@ -74,11 +74,11 @@ Argumentos seguem a ordem das propriedades do schema e são posicionais.
 permitem um argumento com espaços. `boolean()` aceita `true/false`, `yes/no`,
 `sim/não/nao` e `1/0`.
 
-`user()`, `channel()` e `role()` extraem apenas o snowflake sem chamadas de
+`user()`, `channel()` e `role()` extraem apenas o snowflake, sem chamadas de
 rede. Para resolver um membro já validado no servidor atual como `MemberInfo`,
 use `arg.member()`: ele exige servidor (`NOT_IN_GUILD` em DM), consulta
 `ctx.resources.users.member` (com fallback para `ctx.transport.member` quando
-`resources` não foi injetado) e converte ausência/404 em `GuardError` com
+`resources` não foi injetado) e converte ausência ou 404 em `GuardError` com
 `INVALID_ARGUMENT`. `arg.url({ protocols? })` exige `http:`/`https:` por padrão
 (ou a lista `protocols` normalizada) e recusa credenciais embutidas,
 `javascript:` e `data:`. `arg.enum(['asc', 'desc'])` infere a união literal com
@@ -162,7 +162,7 @@ await ctx.mod.kick(alvoID, { reason: 'Conta abusiva', record: false });
 await ctx.mod.unban(alvoID, { reason: 'Recurso aceito' });
 ```
 
-Uma ação remota e sua persistência não formam uma transação única. Se a ação
+A ação remota e a persistência do caso não formam uma transação única. Se a ação
 ocorrer e o caso falhar, `PartialModerationError` informa o resultado parcial.
 Não repita a moderação automaticamente. Veja [estado e execução](STORAGE.md).
 O método anterior `ctx.moderate(...)` continua disponível.
@@ -215,8 +215,8 @@ await ctx.delete(enviadaID);
 | `delete(messageID, channelID?)` | Canal atual; retorna `void` |
 | `react(emoji, messageID?, channelID?)` | Mensagem original e canal atual; retorna `void` |
 
-Payload aceita texto ou o objeto do Yuzuha com `content` e `embeds`. Esses
-métodos passam pelo transporte, permitindo `MockTransport` nos testes.
+O payload aceita texto ou o objeto do Yuzuha com `content` e `embeds`. Esses
+métodos passam pelo transporte, o que permite usar `MockTransport` nos testes.
 Para anexos e opções completas de envio, use o SDK.
 
 ## Usar o SDK diretamente
@@ -239,7 +239,7 @@ Yuzuha. Chamadas diretas ao client exigem mocks ou fixtures próprios.
 
 `yuzuha/sdk` reexporta os exports públicos da raiz do SDK. Assim, você pode
 importar `Events`, `AttachmentBuilder`, `EmbedBuilder` e os tipos do Fluxer.js.
-A assinatura completa dessas classes pertence ao SDK fixado em 3.3.0.
+A assinatura completa dessas classes vem do SDK fixado em 3.3.0.
 
 Os subpaths do SDK também são espelhados: `yuzuha/sdk/client`, `yuzuha/sdk/errors`,
 `yuzuha/sdk/message`, `yuzuha/sdk/cluster` e `yuzuha/sdk/internal` equivalem aos
@@ -253,9 +253,9 @@ quando o peer correspondente está instalado.
 ## Recursos nativos
 
 As funções `$...` de usuários, cargos, canais, mensagens, coletores, webhooks,
-emojis, stickers, threads e convites passam por um conjunto de contratos em
-`Resources`. O mesmo conjunto fica disponível em `ctx.resources` e compartilha a
-tradução para o SDK entre scripts e comandos nativos.
+emojis, stickers, threads e convites usam um conjunto de contratos em `Resources`,
+também disponível em `ctx.resources`. Scripts e comandos nativos compartilham a
+mesma tradução para o SDK.
 
 ```ts
 const membro = await ctx.resources.users.member(ctx.requireGuild(), alvoID);
@@ -394,8 +394,6 @@ ganhou `collectMessages`/`collectReactions` e `MessagesResources` ganhou
 `searchAll`/`bulkFetch`. Para testes que exercitam apenas parte dos recursos,
 use `mockResources`, que aceita implementações parciais por método.
 
-## Membros, mensagens e transações
-
 ## Consulta e gestão de membros e mensagens
 
 `arg.user().anywhere()` marca um argumento `user` que pode vir em qualquer
@@ -406,10 +404,14 @@ restantes. Apenas um `anywhere()` por comando e só em `arg.user()`.
 
 `ctx.members.search(nome, limite?, offset?)` retorna `members`, `total`, `hasMore`
 e `indexing`. `ctx.members.setNickname(usuarioOuObjeto, apelidoOuNull, motivo)`
+compartilha as verificações de `$nickname`: autor e bot precisam de permissão,
+o bot precisa superar o alvo na hierarquia e o dono é protegido. Para alterar
+o próprio apelido, o autor pode usar `ChangeNickname`; `ManageNicknames` também
+serve. O motivo deve ter de 1 a 512 caracteres; apelido vazio ou null remove.
 
 `ctx.members.resolve(query)` resolve um membro a partir de texto livre:
-menção (`<@id>`), ID de snowflake, nome exato ou prefixo — sensível a nada
-de acentuação nem caixa (normalização NFD). O resultado é `{ status }` com
+menção (`<@id>`), ID de snowflake, nome exato ou prefixo, insensível a
+acentuação e caixa (normalização NFD). O resultado é `{ status }` com
 `found` (`id`, `label` apelido > nome de exibição > nome de usuário,
 `mention`, `via`), `ambiguous` (`candidates` com até 5 itens em ordem
 determinística) ou `missing` (`query`). `ctx.members.resolveUser(query,
@@ -455,10 +457,6 @@ As entradas são copiadas na construção para um registro sem protótipo
 vivo: mutações por `bot.emoji` aparecem nos próximos contextos sem recriar
 o bot; um conjunto novo exige novas opções na construção, pois o reload de
 comandos não reconstrói o bot.
-compartilha as verificações de `$nickname`: autor e bot precisam de permissão,
-o bot precisa superar o alvo na hierarquia, e o dono é protegido. Para alterar
-o próprio apelido, o autor pode usar `ChangeNickname`; `ManageNicknames` também
-serve. O motivo deve ter de 1 a 512 caracteres; apelido vazio/null remove.
 
 `resources.users.setNickname` é o port de baixo nível, como acesso direto ao SDK;
 use `ctx.members` para autorização do autor. Os demais ports mantêm a autoridade
@@ -512,7 +510,7 @@ const ativas = await ctx.resources.threads.active(ctx.requireGuild());
 const arquivadas = await ctx.resources.threads.archived('456', { type: 'public', limit: 50 });
 ```
 
-As três ações de voz exigem motivo, permissões do autor e bot e hierarquia.
+As três ações de voz exigem motivo, permissões do autor e do bot e hierarquia.
 `move` aceita `channelID: null` para desconectar e verifica permissões efetivas no
 destino; o adaptador recusa destino fora do servidor ou sem tipo de voz. As regras
 de permissão gerais são conservadoras e também exigem o grant no servidor.
