@@ -37,7 +37,7 @@ recursos. O runtime de scripts só é registrado quando você usa o function mod
 
 ## Arquitetura e decisões
 
-1. SDK: fixar `@fluxerjs/core` 3.3.0, reexportar em `yuzuha/sdk` e expor
+1. SDK: fixar `@fluxerjs/core` 3.4.0, reexportar em `yuzuha/sdk` e expor
    `bot.client`. Não reimplementar gateway, REST, cache ou voz. Atualizações do SDK
    exigem revisão da matriz de cobertura e testes do adaptador.
 2. Entrypoints: `yuzuha` é nativo; `yuzuha/functions` contém parser, AST,
@@ -76,6 +76,14 @@ recursos. O runtime de scripts só é registrado quando você usa o function mod
     ainda não tem engine, preservando a decisão 3.
 
 ## Entregas e dependências
+
+A atualização 0.9.0 move o SDK para 3.4.0 e amplia o contrato de paridade
+segura para dez pacotes, incluindo `@fluxerjs/sharding-redis`: 957/957 itens
+seguros cobertos, zero pending e 471 funções canônicas. Ela adiciona crosspost,
+canais de anúncios, discovery, experimentos, badges, renovação de anexos,
+dados de posts, eventos redigidos de saúde/sinalização/operator pass e campos
+normalizados novos de entidades, além de bootstrap/config aninhada, sharding
+com `src/index` e website estático. O schema SQLite permanece em 3.
 
 A atualização 0.8.0 fecha o contrato de paridade segura por funções sobre nove
 pacotes do SDK: 934/934 itens seguros cobertos, zero pending e 459 funções
@@ -169,7 +177,7 @@ text em imagem e miniatura, campos incrementais e `$embedFromObject`. Mensagens
 aceitam até 10 embeds, `tts`, `stickerIds`, `flags` e `allowedMentions`
 com autorização (`MentionEveryone` e `SendTtsMessages`). `$fetchMessage` e
 `$messages` devolvem os embeds recebidos em formato normalizado, com campos de
-resposta somente leitura. O catálogo atual tem 459 funções. Detalhes em
+resposta somente leitura. O catálogo atual tem 471 funções. Detalhes em
 [EMBEDS.md](EMBEDS.md). Gerada por `scripts/parity-matrix.mjs`, a
 [matriz de paridade](PARITY-MATRIX.md) registra a cobertura segura e as exclusões;
 eventos do function mode e controles de áudio estão integrados na 0.8.0.

@@ -75,19 +75,20 @@ do autor recusam com guard, a menos que você defina `actorID`. Eventos sem cana
 | Gateway | `ready`, `resumed`, `error`, `shardReady`, `shardResumed`, `shardReconnecting`, `shardDisconnect`, `shardError`, `shardingRequired` | `{}`, `shardID`, `code`, `numShards`, `error.{name,message,code}` | nenhum |
 | Mensagens | `messageCreate`, `messageUpdate`, `messageDelete`, `messageDeleteBulk` | `message` ou `old`/`new` com `id`, `channelID`, `guildID`, `authorID`, `content`, `partial`; bulk: `ids`, `count`, `messages` | autor conhecido |
 | Reações | `messageReactionAdd`, `messageReactionAddMany`, `messageReactionRemove`, `messageReactionRemoveAll`, `messageReactionRemoveEmoji` | `messageID`, `channelID`, `guildID`, `emoji`, `user`, `member`, `message`, `reactions` | quem reagiu |
-| Servidores | `guildCreate`, `guildAvailable`, `guildUnavailable`, `guildUpdate`, `guildDelete`, `guildCountsUpdate`, `guildAuditLogEntryCreate` | `guild` ou `old`/`new`; `counts`; auditoria com `actionType`, `userID`, `targetID`, `reason`, `options` e `changes` escalares | executor da auditoria |
+| Servidores | `guildCreate`, `guildAvailable`, `guildUnavailable`, `guildUpdate`, `guildDelete`, `guildCountsUpdate`, `guildHealthUpdate`, `guildAuditLogEntryCreate` | `guild` ou `old`/`new`; `counts`; auditoria com `actionType`, `userID`, `targetID`, `reason`, `options` e `changes` escalares | executor da auditoria |
 | Canais e threads | `channelCreate`, `channelUpdate`, `channelDelete`, `channelPinsUpdate`, `channelRecipientAdd`, `channelRecipientRemove`, `channelMemberCountsUpdate`, `threadCreate`, `threadUpdate`, `threadDelete`, `threadListSync`, `threadMemberUpdate`, `threadMembersUpdate`, `threadMemberListUpdate`, `forumUnreads` | `channel` ou `old`/`new` com `id`, `name`, `type`, `guildID`, `parentID`, `ownerID`; membros de thread com `threadID`, `userID`, `flags` | destinatário ou membro de thread |
 | Membros e moderação | `guildMemberAdd`, `guildMemberUpdate`, `guildMemberRemove`, `guildMembersChunk`, `guildBanAdd`, `guildBanRemove` | `member` ou `old`/`new` com `id`, `user`, `nick`, `joinedAt`, `communicationDisabledUntil`; ban com `user`, `reason`, `expiresAt` | membro ou usuário banido |
 | Cargos e expressões | `guildRoleCreate`, `guildRoleUpdate`, `guildRoleDelete`, `guildEmojisUpdate`, `guildStickersUpdate` | `role` com `permissions` em texto; `roleID`; `emojis`, `stickers` | nenhum |
-| Voz | `voiceStateUpdate`, `voiceStateAck`, `voiceServerUpdate`, `voiceStatesSync`, `entranceSoundPlay` | `state` com `guildID`, `channelID`, `userID`, `mute`, `deaf`, `selfMute`, `selfDeaf`, `suppress`, `selfVideo`, `selfStream`, `nick`; servidor: `guildID`, `channelID`, `hasEndpoint`, `redacted` | usuário da voz |
-| Presença e usuário | `presenceUpdate`, `presenceUpdateBulk`, `typingStart`, `userUpdate`, `userConnectionsUpdate` | `presence` com `status`, `activities`, `customStatus`; `user`; `connections` com `type`, `name`, `verified` | usuário; `userUpdate` é o próprio bot e é ignorado por `ignoreBots` |
+| Voz | `voiceStateUpdate`, `voiceStateAck`, `voiceServerUpdate`, `voiceStatesSync`, `entranceSoundPlay`, `voiceSignal` | `state` com `guildID`, `channelID`, `userID`, `mute`, `deaf`, `selfMute`, `selfDeaf`, `suppress`, `selfVideo`, `selfStream`, `nick`; servidor: `guildID`, `channelID`, `hasEndpoint`, `redacted` | usuário da voz |
+| Presença e usuário | `presenceUpdate`, `presenceUpdateBulk`, `typingStart`, `userUpdate`, `userConnectionsUpdate`, `operatorPassUpdate` | `presence` com `status`, `activities`, `customStatus`; `user`; `connections` com `type`, `name`, `verified`; `operatorPassUpdate` só expõe `redacted` | usuário; `userUpdate` é o próprio bot e é ignorado por `ignoreBots` |
 | Convites e webhooks | `inviteCreate`, `inviteDelete`, `webhooksUpdate` | `code`, `guildID`, `channelID`, `inviter`, `uses`, `maxUses`, `maxAge`, `temporary`, `expiresAt` | quem convidou |
 
 ### Redação
 
 Scripts nunca recebem `token`, `endpoint`, `connection_id` nem `e2ee_key` de
 `voiceServerUpdate`; `session_id`, `connection_id` e `viewer_stream_keys` de
-estados de voz; IDs internos ou tokens de conexões de usuário; nem objetos
+estados de voz; `from` e `data` de `voiceSignal`; ofertas, preços e demais
+campos de `operatorPassUpdate`; IDs internos ou tokens de conexões de usuário; nem objetos
 brutos do SDK. `$eventData` é montado por uma lista de campos permitidos, então
 um campo novo do SDK só aparece depois de adicionado e testado. `ctx.eventArgs`
 continua com os objetos originais apenas para funções JS de plugins.

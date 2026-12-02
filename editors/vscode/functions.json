@@ -2809,7 +2809,7 @@
     "minArgs": 2,
     "maxArgs": 5,
     "usage": "$sdkCollection[operação;pares;arg1?;arg2?;arg3?]",
-    "description": "Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par removido em FIFO ou null); sweep retorna entries/removed."
+    "description": "Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par menos recentemente usado removido ou null); sweep retorna entries/removed."
   },
   {
     "name": "instanceInfo",
@@ -3050,6 +3050,102 @@
     "maxArgs": 1,
     "usage": "$channelRtcRegions[canal]",
     "description": "Consulta as regiões RTC de um canal visível no servidor atual."
+  },
+  {
+    "name": "crosspost",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 2,
+    "usage": "$crosspost[mensagem;canal?]",
+    "description": "Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal."
+  },
+  {
+    "name": "crosspostSource",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 2,
+    "usage": "$crosspostSource[mensagem;canal?]",
+    "description": "Consulta a origem de uma mensagem crosspostada em canal visível."
+  },
+  {
+    "name": "followAnnouncement",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$followAnnouncement[anúncio;destino]",
+    "description": "Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais."
+  },
+  {
+    "name": "announcementFollowerStats",
+    "category": "channels",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$announcementFollowerStats[canal]",
+    "description": "Consulta estatísticas de seguidores de um canal de anúncios visível."
+  },
+  {
+    "name": "emojiSource",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$emojiSource[emoji]",
+    "description": "Consulta o servidor de origem de um emoji; somente donos do bot."
+  },
+  {
+    "name": "stickerSource",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$stickerSource[sticker]",
+    "description": "Consulta o servidor de origem de um sticker; somente donos do bot."
+  },
+  {
+    "name": "discoveryCategories",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$discoveryCategories",
+    "description": "Lista categorias de discovery; somente donos do bot."
+  },
+  {
+    "name": "searchDiscoveryGuilds",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$searchDiscoveryGuilds[opções?]",
+    "description": "Busca servidores discovery com opções JSON opcionais; somente donos do bot."
+  },
+  {
+    "name": "experiments",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$experiments",
+    "description": "Consulta experimentos da conta autenticada; somente donos do bot."
+  },
+  {
+    "name": "refreshAttachmentUrls",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$refreshAttachmentUrls[urls]",
+    "description": "Renova até 50 URLs de anexos; somente donos do bot."
+  },
+  {
+    "name": "instanceBadges",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$instanceBadges[opções?]",
+    "description": "Lista badges da instância com filtros opcionais; somente donos do bot."
+  },
+  {
+    "name": "channelPostData",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$channelPostData[canal;threads]",
+    "description": "Consulta dados de posts de fórum/mídia em canal visível; threads é array de até 100 IDs."
   },
   {
     "name": "sendTyping",

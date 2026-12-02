@@ -413,6 +413,17 @@ export function bindAuthorizedResources(
     async slowmode(id) { const g = guards(); await g.channel(id, 'ViewChannel'); return source.channels.slowmode(id); },
     async sendTyping(id) { const g = guards(); await g.readable(id, 'SendMessages'); return source.channels.sendTyping(id); },
     async rtcRegions(id) { const g = guards(); await g.channel(id, 'ViewChannel'); return source.channels.rtcRegions(id); },
+    ...(source.channels.follow === undefined ? {} : { async follow(id: string, targetID: string) {
+      const g = guards();
+      await g.channel(id, 'ManageWebhooks');
+      await g.channel(targetID, 'ManageWebhooks');
+      return source.channels.follow!(id, targetID);
+    } }),
+    ...(source.channels.followerStats === undefined ? {} : { async followerStats(id: string) {
+      const g = guards();
+      await g.channel(id, 'ViewChannel');
+      return source.channels.followerStats!(id);
+    } }),
     async move(id, position) { const g = guards(); await g.channel(id); return source.channels.move(id, position); },
     async editThreadDefaults(id, input) { const g = guards(); await g.channel(id); return source.channels.editThreadDefaults(id, input); },
     async setDefaultForumLayout(id, layout, reason) { const g = guards(); await g.channel(id); return source.channels.setDefaultForumLayout(id, layout, reason); },

@@ -75,7 +75,8 @@ test('FluxerResources agrega as novas áreas de recursos', async t => {
   const resources = new FluxerResources(client);
   const methods: [object, string[]][] = [
     [resources.gateway, ['requestMembers', 'fetchMembers', 'requestGuildCounts', 'requestChannelCounts', 'requestForumUnreads', 'subscribeThreads', 'send']],
-    [resources.instance, ['describe', 'gatewayInfo', 'application', 'oauthApplications', 'emojiMetadata', 'stickerMetadata', 'resolveEmoji']],
+    [resources.instance, ['describe', 'gatewayInfo', 'application', 'oauthApplications', 'emojiMetadata', 'stickerMetadata', 'resolveEmoji',
+      'emojiSource', 'stickerSource', 'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'badges', 'channelPostData']],
     [resources.self, ['fetch', 'guilds', 'leaveGuild', 'deleteMyMessages']],
     [resources.cache, ['stats', 'sweepMessages', 'sweepMembers']],
   ];
@@ -217,6 +218,52 @@ test('adaptador self normaliza usuário e guilds e encaminha verificação sudo'
     ['leave', 'g1', { password: 'pw', mfaCode: '123' }],
     ['bulk', 'g2', { mfaMethod: 'totp', mfaCode: '456' }],
   ]);
+});
+
+test('adaptador 3.4 delega helpers de instância, crosspost e canais de anúncio', async t => {
+  const client = new Client();
+  t.after(() => client.destroy());
+  const calls: unknown[][] = [];
+  for (const name of ['fetchEmojiSource', 'fetchStickerSource', 'fetchDiscoveryCategories', 'searchDiscoveryGuilds',
+    'fetchExperiments', 'refreshAttachmentUrls', 'fetchInstanceBadges', 'fetchChannelPostData']) {
+    Reflect.set(client, name, async (...args: unknown[]) => { calls.push([name, ...args]); return { ok: name }; });
+  }
+  const resources = new FluxerResources(client);
+  await resources.instance.emojiSource?.('e1');
+  await resources.instance.stickerSource?.('s1');
+  await resources.instance.discoveryCategories?.();
+  await resources.instance.searchDiscoveryGuilds?.({ query: 'hory', limit: 5 });
+  await resources.instance.experiments?.();
+  await resources.instance.refreshAttachmentUrls?.(['https://cdn.example/a.png']);
+  await resources.instance.badges?.({ limit: 10 });
+  await resources.instance.channelPostData?.('c1', ['t1']);
+  assert.deepEqual(calls, [
+    ['fetchEmojiSource', 'e1'], ['fetchStickerSource', 's1'], ['fetchDiscoveryCategories'],
+    ['searchDiscoveryGuilds', { query: 'hory', limit: 5 }], ['fetchExperiments'],
+    ['refreshAttachmentUrls', ['https://cdn.example/a.png']], ['fetchInstanceBadges', { limit: 10 }],
+    ['fetchChannelPostData', 'c1', ['t1']],
+  ]);
+
+  const sourceMessage = new Message(client, apiMessage() as never);
+  const channelCalls: unknown[][] = [];
+  Reflect.set(client.channels, 'fetchMessage', async (channelID: string, messageID: string) => ({
+    async crosspost() { channelCalls.push(['crosspost', channelID, messageID]); return sourceMessage; },
+    async fetchCrosspostSource() { channelCalls.push(['source', channelID, messageID]); return { guild: { id: 'g1', name: 'Origem', icon: 'hash' } }; },
+  }));
+  const posted = await resources.messages.crosspost?.('c1', 'm1');
+  assert.equal(posted?.id, sourceMessage.id);
+  assert.deepEqual(await resources.messages.crosspostSource?.('c1', 'm1'), { guildID: 'g1', name: 'Origem', icon: 'hash' });
+  assert.deepEqual(channelCalls, [['crosspost', 'c1', 'm1'], ['source', 'c1', 'm1']]);
+
+  const announcement = {
+    id: 'c1', guildId: 'g1', isGuild: () => true,
+    async follow(target: string) { channelCalls.push(['follow', target]); return { channel_id: target, webhook_id: 'w1' }; },
+    async fetchFollowerStats() { return { channel_count: 2, guild_count: 3 }; },
+  };
+  Reflect.set(client.channels, 'fetch', async () => announcement);
+  assert.deepEqual(await resources.channels.follow?.('c1', 'c2'), { channel_id: 'c2', webhook_id: 'w1' });
+  assert.deepEqual(await resources.channels.followerStats?.('c1'), { channel_count: 2, guild_count: 3 });
+  assert.deepEqual(channelCalls.at(-1), ['follow', 'c2']);
 });
 
 test('adaptador de cache combina contagens e limites e converte filtros de sweep', async t => {

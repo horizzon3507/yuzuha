@@ -247,6 +247,15 @@ export function createMessagesResources(client: Client, reliability: Reliability
         });
       }, reliability);
     },
+    async crosspost(channelID, messageID) {
+      const message = await client.channels.fetchMessage(channelID, messageID);
+      return toMessageInfo(await message.crosspost());
+    },
+    async crosspostSource(channelID, messageID) {
+      const message = await client.channels.fetchMessage(channelID, messageID);
+      const source = await message.fetchCrosspostSource();
+      return { guildID: source.guild.id, name: source.guild.name, icon: source.guild.icon ?? null };
+    },
     async sendTo(channelID, content): Promise<string> {
       return withRetry(() => client.channels.send(channelID, { content, allowedMentions: { parse: [], repliedUser: false } }).then(m => m.id),
         reliability, isUndeliveredSend);

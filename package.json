@@ -106,31 +106,33 @@
     "website:build": "node website/build.mjs"
   },
   "dependencies": {
-    "@fluxerjs/builders": "3.0.0",
-    "@fluxerjs/collection": "3.0.0",
-    "@fluxerjs/core": "3.3.0",
-    "@fluxerjs/rest": "3.1.0",
-    "@fluxerjs/types": "3.3.0",
-    "@fluxerjs/util": "3.1.0",
-    "@fluxerjs/ws": "3.1.0",
+    "@fluxerjs/builders": "3.4.0",
+    "@fluxerjs/collection": "3.4.0",
+    "@fluxerjs/core": "3.4.0",
+    "@fluxerjs/rest": "3.4.0",
+    "@fluxerjs/types": "3.4.0",
+    "@fluxerjs/util": "3.4.0",
+    "@fluxerjs/ws": "3.4.0",
     "tsx": "^4.20.0",
     "ws": "^8.22.0"
   },
   "devDependencies": {
-    "@fluxerjs/sharding": "^3.0.0",
-    "@fluxerjs/voice": "^3.1.0",
+    "@fluxerjs/sharding": "3.4.0",
+    "@fluxerjs/voice": "3.4.0",
     "@napi-rs/canvas": "1.0.13",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.140.0",
     "@types/ws": "^8.18.2",
     "sharp": "0.35.5",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "@fluxerjs/sharding-redis": "3.4.0"
   },
   "peerDependencies": {
-    "@fluxerjs/sharding": "^3.0.0",
-    "@fluxerjs/voice": "^3.1.0",
+    "@fluxerjs/sharding": "^3.4.0",
+    "@fluxerjs/voice": "^3.4.0",
     "@napi-rs/canvas": "^1.0.13",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "@fluxerjs/sharding-redis": "^3.4.0"
   },
   "peerDependenciesMeta": {
     "@fluxerjs/sharding": {
@@ -144,11 +146,17 @@
     },
     "@napi-rs/canvas": {
       "optional": true
+    },
+    "@fluxerjs/sharding-redis": {
+      "optional": true
     }
   },
   "overrides": {
     "@fluxerjs/sharding": {
-      "@fluxerjs/core": "3.3.0"
+      "@fluxerjs/core": "3.4.0"
+    },
+    "@fluxerjs/sharding-redis": {
+      "@fluxerjs/core": "3.4.0"
     }
   }
 }

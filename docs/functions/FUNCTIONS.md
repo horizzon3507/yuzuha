@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **459 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **471 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -36,10 +36,12 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | Função | Descrição | Aliases |
 |---|---|---|
 | `$addRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
+| `$announcementFollowerStats[canal]` | Consulta estatísticas de seguidores de um canal de anúncios visível. |  |
 | `$canSend[canal?;usuário?]` | Verifica ViewChannel e SendMessages efetivos do bot ou autor em canal do servidor atual. |  |
 | `$channel[canal;propriedade?]` | Mostra um canal; com propriedade, mostra só ela. |  |
 | `$channelPerms[canal;alvo;permitir?;negar?]` | Define permissões locais; listas separadas por vírgula. |  |
 | `$channelPermsOf[canal;usuario]` | Permissões efetivas do usuário no canal. |  |
+| `$channelPostData[canal;threads]` | Consulta dados de posts de fórum/mídia em canal visível; threads é array de até 100 IDs. |  |
 | `$channelRtcRegions[canal]` | Consulta as regiões RTC de um canal visível no servidor atual. |  |
 | `$channels` | Lista os canais do servidor atual por posição. |  |
 | `$channelSlowmode[canal]` | Consulta o modo lento de um canal visível no servidor atual. |  |
@@ -50,6 +52,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$editChannel[canal;nome?;topico?;slowmode?]` | Edita um canal; vazio mantém. |  |
 | `$editLinkChannel[canal;url;motivo?]` | Altera a URL de um canal de link do servidor atual. |  |
 | `$fetchSlowmode[canal?]` | Consulta modo lento atualizado do canal do servidor atual. |  |
+| `$followAnnouncement[anúncio;destino]` | Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais. |  |
 | `$moveChannel[canal;posição]` | Move um canal para a posição indicada, a partir de 0. |  |
 | `$removeRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
 | `$rtcRegions[canal?]` | Lista regiões RTC do canal de voz do servidor atual. |  |
@@ -202,12 +205,18 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 |---|---|---|
 | `$applicationInfo` | Retorna a aplicação autenticada sem clientSecret; somente donos do bot. |  |
 | `$botReadiness` | Retorna ready, readyAt e uptimeMs; datas em milissegundos, ausentes antes de conectar. |  |
+| `$discoveryCategories` | Lista categorias de discovery; somente donos do bot. |  |
 | `$emojiMetadata[emoji]` | Retorna metadados do emoji pelo ID. |  |
+| `$emojiSource[emoji]` | Consulta o servidor de origem de um emoji; somente donos do bot. |  |
+| `$experiments` | Consulta experimentos da conta autenticada; somente donos do bot. |  |
 | `$gatewayInfo` | Retorna URL, shards e limites de sessão do gateway; somente donos do bot. |  |
+| `$instanceBadges[opções?]` | Lista badges da instância com filtros opcionais; somente donos do bot. |  |
 | `$instanceInfo` | Retorna a descoberta da instância configurada; somente donos do bot. |  |
 | `$oauthApplications` | Lista aplicações OAuth sem clientSecret; somente donos do bot. |  |
 | `$resolveEmoji[emoji]` | Resolve emoji por texto, ID ou menção no servidor atual (quando disponível). |  |
+| `$searchDiscoveryGuilds[opções?]` | Busca servidores discovery com opções JSON opcionais; somente donos do bot. |  |
 | `$stickerMetadata[sticker]` | Retorna metadados do sticker pelo ID. |  |
+| `$stickerSource[sticker]` | Consulta o servidor de origem de um sticker; somente donos do bot. |  |
 
 ## invites
 
@@ -332,6 +341,8 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$clearReactions[mensagem;emoji?;canal?]` | Remove todas as reações ou somente as de um emoji. |  |
 | `$clearReadState` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
 | `$createDM[usuário]` | Abre DM com usuário por ID, sem enviar mensagem; retorna canal normalizado. |  |
+| `$crosspost[mensagem;canal?]` | Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal. |  |
+| `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada em canal visível. |  |
 | `$deleteAttachment[mensagem;anexo;canal?]` | Remove anexo de mensagem; autor próprio ou ManageMessages, sempre com autoridade do bot. |  |
 | `$deleteMessage[canalID;mensagemID]` | Apaga mensagem. |  |
 | `$dm[usuário;conteúdo]` | Envia mensagem direta e retorna o ID; não menciona usuários automaticamente. |  |
@@ -350,6 +361,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$reactionInfo[propriedade;emoji;mensagem;canal?]` | Lê agregado de reação de uma mensagem; vazio se ausente, objetos são JSON. |  |
 | `$reactionUsers[mensagem;emoji;limite?;após?;canal?]` | Lista IDs de usuários que reagiram; limite de 1 a 100 e cursor por usuário. |  |
 | `$reactionUsersPage[mensagem;emoji;limite?;após?;canal?]` | Retorna users com IDs, hasMore e nextAfter; limite de 1 a 100 e cursor por usuário. |  |
+| `$refreshAttachmentUrls[urls]` | Renova até 50 URLs de anexos; somente donos do bot. |  |
 | `$removeReaction[mensagem;emoji;usuário?;canal?]` | Remove a reação do bot ou de um usuário da mensagem. |  |
 | `$reply[texto ou embed]` | Responde sem pings e sem produzir texto adicional. |  |
 | `$searchMessages[texto;canal?;limite?;cursor?;autor?]` | Busca mensagens; retorna indexing, messages, total e cursor. Cursor é array retornado pela página anterior. |  |
@@ -455,7 +467,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$instanceValue[operação;valor?]` | Calcula valores sem discovery de rede: normalize/discoveryURL (URL base), parse (documento), resolve (documento ou endpoints parciais; omitido usa padrões). Não altera o client. |  |
 | `$inviteURL[código;base?]` | Monta URL de convite sem consultar a rede. Usa a base da instância se omitida. |  |
 | `$sdkCacheLimit[normalizeOuResolve;valor?;padrão?]` | Calcula limites de cache sem ler ou alterar o cache real: normalize (valor ou vazio;padrão) ou resolve (objeto opcional). null representa limite infinito. |  |
-| `$sdkCollection[operação;pares;arg1?;arg2?;arg3?]` | Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par removido em FIFO ou null); sweep retorna entries/removed. |  |
+| `$sdkCollection[operação;pares;arg1?;arg2?;arg3?]` | Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par menos recentemente usado removido ou null); sweep retorna entries/removed. |  |
 | `$sdkConstant[nome;chave?]` | Lê uma constante ou chave própria da lista permitida do SDK (ex.: ChannelType, ErrorCodes, DEFAULT_INSTANCE_ENDPOINTS). BigInt vira texto decimal; chave ausente retorna null. |  |
 | `$sdkError[infoOuTextoOuIsFluxer;operação]` | Executa uma vez e captura só erros reais do SDK. info retorna metadados permitidos, text resume tipo/código e isFluxer testa FluxerError. Em caso de sucesso retorna null ou false. Nunca expõe mensagem, URL, corpo ou causa; outros erros se propagam. |  |
 | `$sdkFormat[operação;valor;opção?;sufixo?]` | Formata valores: color (inteiro→hex), resolveColor (hex, RGB ou inteiro tipado), timestamp (epoch em ms;estilo?), emoji (objeto de parseEmoji), truncate (texto;limite;sufixo?). |  |

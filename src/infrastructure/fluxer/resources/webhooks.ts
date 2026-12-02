@@ -18,6 +18,26 @@ import { toUserInfo } from './users.js';
 const FILE_FETCH_TIMEOUT_MS = 30_000;
 const MAX_TOTAL_BYTES = 10_000_000;
 
+function webhookFromToken(client: Client, webhookID: string, token: string): Webhook {
+  return new Webhook(client, {
+    id: webhookID,
+    guild_id: '',
+    channel_id: '',
+    name: 'Webhook',
+    avatar: null,
+    token,
+    user: {
+      id: client.user?.id ?? webhookID,
+      username: 'webhook',
+      discriminator: '0',
+      global_name: null,
+      avatar: null,
+      avatar_color: null,
+      flags: 0,
+    },
+  } as never);
+}
+
 function toWebhookInfo(webhook: Webhook): WebhookInfo {
   return { id: webhook.id, name: webhook.name, channelID: webhook.channelId, guildID: webhook.guildId, token: webhook.token,
     avatar: webhook.avatar, avatarURL: webhook.avatarURL?.() ?? null, createdTimestamp: webhook.createdTimestamp,
@@ -121,7 +141,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       const builders = input.files ? buildAttachmentBuilders(input.files) : undefined;
 
       if (input.threadID === undefined) {
-        const message = await Webhook.fromToken(client, id, tok).send({
+        const message = await webhookFromToken(client, id, tok).send({
           ...(input.content === undefined ? {} : { content: input.content }),
           ...(input.username === undefined ? {} : { username: input.username }),
           ...(input.avatarURL === undefined ? {} : { avatarUrl: input.avatarURL }),
@@ -156,7 +176,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       const patch = normalizeWebhookEditInput(rawInput);
 
       if (!reason && patch.channelID === undefined) {
-        const webhook = token ? Webhook.fromToken(client, id, token) : await Webhook.fetch(client, id);
+        const webhook = token ? webhookFromToken(client, id, token) : await Webhook.fetch(client, id);
         await webhook.edit({
           ...(patch.name === undefined ? {} : { name: patch.name }),
           ...(patch.avatar === undefined ? {} : { avatar: patch.avatar }),
@@ -186,7 +206,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
     },
     delete: async (webhookID, token) => {
       const id = validateWebhookID(webhookID);
-      const webhook = token ? Webhook.fromToken(client, id, token) : await Webhook.fetch(client, id);
+      const webhook = token ? webhookFromToken(client, id, token) : await Webhook.fetch(client, id);
       await webhook.delete();
     },
     fetchMessage: async (webhookID, token, messageID, rawOptions) => {
@@ -195,7 +215,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       const msgID = validateWebhookMessageID(messageID);
       const options = normalizeWebhookMessageOptions(rawOptions);
       if (options.threadID === undefined) {
-        const message = await Webhook.fromToken(client, id, tok).fetchMessage(msgID);
+        const message = await webhookFromToken(client, id, tok).fetchMessage(msgID);
         return toMessageInfo(message);
       }
       const route = `${Routes.webhookMessage(id, tok, msgID)}?thread_id=${encodeURIComponent(options.threadID)}`;
@@ -210,7 +230,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       const embeds = input.embeds?.map(embedBuilder);
 
       if (input.files === undefined && input.threadID === undefined) {
-        const webhook = Webhook.fromToken(client, id, tok);
+        const webhook = webhookFromToken(client, id, tok);
         const message = await webhook.editMessage(msgID, {
           ...(input.content === undefined ? {} : { content: input.content }),
           ...(embeds === undefined ? {} : { embeds }),
@@ -254,7 +274,7 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       const msgID = validateWebhookMessageID(messageID);
       const options = normalizeWebhookMessageOptions(rawOptions);
       if (options.threadID === undefined) {
-        const webhook = Webhook.fromToken(client, id, tok);
+        const webhook = webhookFromToken(client, id, tok);
         await webhook.deleteMessage(msgID);
         return;
       }

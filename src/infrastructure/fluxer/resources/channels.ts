@@ -26,6 +26,7 @@ export function toChannelInfo(channel: GuildChannel): ChannelInfo {
   const extras = channel as GuildChannel & ChannelExtras;
   return {
     createdTimestamp: channel.createdTimestamp,
+    ...(Reflect.get(channel, 'partial') ? { partial: true } : {}),
     createdAt: channel.createdAt?.toISOString(),
     icon: channel.icon,
     lastPinTimestamp: channel.lastPinTimestamp,
@@ -277,6 +278,16 @@ export function createChannelsResources(client: Client): ChannelsResources {
         }
       }
       return toChannelInfo(await channel.edit({ parentId: parentID, reason }));
+    },
+    async follow(channelID, webhookChannelID) {
+      const channel = await guildChannel(client, channelID);
+      if (!('follow' in channel) || typeof channel.follow !== 'function') throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O canal não é de anúncios.');
+      return channel.follow(webhookChannelID);
+    },
+    async followerStats(channelID) {
+      const channel = await guildChannel(client, channelID);
+      if (!('fetchFollowerStats' in channel) || typeof channel.fetchFollowerStats !== 'function') throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O canal não é de anúncios.');
+      return channel.fetchFollowerStats();
     },
   };
 }

@@ -104,7 +104,7 @@ export async function doctor(input?: string): Promise<DoctorReport> {
   checks.push({ name: 'node', status: major > 22 || (major === 22 && minor >= 13) ? 'pass' : 'fail', message: `Node ${process.versions.node}; requer >=22.13.0.` });
   const entry = createRequire(import.meta.url).resolve('@fluxerjs/core');
   const sdk = JSON.parse(await readFile(join(dirname(entry), '..', 'package.json'), 'utf8')) as { version: string };
-  checks.push({ name: 'sdk', status: sdk.version === '3.3.0' ? 'pass' : 'fail', message: `@fluxerjs/core ${sdk.version}; referência fixada em 3.3.0.` });
+  checks.push({ name: 'sdk', status: sdk.version === '3.4.0' ? 'pass' : 'fail', message: `@fluxerjs/core ${sdk.version}; referência fixada em 3.4.0.` });
   let path: string;
   try { path = await findConfig(input); }
   catch {

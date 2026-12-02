@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
-export const SDK_PACKAGES = ['core', 'builders', 'types', 'voice', 'sharding', 'rest', 'ws', 'collection', 'util']
+export const SDK_PACKAGES = ['core', 'builders', 'types', 'voice', 'sharding', 'sharding-redis', 'rest', 'ws', 'collection', 'util']
   .map(name => ({ name: '@fluxerjs/' + name, entry: 'node_modules/@fluxerjs/' + name + '/dist/index.d.ts' }));
 export const AREAS = ['pure', 'resources', 'entities', 'events', 'voice'];
 const STATUSES = ['function', 'equivalent', 'excluded', 'pending'];

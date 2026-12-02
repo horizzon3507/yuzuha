@@ -44,14 +44,30 @@ gerado por `init` pertence ao consumidor e não precisa acompanhar a biblioteca.
 
 ### Migrar para 0.9.0
 
-A 0.9.0 não altera runtime, gramática do function mode, SDK fixado ou schema
-persistido. Ela adiciona `bootstrap()` e `config: {...}` de forma compatível,
-mantendo `defineConfig()` e configs planas funcionais. A mudança de
-comportamento jurídico é a relicença para Apache 2.0; documentação e
-distribuição ganham um website estático próprio.
+A 0.9.0 atualiza o SDK fixado para **3.4.0**, amplia o function mode para
+**471 funções** e adiciona `bootstrap()`/`config: {...}` de forma compatível.
+A gramática dos scripts e o schema persistido não mudam. A mudança jurídica é
+a relicença para Apache 2.0; documentação e distribuição ganham um website
+estático próprio.
 
 - Revise avisos de copyright, redistribuição e compliance ao sair de MIT para
   Apache 2.0. O texto canônico fica em `LICENSE` e na extensão de editor.
+- O SDK 3.4.0 usa os endpoints hospedados de fluxer.com por padrão. Bots em
+  instâncias auto-hospedadas devem manter `discovery` ou `clientOptions`
+  explícitos. Tipos de API com campos novos obrigatórios e validação mais
+  estrita de IDs em managers vêm do SDK; fixtures locais podem precisar desses
+  campos.
+- `LimitedCollection` passa a comportar-se como LRU ao ler/atualizar entradas
+  quando há limite. Revise consumidores que dependiam da ordem de inserção.
+- `@fluxerjs/sharding-redis` é peer opcional e aparece espelhado em
+  `yuzuha/sdk/sharding-redis`; instale-o com `redis` apenas para sharding
+  multi-máquina.
+- Eventos 3.4.0 são redigidos em scripts: `voiceSignal` não expõe `data`,
+  `from`, SDP/candidates ou connection IDs; `operatorPassUpdate` expõe somente
+  a ocorrência redigida.
+- Recursos `Resources` novos são opcionais nos contratos, então adaptadores
+  próprios existentes continuam compilando; implemente-os para habilitar as
+  funções correspondentes.
 - O website em `website/` é artefato estático de documentação; ele não é
   necessário para executar bots nem altera o pacote consumido por Node.
 - Projetos novos usam `src/index` com `bootstrap()`, mas `yuzuha.config`

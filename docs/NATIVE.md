@@ -239,16 +239,16 @@ Yuzuha. Chamadas diretas ao client exigem mocks ou fixtures próprios.
 
 `yuzuha/sdk` reexporta os exports públicos da raiz do SDK. Assim, você pode
 importar `Events`, `AttachmentBuilder`, `EmbedBuilder` e os tipos do Fluxer.js.
-A assinatura completa dessas classes vem do SDK fixado em 3.3.0.
+A assinatura completa dessas classes vem do SDK fixado em 3.4.0.
 
 Os subpaths do SDK também são espelhados: `yuzuha/sdk/client`, `yuzuha/sdk/errors`,
 `yuzuha/sdk/message`, `yuzuha/sdk/cluster` e `yuzuha/sdk/internal` equivalem aos
 caminhos homônimos de `@fluxerjs/core`. Os pacotes satélites aparecem como
 `yuzuha/sdk/types` (com `yuzuha/sdk/types/routes`), `yuzuha/sdk/rest` (com
 `yuzuha/sdk/rest/request-manager`), `yuzuha/sdk/ws`, `yuzuha/sdk/builders`,
-`yuzuha/sdk/collection` e `yuzuha/sdk/util`. `yuzuha/sdk/voice` e
-`yuzuha/sdk/sharding` reexportam os pacotes opcionais homônimos e só funcionam
-quando o peer correspondente está instalado.
+`yuzuha/sdk/collection` e `yuzuha/sdk/util`. `yuzuha/sdk/voice`,
+`yuzuha/sdk/sharding` e `yuzuha/sdk/sharding-redis` reexportam os pacotes
+opcionais homônimos e só funcionam quando o peer correspondente está instalado.
 
 ## Recursos nativos
 
@@ -268,11 +268,11 @@ await ctx.reply(`${membro.displayName}: ${canais.length} canais, ${fixadas.lengt
 |---|---|
 | `users` | `user`, `member`, `members`, `memberCount`, `guild`, `bans`, `auditLogs`, `setPresence` (`(status, activity?)` ou `PresenceInput`), `searchMembers`, `setNickname`, `editGuild`, `me`, `transferOwnership`, `discoveryStatus`, `applyForDiscovery`, `editDiscoveryApplication`, `withdrawDiscoveryApplication` |
 | `roles` | `list`, `resolve`, `has`, `create`, `edit`, `delete`, `add`, `remove`, `move`, `setRoleHoistPositions`, `resetRoleHoistPositions` |
-| `channels` | `list`, `get`, `create`, `edit`, `delete`, `setSlowmode`, `slowmode`, `sendTyping`, `rtcRegions`, `addRecipient`/`removeRecipient` em grupos de DM, `editThreadDefaults`, `setDefaultForumLayout`, `overwrite`, `permissionsFor`, `move`, `setCategory` |
-| `messages` | Histórico com cursores, `pinnedPage`, `reactionUsersPage`, `dm`, `forward`, `search`/`searchAll` com filtros avançados, `bulkFetch`, `bulkDelete`, `purge`, `bulkDeleteOwn`, `acknowledgePins`, `clearReadState`, `purgeDM`, `deleteAttachment`, `sendTo`, `sendFiles`, `sendBytes`, `sendAttachments` |
+| `channels` | `list`, `get`, `create`, `edit`, `delete`, `setSlowmode`, `slowmode`, `sendTyping`, `rtcRegions`, `follow`, `followerStats`, `addRecipient`/`removeRecipient` em grupos de DM, `editThreadDefaults`, `setDefaultForumLayout`, `overwrite`, `permissionsFor`, `move`, `setCategory` |
+| `messages` | Histórico com cursores, `pinnedPage`, `reactionUsersPage`, `dm`, `forward`, `crosspost`, `crosspostSource`, `search`/`searchAll` com filtros avançados, `bulkFetch`, `bulkDelete`, `purge`, `bulkDeleteOwn`, `acknowledgePins`, `clearReadState`, `purgeDM`, `deleteAttachment`, `sendTo`, `sendFiles`, `sendBytes`, `sendAttachments` |
 | `collectors` | `awaitMessage`, `awaitReaction` (posicional ou `AwaitReactionInput`), streams `collectMessages`/`collectReactions` (AsyncIterable) com `filter` síncrono |
 | `gateway` | `fetchMembers` (aguardável por chunks), `requestMembers`, `requestGuildCounts`, `requestChannelCounts`, `requestForumUnreads`, `subscribeThreads`, `send` |
-| `instance` | `describe`, `gatewayInfo`, `application`, `oauthApplications`, `emojiMetadata`, `stickerMetadata`, `resolveEmoji` |
+| `instance` | `describe`, `gatewayInfo`, `application`, `oauthApplications`, `emojiMetadata`, `stickerMetadata`, `resolveEmoji`, `emojiSource`, `stickerSource`, `discoveryCategories`, `searchDiscoveryGuilds`, `experiments`, `refreshAttachmentUrls`, `badges`, `channelPostData` |
 | `self` | `fetch`, `guilds`, `leaveGuild` e `deleteMyMessages` com verificação sudo |
 | `cache` | `stats`, `sweepMessages`, `sweepMembers`, `sweepUsers`, `sweepChannels`, `sweepGuilds`, `cascadeChannel`, `cascadeGuild` |
 | `webhooks` | `fetch`, `list`, `create`, `send`, `edit`, `delete`, `fetchMessage`, `editMessage`, `deleteMessage` |

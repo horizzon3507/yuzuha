@@ -101,7 +101,7 @@ cancelamento descartam o conteúdo sem enviar anexos parciais, e o reader é
 cancelado e liberado.
 
 A leitura usa backpressure, mas acumula os bytes antes de chamar `sendBytes` —
-o SDK 3.3.0 aceita Blob/ArrayBuffer/Uint8Array/URL e não tem contrato de upload
+o SDK 3.4.0 aceita Blob/ArrayBuffer/Uint8Array/URL e não tem contrato de upload
 por ReadableStream, então não há transmissão contínua de multipart pela rede.
 A memória cresce com os bytes lidos e o buffer final exige outra cópia. O prazo
 cobre a leitura, não o upload do SDK. Depois de iniciar o envio, o método

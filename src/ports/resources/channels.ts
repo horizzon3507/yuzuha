@@ -1,6 +1,7 @@
 import type { ThreadDefaultsInput } from './threads.js';
 export interface ChannelInfo {
   createdTimestamp?: number;
+  partial?: boolean;
   createdAt?: string;
   icon?: string | null;
   lastPinTimestamp?: string | null;
@@ -10,6 +11,7 @@ export interface ChannelInfo {
   userLimit?: number | null;
   voiceConnectionLimit?: number | null;
   rtcRegion?: string | null;
+  rtcP2p?: boolean | null;
   defaultAutoArchiveDuration?: number | null;
   defaultThreadRateLimitPerUser?: number | null;
   defaultForumLayout?: number | null;
@@ -93,6 +95,8 @@ export interface ChannelsResources {
   setCategory(channelID: string, parentID: string | null, reason?: string): Promise<ChannelInfo>;
   setChannelPositions(guildID: string, updates: { id: string; position: number }[]): Promise<void>;
   deleteOverwrite(channelID: string, targetID: string, reason?: string): Promise<void>;
+  follow?(channelID: string, webhookChannelID: string): Promise<unknown>;
+  followerStats?(channelID: string): Promise<unknown>;
 }
 
 export interface RtcRegionInfo { id: string; name: string; emoji: string }

@@ -64,3 +64,7 @@
 {"id":"@fluxerjs/voice#VoiceManager.voiceStates","area":"voice","status":"equivalent","note":"Consulta snapshot normalizado do servidor atual, com listas limitadas a 100 estados e sem sessão autenticada.","functions":["$voiceStates","$voiceState","$voiceChannelOf"]}
 {"id":"@fluxerjs/voice#VoiceManagerOptions","area":"voice","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
 {"id":"@fluxerjs/voice#VoiceStateMap","area":"voice","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/voice#buildLiveKitUrlForRtcSdk","area":"voice","status":"excluded","note":"Construção interna de endpoint LiveKit pertence ao adaptador de voz nativo.","reason":"internal"}
+{"id":"@fluxerjs/voice#defaultVoiceScheme","area":"voice","status":"excluded","note":"Configuração de esquema de voz é selecionada pela infraestrutura nativa, sem operação de script.","reason":"internal"}
+{"id":"@fluxerjs/voice#isLiveKitEndpoint","area":"voice","status":"excluded","note":"Predicado interno de roteamento LiveKit pertence ao adaptador de voz nativo.","reason":"internal"}
+{"id":"@fluxerjs/voice#resolveLiveKitToken","area":"voice","status":"excluded","note":"Token de sessão de voz é credencial efêmera e não é exposto a scripts.","reason":"credentials"}

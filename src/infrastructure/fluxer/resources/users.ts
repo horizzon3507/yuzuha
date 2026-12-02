@@ -156,6 +156,7 @@ export function toUserInfo(user: User): UserInfo {
     flags: user.flags,
     globalName: user.globalName,
     system: user.system,
+    ...(Reflect.get(user, 'partial') ? { partial: true } : {}),
     id: user.id,
     username: user.username,
     displayName: user.globalName ?? user.username,
@@ -200,6 +201,7 @@ export function toMemberInfo(member: GuildMember): MemberInfo {
 export function toGuildInfo(guild: Guild): GuildInfo {
   return {
     available: guild.available,
+    ...(Reflect.get(guild, 'partial') ? { partial: true } : {}),
     afkChannelId: guild.afkChannelId,
     afkTimeout: guild.afkTimeout,
     banner: guild.banner,

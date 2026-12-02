@@ -406,6 +406,20 @@ export function adaptClientEvent<K extends ClientEventName>(name: K, args: Reado
       if (data) event.guildID = data.guildId ?? null;
       break;
     }
+    case 'guildHealthUpdate': {
+      const [data] = raw as Readonly<ClientEvents['guildHealthUpdate']>;
+      if (data) event.guildID = data.guild_id ?? null;
+      break;
+    }
+    case 'voiceSignal': {
+      const [data] = raw as Readonly<ClientEvents['voiceSignal']>;
+      if (data) {
+        event.guildID = data.guild_id ?? null;
+        event.channelID = data.channel_id ?? null;
+        event.userID = data.user_id ?? null;
+      }
+      break;
+    }
     case 'channelPinsUpdate': {
       const [payload] = raw as Readonly<ClientEvents['channelPinsUpdate']>;
       if (payload) {

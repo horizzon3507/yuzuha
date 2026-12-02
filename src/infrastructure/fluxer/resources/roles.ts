@@ -14,6 +14,7 @@ function toInfo(role: Role): RoleInfo {
     hoistPosition: role.hoistPosition,
     mentionable: role.mentionable,
     unicodeEmoji: role.unicodeEmoji,
+    icon: Reflect.get(role, 'icon') ?? null,
     managed: Reflect.get(role, 'managed') === true,
   };
 }

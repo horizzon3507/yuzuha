@@ -11,6 +11,7 @@ export interface RoleInfo {
   hoistPosition?: number | null;
   mentionable: boolean;
   unicodeEmoji: string | null;
+  icon?: string | null;
   managed: boolean;
 }
 

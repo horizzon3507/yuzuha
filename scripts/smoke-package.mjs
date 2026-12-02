@@ -21,6 +21,8 @@ newFunctions.push('canvasCreate', 'canvasFont', 'canvasRect', 'canvasCircle', 'c
 newFunctions.push('cdnURL', 'inviteURL', 'instanceValue', 'sdkConstant', 'flags', 'sdkParse', 'sdkFormat',
   'snowflake', 'sdkCacheLimit', 'sdkError', 'sdkCollection');
 newFunctions.push('instanceInfo', 'cacheStats', 'fetchGatewayMembers', 'collectMessages', 'editWebhookMessage', 'shardInfo', 'botReadiness');
+newFunctions.push('crosspost', 'crosspostSource', 'followAnnouncement', 'announcementFollowerStats', 'emojiSource', 'stickerSource',
+  'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'instanceBadges', 'channelPostData');
 const options = cwd => ({ cwd, env: { ...process.env, FLUXER_BOT_TOKEN: '' }, timeout: 120_000, maxBuffer: 4_000_000 });
 async function run(binary, args, cwd) {
   try { return (await exec(binary, args, options(cwd))).stdout; }
@@ -57,10 +59,10 @@ try {
   const consumer = join(temporary, 'consumer');
   await mkdir(consumer);
   await writeFile(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module',
-    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.0.0', '@fluxerjs/collection': '3.0.0',
-      '@fluxerjs/core': '3.3.0', '@fluxerjs/rest': '3.1.0', '@fluxerjs/sharding': '3.0.0', '@fluxerjs/types': '3.3.0',
-      '@fluxerjs/util': '3.1.0', '@fluxerjs/voice': '3.1.0', '@fluxerjs/ws': '3.1.0' },
-    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.3.0' } } }));
+    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.4.0', '@fluxerjs/collection': '3.4.0',
+      '@fluxerjs/core': '3.4.0', '@fluxerjs/rest': '3.4.0', '@fluxerjs/sharding': '3.4.0', '@fluxerjs/sharding-redis': '3.4.0', '@fluxerjs/types': '3.4.0',
+      '@fluxerjs/util': '3.4.0', '@fluxerjs/voice': '3.4.0', '@fluxerjs/ws': '3.4.0' },
+    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.4.0' }, '@fluxerjs/sharding-redis': { '@fluxerjs/core': '3.4.0' } } }));
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
   await run(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
@@ -92,7 +94,7 @@ try {
       ['yuzuha/sdk/rest/request-manager', '@fluxerjs/rest/request-manager'], ['yuzuha/sdk/ws', '@fluxerjs/ws'],
       ['yuzuha/sdk/builders', '@fluxerjs/builders'], ['yuzuha/sdk/collection', '@fluxerjs/collection'],
       ['yuzuha/sdk/util', '@fluxerjs/util'], ['yuzuha/sdk/sharding', '@fluxerjs/sharding'],
-      ['yuzuha/sdk/voice', '@fluxerjs/voice']])
+      ['yuzuha/sdk/voice', '@fluxerjs/voice'], ['yuzuha/sdk/sharding-redis', '@fluxerjs/sharding-redis']])
       assert.deepEqual(Object.keys(await import(mirror)).sort(), Object.keys(await import(origin)).sort(), mirror);
     assert.equal('Runtime' in native, false);
     assert.equal('LavalinkNode' in native, false);
@@ -322,7 +324,7 @@ try {
   const metadata = JSON.parse(await readFile(join(editor, 'functions.json'), 'utf8'));
   assert.ok(metadata.some(fn => fn.name === 'searchMessages'));
   const sourceMetadata = JSON.parse(await readFile(join(root, 'editors/vscode/functions.json'), 'utf8'));
-  assert.equal(metadata.length, 459);
+  assert.equal(metadata.length, 471);
   assert.equal(metadata.length, sourceMetadata.length);
   for (const name of newFunctions) assert.ok(metadata.some(fn => fn.name === name), name);
   assert.ok(metadata.some(fn => fn.name === 'modMuteMember'));

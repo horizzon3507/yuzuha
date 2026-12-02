@@ -1,7 +1,7 @@
 # Integrações e suporte da plataforma
 
 Auditoria de 23/10/2026 sobre os exports e declarações instalados de
-`@fluxerjs/core 3.3.0` e `@fluxerjs/builders 3.0.0`. Recursos de outros pacotes
+`@fluxerjs/core 3.4.0` e `@fluxerjs/builders 3.4.0`. Recursos de outros pacotes
 ou versões não viram contratos do Yuzuha só por aparecerem numa página do SDK.
 
 ## Servidor e anexos
@@ -36,7 +36,7 @@ página externa, que pode acompanhar versões mais novas.
 
 ## Sharding e múltiplas instâncias
 
-O core 3.3.0 aceita `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
+O core 3.4.0 aceita `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
 `sessionStore` e `identifyThrottler`, e o Yuzuha expõe o contexto de shard
 nativamente em `bot.shard` e `ctx.shard` (`BotShard` / `ShardInfo`):
 
@@ -93,6 +93,31 @@ Não execute callbacks serializados ou `broadcastEval` com dados não confiávei
 usuários ou scripts. Para estado compartilhado entre shards, prefira um store
 transacional com `Lock` e `RateLimiter` distribuídos; veja o [guia do
 Scheduler](SCHEDULER.md).
+
+### Redis para sharding multi-máquina
+
+`yuzuha/sdk/sharding-redis` espelha o peer opcional `@fluxerjs/sharding-redis`
+3.4.0. O pacote oferece `RedisBroker`, `RedisClusterCoordinator` e
+`RedisSessionStore` para coordenar leases de shards entre máquinas, propagar
+mensagens do cluster e preservar sessões de gateway para resume. Ele exige o
+peer `redis` e clientes conectados do próprio consumidor:
+
+```ts
+import { createClient } from 'redis';
+import { RedisClusterCoordinator, RedisSessionStore } from 'yuzuha/sdk/sharding-redis';
+
+const redis = createClient({ url: process.env.REDIS_URL });
+const subscriber = redis.duplicate();
+await Promise.all([redis.connect(), subscriber.connect()]);
+
+const coordinator = new RedisClusterCoordinator({ redis, subscriber });
+const sessionStore = new RedisSessionStore({ redis });
+```
+
+Esses objetos pertencem à infraestrutura nativa de sharding. O Yuzuha espelha o
+subpath para uso em código confiável, mas não expõe leases, pub/sub nem sessões
+de gateway a scripts `$...`; lifecycle, credenciais e coordenação distribuída
+continuam fora do function mode.
 
 Fonte: [guia oficial de sharding](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/sharding.mdx).
 A conexão real de shards precisa de validação num servidor autorizado; os testes

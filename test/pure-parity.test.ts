@@ -129,7 +129,7 @@ test('parsers, formatação e snowflakes preservam dados, não código', async (
   assert.equal(await run('$jsonGet[$sdkCacheLimit[resolve;$object[messages;0]];limits.messages]'), null);
 });
 
-test('coleções são cópias limitadas e expõem expulsão FIFO sem callbacks JS', async () => {
+test('coleções são cópias limitadas e expõem expulsão LRU sem callbacks JS', async () => {
   const { run, ctx } = harness();
   const pairs = [['a', 1], ['b', 2]];
   ctx.vars.set('pairs', pairs);
@@ -140,7 +140,7 @@ test('coleções são cópias limitadas e expõem expulsão FIFO sem callbacks J
   assert.equal(await run('$sdkCollection[first;$array[]]'), null);
   assert.deepEqual(await run(`$sdkCollection[concat;${input};$array[$array[b;3];$array[c;4]]]`), [['a', 1], ['b', 3], ['c', 4]]);
   assert.deepEqual(await run(`$sdkCollection[set;${input};c;$jsonDecode[3];2]`), { entries: [['b', 2], ['c', 3]], evicted: ['a', 1] });
-  assert.deepEqual(await run(`$sdkCollection[set;${input};a;$jsonDecode[7];2]`), { entries: [['a', 7], ['b', 2]], evicted: null });
+  assert.deepEqual(await run(`$sdkCollection[set;${input};a;$jsonDecode[7];2]`), { entries: [['b', 2], ['a', 7]], evicted: null });
   assert.deepEqual(await run(`$sdkCollection[sweep;${input};$arrayGet[$loopValue;0]==b]`), { entries: [['a', 1]], removed: 1 });
   assert.deepEqual(await run(`$sdkCollection[partition;${input};$arrayGet[$loopValue;0]==b]`), [[['b', 2]], [['a', 1]]]);
   assert.equal(await run('$loopValue'), '');

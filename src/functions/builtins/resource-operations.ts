@@ -327,6 +327,102 @@ export const resourceOperations = defineFunctions(fn => {
     await guildChannel(c, id);
     return c.ctx.resources.channels.rtcRegions(id);
   });
+  fn('crosspost', 'messages', 1, 2, '[mensagem;canal?]', 'Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal.', async c => {
+    const messageID = snowflake(await c.text(0));
+    const id = c.count > 1 ? snowflake(await c.text(1)) : c.ctx.message.channelID;
+    await guildChannel(c, id, 'ManageMessages');
+    if (!c.ctx.resources.messages.crosspost) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de mensagens não implementa crosspost.');
+    return c.ctx.resources.messages.crosspost(id, messageID);
+  });
+  fn('crosspostSource', 'messages', 1, 2, '[mensagem;canal?]', 'Consulta a origem de uma mensagem crosspostada em canal visível.', async c => {
+    const messageID = snowflake(await c.text(0));
+    const id = c.count > 1 ? snowflake(await c.text(1)) : c.ctx.message.channelID;
+    await guildChannel(c, id);
+    if (!c.ctx.resources.messages.crosspostSource) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de mensagens não implementa origem de crosspost.');
+    return c.ctx.resources.messages.crosspostSource(id, messageID);
+  });
+  fn('followAnnouncement', 'channels', 2, 2, '[anúncio;destino]', 'Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais.', async c => {
+    const id = snowflake(await c.text(0)), target = snowflake(await c.text(1));
+    await guildChannel(c, id, 'ManageWebhooks');
+    await guildChannel(c, target, 'ManageWebhooks');
+    if (!c.ctx.resources.channels.follow) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de canais não implementa seguir anúncios.');
+    return c.ctx.resources.channels.follow(id, target);
+  });
+  fn('announcementFollowerStats', 'channels', 1, 1, '[canal]', 'Consulta estatísticas de seguidores de um canal de anúncios visível.', async c => {
+    const id = snowflake(await c.text(0));
+    await guildChannel(c, id);
+    if (!c.ctx.resources.channels.followerStats) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de canais não implementa estatísticas de seguidores.');
+    return c.ctx.resources.channels.followerStats(id);
+  });
+  fn('emojiSource', 'instance', 1, 1, '[emoji]', 'Consulta o servidor de origem de um emoji; somente donos do bot.', async c => {
+    operator(c);
+    if (!c.ctx.resources.instance.emojiSource) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa origem de emoji.');
+    return c.ctx.resources.instance.emojiSource(snowflake(await c.text(0)));
+  });
+  fn('stickerSource', 'instance', 1, 1, '[sticker]', 'Consulta o servidor de origem de um sticker; somente donos do bot.', async c => {
+    operator(c);
+    if (!c.ctx.resources.instance.stickerSource) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa origem de sticker.');
+    return c.ctx.resources.instance.stickerSource(snowflake(await c.text(0)));
+  });
+  fn('discoveryCategories', 'instance', 0, 0, '', 'Lista categorias de discovery; somente donos do bot.', c => {
+    operator(c);
+    if (!c.ctx.resources.instance.discoveryCategories) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa categorias de discovery.');
+    return c.ctx.resources.instance.discoveryCategories();
+  });
+  fn('searchDiscoveryGuilds', 'instance', 0, 1, '[opções?]', 'Busca servidores discovery com opções JSON opcionais; somente donos do bot.', async c => {
+    operator(c);
+    if (!c.ctx.resources.instance.searchDiscoveryGuilds) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa busca discovery.');
+    if (!c.count) return c.ctx.resources.instance.searchDiscoveryGuilds();
+    const input = options(await c.arg(0), ['query', 'category', 'language', 'tag', 'sort_by', 'limit', 'offset']);
+    const text = (key: string, max: number) => input[key] === undefined ? undefined : boundedText(input[key], max).trim();
+    const query = {
+      ...(input.query === undefined ? {} : { query: text('query', 100) }),
+      ...(input.category === undefined ? {} : { category: typeof input.category === 'number' ? integer(input.category, 0, Number.MAX_SAFE_INTEGER) : text('category', 100) }),
+      ...(input.language === undefined ? {} : { language: text('language', 32) }),
+      ...(input.tag === undefined ? {} : { tag: text('tag', 100) }),
+      ...(input.sort_by === undefined ? {} : { sort_by: text('sort_by', 50) }),
+      ...(input.limit === undefined ? {} : { limit: integer(input.limit, 1, 100) }),
+      ...(input.offset === undefined ? {} : { offset: integer(input.offset, 0, Number.MAX_SAFE_INTEGER) }),
+    };
+    return c.ctx.resources.instance.searchDiscoveryGuilds(query);
+  });
+  fn('experiments', 'instance', 0, 0, '', 'Consulta experimentos da conta autenticada; somente donos do bot.', c => {
+    operator(c);
+    if (!c.ctx.resources.instance.experiments) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa experimentos.');
+    return c.ctx.resources.instance.experiments();
+  });
+  fn('refreshAttachmentUrls', 'messages', 1, 1, '[urls]', 'Renova até 50 URLs de anexos; somente donos do bot.', async c => {
+    operator(c);
+    if (!c.ctx.resources.instance.refreshAttachmentUrls) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa renovação de anexos.');
+    const urls = batch(await c.arg(0), 50, raw => {
+      const value = boundedText(raw, 2048).trim();
+      let parsed: URL;
+      try { parsed = new URL(value); } catch { invalid('URLs de anexo devem ser HTTP(S).'); }
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) invalid('URLs de anexo devem ser HTTP(S) sem credenciais.');
+      return value;
+    });
+    return c.ctx.resources.instance.refreshAttachmentUrls(urls);
+  });
+  fn('instanceBadges', 'instance', 0, 1, '[opções?]', 'Lista badges da instância com filtros opcionais; somente donos do bot.', async c => {
+    operator(c);
+    if (!c.ctx.resources.instance.badges) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa badges.');
+    if (!c.count) return c.ctx.resources.instance.badges();
+    const input = options(await c.arg(0), ['ids', 'after', 'limit', 'version']);
+    const query = {
+      ...(input.ids === undefined ? {} : { ids: boundedText(input.ids, 2048).trim() }),
+      ...(input.after === undefined ? {} : { after: boundedText(input.after, 100).trim() }),
+      ...(input.limit === undefined ? {} : { limit: integer(input.limit, 1, 100) }),
+      ...(input.version === undefined ? {} : { version: boundedText(input.version, 100).trim() }),
+    };
+    return c.ctx.resources.instance.badges(query);
+  });
+  fn('channelPostData', 'channels', 2, 2, '[canal;threads]', 'Consulta dados de posts de fórum/mídia em canal visível; threads é array de até 100 IDs.', async c => {
+    const id = snowflake(await c.text(0));
+    await guildChannel(c, id);
+    if (!c.ctx.resources.instance.channelPostData) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'O recurso de instância não implementa dados de posts.');
+    const ids = batch(await c.arg(1), 100, snowflake);
+    return c.ctx.resources.instance.channelPostData(id, ids);
+  });
   fn('sendTyping', 'channels', 0, 1, '[canal?]', 'Envia indicação de digitação no servidor atual; exige SendMessages de autor e bot.', async c => {
     c.ctx.requireGuild();
     await c.ctx.resources.channels.sendTyping(snowflake(c.count ? await c.text(0) : c.ctx.message.channelID));

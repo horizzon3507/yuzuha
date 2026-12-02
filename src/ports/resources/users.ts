@@ -12,6 +12,7 @@ export interface UserInfo {
   flags?: number | null;
   globalName?: string | null;
   system?: boolean;
+  partial?: boolean;
   id: string;
   username: string;
   displayName: string;
@@ -41,6 +42,7 @@ export interface MemberInfo extends UserInfo {
 export interface GuildInfo {
   permissions?: string;
   available?: boolean;
+  partial?: boolean;
   afkChannelId?: string | null;
   afkTimeout?: number;
   banner?: string | null;

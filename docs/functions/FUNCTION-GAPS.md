@@ -1,12 +1,12 @@
 # Cobertura segura e exclusões
 
-Contrato da v0.8.0 sobre o SDK fixado no lockfile: **100,00% de cobertura
-segura (934/934), zero pending** no inventário atual. As funções canônicas e
+Contrato da v0.9.0 sobre o SDK fixado no lockfile: **100,00% de cobertura
+segura (957/957), zero pending** no inventário atual. As funções canônicas e
 seus aliases estão na [referência gerada](FUNCTIONS.md).
 
 A fonte de verdade é a [matriz semântica](../PARITY-MATRIX.md), gerada dos
 JSONL por área em `scripts/parity/`. Ela cobre core/builders/types e os
-satélites voice/sharding/rest/ws/collection/util. Consulte a matriz para as
+satélites voice/sharding/sharding-redis/rest/ws/collection/util. Consulte a matriz para as
 contagens e a porcentagem atualizadas; este documento não as duplica.
 
 ## Áreas entregues

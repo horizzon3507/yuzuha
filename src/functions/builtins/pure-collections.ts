@@ -40,7 +40,7 @@ function capacity(raw: unknown): number | undefined {
 
 export const pureCollectionFunctions = defineFunctions(fn => {
   fn('sdkCollection', 'sdk', 2, 5, '[operação;pares;arg1?;arg2?;arg3?]',
-    'Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par removido em FIFO ou null); sweep retorna entries/removed.',
+    'Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par menos recentemente usado removido ou null); sweep retorna entries/removed.',
     async c => {
       const op = await c.text(0);
       const input = entries(await c.arg(1));

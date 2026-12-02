@@ -5,7 +5,7 @@ que o Yuzuha valida. Vale para a API nativa (`ctx.reply`, `ctx.send`, `ctx.edit`
 e para o function mode (`$reply`, `$sendMessage`, `$editMessage`), que seguem as
 mesmas regras.
 
-Os limites seguem o `EmbedBuilder` de `@fluxerjs/core` 3.3.0. Regras sem fonte no SDK
+Os limites seguem o `EmbedBuilder` de `@fluxerjs/core` 3.4.0. Regras sem fonte no SDK
 ou no servidor estão marcadas abaixo. Só uma validação ao vivo, em servidor de teste,
 confirma esses pontos.
 
