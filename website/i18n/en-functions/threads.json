@@ -1,0 +1,74 @@
+{
+  "activeThreads": {
+    "description": "Lists the server's active threads and their memberships.",
+    "usage": "$activeThreads"
+  },
+  "archivedThreads": {
+    "description": "Paginates archived threads: public/private use an ISO timestamp; joined uses an ID.",
+    "usage": "$archivedThreads[channel;type?;limit?;before?]"
+  },
+  "addThreadMember": {
+    "description": "Adds or removes a thread member.",
+    "usage": "$addThreadMember[thread;user]"
+  },
+  "removeThreadMember": {
+    "description": "Adds or removes a thread member.",
+    "usage": "$removeThreadMember[thread;user]"
+  },
+  "threadMembers": {
+    "description": "Lists thread members with a limit from 1 to 100 and a per-user cursor.",
+    "usage": "$threadMembers[thread;limit?;after?]"
+  },
+  "threadMember": {
+    "description": "Fetches a thread member with flags and mute state; the default user is the author.",
+    "usage": "$threadMember[thread;user?]"
+  },
+  "createThread": {
+    "description": "Creates a thread in the current or given channel.",
+    "usage": "$createThread[name;channel?;message?;autoArchive?]"
+  },
+  "archiveThread": {
+    "description": "Archives a thread; lock accepts true/false.",
+    "usage": "$archiveThread[thread;lock?]"
+  },
+  "unarchiveThread": {
+    "description": "Unarchives a thread.",
+    "usage": "$unarchiveThread[thread]"
+  },
+  "forumPost": {
+    "description": "Creates a forum/media post; comma-separated tags.",
+    "usage": "$forumPost[channel;title;content;tags?]"
+  },
+  "editThread": {
+    "description": "Edits name, archiving, locking, duration, slowmode and tags; requires ManageChannels.",
+    "usage": "$editThread[thread;options]"
+  },
+  "joinThread": {
+    "description": "Makes the bot join the thread.",
+    "usage": "$joinThread[thread]"
+  },
+  "leaveThread": {
+    "description": "Makes the bot leave the thread.",
+    "usage": "$leaveThread[thread]"
+  },
+  "searchThreads": {
+    "description": "Searches threads; returns threads, total, hasMore, indexing and retryAfter.",
+    "usage": "$searchThreads[channel;name?;limit?;offset?]"
+  },
+  "threadInfo": {
+    "description": "Reads a public thread field in the current server; memberships and tags are JSON.",
+    "usage": "$threadInfo[property;thread]"
+  },
+  "editThreadDefaults": {
+    "description": "Sets the default autoArchiveDuration and slowmode, null clears; requires ManageChannels for both author and bot.",
+    "usage": "$editThreadDefaults[channel;options]"
+  },
+  "editThreadSelf": {
+    "description": "Edits only the bot's membership: flags, muted and muteConfig. Requires ViewChannel for both author and bot.",
+    "usage": "$editThreadSelf[thread;options]"
+  },
+  "lockThread": {
+    "description": "Locks or unlocks a thread with true/false and ManageChannels for both author and bot.",
+    "usage": "$lockThread[thread;lock]"
+  }
+}

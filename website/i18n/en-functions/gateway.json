@@ -1,0 +1,74 @@
+{
+  "fetchGatewayMembers": {
+    "description": "Fetches members of the current server with ManageGuild for both author and bot; up to 100 by query/limit or userIDs, presences and timeoutMs up to 30000.",
+    "usage": "$fetchGatewayMembers[options?]"
+  },
+  "requestGatewayMembers": {
+    "description": "Requests members in the current server with ManageGuild for both author and bot; up to 100 by query/limit or userIDs, with optional presences.",
+    "usage": "$requestGatewayMembers[options?]"
+  },
+  "requestGuildCounts": {
+    "description": "Requests counts in the current server without waiting for the event; requires ManageGuild for both author and bot.",
+    "usage": "$requestGuildCounts"
+  },
+  "requestChannelCounts": {
+    "description": "Requests counts for up to 20 visible channels of the current server, without waiting for the events.",
+    "usage": "$requestChannelCounts[channels]"
+  },
+  "requestForumUnreads": {
+    "description": "Requests unreads for up to 20 visible posts of the current forum; objects with threadID and optional ackMessageID.",
+    "usage": "$requestForumUnreads[channel;threads]"
+  },
+  "subscribeThreads": {
+    "description": "Enables or disables the current server's thread subscription; bot owners only, with ManageGuild for both author and bot, up to 20 IDs.",
+    "usage": "$subscribeThreads[enable;threads?]"
+  },
+  "shardInfo": {
+    "description": "Returns id, local ids, count and isLeader; empty without shard context.",
+    "usage": "$shardInfo"
+  },
+  "shardIdForGuild": {
+    "description": "Calculates a server's shard; uses the current server and the context total if omitted.",
+    "usage": "$shardIdForGuild[server?;shards?]"
+  },
+  "guildMatchesShard": {
+    "description": "Checks whether the server belongs to the given shard, without accessing the gateway.",
+    "usage": "$guildMatchesShard[server;shard;total]"
+  },
+  "recommendedShardCount": {
+    "description": "Calculates the recommended shard total from the number of servers.",
+    "usage": "$recommendedShardCount[servers;serversPerShard?]"
+  },
+  "gatewayConstants": {
+    "description": "Returns public constants for sharding, the resume window and close codes.",
+    "usage": "$gatewayConstants"
+  },
+  "gatewayShouldReconnect": {
+    "description": "Classifies a close code; never reconnects the bot.",
+    "usage": "$gatewayShouldReconnect[code]"
+  },
+  "gatewaySessionFresh": {
+    "description": "Compares only timestamps against the resume window; does not access credentials or the active session.",
+    "usage": "$gatewaySessionFresh[updatedMs;ttlMs?;nowMs?]"
+  },
+  "normalizeGatewayPayload": {
+    "description": "Normalizes the JSON envelope provided by the script itself; does not read or send gateway payloads.",
+    "usage": "$normalizeGatewayPayload[object]"
+  },
+  "gatewayStatus": {
+    "description": "Returns shard URL, count, status and latency; bot owners only. Empty if disconnected.",
+    "usage": "$gatewayStatus"
+  },
+  "clusterInfo": {
+    "description": "Returns the total and up to 100 runtimes with ID and status, or filters by ID; bot owners only.",
+    "usage": "$clusterInfo[id?]"
+  },
+  "restDefaults": {
+    "description": "Returns the SDK's default API, version, locale and user agent; sends no requests.",
+    "usage": "$restDefaults"
+  },
+  "restRateLimits": {
+    "description": "Simulates up to 20 setBucket/getBucket/setGlobalReset/getGlobalReset/getWaitTime/updateFromHeaders/prune/size operations; does not access the bot's limits.",
+    "usage": "$restRateLimits[operations]"
+  }
+}

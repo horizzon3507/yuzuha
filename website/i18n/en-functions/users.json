@@ -1,0 +1,146 @@
+{
+  "guildFeatures": {
+    "description": "Returns the current server's features as an array; requires support for the feature.",
+    "usage": "$guildFeatures"
+  },
+  "leaveGuild": {
+    "description": "Removes the bot from the current server; only the server owner can run it.",
+    "usage": "$leaveGuild"
+  },
+  "userProfile": {
+    "description": "Fetches the user, the global profile and the current server's profile/member when available.",
+    "usage": "$userProfile[user]"
+  },
+  "guildCounts": {
+    "description": "Requests live member and online counts from the gateway; timeout in milliseconds.",
+    "usage": "$guildCounts[timeout?]"
+  },
+  "channelCounts": {
+    "description": "Requests live channel counts from the gateway, waiting for the matching event.",
+    "usage": "$channelCounts[channel?;timeout?]"
+  },
+  "user": {
+    "description": "User by ID, or one of its own properties; empty if it does not exist.",
+    "usage": "$user[id;property?]"
+  },
+  "member": {
+    "description": "Member of the current server, or a property; empty if it does not exist.",
+    "usage": "$member[id;property?]"
+  },
+  "members": {
+    "description": "Members of the current server; default 50, maximum 1000.",
+    "usage": "$members[limit?]"
+  },
+  "avatar": {
+    "description": "Avatar URL; size from 16 to 4096; empty if absent.",
+    "usage": "$avatar[id;size?]"
+  },
+  "displayName": {
+    "description": "User's display name; empty if it does not exist.",
+    "usage": "$displayName[id]"
+  },
+  "memberCount": {
+    "description": "Total members of the current server.",
+    "usage": "$memberCount"
+  },
+  "userBanner": {
+    "description": "User's banner URL; size from 16 to 4096; empty if absent.",
+    "usage": "$userBanner[id;size?]"
+  },
+  "userCreated": {
+    "description": "Account creation time in milliseconds; empty if it does not exist.",
+    "usage": "$userCreated[id]"
+  },
+  "guild": {
+    "description": "Current server, or one of its own properties.",
+    "usage": "$guild[property?]"
+  },
+  "guildIcon": {
+    "description": "Current server's icon URL; empty if absent.",
+    "usage": "$guildIcon[size?]"
+  },
+  "guildBanner": {
+    "description": "Current server's banner URL; empty if absent.",
+    "usage": "$guildBanner[size?]"
+  },
+  "bans": {
+    "description": "Bans of the current server; default 50, maximum 1000.",
+    "usage": "$bans[limit?]"
+  },
+  "auditLogs": {
+    "description": "Audit logs of the current server; default 50, maximum 100.",
+    "usage": "$auditLogs[limit?]"
+  },
+  "setPresence": {
+    "description": "Sets presence: status and optional activity (playing by default).",
+    "usage": "$setPresence[status;activity?;type?]"
+  },
+  "setStatus": {
+    "description": "Sets the presence status; clears the activity.",
+    "usage": "$setStatus[status]"
+  },
+  "setActivity": {
+    "description": "Sets the activity with online status.",
+    "usage": "$setActivity[activity;type?]"
+  },
+  "searchMembers": {
+    "description": "Searches members by name; returns members, total, hasMore and indexing.",
+    "usage": "$searchMembers[name;limit?;offset?]"
+  },
+  "nickname": {
+    "description": "Changes a nickname with permission and hierarchy checks; empty removes it. Returns the member.",
+    "usage": "$nickname[user;nickname;reason]"
+  },
+  "editGuild": {
+    "description": "Edits name, icon, banner, system/AFK channel and AFK timeout; requires ManageGuild for both author and bot.",
+    "usage": "$editGuild[options]"
+  },
+  "selfUser": {
+    "description": "Fetches normalized data for the authenticated user; bot owners only.",
+    "usage": "$selfUser"
+  },
+  "selfGuilds": {
+    "description": "Lists the bot's servers, optionally with counts; bot owners only.",
+    "usage": "$selfGuilds[counts?]"
+  },
+  "selfLeaveGuild": {
+    "description": "Removes the bot from the current server without sudo credentials; requires bot owner and server owner.",
+    "usage": "$selfLeaveGuild"
+  },
+  "deleteMyMessages": {
+    "description": "Requests deletion of all the bot's messages in the current server, without sudo credentials; requires bot owner and ManageMessages for both author and bot.",
+    "usage": "$deleteMyMessages"
+  },
+  "banInfo": {
+    "description": "Fetches a ban in the current server with BanMembers for both author and bot; empty when absent.",
+    "usage": "$banInfo[property;user]"
+  },
+  "applyForDiscovery": {
+    "description": "Submits a discovery application; description, primaryCategoryId, keywords and primaryLanguage. Requires ManageGuild for both author and bot.",
+    "usage": "$applyForDiscovery[options]"
+  },
+  "editDiscoveryApplication": {
+    "description": "Edits a discovery application with full validation and ManageGuild for both author and bot.",
+    "usage": "$editDiscoveryApplication[options]"
+  },
+  "discoveryStatus": {
+    "description": "Looks up the application, eligibility and member minimum; requires ManageGuild for both author and bot.",
+    "usage": "$discoveryStatus"
+  },
+  "withdrawDiscoveryApplication": {
+    "description": "Withdraws the current server's application; requires ManageGuild for both author and bot.",
+    "usage": "$withdrawDiscoveryApplication"
+  },
+  "transferOwnership": {
+    "description": "Transfers ownership with the TRANSFERIR confirmation; author and bot must be owners, the target must be a human member.",
+    "usage": "$transferOwnership[user;confirmation]"
+  },
+  "editMember": {
+    "description": "Edits nickname and/or roles in one call with a required reason; validates permissions, hierarchy and roles for the whole batch.",
+    "usage": "$editMember[user;options]"
+  },
+  "guildMe": {
+    "description": "Fetches the bot's member in the current server; the optional field follows the member whitelist, without native cache.",
+    "usage": "$guildMe[property?]"
+  }
+}
