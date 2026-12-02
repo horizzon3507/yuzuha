@@ -1,44 +1,44 @@
-# Integrações e suporte da plataforma
+# Integrations and platform support
 
-Auditoria de 23/10/2026 sobre os exports e declarações instalados de
-`@fluxerjs/core 3.4.0` e `@fluxerjs/builders 3.4.0`. Recursos de outros pacotes
-ou versões não viram contratos do Yuzuha só por aparecerem numa página do SDK.
+The 23/10/2026 audit covered the installed exports and declarations for
+`@fluxerjs/core 3.4.0` and `@fluxerjs/builders 3.4.0`. Features from other packages
+or versions do not become Yuzuha contracts just because an SDK page mentions them.
 
-## Servidor e anexos
+## Guilds and attachments
 
-`Guild.features` é um array disponível no SDK. O adaptador o copia em
-`GuildInfo.features` e `ctx.guildFeatures()` retorna outra cópia.
-`ClientUser.leaveGuild(id)` solicita a saída; não há `Guild.leave()` nessa
-versão. `ctx.leaveGuild()` exige o dono do servidor, recusa DMs e impede sair de
-um servidor cujo dono seja o próprio bot. Administrador sem ser dono não basta.
+`Guild.features` is an array available in the SDK. The adapter copies it to
+`GuildInfo.features`, and `ctx.guildFeatures()` returns another copy.
+`ClientUser.leaveGuild(id)` requests to leave the guild; this version has no
+`Guild.leave()`. `ctx.leaveGuild()` requires the guild owner, rejects DMs, and
+does not let the bot leave a guild it owns. Being an administrator is not enough.
 
-`AttachmentBuilder` aceita Blob, ArrayBuffer, Uint8Array ou string de arquivo/URL;
-não aceita ReadableStream. O Yuzuha oferece uma entrada limitada por stream que
-acumula bytes antes do upload. A distinção e os limites estão no
-[guia de imagens e anexos](IMAGES.md).
+`AttachmentBuilder` accepts a Blob, ArrayBuffer, Uint8Array, or a file path or
+URL string. It does not accept ReadableStream. Yuzuha provides a bounded stream
+input that buffers bytes before upload. See the [images and attachments guide](IMAGES.md)
+for the distinction and the limits.
 
-## Componentes e comandos de aplicação
+## Components and application commands
 
-O core instalado não exporta ButtonBuilder, SelectMenuBuilder, ModalBuilder,
-ApplicationCommand ou Interaction, e seu enum de eventos não tem
-InteractionCreate. A documentação primária recomenda comandos por prefixo e
-webhooks em vez de handlers de comandos de aplicação.
+The installed core package does not export ButtonBuilder, SelectMenuBuilder,
+ModalBuilder, ApplicationCommand, or Interaction, and its event enum does not
+include InteractionCreate. The official documentation recommends prefix commands
+and webhooks instead of application command handlers.
 
-Assim, `$button`, `$select`, `$modal` e comandos de aplicação não são funções
-executáveis do Yuzuha. Não há endpoint, payload ou evento equivalente verificado
-nessa dependência que justifique esses nomes. Para conversas com limite de
-tempo, use `awaitMessage`, `awaitReaction` e `confirm`, que têm contratos
-próprios e não simulam componentes clicáveis.
+Yuzuha therefore does not provide executable functions for `$button`, `$select`,
+`$modal`, or application commands. No equivalent endpoint, payload, or event has
+been verified in this dependency to support those names. For time-limited
+conversations, use `awaitMessage`, `awaitReaction`, and `confirm`. They have their
+own contracts and do not simulate clickable components.
 
-Fonte: [guia oficial de padrões do SDK](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/from-discordjs.mdx).
-A ausência de exports foi conferida no pacote fixado, e não inferida apenas pela
-página externa, que pode acompanhar versões mais novas.
+Source: [official SDK patterns guide](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/from-discordjs.mdx).
+The missing exports were verified against the pinned package, not inferred from
+the external page alone, which may track newer versions.
 
-## Sharding e múltiplas instâncias
+## Sharding and multiple instances
 
-O core 3.4.0 aceita `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
-`sessionStore` e `identifyThrottler`, e o Yuzuha expõe o contexto de shard
-nativamente em `bot.shard` e `ctx.shard` (`BotShard` / `ShardInfo`):
+Core 3.4.0 accepts `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
+`sessionStore`, and `identifyThrottler`. Yuzuha exposes shard context in the
+native API through `bot.shard` and `ctx.shard` (`BotShard` / `ShardInfo`):
 
 ```ts
 import { Yuzuha, shardIdForGuild } from 'yuzuha';
@@ -52,55 +52,55 @@ console.log(bot.shard?.ids, bot.shard?.isLeader);
 console.log(shardIdForGuild('1234567890123456789', 4));
 ```
 
-`bot.shard` fica disponível quando `YuzuhaOptions.sharding` (`true` ou objeto
-`ShardingOptions`), `clientOptions.shardCount`/`shardIds`, `client.shard` ou as
-variáveis `FLUXER_SHARD_*` do `ShardingManager` estão presentes (`sharding: false`
-desativa a exposição). `ctx.shard` espelha `bot.shard` em comandos e eventos com
-contexto.
+`bot.shard` is available when `YuzuhaOptions.sharding` (`true` or a
+`ShardingOptions` object), `clientOptions.shardCount`/`shardIds`, `client.shard`,
+or the `ShardingManager` `FLUXER_SHARD_*` environment variables are present
+(`sharding: false` disables exposure). `ctx.shard` mirrors `bot.shard` in
+commands and events with context.
 
-| Membro de `BotShard` | Comportamento |
+| `BotShard` member | Behavior |
 |---|---|
-| `id`, `ids`, `count` | Primeiro shard do processo, fatia atribuída e contagem total |
-| `isLeader` | `true` quando `ids` inclui `leaderShardID ?? 0` |
+| `id`, `ids`, `count` | The process's first shard ID, assigned shard IDs, and total shard count |
+| `isLeader` | `true` when `ids` includes `leaderShardID ?? 0` |
 | `shardIdForGuild(guildID)` | `(BigInt(guildID) >> 22n) % BigInt(count)` |
-| `broadcastEval(fn, { context? })` | Delega a `ShardClientUtil.broadcastEval` sob `ShardingManager` ou avalia localmente `[await fn(bot.client, context)]` em processo único |
-| `fetchClientValues(prop)` | Delega a `ShardClientUtil.fetchClientValues` ou lê `[...]` localmente (suporta caminhos pontilhados) |
-| `respawn({ delay? })` | Solicita respawn sob `ShardingManager`; fora dele rejeita com `YuzuhaError('SHARDING_UNAVAILABLE')` |
+| `broadcastEval(fn, { context? })` | Delegates to `ShardClientUtil.broadcastEval` under `ShardingManager`, or evaluates `[await fn(bot.client, context)]` locally in a single process |
+| `fetchClientValues(prop)` | Delegates to `ShardClientUtil.fetchClientValues` or reads `[...]` locally (supports dot-separated paths) |
+| `respawn({ delay? })` | Requests a respawn under `ShardingManager`; otherwise rejects with `YuzuhaError('SHARDING_UNAVAILABLE')` |
 
-Quando `bot.shard.count > 1`, `schedulerMode` assume `'leader'` por padrão na
-ausência de `options.lock`: somente o processo líder inicia `scheduler.start()`
-e a limpeza periódica de variáveis no `login()`, evitando disputa sobre
-`JsonStore` ou `SQLiteStore` sem lock distribuído. Com `options.lock` ou
-`schedulerMode: 'all'`, todos os processos iniciam ambos; `'disabled'` desliga o
-início automático em todos os shards.
+When `bot.shard.count > 1` and `options.lock` is absent, `schedulerMode` defaults
+to `'leader'`. Only the leader process calls `scheduler.start()` and starts
+periodic variable cleanup during `login()`. This avoids contention over
+`JsonStore` or `SQLiteStore` without a distributed lock. With `options.lock` or
+`schedulerMode: 'all'`, every process starts both. `'disabled'` turns off
+automatic startup on all shards.
 
-Processos separados usam o peer opcional `@fluxerjs/sharding` (carregado sob
-demanda; se ausente, falha com `ConfigError('SHARDING_UNAVAILABLE')`). Em um
-processo filho do `ShardingManager`, `bot.login()` anexa `attachShardClientUtil`
-automaticamente quando necessário e notifica `notifyReady()` após conectar.
+Separate processes use the optional peer `@fluxerjs/sharding`, loaded on demand.
+If it is missing, startup fails with `ConfigError('SHARDING_UNAVAILABLE')`.
+In a `ShardingManager` child process, `bot.login()` attaches `attachShardClientUtil`
+automatically when needed and calls `notifyReady()` after connecting.
 
-Com a CLI, o supervisor também descobre `src/index` exportado por `bootstrap()`:
+With the CLI, the supervisor also discovers `src/index` exported by `bootstrap()`:
 
 ```sh
 yuzuha run --shards 4
 yuzuha run --shards auto
 ```
 
-Cada processo filho importa a mesma instância preparada pelo bootstrap, carrega
-os comandos uma única vez e anexa o `ShardClientUtil` antes do login.
+Each child process imports the same instance prepared by bootstrap, loads the
+commands once, and attaches `ShardClientUtil` before login.
 
-Não execute callbacks serializados ou `broadcastEval` com dados não confiáveis de
-usuários ou scripts. Para estado compartilhado entre shards, prefira um store
-transacional com `Lock` e `RateLimiter` distribuídos; veja o [guia do
-Scheduler](SCHEDULER.md).
+Do not run serialized callbacks or `broadcastEval` with untrusted input from
+users or scripts. For shared state across shards, prefer a transactional store
+with distributed `Lock` and `RateLimiter` implementations. See the [Scheduler
+guide](SCHEDULER.md).
 
-### Redis para sharding multi-máquina
+### Redis for sharding across machines
 
-`yuzuha/sdk/sharding-redis` espelha o peer opcional `@fluxerjs/sharding-redis`
-3.4.0. O pacote oferece `RedisBroker`, `RedisClusterCoordinator` e
-`RedisSessionStore` para coordenar leases de shards entre máquinas, propagar
-mensagens do cluster e preservar sessões de gateway para resume. Ele exige o
-peer `redis` e clientes conectados do próprio consumidor:
+`yuzuha/sdk/sharding-redis` mirrors the optional peer `@fluxerjs/sharding-redis`
+3.4.0. The package provides `RedisBroker`, `RedisClusterCoordinator`, and
+`RedisSessionStore` to coordinate shard leases across machines, relay cluster
+messages, and preserve gateway sessions for resumption. It requires the `redis`
+peer and connected clients supplied by the caller:
 
 ```ts
 import { createClient } from 'redis';
@@ -114,22 +114,21 @@ const coordinator = new RedisClusterCoordinator({ redis, subscriber });
 const sessionStore = new RedisSessionStore({ redis });
 ```
 
-Esses objetos pertencem à infraestrutura nativa de sharding. O Yuzuha espelha o
-subpath para uso em código confiável, mas não expõe leases, pub/sub nem sessões
-de gateway a scripts `$...`; lifecycle, credenciais e coordenação distribuída
-continuam fora do function mode.
+These objects are part of the native sharding infrastructure. Yuzuha mirrors the
+subpath for use in trusted code but does not expose leases, pub/sub, or gateway
+sessions to `$...` scripts. Lifecycle management, credentials, and distributed
+coordination remain outside function mode.
 
-Fonte: [guia oficial de sharding](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/sharding.mdx).
-A conexão real de shards precisa de validação num servidor autorizado; os testes
-da biblioteca conferem roteamento snowflake, liderança, IPC mockado e client sem login.
+Source: [official sharding guide](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/sharding.mdx).
+Live shard connections need validation on an authorized server. The library's
+tests cover snowflake routing, leadership, mocked IPC, and a client that does not log in.
 
-### Cluster multi-bot no mesmo processo (`YuzuhaCluster`)
+### In-process multi-bot cluster (`YuzuhaCluster`)
 
-Enquanto o sharding divide **um mesmo token** em fatias de servidores,
-`YuzuhaCluster`
-e `YuzuhaClusterEvents` supervisionam **múltiplos bots independentes** (tokens
-distintos ou instâncias Fluxer separadas via `discovery`) no mesmo processo sobre
-`ClientCluster`:
+Sharding partitions the guilds for **a single token**. In contrast,
+`YuzuhaCluster` and `YuzuhaClusterEvents` use `ClientCluster` to supervise
+**multiple independent bots** in the same process, with separate tokens or
+separate Fluxer instances via `discovery`:
 
 ```ts
 import { MemoryStore, YuzuhaCluster, YuzuhaClusterEvents } from 'yuzuha';
@@ -154,8 +153,8 @@ await cluster.addAll([
 ]);
 ```
 
-Cada entrada mantém seu próprio `Client`, `Yuzuha`, registro de comandos e `Store`
-isolados. Tokens nunca ficam retidos nas entradas nem na receita interna: `restart(id, { token })`
-exige o novo token explicitamente, destrói o bot e o client anteriores sem vazar
-listeners e reconstrói o runtime com a mesma configuração não sensível. Veja a
-[referência da API](API.md).
+Each entry has its own isolated `Client`, `Yuzuha`, command registry, and `Store`.
+Neither the entries nor the internal configuration recipe retain tokens.
+`restart(id, { token })` requires the new token explicitly, destroys the previous
+bot and client without leaking listeners, and rebuilds the runtime with the same
+non-sensitive configuration. See the [API reference](API.md).
