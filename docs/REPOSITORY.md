@@ -1,7 +1,7 @@
 # Trabalhar no repositório
 
 O repositório contém a biblioteca npm Yuzuha, sua CLI, exemplos e ferramentas.
-Node >=22.13 executa o runtime, os testes e os scripts de build; npm gerencia
+O runtime, os testes e os scripts de build exigem Node >=22.13; o npm gerencia
 as dependências com `package-lock.json`.
 
 ## Diretórios
@@ -20,7 +20,7 @@ as dependências com `package-lock.json`.
 
 ## Preparar e verificar
 
-Execute na raiz:
+Execute na raiz do repositório:
 
 ```sh
 npm ci
@@ -30,7 +30,7 @@ npm run smoke:package
 
 `npm ci` instala a árvore fixada em `package-lock.json`. Ao alterar uma
 dependência, use `npm install`, revise as mudanças no manifest e no lockfile
-e confira novamente a instalação com `npm ci`.
+e confira a instalação novamente com `npm ci`.
 
 Para compilar e experimentar a CLI local:
 
@@ -40,8 +40,8 @@ node dist/cli.js --help
 node dist/cli.js init ../meu-bot --ts --local
 ```
 
-O scaffold com `--local` depende dessa cópia da biblioteca. A instalação npm
-padrão e os exemplos de consumidor estão no [guia inicial](QUICKSTART.md).
+O scaffold com `--local` depende dessa cópia da biblioteca. Veja a instalação npm
+padrão e os exemplos de consumidor no [guia inicial](QUICKSTART.md).
 
 ## Editar a documentação
 
@@ -66,5 +66,5 @@ npm run smoke:package
 
 O smoke instala o tarball em consumidores temporários para verificar imports,
 tipos e CLI. Build, checks e inspeção local não publicam o pacote nem criam
-releases. A [política de versões](../VERSIONING.md) define a preparação de uma
+releases. A [política de versões](../VERSIONING.md) define como preparar uma
 publicação.

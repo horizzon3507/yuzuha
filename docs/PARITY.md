@@ -5,7 +5,7 @@ Fontes primárias: [repositório Fluxer.js](https://github.com/fluxerjs/core) e
 [documentação](https://fluxer.js.org). O Yuzuha é um projeto independente.
 
 O produto é o framework nativo sobre o Fluxer.js. A coluna de function mode é
-opcional e permite escrever comandos com a sintaxe `$função[argumentos]` do
+opcional e cobre comandos escritos na sintaxe `$função[argumentos]` do
 Yuzuha. Os dois modos usam o mesmo contexto e os mesmos serviços.
 
 ## O que significa paridade
@@ -18,7 +18,7 @@ A [matriz automática](PARITY-MATRIX.md) inventaria os exports (inclusive tipos)
 membros próprios não privados de classes e eventos dos contratos `*Events` de
 `@fluxerjs/core`, `builders`, `types`, `voice`, `sharding`, `rest`, `ws`,
 `collection` e `util`. Membros herdados constam no export de origem. Reexports
-em pacotes diferentes têm IDs diferentes e contam separadamente.
+em pacotes diferentes têm IDs diferentes e contam em separado.
 
 A fonte de cobertura é `scripts/parity/{pure,resources,entities,events,voice}.jsonl`:
 um objeto JSON por linha, identificado por `@pacote#Export.membro`,
@@ -36,13 +36,13 @@ um objeto JSON por linha, identificado por `@pacote#Export.membro`,
 equivalent + pending) × 100`. Tipos apagados, identidades de classes e exclusões
 não entram no denominador. Constantes de runtime não são automaticamente
 data-only: precisam de acesso por função ou ficam pending. A porcentagem mede
-operações/linhas, não testes ou completude de parâmetros opcionais.
+operações/linhas, não testes nem completude de parâmetros opcionais.
 
 Excluímos login/destroy/emit, construtores/fábricas de instâncias e iteradores,
 `_patch`, campos privados/internos, raw ws/REST/Routes, broadcastEval/eval e
 credenciais/segredos sudo em scripts. Dados públicos de entidades não são
-excluídos só porque falta normalização: ficam pending. Eventos com dados
-sensíveis precisam de redação explícita; autenticação WebAuthn é excluída.
+excluídos só por falta de normalização: ficam pending. Eventos com dados
+sensíveis exigem redação explícita; autenticação WebAuthn é excluída.
 JS/TS confiável mantém o acesso ao SDK, sem ampliar a autoridade dos scripts.
 
 Nas entidades, `Guild.delete` e `GuildManager.delete` ficam excluídos por
@@ -56,8 +56,8 @@ em janela de até 100 mensagens no servidor, com ManageMessages de autor e bot.
 
 `npm run check` rejeita ID sem classificação, duplicado ou obsoleto, status/área/
 motivo inválido, função inexistente e evento marcado coberto sem adaptação.
-Pending é permitido durante desenvolvimento. O gate obrigatório da release é
-`node scripts/parity-matrix.mjs --check --release`: exige **zero pending**.
+Pending é permitido durante o desenvolvimento. O gate obrigatório da release é
+`node scripts/parity-matrix.mjs --check --release`, que exige **zero pending**.
 `scripts/parity-areas.json` e `scripts/parity-equivalents.json` preservam o
 catálogo nativo histórico; não são fonte de cobertura semântica de scripts.
 
@@ -78,7 +78,7 @@ catálogo nativo histórico; não são fonte de cobertura semântica de scripts.
 5. Rode `npm run docs:generate` e `npm run check`; para mudança de pacote/CLI,
    também `npm run smoke:package`. Não edite a matriz gerada à mão.
 
-`yuzuha/sdk` executa `export * from '@fluxerjs/core'`. Isso preserva os exports
+`yuzuha/sdk` executa `export * from '@fluxerjs/core'` e preserva os exports
 públicos da raiz do pacote e seus tipos. `bot.client` é uma instância real de
 `Client`; `SDK` na raiz do Yuzuha é um namespace do mesmo pacote. O acesso nativo
 não é uma reprodução parcial do client.
@@ -141,17 +141,17 @@ continuam sendo um formato declarativo para scripts. Os projetos de `init`
 incluem um teste nativo e usam a dependência npm por padrão (`--local` é explícito).
 
 O lockfile registra a árvore exata. Ao atualizar o SDK, rode os testes de tipos,
-adaptador, consumidores JS/TS e paridade de exports antes de alterar esta tabela.
+do adaptador, de consumidores JS/TS e de paridade de exports antes de alterar esta tabela.
 
 ## Autorização dos recursos de contexto
 
 Mutações de `ctx.resources.roles`, `channels`, `webhooks` e `expressions` passam pelo mesmo
-serviço em comandos JS/TS e scripts. Cargos exigem `ManageRoles` de autor e bot,
+serviço em comandos JS/TS e em scripts. Cargos exigem `ManageRoles` de autor e bot,
 hierarquia sobre o cargo e o membro, proteção de `@everyone` e metadado
 `managed: false` conhecido. Permissões concedidas por cargo ou overwrite devem
 estar disponíveis para ambos os atores. O SDK 3.3.0 não expõe um sinal de cargo
 gerenciado em `Role`/`APIRole`; o adaptador informa `false` quando esse campo está
-ausente. Recursos customizados precisam informar o booleano explicitamente.
+ausente. Recursos customizados precisam informar esse booleano explicitamente.
 
 Canais e categorias devem pertencer ao servidor do contexto. Edição, remoção,
 slowmode, posição e categoria exigem `ManageChannels` efetivo no canal; criação
@@ -216,8 +216,8 @@ retornam JSON. `$channel` restringe a leitura ao servidor atual ou à própria D
 `$threadInfo[propriedade;thread]` segue a mesma convenção no servidor atual,
 incluindo tags, arquivamento, contagens e associação do bot.
 
-Ao adaptar um script, revise cada chamada com a referência gerada em
-[FUNCTIONS.md](functions/FUNCTIONS.md). Use a matriz acima para distinguir funções de script
+Ao adaptar um script, revise cada chamada na referência gerada em
+[FUNCTIONS.md](functions/FUNCTIONS.md). Use a matriz acima para separar funções de script
 dos recursos acessíveis pelo SDK nativo.
 
 ## Extensões opcionais e ferramentas
@@ -230,13 +230,13 @@ Lavalink/plugin/decoder reais e áudio sintético, com publicação LiveKit simu
 outro transporte compatível. Veja [MUSIC.md](MUSIC.md).
 
 A extensão VS Code oferece autocomplete, hover, assinatura, diagnósticos e
-catálogos JSON de plugins; os auxiliares estão em `yuzuha/tooling`.
-Logs opcionais e correlação estão documentados em [OBSERVABILITY.md](OBSERVABILITY.md).
+catálogos JSON de plugins; os auxiliares ficam em `yuzuha/tooling`.
+Logs opcionais e correlação estão em [OBSERVABILITY.md](OBSERVABILITY.md).
 A CLI inclui lint textual, exportação de catálogos e cenários JSON offline.
 O scheduler e a rede têm guias próprios em [SCHEDULER.md](SCHEDULER.md) e
 [HTTP.md](HTTP.md); estatísticas, limpeza, backups e restauração estão em
 [STORAGE.md](STORAGE.md). Ferramentas de migração continuam fora desta versão.
-Integração ao vivo deve ser validada em
+Valide a integração ao vivo em
 um servidor de teste antes de distribuir um bot para produção.
 
 `yuzuha/images` oferece transformações opcionais com Sharp; `yuzuha/canvas`
