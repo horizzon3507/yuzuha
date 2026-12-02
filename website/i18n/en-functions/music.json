@@ -1,0 +1,66 @@
+{
+  "musicSearch": {
+    "description": "Searches up to 25 tracks; query up to 500 characters, without encoded blobs.",
+    "usage": "$musicSearch[query;limit?]"
+  },
+  "musicPlay": {
+    "description": "Queues a track from the search/playlist (index from 1), connects to the author's voice and starts if idle.",
+    "usage": "$musicPlay[query;index?]"
+  },
+  "musicNowPlaying": {
+    "description": "Returns the current track, position in ms, pause, volume and loop, without encoded.",
+    "usage": "$musicNowPlaying"
+  },
+  "musicQueue": {
+    "description": "Lists up to 25 queue tracks; pages start at 1.",
+    "usage": "$musicQueue[page?]"
+  },
+  "musicPause": {
+    "description": "Controls the player; requires the same voice channel or MoveMembers.",
+    "usage": "$musicPause"
+  },
+  "musicResume": {
+    "description": "Controls the player; requires the same voice channel or MoveMembers.",
+    "usage": "$musicResume"
+  },
+  "musicSkip": {
+    "description": "Controls the player; requires the same voice channel or MoveMembers.",
+    "usage": "$musicSkip"
+  },
+  "musicShuffle": {
+    "description": "Controls the player; requires the same voice channel or MoveMembers.",
+    "usage": "$musicShuffle"
+  },
+  "musicClear": {
+    "description": "Controls the player; requires the same voice channel or MoveMembers.",
+    "usage": "$musicClear"
+  },
+  "musicStop": {
+    "description": "Stops playback; clears the queue by default. Requires the same channel or MoveMembers.",
+    "usage": "$musicStop[clearQueue?]"
+  },
+  "musicRemove": {
+    "description": "Removes up to 25 tracks from the queue (index from 1); requires the same channel or MoveMembers.",
+    "usage": "$musicRemove[index;count?]"
+  },
+  "musicMove": {
+    "description": "Moves a track in the queue; indexes from 1. Requires the same channel or MoveMembers.",
+    "usage": "$musicMove[from;to]"
+  },
+  "musicLoop": {
+    "description": "Gets or sets loop; requires the same channel or MoveMembers.",
+    "usage": "$musicLoop[off|track|queue?]"
+  },
+  "musicVolume": {
+    "description": "Gets or sets an integer volume from 0 to 200; requires the same channel or MoveMembers.",
+    "usage": "$musicVolume[volume?]"
+  },
+  "musicSeek": {
+    "description": "Seeks to a position in milliseconds; requires a seekable track and the same channel or MoveMembers.",
+    "usage": "$musicSeek[ms]"
+  },
+  "musicFilters": {
+    "description": "Gets or replaces default filters via strict JSON (up to 5000 characters); requires the same channel or MoveMembers.",
+    "usage": "$musicFilters[json?]"
+  }
+}
