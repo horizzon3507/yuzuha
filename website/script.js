@@ -252,7 +252,7 @@ if (document.body.classList.contains('docs-page')) {
       const nextLanguage = languageForDocsPath(url.pathname);
       const languageSwitch = nextLanguage !== currentLanguage;
       const windowScroll = { x: window.scrollX, y: window.scrollY };
-      const sidebarState = languageSwitch ? captureSidebarState() : null;
+      const sidebarState = captureSidebarState();
 
       const response = await fetch(url.pathname + url.search, { credentials: 'same-origin' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -263,11 +263,11 @@ if (document.body.classList.contains('docs-page')) {
       const article = document.querySelector('.docs-content');
       if (!nextArticle || !article || !layout) throw new Error('docs page incomplete');
 
+      replaceIfPresent('.skip-link', nextDocument);
+      replaceIfPresent('.site-header', nextDocument);
+      replaceIfPresent('.docs-sidebar', nextDocument);
+      replaceIfPresent('.site-footer', nextDocument);
       if (languageSwitch) {
-        replaceIfPresent('.skip-link', nextDocument);
-        replaceIfPresent('.site-header', nextDocument);
-        replaceIfPresent('.docs-sidebar', nextDocument);
-        replaceIfPresent('.site-footer', nextDocument);
         document.documentElement.setAttribute('lang', nextDocument.documentElement.getAttribute('lang') || nextLanguage);
         document.documentElement.setAttribute('data-page-lang', nextLanguage);
         const counterpart = nextDocument.documentElement.getAttribute('data-language-counterpart');
@@ -281,7 +281,7 @@ if (document.body.classList.contains('docs-page')) {
       layout.classList.toggle('has-toc', Boolean(nextToc));
 
       document.title = nextDocument.title;
-      if (languageSwitch) restoreSidebarState(sidebarState);
+      restoreSidebarState(sidebarState);
 
       if (push) {
         const state = { docsPath: url.pathname };
