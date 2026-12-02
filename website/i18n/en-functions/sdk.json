@@ -1,0 +1,46 @@
+{
+  "cdnURL": {
+    "description": "Uses the current instance without network access. Types: media/static (base only); defaultAvatar (ID/index); avatar/displayAvatar/banner (ID;hash?;size?;format?); memberAvatar/memberBanner (server;user;hash?;size?;format?); guildIcon/guildBanner/guildSplash (server;hash?;size?); emoji/sticker (ID;size?;animated?). If the hash is missing, returns null or the default avatar for displayAvatar.",
+    "usage": "$cdnURL[type;id?;memberIdOrHashOrSize?;hashOrSizeOrFormat?;sizeOrFormat?;format?]"
+  },
+  "inviteURL": {
+    "description": "Builds an invite URL without accessing the network. If no base is provided, uses the instance base.",
+    "usage": "$inviteURL[code;base?]"
+  },
+  "instanceValue": {
+    "description": "Computes values without network discovery: normalize/discoveryURL (base URL), parse (document), resolve (document or partial endpoints; uses defaults if omitted). Does not modify the client.",
+    "usage": "$instanceValue[operation;value?]"
+  },
+  "sdkConstant": {
+    "description": "Reads an allowlisted SDK constant or one of its own keys (e.g. ChannelType, ErrorCodes, DEFAULT_INSTANCE_ENDPOINTS). BigInt is converted to decimal text; a missing key returns null.",
+    "usage": "$sdkConstant[name;key?]"
+  },
+  "flags": {
+    "description": "Families: bits, permissions, message, user, publicUser, systemChannel, threadMember, memberProfile, attachment, embedMedia, gatewayIdentify, guildOperations. Operations: table, resolve, add, remove, equals, has, any, missing, names, serialize. Masks are up to 128 bits and can be a name, a decimal, or a list (128 values, 4 levels). Masks are returned as decimal text. For permissions, Administrator implies all permissions in queries.",
+    "usage": "$flags[family;operation;mask?;other?]"
+  },
+  "sdkParse": {
+    "description": "Parses values without network access. Operations: prefix (text;prefix), userMention, roleMention, emoji, shortcode, guildInvite, groupDmInvite, uploadedAttachment, isRecord, record, number, and string. Incompatible types return null or false.",
+    "usage": "$sdkParse[operation;value;prefix?]"
+  },
+  "sdkFormat": {
+    "description": "Formats values: color (integer→hex), resolveColor (hex, RGB, or a typed integer), timestamp (epoch in ms;style?), emoji (parseEmoji object), truncate (text;limit;suffix?).",
+    "usage": "$sdkFormat[operation;value;option?;suffix?]"
+  },
+  "snowflake": {
+    "description": "Operations: valid, parse (exact decimal as text), timestamp (ms), date (ISO), deconstruct (fields and ISO date), fromTimestamp (ms→decimal). Use text for large IDs.",
+    "usage": "$snowflake[operation;value]"
+  },
+  "sdkCacheLimit": {
+    "description": "Computes cache limits without reading or changing the actual cache: normalize (value or empty;default) or resolve (optional object). null represents an unlimited cache.",
+    "usage": "$sdkCacheLimit[normalizeOrResolve;value?;default?]"
+  },
+  "sdkError": {
+    "description": "Runs the operation once and catches only genuine SDK errors. info returns allowlisted metadata, text summarizes the type/code, and isFluxer checks for FluxerError. On success, returns null or false. Never exposes the message, URL, body, or cause; other errors propagate.",
+    "usage": "$sdkError[infoOrTextOrIsFluxer;operation]"
+  },
+  "sdkCollection": {
+    "description": "Local collection of up to 1000 unique [key, value] pairs, without access to the actual cache. Operations: clone, concat (other pairs), first/last/random (count?), values, text, describe (capacity?), set (key;value;capacity?), partition (predicate), sweep (predicate?). Predicates use $loopValue (the pair) and $loopIndex. set returns entries/evicted (the removed least recently used pair, or null); sweep returns entries/removed.",
+    "usage": "$sdkCollection[operation;pairs;arg1?;arg2?;arg3?]"
+  }
+}
