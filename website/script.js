@@ -281,7 +281,6 @@ if (document.body.classList.contains('docs-page')) {
       layout.classList.toggle('has-toc', Boolean(nextToc));
 
       document.title = nextDocument.title;
-      restoreSidebarState(sidebarState);
 
       if (push) {
         const state = { docsPath: url.pathname };
@@ -289,6 +288,7 @@ if (document.body.classList.contains('docs-page')) {
         else history.pushState(state, '', url.pathname + url.search + url.hash);
       }
 
+      restoreSidebarState(sidebarState);
       markActiveLink(url.pathname);
       applyTheme();
 
