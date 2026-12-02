@@ -157,6 +157,7 @@
     },
     "@fluxerjs/sharding-redis": {
       "@fluxerjs/core": "3.4.0"
-    }
+    },
+    "undici": "7.30.3"
   }
 }
