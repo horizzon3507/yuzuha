@@ -1,7 +1,7 @@
 # Function mode: write your first script
 
 Function mode is an optional way to write command bodies using
-`$função[argumentos]`. The bot, context, and authorization rules are still
+`$function[arguments]`. The bot, context, and authorization rules are still
 Yuzuha's. Native JS/TS remains the primary way to use the library.
 
 ## Register a command
@@ -33,7 +33,7 @@ This example sets and reads a local variable:
 
 ```text
 $let[nome;Ana]
-$reply[Olá, $get[nome]!]
+$reply[Olá, $get[name]!]
 ```
 
 `$let` sets the variable without producing text. `$get` retrieves the value.
@@ -41,7 +41,7 @@ These variables disappear when execution ends; they are not persisted.
 
 ## Incoming data does not execute
 
-If someone sends `!eco $ban[123;motivo]`, the value received by `$message`
+If someone sends `!eco $ban[123;reason]`, the value received by `$message`
 remains text. The runtime does not recompile it or ban anyone.
 
 JS functions registered by plugins are trusted code. Scripts do not support
@@ -73,7 +73,7 @@ arguments, without `$endif` or `$else` blocks. To compare arbitrary data, prefer
 
 ## Handle errors without hiding authorization failures
 
-`$try[operação;fallback]` handles operational failures. Guard rejections,
+`$try[operation;fallback]` handles operational failures. Guard rejections,
 execution limits, cancellation, and partial moderation failures propagate
 through `$try`. The fallback cannot resume a command that failed authorization.
 

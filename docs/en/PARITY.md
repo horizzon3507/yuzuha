@@ -5,7 +5,7 @@ Primary sources: [Fluxer.js repository](https://github.com/fluxerjs/core) and
 [documentation](https://fluxer.js.org). Yuzuha is an independent project.
 
 The product is the native framework built on top of Fluxer.js. The function mode column is
-optional and covers commands written in Yuzuha's `$função[argumentos]`
+optional and covers commands written in Yuzuha's `$function[arguments]`
 syntax. Both modes use the same context and the same services.
 
 ## What parity means
@@ -197,11 +197,11 @@ both actors. Batches are validated in full before calling the SDK.
 The parser and runtime are Yuzuha implementations. Each function has its own signature,
 return value, and limits, published in the generated reference:
 
-- Uses `$função[argumento;argumento]`, nested functions, and interpolated text.
+- Uses `$function[argument;argument]`, nested functions, and interpolated text.
 - Includes context and authorization functions: `$reply`, `$username`, `$onlyIf`, `$onlyPerms`,
   `$mentioned`, `$message`, `$let`, `$get`, `$ban`.
 - Each function's contract is that of Yuzuha's catalog; matching names in other languages do not guarantee equivalence.
-- Uses `$if[condição;então;senão]`, with no `$endif` blocks in this version.
+- Uses `$if[condition;then;else]`, with no `$endif` blocks in this version.
 - Does not execute embedded JavaScript in scripts; JS functions are registered explicitly.
 - Application commands, modals, and interactive components depend on Fluxer support and are not implemented in this version.
 - `mentioned` is 1-based; `message` and `messageSlice` are 0-based.
@@ -213,7 +213,7 @@ Property reads on `$user`, `$member`, `$guild`, and `$channel` accept
 only normalized public fields. Unknown properties raise an error listing
 valid fields; `null` and missing fields return an empty string, while objects and arrays
 return JSON. `$channel` restricts reads to the current guild or the bot's own DM.
-`$threadInfo[propriedade;thread]` follows the same convention in the current guild,
+`$threadInfo[property;thread]` follows the same convention in the current guild,
 including tags, archiving, counts, and bot membership.
 
 When adapting a script, review each call in the generated reference at

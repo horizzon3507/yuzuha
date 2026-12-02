@@ -207,7 +207,7 @@ export default defineCommand({
 
 The result contains IDs in API order. To get the next page, pass the last ID
 as the fifth argument to `reactionUsers`. In a script, the operation is
-`$reactionUsers[mensagem;👍;100;após?;canal?]`.
+`$reactionUsers[message;👍;100;after?;channel?]`.
 
 ## Transform data in function mode
 

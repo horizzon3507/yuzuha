@@ -39,7 +39,7 @@ calls, it flags the missing closing bracket without reporting spurious arity err
 In JS/TS, the analysis is lexical: it reads strings, decodes escapes, and
 preserves positions in the original document. `String.raw` preserves script
 escapes. Comments, regular expressions, and native code are not analyzed.
-Templates with `${expressão}` offer suggestions in static segments but do not
+Templates with `${expression}` offer suggestions in static segments but do not
 get script diagnostics, because interpolation can change the syntax.
 Use static strings or `yuzuha check` to validate the final script. Disable
 diagnostics per workspace with `"yuzuha.diagnostics.enabled": false`.

@@ -55,7 +55,7 @@ JS/TS plugins are trusted code and do not change this boundary.
 
 ## How to resolve a pending entry
 
-Follow the [procedure in PARITY.md](../PARITY.md#adicionar-uma-função-e-atualizar-o-contrato):
+Follow the [procedure in PARITY.md](../PARITY.md#adding-a-function-and-updating-the-contract):
 implement the operation on top of authorized ports, test the normal, empty,
 and error cases, change the existing JSONL entry to function/equivalent, and
 regenerate the docs. Keep one entry per line without reordering areas from

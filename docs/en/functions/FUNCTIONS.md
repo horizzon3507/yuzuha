@@ -9,604 +9,604 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$cacheStats` | Retorna estatísticas, limites e configuração de cascata do cache local; somente donos do bot. |  |
-| `$cascadeCache[channel\|guild;id]` | Limpa dependências do ID no cache local sem apagar entidades no Fluxer; somente donos do bot. |  |
-| `$evictCachedChannel[canal]` | Remove apenas o canal indicado do cache local e retorna se existia; somente donos do bot. |  |
-| `$sweepCache[messages\|members\|users\|channels\|guilds;escopo?;idadeMs?]` | Limpa cache local e retorna quantidade removida; somente donos do bot. Escopo opcional: canal para messages ou servidor para members. Idade só para messages. |  |
+| `$cacheStats` | Returns local cache statistics, limits, and cascade configuration; bot owners only. |  |
+| `$cascadeCache[channel\|guild;id]` | Clears dependencies of the ID in the local cache without deleting entities on Fluxer; bot owners only. |  |
+| `$evictCachedChannel[channel]` | Removes only the specified channel from the local cache and returns whether it existed; bot owners only. |  |
+| `$sweepCache[messages\|members\|users\|channels\|guilds;scope?;ageMs?]` | Clears local cache and returns the number of removed items; bot owners only. Optional scope: channel for messages or server for members. Age applies only to messages. |  |
 
 ## canvas
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$canvasAvatar[id;fonte;x;y;tamanho;opções?]` | Desenha uma imagem quadrada com recorte circular e borda opcional. |  |
-| `$canvasBadges[id;itens;x;y;larguraMáxima;opções?]` | Compõe badges medidos e reserva espaço para o contador +N. |  |
-| `$canvasCircle[id;x;y;raio;opções?]` | Desenha um círculo pelo centro e raio. |  |
-| `$canvasCreate[id;largura;altura;opções?]` | Cria um canvas de composição privado à execução atual. |  |
-| `$canvasDispose[id]` | Descarta o canvas da execução para liberar sua vaga e reutilizar o ID. |  |
-| `$canvasFont[id;família;fonte;opções?]` | Registra uma fonte TTF/OTF na cena sem expor seus bytes às variáveis. |  |
-| `$canvasImage[id;fonte;x;y;largura;altura;opções?]` | Desenha imagem local configurada, bytes ou URL permitida pelo serviço HTTP. |  |
-| `$canvasLine[id;x1;y1;x2;y2;opções?]` | Desenha uma linha com largura e acabamento opcionais. |  |
-| `$canvasProgress[id;x;y;largura;altura;valor;máximo;opções?]` | Desenha progresso limitado a zero e ao máximo informado. |  |
-| `$canvasRect[id;x;y;largura;altura;opções?]` | Desenha um retângulo preenchido ou com borda. |  |
-| `$canvasSend[id;opções?]` | Renderiza e envia uma imagem sem produzir uma resposta automática adicional. |  |
-| `$canvasText[id;texto;x;y;opções?]` | Desenha texto com ajuste, quebra e overflow por grafemas. |  |
+| `$canvasAvatar[id;source;x;y;size;options?]` | Draws a square image with circular clipping and an optional border. |  |
+| `$canvasBadges[id;items;x;y;maxWidth;options?]` | Composes measured badges and reserves space for the +N counter. |  |
+| `$canvasCircle[id;x;y;radius;options?]` | Draws a circle by center and radius. |  |
+| `$canvasCreate[id;width;height;options?]` | Creates a composition canvas private to the current execution. |  |
+| `$canvasDispose[id]` | Disposes the execution's canvas to free its slot and reuse the ID. |  |
+| `$canvasFont[id;family;source;options?]` | Registers a TTF/OTF font in the scene without exposing its bytes to variables. |  |
+| `$canvasImage[id;source;x;y;width;height;options?]` | Draws a configured local image, bytes, or a URL allowed by the HTTP service. |  |
+| `$canvasLine[id;x1;y1;x2;y2;options?]` | Draws a line with optional width and cap style. |  |
+| `$canvasProgress[id;x;y;width;height;value;max;options?]` | Draws progress clamped between zero and the given maximum. |  |
+| `$canvasRect[id;x;y;width;height;options?]` | Draws a filled or stroked rectangle. |  |
+| `$canvasSend[id;options?]` | Renders and sends an image without producing an additional automatic reply. |  |
+| `$canvasText[id;text;x;y;options?]` | Draws text with fitting, wrapping, and grapheme-based overflow. |  |
 
 ## channels
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$addRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
-| `$announcementFollowerStats[canal]` | Consulta estatísticas de seguidores de um canal de anúncios visível. |  |
-| `$canSend[canal?;usuário?]` | Verifica ViewChannel e SendMessages efetivos do bot ou autor em canal do servidor atual. |  |
-| `$channel[canal;propriedade?]` | Mostra um canal; com propriedade, mostra só ela. |  |
-| `$channelPerms[canal;alvo;permitir?;negar?]` | Define permissões locais; listas separadas por vírgula. |  |
-| `$channelPermsOf[canal;usuario]` | Permissões efetivas do usuário no canal. |  |
-| `$channelPostData[canal;threads]` | Consulta dados de posts de fórum/mídia em canal visível; threads é array de até 100 IDs. |  |
-| `$channelRtcRegions[canal]` | Consulta as regiões RTC de um canal visível no servidor atual. |  |
-| `$channels` | Lista os canais do servidor atual por posição. |  |
-| `$channelSlowmode[canal]` | Consulta o modo lento de um canal visível no servidor atual. |  |
-| `$createChannel[nome;tipo?;categoria?]` | Cria um canal e mostra os dados. |  |
-| `$createLinkChannel[nome;url;categoria?]` | Cria um canal de link com autorização do autor e do bot. |  |
-| `$deleteChannel[canal]` | Apaga um canal. |  |
-| `$deleteChannelOverwrite[canal;alvo;motivo?]` | Remove overwrite local com ManageRoles de autor e bot e hierarquia do alvo. |  |
-| `$editChannel[canal;nome?;topico?;slowmode?]` | Edita um canal; vazio mantém. |  |
-| `$editLinkChannel[canal;url;motivo?]` | Altera a URL de um canal de link do servidor atual. |  |
-| `$fetchSlowmode[canal?]` | Consulta modo lento atualizado do canal do servidor atual. |  |
-| `$followAnnouncement[anúncio;destino]` | Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais. |  |
-| `$moveChannel[canal;posição]` | Move um canal para a posição indicada, a partir de 0. |  |
-| `$removeRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
-| `$rtcRegions[canal?]` | Lista regiões RTC do canal de voz do servidor atual. |  |
-| `$sendTyping[canal?]` | Envia indicação de digitação no servidor atual; exige SendMessages de autor e bot. |  |
-| `$setCategory[canal;categoria;motivo?]` | Define a categoria do canal; categoria vazia remove o vínculo. |  |
-| `$setChannelPositions[posições]` | Reposiciona de 1 a 100 canais por id/position; valida todos no servidor atual com ManageChannels de autor e bot. |  |
-| `$setContentWarning[canal;nível;texto?;motivo?]` | Define aviso de conteúdo: 0 herda, 1 ativa, vazio remove o override. |  |
-| `$setDefaultForumLayout[canal;layout]` | Define layout default/list/grid do fórum; vazio remove override. Exige ManageChannels de autor e bot. |  |
-| `$slowmode[segundos;canal?]` | Define o modo lento (0 a 21600s). |  |
-| `$typing` | Envia indicador de digitação no canal atual; exige SendMessages de autor e bot. |  |
+| `$addRecipient[user]` | Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot. |  |
+| `$announcementFollowerStats[channel]` | Looks up follower statistics for a visible announcement channel. |  |
+| `$canSend[channel?;user?]` | Checks the bot's or author's effective ViewChannel and SendMessages in a channel of the current server. |  |
+| `$channel[channel;property?]` | Shows a channel; with a property, shows only that property. |  |
+| `$channelPerms[channel;target;allow?;deny?]` | Sets local permissions; comma-separated lists. |  |
+| `$channelPermsOf[channel;user]` | User's effective permissions in the channel. |  |
+| `$channelPostData[channel;threads]` | Looks up forum/media post data in a visible channel; threads is an array of up to 100 IDs. |  |
+| `$channelRtcRegions[channel]` | Looks up the RTC regions of a visible channel in the current server. |  |
+| `$channels` | Lists the current server's channels by position. |  |
+| `$channelSlowmode[channel]` | Looks up the slow mode of a visible channel in the current server. |  |
+| `$createChannel[name;type?;category?]` | Creates a channel and shows its data. |  |
+| `$createLinkChannel[name;url;category?]` | Creates a link channel with author and bot authorization. |  |
+| `$deleteChannel[channel]` | Deletes a channel. |  |
+| `$deleteChannelOverwrite[channel;target;reason?]` | Removes a local overwrite with ManageRoles for both author and bot and target hierarchy. |  |
+| `$editChannel[channel;name?;topic?;slowmode?]` | Edits a channel; empty keeps the current value. |  |
+| `$editLinkChannel[channel;url;reason?]` | Changes the URL of a link channel in the current server. |  |
+| `$fetchSlowmode[channel?]` | Looks up the up-to-date slow mode of the current server's channel. |  |
+| `$followAnnouncement[announcement;destination]` | Follows an announcement channel into the destination; requires ManageWebhooks for both author and bot in both channels. |  |
+| `$moveChannel[channel;position]` | Moves a channel to the given position, starting at 0. |  |
+| `$removeRecipient[user]` | Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot. |  |
+| `$rtcRegions[channel?]` | Lists the RTC regions of the current server's voice channel. |  |
+| `$sendTyping[channel?]` | Sends a typing indicator in the current server; requires SendMessages for both author and bot. |  |
+| `$setCategory[channel;category;reason?]` | Sets the channel's category; an empty category removes the link. |  |
+| `$setChannelPositions[positions]` | Repositions 1 to 100 channels by id/position; validates all of them in the current server with ManageChannels for both author and bot. |  |
+| `$setContentWarning[channel;level;text?;reason?]` | Sets a content warning: 0 inherits, 1 enables, empty removes the override. |  |
+| `$setDefaultForumLayout[channel;layout]` | Sets the forum's default/list/grid layout; empty removes the override. Requires ManageChannels for both author and bot. |  |
+| `$slowmode[seconds;channel?]` | Sets slow mode (0 to 21600s). |  |
+| `$typing` | Sends a typing indicator in the current channel; requires SendMessages for both author and bot. |  |
 
 ## collectors
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$awaitMessage[segundos;usuario?;canal?]` | Aguarda mensagem e retorna o conteúdo ou vazio em timeout. |  |
-| `$awaitReaction[segundos;emoji?;mensagem?]` | Aguarda reação e retorna o userID ou vazio em timeout. |  |
-| `$collectMessages[tempoMs;máximo?;usuário?;contém?]` | Coleta até 20 mensagens no canal atual em até 30000 ms; somente dados normalizados e filtros declarativos. |  |
-| `$collectReactions[mensagem;tempoMs;máximo?;usuário?;emojis?]` | Coleta até 20 reações no canal atual em até 30000 ms; emojis opcional é um array de até 10 textos. |  |
-| `$confirm[segundos;texto?]` | Pede confirmação com ✅/❌ e retorna boolean. |  |
+| `$awaitMessage[seconds;user?;channel?]` | Waits for a message and returns its content, or empty on timeout. |  |
+| `$awaitReaction[seconds;emoji?;message?]` | Waits for a reaction and returns the userID, or empty on timeout. |  |
+| `$collectMessages[timeMs;max?;user?;contains?]` | Collects up to 20 messages in the current channel within up to 30000 ms; normalized data and declarative filters only. |  |
+| `$collectReactions[message;timeMs;max?;user?;emojis?]` | Collects up to 20 reactions in the current channel within up to 30000 ms; optional emojis is an array of up to 10 strings. |  |
+| `$confirm[seconds;text?]` | Asks for confirmation with ✅/❌ and returns a boolean. |  |
 
 ## context
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$arg[nome]` | Argumento declarativo convertido. |  |
-| `$authorID` | ID do autor. |  |
-| `$authorName` | Nome do autor. |  |
-| `$botID` | ID do bot. |  |
-| `$caseID` | ID do último caso criado nesta execução. |  |
-| `$channelID` | ID do canal; vazio se o evento não tiver canal. |  |
-| `$guildID` | ID do servidor; vazio em DM. |  |
-| `$help` | Ajuda dos comandos registrados. |  |
-| `$mentioned[posição]` | Menção por posição, começando em 1; vazio se ausente. |  |
-| `$message[posição?]` | Texto dos argumentos, ou argumento por posição começando em 0. |  |
-| `$messageID` | ID da mensagem. |  |
-| `$messageSlice[início;fim?]` | Fatia de argumentos, índice inicial 0 e fim exclusivo. |  |
-| `$ping` | Latência do gateway em ms. |  |
-| `$username` | Nome do autor. |  |
+| `$arg[name]` | Converted declarative argument. |  |
+| `$authorID` | Author ID. |  |
+| `$authorName` | Author name. |  |
+| `$botID` | Bot ID. |  |
+| `$caseID` | ID of the last case created in this execution. |  |
+| `$channelID` | Channel ID; empty if the event has no channel. |  |
+| `$guildID` | Server ID; empty in DM. |  |
+| `$help` | Help for registered commands. |  |
+| `$mentioned[position]` | Mention by position, starting at 1; empty if absent. |  |
+| `$message[position?]` | Arguments text, or argument by position starting at 0. |  |
+| `$messageID` | Message ID. |  |
+| `$messageSlice[start;end?]` | Slice of arguments, 0-based start index and exclusive end. |  |
+| `$ping` | Gateway latency in ms. |  |
+| `$username` | Author name. |  |
 
 ## embeds
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$addEmbed[lista;embed]` | Retorna nova lista de embeds com o embed no final, respeitando o limite de 10. |  |
-| `$addField[embed;nome;valor;inline?]` | Retorna cópia do embed com um campo adicionado ao final. |  |
-| `$author[nome;url?;iconURL?]` | Autor do embed, com link e ícone opcionais (HTTP/HTTPS). |  |
-| `$color[#RRGGBB\|r,g,b\|nome]` | Cor do embed: #RRGGBB, tupla r,g,b (0 a 255) ou nome simples (red, blue, green...). |  |
-| `$description[texto]` | Parte de embed. |  |
-| `$editField[embed;índice;nome;valor;inline?]` | Retorna cópia do embed com o campo de índice substituído. Sem inline, mantém o valor anterior. |  |
-| `$embed[parte;parte;...]` | Combina partes tipadas de embed. Separe-as por ponto e vírgula. |  |
-| `$embedFromObject[objeto\|json]` | Monta um embed a partir de objeto ou texto JSON, com as mesmas regras de $embed. Campos de resposta do Fluxer são descartados. |  |
-| `$embeds[embed;embed;...]` | Monta lista de até 10 embeds validados, para $reply, $sendMessage ou $editMessage. |  |
-| `$embedTimestamp[iso\|agora]` | Data do embed em ISO-8601 com fuso, ou "agora" para o instante atual. |  |
-| `$field[nome;valor;inline?]` | Campo de embed. O valor pode ser vazio quando o campo é inline. |  |
-| `$fields[array]` | Campos de embed a partir de um array de objetos {name, value, inline} ou de arrays [nome, valor, inline?]. |  |
-| `$footer[texto]` | Parte de embed. |  |
-| `$footerIcon[iconURL]` | Ícone do rodapé do embed (HTTP/HTTPS). Use depois de $footer. |  |
-| `$image[url]` | Imagem ou miniatura do embed (HTTP/HTTPS). |  |
-| `$imageAlt[descrição]` | Texto alternativo da imagem do embed. |  |
-| `$removeField[embed;índice]` | Retorna cópia do embed sem o campo de índice indicado, começando em 0. |  |
-| `$thumbnail[url]` | Imagem ou miniatura do embed (HTTP/HTTPS). |  |
-| `$thumbnailAlt[descrição]` | Texto alternativo da miniatura do embed. |  |
-| `$title[texto]` | Parte de embed. |  |
-| `$url[url]` | URL clicável do título do embed (HTTP/HTTPS). |  |
+| `$addEmbed[list;embed]` | Returns a new embed list with the embed appended at the end, respecting the limit of 10. |  |
+| `$addField[embed;name;value;inline?]` | Returns a copy of the embed with a field appended at the end. |  |
+| `$author[name;url?;iconURL?]` | Embed author, with optional link and icon (HTTP/HTTPS). |  |
+| `$color[#RRGGBB\|r,g,b\|name]` | Embed color: #RRGGBB, r,g,b tuple (0 to 255), or simple name (red, blue, green...). |  |
+| `$description[text]` | Embed part. |  |
+| `$editField[embed;index;name;value;inline?]` | Returns a copy of the embed with the field at the given index replaced. Without inline, keeps the previous value. |  |
+| `$embed[part;part;...]` | Combines typed embed parts. Separate them with semicolons. |  |
+| `$embedFromObject[object\|json]` | Builds an embed from an object or JSON string, using the same rules as $embed. Fluxer response fields are discarded. |  |
+| `$embeds[embed;embed;...]` | Builds a list of up to 10 validated embeds, for $reply, $sendMessage, or $editMessage. |  |
+| `$embedTimestamp[iso\|agora]` | Embed timestamp in ISO-8601 with timezone, or "agora" for the current time. |  |
+| `$field[name;value;inline?]` | Embed field. Value can be empty when the field is inline. |  |
+| `$fields[array]` | Embed fields from an array of {name, value, inline} objects or [name, value, inline?] arrays. |  |
+| `$footer[text]` | Embed part. |  |
+| `$footerIcon[iconURL]` | Embed footer icon (HTTP/HTTPS). Use after $footer. |  |
+| `$image[url]` | Embed image or thumbnail (HTTP/HTTPS). |  |
+| `$imageAlt[description]` | Alternative text for the embed image. |  |
+| `$removeField[embed;index]` | Returns a copy of the embed without the field at the given index, starting at 0. |  |
+| `$thumbnail[url]` | Embed image or thumbnail (HTTP/HTTPS). |  |
+| `$thumbnailAlt[description]` | Alternative text for the embed thumbnail. |  |
+| `$title[text]` | Embed part. |  |
+| `$url[url]` | Clickable URL for the embed title (HTTP/HTTPS). |  |
 
 ## events
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$eventChannelID` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventContent` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventData[caminho?;padrão?]` | Lê o payload normalizado e redigido do evento por caminho com pontos e índices, ex. "old.name"; sem caminho retorna o objeto inteiro e ausências retornam o padrão ou null. |  |
-| `$eventEmoji` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventErrorCode` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventErrorMessage` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventGuildID` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventMessageID` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventName` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventOldContent` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
-| `$eventUserID` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
+| `$eventChannelID` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventContent` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventData[path?;default?]` | Reads the normalized, redacted event payload by dot-and-index path, e.g. "old.name"; without a path returns the entire object, and missing values return the default or null. |  |
+| `$eventEmoji` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventErrorCode` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventErrorMessage` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventGuildID` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventMessageID` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventName` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventOldContent` | Queries the event field; requires an event context and preserves missing values as null. |  |
+| `$eventUserID` | Queries the event field; requires an event context and preserves missing values as null. |  |
 
 ## expressions
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$cloneEmoji[idOrigem]` | Clona expressão de outro servidor para o atual; exige ManageExpressions. |  |
-| `$cloneSticker[idOrigem]` | Clona expressão de outro servidor para o atual; exige ManageExpressions. |  |
-| `$createEmoji[nome;url]` | Exige ManageExpressions de autor e bot antes de baixar a imagem por HTTP, converter para base64 e criar emoji no servidor. |  |
-| `$createEmojisBulk[emojis]` | Cria de 1 a 50 emojis com name e image em base64; retorna success e failed sem ocultar falhas parciais. |  |
-| `$createSticker[nome;imagemBase64;descrição?;tags?;motivo?]` | Cria sticker com imagem em base64; tags separadas por vírgula. |  |
-| `$createStickersBulk[figurinhas]` | Cria de 1 a 50 figurinhas base64, até 10 MB; valida o lote inteiro, exige ManageExpressions e preserva success/failed. |  |
-| `$deleteEmoji[nomeOuID]` | Apaga emoji do servidor. |  |
-| `$deleteSticker[nomeOuID;motivo?]` | Apaga um sticker do servidor. |  |
-| `$editEmoji[nomeOuID;novoNome;motivo?]` | Renomeia um emoji do servidor e retorna suas informações. |  |
-| `$editSticker[nomeOuID;novoNome?;descrição?;motivo?]` | Edita sticker; nome vazio mantém e descrição vazia limpa. |  |
-| `$emoji[nomeOuID;propriedade?]` | Busca emoji do servidor por ID, nome ou menção. |  |
-| `$emojis` | Lista emojis do servidor atual. |  |
-| `$sticker[nomeOuID;propriedade?]` | Busca sticker do servidor por ID ou nome. |  |
-| `$stickers` | Lista stickers do servidor atual. |  |
+| `$cloneEmoji[sourceID]` | Clones an expression from another server into the current one; requires ManageExpressions. |  |
+| `$cloneSticker[sourceID]` | Clones an expression from another server into the current one; requires ManageExpressions. |  |
+| `$createEmoji[name;url]` | Requires author and bot ManageExpressions before downloading the image over HTTP, converting to base64, and creating the emoji in the server. |  |
+| `$createEmojisBulk[emojis]` | Creates 1 to 50 emojis with name and base64 image; returns success and failed without hiding partial failures. |  |
+| `$createSticker[name;imageBase64;description?;tags?;reason?]` | Creates a sticker with a base64 image; comma-separated tags. |  |
+| `$createStickersBulk[stickers]` | Creates 1 to 50 base64 stickers, up to 10 MB; validates the entire batch, requires ManageExpressions, and preserves success/failed. |  |
+| `$deleteEmoji[nameOrID]` | Deletes a server emoji. |  |
+| `$deleteSticker[nameOrID;reason?]` | Deletes a server sticker. |  |
+| `$editEmoji[nameOrID;newName;reason?]` | Renames a server emoji and returns its info. |  |
+| `$editSticker[nameOrID;newName?;description?;reason?]` | Edits a sticker; empty name keeps the current one and empty description clears it. |  |
+| `$emoji[nameOrID;property?]` | Finds a server emoji by ID, name, or mention. |  |
+| `$emojis` | Lists emojis in the current server. |  |
+| `$sticker[nameOrID;property?]` | Finds a server sticker by ID or name. |  |
+| `$stickers` | Lists stickers in the current server. |  |
 
 ## flow
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$get[nome]` | Recupera variável local preservando seu tipo. |  |
-| `$if[condição;então;senão?]` | Avalia somente o ramo escolhido. |  |
-| `$let[nome;valor]` | Define variável local sem produzir texto. |  |
-| `$stop` | Encerra a execução sem resposta automática. |  |
-| `$throw[mensagem]` | Emite erro explícito. |  |
-| `$try[operação;fallback]` | Captura erros de operações; guards, limites e ações parciais continuam sendo erros. |  |
+| `$get[name]` | Retrieves a local variable preserving its type. |  |
+| `$if[condition;then;else?]` | Evaluates only the chosen branch. |  |
+| `$let[name;value]` | Sets a local variable without producing text. |  |
+| `$stop` | Ends execution without an automatic reply. |  |
+| `$throw[message]` | Emits an explicit error. |  |
+| `$try[operation;fallback]` | Catches operation errors; guards, limits, and partial actions remain errors. |  |
 
 ## gateway
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$clusterInfo[id?]` | Retorna total e até 100 runtimes com ID e status, ou filtra por ID; somente donos do bot. |  |
-| `$fetchGatewayMembers[opções?]` | Busca membros do servidor atual com ManageGuild de autor e bot; até 100 por query/limit ou userIDs, presences e timeoutMs de até 30000. |  |
-| `$gatewayConstants` | Retorna constantes públicas de sharding, janela de resume e códigos de fechamento. |  |
-| `$gatewaySessionFresh[atualizadoMs;ttlMs?;agoraMs?]` | Compara apenas timestamps com a janela de resume; não acessa credenciais ou sessão ativa. |  |
-| `$gatewayShouldReconnect[código]` | Classifica um código de fechamento; nunca reconecta o bot. |  |
-| `$gatewayStatus` | Retorna URL, quantidade, status e latência dos shards; somente donos do bot. Vazio se desconectado. |  |
-| `$guildMatchesShard[servidor;shard;total]` | Verifica se o servidor pertence ao shard informado, sem acessar o gateway. |  |
-| `$normalizeGatewayPayload[objeto]` | Normaliza o envelope JSON fornecido pelo próprio script; não lê nem envia payloads do gateway. |  |
-| `$recommendedShardCount[servidores;servidoresPorShard?]` | Calcula o total recomendado de shards a partir do número de servidores. |  |
-| `$requestChannelCounts[canais]` | Solicita contagens de até 20 canais visíveis do servidor atual, sem aguardar os eventos. |  |
-| `$requestForumUnreads[canal;threads]` | Solicita não lidos de até 20 posts visíveis do fórum atual; objetos com threadID e ackMessageID opcional. |  |
-| `$requestGatewayMembers[opções?]` | Solicita membros no servidor atual com ManageGuild de autor e bot; até 100 por query/limit ou userIDs, com presences opcional. |  |
-| `$requestGuildCounts` | Solicita contagens no servidor atual sem aguardar o evento; exige ManageGuild de autor e bot. |  |
-| `$restDefaults` | Retorna API, versão, locale e user agent padrão do SDK; não envia requisições. |  |
-| `$restRateLimits[operações]` | Simula até 20 operações setBucket/getBucket/setGlobalReset/getGlobalReset/getWaitTime/updateFromHeaders/prune/size; não acessa os limites do bot. |  |
-| `$shardIdForGuild[servidor?;shards?]` | Calcula o shard de um servidor; usa o servidor atual e o total do contexto se omitidos. |  |
-| `$shardInfo` | Retorna id, ids locais, count e isLeader; vazio sem contexto de shard. |  |
-| `$subscribeThreads[habilitar;threads?]` | Ativa ou desativa a assinatura de threads do servidor atual; somente donos do bot com ManageGuild de autor e bot, até 20 IDs. |  |
+| `$clusterInfo[id?]` | Returns the total and up to 100 runtimes with ID and status, or filters by ID; bot owners only. |  |
+| `$fetchGatewayMembers[options?]` | Fetches members of the current server with ManageGuild for both author and bot; up to 100 by query/limit or userIDs, presences and timeoutMs up to 30000. |  |
+| `$gatewayConstants` | Returns public constants for sharding, the resume window and close codes. |  |
+| `$gatewaySessionFresh[updatedMs;ttlMs?;nowMs?]` | Compares only timestamps against the resume window; does not access credentials or the active session. |  |
+| `$gatewayShouldReconnect[code]` | Classifies a close code; never reconnects the bot. |  |
+| `$gatewayStatus` | Returns shard URL, count, status and latency; bot owners only. Empty if disconnected. |  |
+| `$guildMatchesShard[server;shard;total]` | Checks whether the server belongs to the given shard, without accessing the gateway. |  |
+| `$normalizeGatewayPayload[object]` | Normalizes the JSON envelope provided by the script itself; does not read or send gateway payloads. |  |
+| `$recommendedShardCount[servers;serversPerShard?]` | Calculates the recommended shard total from the number of servers. |  |
+| `$requestChannelCounts[channels]` | Requests counts for up to 20 visible channels of the current server, without waiting for the events. |  |
+| `$requestForumUnreads[channel;threads]` | Requests unreads for up to 20 visible posts of the current forum; objects with threadID and optional ackMessageID. |  |
+| `$requestGatewayMembers[options?]` | Requests members in the current server with ManageGuild for both author and bot; up to 100 by query/limit or userIDs, with optional presences. |  |
+| `$requestGuildCounts` | Requests counts in the current server without waiting for the event; requires ManageGuild for both author and bot. |  |
+| `$restDefaults` | Returns the SDK's default API, version, locale and user agent; sends no requests. |  |
+| `$restRateLimits[operations]` | Simulates up to 20 setBucket/getBucket/setGlobalReset/getGlobalReset/getWaitTime/updateFromHeaders/prune/size operations; does not access the bot's limits. |  |
+| `$shardIdForGuild[server?;shards?]` | Calculates a server's shard; uses the current server and the context total if omitted. |  |
+| `$shardInfo` | Returns id, local ids, count and isLeader; empty without shard context. |  |
+| `$subscribeThreads[enable;threads?]` | Enables or disables the current server's thread subscription; bot owners only, with ManageGuild for both author and bot, up to 20 IDs. |  |
 
 ## guards
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$cooldown[duração;erro?]` | Cooldown por autor/canal/servidor/comando; erro aceita {remaining}. |  |
-| `$onlyBotPerms[permissão;erro?]` | Exige permissão do bot no servidor. | `$requireBotPermission` |
-| `$onlyIf[condição;erro]` | Encerra se a condição for falsa; aceita ==, !=, >, <, >= e <=. | `$require` |
-| `$onlyPerms[permissão;erro?]` | Exige permissão do autor no servidor. | `$requirePermission` |
-| `$requireBotReady` | Encerra a execução se o bot ainda não estiver pronto. |  |
-| `$requireGuild[erro?]` | Exige execução em servidor. | `$onlyGuild` |
+| `$cooldown[duration;error?]` | Cooldown per author/channel/server/command; error accepts {remaining}. |  |
+| `$onlyBotPerms[permission;error?]` | Requires the bot to have the permission in the server. | `$requireBotPermission` |
+| `$onlyIf[condition;error]` | Stops if the condition is false; accepts ==, !=, >, <, >=, and <=. | `$require` |
+| `$onlyPerms[permission;error?]` | Requires the author to have the permission in the server. | `$requirePermission` |
+| `$requireBotReady` | Stops execution if the bot is not ready yet. |  |
+| `$requireGuild[error?]` | Requires execution in a server. | `$onlyGuild` |
 
 ## instance
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$applicationInfo` | Retorna a aplicação autenticada sem clientSecret; somente donos do bot. |  |
-| `$botReadiness` | Retorna ready, readyAt e uptimeMs; datas em milissegundos, ausentes antes de conectar. |  |
-| `$discoveryCategories` | Lista categorias de discovery; somente donos do bot. |  |
-| `$emojiMetadata[emoji]` | Retorna metadados do emoji pelo ID. |  |
-| `$emojiSource[emoji]` | Consulta o servidor de origem de um emoji; somente donos do bot. |  |
-| `$experiments` | Consulta experimentos da conta autenticada; somente donos do bot. |  |
-| `$gatewayInfo` | Retorna URL, shards e limites de sessão do gateway; somente donos do bot. |  |
-| `$instanceBadges[opções?]` | Lista badges da instância com filtros opcionais; somente donos do bot. |  |
-| `$instanceInfo` | Retorna a descoberta da instância configurada; somente donos do bot. |  |
-| `$oauthApplications` | Lista aplicações OAuth sem clientSecret; somente donos do bot. |  |
-| `$resolveEmoji[emoji]` | Resolve emoji por texto, ID ou menção no servidor atual (quando disponível). |  |
-| `$searchDiscoveryGuilds[opções?]` | Busca servidores discovery com opções JSON opcionais; somente donos do bot. |  |
-| `$stickerMetadata[sticker]` | Retorna metadados do sticker pelo ID. |  |
-| `$stickerSource[sticker]` | Consulta o servidor de origem de um sticker; somente donos do bot. |  |
+| `$applicationInfo` | Returns the authenticated application without clientSecret; bot owners only. |  |
+| `$botReadiness` | Returns ready, readyAt, and uptimeMs; timestamps in milliseconds, absent before connecting. |  |
+| `$discoveryCategories` | Lists discovery categories; bot owners only. |  |
+| `$emojiMetadata[emoji]` | Returns emoji metadata by ID. |  |
+| `$emojiSource[emoji]` | Queries the source server of an emoji; bot owners only. |  |
+| `$experiments` | Queries experiments for the authenticated account; bot owners only. |  |
+| `$gatewayInfo` | Returns gateway URL, shards, and session limits; bot owners only. |  |
+| `$instanceBadges[options?]` | Lists instance badges with optional filters; bot owners only. |  |
+| `$instanceInfo` | Returns discovery info for the configured instance; bot owners only. |  |
+| `$oauthApplications` | Lists OAuth applications without clientSecret; bot owners only. |  |
+| `$resolveEmoji[emoji]` | Resolves an emoji by text, ID, or mention in the current server (when available). |  |
+| `$searchDiscoveryGuilds[options?]` | Searches discovery servers with optional JSON options; bot owners only. |  |
+| `$stickerMetadata[sticker]` | Returns sticker metadata by ID. |  |
+| `$stickerSource[sticker]` | Queries the source server of a sticker; bot owners only. |  |
 
 ## invites
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$createInvite[canal;maxUsos?;duracao?]` | Cria um convite; duração como 1h, 0 nunca expira. |  |
-| `$deleteInvite[codigo]` | Apaga um convite por código ou URL. |  |
-| `$invite[codigo]` | Mostra um convite por código ou URL. |  |
-| `$inviteInfo[propriedade;código]` | Lê campo público de convite do servidor atual; objetos são JSON e null é vazio. |  |
-| `$invites` | Lista convites do servidor; exige ManageGuild de autor e bot. |  |
-| `$setVanity[código]` | Define convite personalizado; vazio remove. Exige ManageGuild. |  |
-| `$vanity` | Obtém código e usos do convite personalizado do servidor. |  |
+| `$createInvite[channel;maxUses?;duration?]` | Creates an invite; duration like 1h, 0 never expires. |  |
+| `$deleteInvite[code]` | Deletes an invite by code or URL. |  |
+| `$invite[code]` | Shows an invite by code or URL. |  |
+| `$inviteInfo[property;code]` | Reads a public field of an invite in the current server; objects are JSON and null is empty. |  |
+| `$invites` | Lists server invites; requires author and bot ManageGuild. |  |
+| `$setVanity[code]` | Sets the vanity invite; empty removes it. Requires ManageGuild. |  |
+| `$vanity` | Gets the code and uses of the server's vanity invite. |  |
 
 ## language
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$abs[valor]` | Valor absoluto. |  |
-| `$array[valor;...]` | Monta um array com os valores informados. |  |
-| `$arrayChunk[array;tamanho]` | Divide array em grupos do tamanho indicado. |  |
-| `$arrayConcat[array;...]` | Concatena arrays sem alterar os originais. |  |
-| `$arrayDifference[array;outroArray]` | Itens únicos do primeiro array ausentes do segundo. Máximo de 1000 itens somados. |  |
-| `$arrayEvery[array;expressão]` | Retorna false no primeiro item com expressão falsa; true se todos, inclusive array vazio. Usa $loopValue/$loopIndex; máximo 1000 itens. |  |
-| `$arrayFilter[array;expressão]` | Retorna os itens cuja expressão é verdadeira. Usa $loopValue/$loopIndex; máximo 1000 itens. |  |
-| `$arrayFind[array;expressão]` | Retorna o primeiro item com expressão verdadeira, ou null se ausente. Usa $loopValue/$loopIndex; máximo 1000 itens. |  |
-| `$arrayFlat[array;profundidade?]` | Achata arrays; profundidade inteira entre 0 e 64. |  |
-| `$arrayGet[array;índice;padrão?]` | Obtém item por índice; retorna padrão se ausente. |  |
-| `$arrayIncludes[array;valor]` | Verifica se o array contém o valor. |  |
-| `$arrayIndexOf[array;valor]` | Posição da primeira ocorrência, ou -1. |  |
-| `$arrayIntersection[array;outroArray]` | Itens únicos do primeiro array presentes no segundo. Máximo de 1000 itens somados. |  |
-| `$arrayJoin[array;separador]` | Junta itens convertidos para texto. |  |
-| `$arrayLength[array]` | Quantidade de itens do array. |  |
-| `$arrayMap[array;expressão]` | Retorna um array com o resultado da expressão para cada item. Usa $loopValue/$loopIndex; máximo 1000 itens. |  |
-| `$arrayPush[array;valor;...]` | Retorna novo array com os valores adicionados. |  |
-| `$arrayReduce[array;inicial;expressão]` | Reduz até 1000 itens usando $loopAccumulator, $loopValue e $loopIndex. |  |
-| `$arrayReverse[array]` | Retorna cópia invertida do array. |  |
-| `$arraySlice[array;início;fim?]` | Fatia do array; fim exclusivo. |  |
-| `$arraySome[array;expressão]` | Retorna true no primeiro item com expressão verdadeira; false se nenhum. Usa $loopValue/$loopIndex; máximo 1000 itens. |  |
-| `$arraySort[array;direção?]` | Ordena cópia do array; direção asc ou desc. |  |
-| `$arraySortBy[array;chave;direção?]` | Ordena até 1000 itens por chaves de mesmo tipo, texto ou número; calculadas uma vez por item. Asc/desc preservam empates. |  |
-| `$arraySortWith[array;comparador]` | Ordenação estável com expressão numérica negativa/zero/positiva; máximo 1000 itens e 10000 comparações. |  |
-| `$arrayUnion[array;outroArray]` | União sem duplicados; preserva a ordem da primeira ocorrência. Máximo de 1000 itens somados. |  |
-| `$arrayUnique[array]` | Remove duplicados, mantendo a primeira ocorrência. |  |
-| `$break` | Encerra o loop mais próximo; exige corpo de repeat, forEach ou while. |  |
-| `$caseCount` | Quantidade de casos do servidor atual. |  |
-| `$caseList[página?;tamanho?]` | Lista casos do servidor; página 1-based, tamanho padrão 10, máximo 100. |  |
-| `$ceil[valor]` | Arredonda para cima. |  |
-| `$clamp[valor;mínimo;máximo]` | Limita valor ao intervalo. |  |
-| `$continue` | Avança para a próxima iteração do loop mais próximo. |  |
-| `$date[timestamp?;formato?;local?]` | Formata data; timestamp em ms, formato date/time/datetime/iso/relative. |  |
-| `$decimal[a;operador;b;casas?]` | Aritmética decimal exata em texto, até 1000 dígitos; divisão usa 18 casas por padrão e empates arredondam para longe de zero. |  |
-| `$decimalCompare[a;b]` | Compara decimais sem conversão para Number; retorna -1, 0 ou 1. |  |
-| `$decimalRound[valor;casas]` | Arredonda decimal em texto; empates para longe de zero e zeros finais são removidos. |  |
-| `$endsWith[texto;sufixo]` | Verifica sufixo do texto. |  |
-| `$escapeMarkdown[texto]` | Escapa caracteres especiais de Markdown. |  |
-| `$fixed[valor;casas?]` | Texto com casas decimais fixas. |  |
-| `$floor[valor]` | Arredonda para baixo. |  |
-| `$forEach[array;corpo;...]` | Concatena o corpo para cada item, com $loopValue e $loopIndex. |  |
-| `$formatBytes[bytes;casas?;base?]` | Formata bytes não negativos; casas 0–6, base 1024 (KiB) ou 1000 (kB). |  |
-| `$formatNumber[valor;local?]` | Formata número para o local informado. |  |
-| `$fromBase[texto;base]` | Converte texto de base 2–36 para texto decimal exato; até 1024 dígitos, sem prefixos. |  |
-| `$hasProp[valor;chave]` | Verifica propriedade própria de objeto. |  |
-| `$includes[texto;busca]` | Verifica se o texto contém a busca. |  |
-| `$incrementGuildVar[nome;delta?]` | Incrementa número persistente de forma atômica; retorna o novo valor. |  |
-| `$incrementUserVar[nome;delta?]` | Incrementa número persistente de forma atômica; retorna o novo valor. |  |
-| `$incrementVar[nome;delta?]` | Incrementa número persistente de forma atômica; retorna o novo valor. |  |
-| `$jsonDecode[texto]` | Decodifica texto JSON. Erro se inválido. |  |
-| `$jsonDelete[valor;caminho]` | Retorna cópia sem o caminho; remove índice de array. Caminho ausente não altera. |  |
-| `$jsonEncode[valor]` | Codifica valor como texto JSON. |  |
-| `$jsonEntries[valor]` | Lista valores ou pares de chaves e valores próprios de objeto ou array. |  |
-| `$jsonGet[valor;caminho;padrão?]` | Lê caminho com pontos e índices, ex. "a.0.b". Retorna padrão se ausente. |  |
-| `$jsonKeys[valor]` | Lista chaves próprias de objeto ou índices de array. |  |
-| `$jsonMerge[valor;...]` | Mescla objetos em profundidade, sem mutar; o último valor vence e arrays são substituídos. |  |
-| `$jsonSet[valor;caminho;novo]` | Retorna cópia com caminho alterado, sem mutar o original. |  |
-| `$jsonValues[valor]` | Lista valores ou pares de chaves e valores próprios de objeto ou array. |  |
-| `$loopAccumulator` | Acumulador atual de $arrayReduce; vazio fora da redução. |  |
-| `$loopIndex` | Índice da iteração atual; vazio fora de loops. |  |
-| `$loopValue` | Valor da iteração atual; vazio fora de loops. |  |
-| `$mention[id;tipo?]` | Menciona user, role ou channel; ID deve ser numérico. |  |
-| `$object[chave;valor;...]` | Monta objeto com pares chave;valor. Número ímpar de argumentos é erro. |  |
-| `$padEnd[texto;tamanho;preenchimento?]` | Preenche à direita até o tamanho. |  |
-| `$padStart[texto;tamanho;preenchimento?]` | Preenche à esquerda até o tamanho. |  |
-| `$paginate[array;página;tamanho]` | Página 1-based do array. |  |
-| `$parseDate[texto]` | Converte texto de data em milissegundos; erro se inválido. |  |
-| `$percent[parte;total;casas?]` | Formata parte/total × 100 com %; total positivo, casas 0–6 (padrão 2). |  |
-| `$pullGuildVar[nome;valor]` | Remove todas as ocorrências do valor em array persistente. |  |
-| `$pullUserVar[nome;valor]` | Remove todas as ocorrências do valor em array persistente. |  |
-| `$pullVar[nome;valor]` | Remove todas as ocorrências do valor em array persistente. |  |
-| `$pushGuildVar[nome;valor]` | Adiciona item a array persistente; cria se ausente. |  |
-| `$pushUserVar[nome;valor]` | Adiciona item a array persistente; cria se ausente. |  |
-| `$pushVar[nome;valor]` | Adiciona item a array persistente; cria se ausente. |  |
-| `$range[início;fim;passo?]` | Sequência de números; no máximo 1000 itens. |  |
-| `$regexMatch[texto;padrão;flags?;timeoutMs?]` | Regex em worker isolado; flags gimsu, prazo padrão 500 ms, até 1000 correspondências e saída limitada. |  |
-| `$regexReplace[texto;padrão;substituição;flags?;timeoutMs?]` | Regex em worker isolado; flags gimsu, prazo padrão 500 ms, até 1000 correspondências e saída limitada. |  |
-| `$regexTest[texto;padrão;flags?;timeoutMs?]` | Regex em worker isolado; flags gimsu, prazo padrão 500 ms, até 1000 correspondências e saída limitada. |  |
-| `$relativeTime[timestamp;local?]` | Descreve distância até agora, ex. "há 2 dias". |  |
-| `$repeat[vezes;corpo;...]` | Repete o corpo reavaliando a cada iteração; retorna a concatenação. |  |
-| `$repeatText[texto;vezes]` | Repete texto; no máximo 100000 caracteres. |  |
-| `$round[valor;casas?]` | Arredonda com casas decimais. |  |
-| `$setGuildVarPath[nome;caminho;novo]` | Atualiza caminho em objeto persistente de forma atômica; cria a estrutura ausente e retorna o valor completo. |  |
-| `$setUserVarPath[nome;caminho;novo]` | Atualiza caminho em objeto persistente de forma atômica; cria a estrutura ausente e retorna o valor completo. |  |
-| `$setVarPath[nome;caminho;novo]` | Atualiza caminho em objeto persistente de forma atômica; cria a estrutura ausente e retorna o valor completo. |  |
-| `$sliceText[texto;início;fim?]` | Fatia caracteres; fim exclusivo. |  |
-| `$sortLeft` | Item da esquerda no comparador de arraySortWith; vazio fora dele. |  |
-| `$sortRight` | Item da direita no comparador de arraySortWith; vazio fora dele. |  |
-| `$split[texto;separador]` | Divide texto; separador vazio retorna caracteres. |  |
-| `$startsWith[texto;prefixo]` | Verifica prefixo do texto. |  |
-| `$toBase[inteiroDecimal;base]` | Converte inteiro seguro ou texto decimal exato para base 2–36; até 1024 dígitos de entrada. |  |
-| `$truncate[texto;limite;sufixo?]` | Corta texto no limite e adiciona sufixo. |  |
-| `$while[condição;corpo;...]` | Reavalia condição e corpo; máximo 1000 iterações, com cancelamento e orçamento compartilhados. |  |
+| `$abs[value]` | Returns the absolute value. |  |
+| `$array[value;...]` | Builds an array from the supplied values. |  |
+| `$arrayChunk[array;size]` | Splits an array into groups of the specified size. |  |
+| `$arrayConcat[array;...]` | Concatenates arrays without changing the originals. |  |
+| `$arrayDifference[array;otherArray]` | Returns unique items from the first array that are absent from the second. The two arrays can have at most 1000 items combined. |  |
+| `$arrayEvery[array;expression]` | Returns false at the first item for which the expression is false, or true if it is true for every item, including when the array is empty. Uses $loopValue/$loopIndex; at most 1000 items. |  |
+| `$arrayFilter[array;expression]` | Returns the items for which the expression is true. Uses $loopValue/$loopIndex; at most 1000 items. |  |
+| `$arrayFind[array;expression]` | Returns the first item for which the expression is true, or null if none match. Uses $loopValue/$loopIndex; at most 1000 items. |  |
+| `$arrayFlat[array;depth?]` | Flattens arrays. The depth must be an integer from 0 to 64. |  |
+| `$arrayGet[array;index;default?]` | Gets an item by index. Returns the default if the item is missing. |  |
+| `$arrayIncludes[array;value]` | Checks whether the array contains the value. |  |
+| `$arrayIndexOf[array;value]` | Returns the index of the first occurrence, or -1. |  |
+| `$arrayIntersection[array;otherArray]` | Returns unique items from the first array that are present in the second. The two arrays can have at most 1000 items combined. |  |
+| `$arrayJoin[array;separator]` | Converts items to text and joins them. |  |
+| `$arrayLength[array]` | Returns the number of items in the array. |  |
+| `$arrayMap[array;expression]` | Returns an array containing the expression's result for each item. Uses $loopValue/$loopIndex; at most 1000 items. |  |
+| `$arrayPush[array;value;...]` | Returns a new array with the supplied values appended. |  |
+| `$arrayReduce[array;initial;expression]` | Reduces up to 1000 items using $loopAccumulator, $loopValue, and $loopIndex. |  |
+| `$arrayReverse[array]` | Returns a reversed copy of the array. |  |
+| `$arraySlice[array;start;end?]` | Returns a slice of the array with an exclusive end index. |  |
+| `$arraySome[array;expression]` | Returns true at the first item for which the expression is true, or false if none match. Uses $loopValue/$loopIndex; at most 1000 items. |  |
+| `$arraySort[array;direction?]` | Sorts a copy of the array in asc or desc order. |  |
+| `$arraySortBy[array;key;direction?]` | Sorts up to 1000 items by keys of the same type, either text or number, computed once per item. Both asc and desc preserve the order of ties. |  |
+| `$arraySortWith[array;comparator]` | Performs a stable sort using an expression that returns a negative number, zero, or a positive number. At most 1000 items and 10000 comparisons. |  |
+| `$arrayUnion[array;otherArray]` | Returns the union without duplicates, preserving the order of first occurrence. The two arrays can have at most 1000 items combined. |  |
+| `$arrayUnique[array]` | Removes duplicates, keeping the first occurrence. |  |
+| `$break` | Exits the innermost loop. Must be inside the body of repeat, forEach, or while. |  |
+| `$caseCount` | Returns the number of cases in the current server. |  |
+| `$caseList[page?;size?]` | Lists the server's cases. Page numbers start at 1, and the page size defaults to 10 with a maximum of 100. |  |
+| `$ceil[value]` | Rounds up. |  |
+| `$clamp[value;min;max]` | Clamps the value to the range. |  |
+| `$continue` | Skips to the next iteration of the innermost loop. |  |
+| `$date[timestamp?;format?;locale?]` | Formats a date. The timestamp is in ms, and the format is date/time/datetime/iso/relative. |  |
+| `$decimal[a;operator;b;places?]` | Performs exact decimal arithmetic on text with up to 1000 digits. Division uses 18 decimal places by default, and ties round away from zero. |  |
+| `$decimalCompare[a;b]` | Compares decimals without converting them to Number. Returns -1, 0, or 1. |  |
+| `$decimalRound[value;places]` | Rounds a decimal represented as text. Ties round away from zero, and trailing zeros are removed. |  |
+| `$endsWith[text;suffix]` | Checks whether the text ends with the suffix. |  |
+| `$escapeMarkdown[text]` | Escapes special Markdown characters. |  |
+| `$fixed[value;places?]` | Returns text with a fixed number of decimal places. |  |
+| `$floor[value]` | Rounds down. |  |
+| `$forEach[array;body;...]` | Concatenates the result of the body for each item, with $loopValue and $loopIndex. |  |
+| `$formatBytes[bytes;places?;base?]` | Formats nonnegative bytes with 0–6 decimal places and a base of 1024 (KiB) or 1000 (kB). |  |
+| `$formatNumber[value;locale?]` | Formats a number for the specified locale. |  |
+| `$fromBase[text;base]` | Converts base 2–36 text to exact decimal text, with up to 1024 digits and no prefixes. |  |
+| `$hasProp[value;key]` | Checks whether an object has an own property. |  |
+| `$includes[text;search]` | Checks whether the text contains the search string. |  |
+| `$incrementGuildVar[name;delta?]` | Atomically increments a persistent number and returns the new value. |  |
+| `$incrementUserVar[name;delta?]` | Atomically increments a persistent number and returns the new value. |  |
+| `$incrementVar[name;delta?]` | Atomically increments a persistent number and returns the new value. |  |
+| `$jsonDecode[text]` | Decodes JSON text. Invalid JSON is an error. |  |
+| `$jsonDelete[value;path]` | Returns a copy with the path removed; removes the element at an array index. A missing path leaves the value unchanged. |  |
+| `$jsonEncode[value]` | Encodes a value as JSON text. |  |
+| `$jsonEntries[value]` | Lists values or own key-value pairs from an object or array. |  |
+| `$jsonGet[value;path;default?]` | Reads a path with dots and indexes, e.g. "a.0.b". Returns the default if the path is missing. |  |
+| `$jsonKeys[value]` | Lists an object's own keys or an array's indexes. |  |
+| `$jsonMerge[value;...]` | Deep-merges objects without mutating them. The last value wins, and arrays are replaced. |  |
+| `$jsonSet[value;path;newValue]` | Returns a copy with the value at the path updated, without mutating the original. |  |
+| `$jsonValues[value]` | Lists values or own key-value pairs from an object or array. |  |
+| `$loopAccumulator` | The current $arrayReduce accumulator; empty outside the reduction. |  |
+| `$loopIndex` | The current iteration index; empty outside loops. |  |
+| `$loopValue` | The current iteration value; empty outside loops. |  |
+| `$mention[id;type?]` | Mentions a user, role, or channel. The ID must be numeric. |  |
+| `$object[key;value;...]` | Builds an object from key;value pairs. An odd number of arguments is an error. |  |
+| `$padEnd[text;length;padding?]` | Pads the end of the text to the specified length. |  |
+| `$padStart[text;length;padding?]` | Pads the start of the text to the specified length. |  |
+| `$paginate[array;page;size]` | Returns a page of the array, with page numbers starting at 1. |  |
+| `$parseDate[text]` | Converts date text to milliseconds. Invalid text is an error. |  |
+| `$percent[part;total;places?]` | Formats part/total × 100 with %. The total must be positive, and decimal places must be 0–6 (default 2). |  |
+| `$pullGuildVar[name;value]` | Removes all occurrences of the value from a persistent array. |  |
+| `$pullUserVar[name;value]` | Removes all occurrences of the value from a persistent array. |  |
+| `$pullVar[name;value]` | Removes all occurrences of the value from a persistent array. |  |
+| `$pushGuildVar[name;value]` | Adds an item to a persistent array, creating the array if it is missing. |  |
+| `$pushUserVar[name;value]` | Adds an item to a persistent array, creating the array if it is missing. |  |
+| `$pushVar[name;value]` | Adds an item to a persistent array, creating the array if it is missing. |  |
+| `$range[start;end;step?]` | Returns a sequence of at most 1000 numbers. |  |
+| `$regexMatch[text;pattern;flags?;timeoutMs?]` | Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output. |  |
+| `$regexReplace[text;pattern;replacement;flags?;timeoutMs?]` | Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output. |  |
+| `$regexTest[text;pattern;flags?;timeoutMs?]` | Runs a regular expression in an isolated worker. Supports the gimsu flags, with a default timeout of 500 ms, up to 1000 matches, and bounded output. |  |
+| `$relativeTime[timestamp;locale?]` | Describes the time relative to now, e.g. "2 days ago". |  |
+| `$repeat[times;body;...]` | Repeats the body, reevaluating it on each iteration, and returns the concatenated results. |  |
+| `$repeatText[text;times]` | Repeats text, up to 100000 characters. |  |
+| `$round[value;places?]` | Rounds to the specified number of decimal places. |  |
+| `$setGuildVarPath[name;path;newValue]` | Atomically updates a path in a persistent object, creates any missing structure, and returns the full value. |  |
+| `$setUserVarPath[name;path;newValue]` | Atomically updates a path in a persistent object, creates any missing structure, and returns the full value. |  |
+| `$setVarPath[name;path;newValue]` | Atomically updates a path in a persistent object, creates any missing structure, and returns the full value. |  |
+| `$sliceText[text;start;end?]` | Returns a slice of characters with an exclusive end index. |  |
+| `$sortLeft` | The left item in the arraySortWith comparator; empty outside it. |  |
+| `$sortRight` | The right item in the arraySortWith comparator; empty outside it. |  |
+| `$split[text;separator]` | Splits text. An empty separator returns individual characters. |  |
+| `$startsWith[text;prefix]` | Checks whether the text starts with the prefix. |  |
+| `$toBase[decimalInteger;base]` | Converts a safe integer or exact decimal text to base 2–36, with up to 1024 input digits. |  |
+| `$truncate[text;limit;suffix?]` | Cuts the text at the limit and appends a suffix. |  |
+| `$while[condition;body;...]` | Reevaluates the condition and body. At most 1000 iterations, with shared cancellation and budget. |  |
 
 ## messages
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$acknowledgePins` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
-| `$attachment[url;nome?]` | Monta especificação de anexo sem enviar. |  |
-| `$bulkDelete[mensagens;canal?]` | Apaga de 1 a 100 IDs com ManageMessages de autor e bot; preserva resultado parcial sem repetir a API. |  |
-| `$bulkDeleteMyMessages[limite?;canal?]` | Apaga somente mensagens do bot em janela de até 100 mensagens; exige ManageMessages de autor e bot, sem rota global de sessão. |  |
-| `$bulkFetchMessages[janelas]` | Busca mensagens normalizadas em até 10 canais visíveis (até 100 mensagens no total); cada janela tem channelID, limit e um cursor opcional. |  |
-| `$cachedMessage[mensagem]` | Consulta uma mensagem no cache do canal atual, sem busca de mensagem no Fluxer; retorna null se ausente. |  |
-| `$clearReactions[mensagem;emoji?;canal?]` | Remove todas as reações ou somente as de um emoji. |  |
-| `$clearReadState` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
-| `$createDM[usuário]` | Abre DM com usuário por ID, sem enviar mensagem; retorna canal normalizado. |  |
-| `$crosspost[mensagem;canal?]` | Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal. |  |
-| `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada em canal visível. |  |
-| `$deleteAttachment[mensagem;anexo;canal?]` | Remove anexo de mensagem; autor próprio ou ManageMessages, sempre com autoridade do bot. |  |
-| `$deleteMessage[canalID;mensagemID]` | Apaga mensagem. |  |
-| `$dm[usuário;conteúdo]` | Envia mensagem direta e retorna o ID; não menciona usuários automaticamente. |  |
-| `$editMessage[canalID;mensagemID;texto ou embed]` | Edita mensagem. |  |
-| `$fetchMessage[canal;mensagem;propriedade?]` | Busca uma mensagem e retorna objeto ou propriedade. |  |
-| `$fileBase64[base64;nome;descrição?;spoiler?]` | Monta anexo base64 para $sendAttachments; spoiler aceita true/false, sem enviar. |  |
-| `$forward[destino;canalOrigem;mensagem]` | Encaminha uma mensagem para outro canal e retorna o novo ID. |  |
-| `$messageOptions[tts?;stickerIds?;flags?]` | Opções de envio para mesclar com $jsonMerge e um payload com conteúdo ou embeds. TTS exige SendTtsMessages; menções, MentionEveryone. |  |
-| `$messages[canal;limite?;before?;after?;around?]` | Lista mensagens, da mais recente para a mais antiga; aceita somente um cursor por chamada. |  |
-| `$pin[mensagem;canal?]` | Fixa uma mensagem no canal. |  |
-| `$pinnedMessages[canal?;limite?]` | Lista mensagens fixadas, da mais recente para a mais antiga. |  |
-| `$pinnedMessagesPage[canal?;limite?;before?]` | Pagina mensagens por data de fixação; retorna messages, pinnedAt, hasMore e nextBefore. Cursor ISO da página anterior. |  |
-| `$preloadMessages[canais]` | Busca a última mensagem de até 100 canais; recebe array de IDs e retorna objeto por canal. |  |
-| `$purgeMessages[limite;autor?;canal?]` | Apaga até 100 mensagens recentes com filtro opcional; exige ManageMessages de autor e bot. |  |
-| `$react[emoji]` | Reage à mensagem que executou o comando. |  |
-| `$reactionInfo[propriedade;emoji;mensagem;canal?]` | Lê agregado de reação de uma mensagem; vazio se ausente, objetos são JSON. |  |
-| `$reactionUsers[mensagem;emoji;limite?;após?;canal?]` | Lista IDs de usuários que reagiram; limite de 1 a 100 e cursor por usuário. |  |
-| `$reactionUsersPage[mensagem;emoji;limite?;após?;canal?]` | Retorna users com IDs, hasMore e nextAfter; limite de 1 a 100 e cursor por usuário. |  |
-| `$refreshAttachmentUrls[urls]` | Renova até 50 URLs de anexos; somente donos do bot. |  |
-| `$removeReaction[mensagem;emoji;usuário?;canal?]` | Remove a reação do bot ou de um usuário da mensagem. |  |
-| `$reply[texto ou embed]` | Responde sem pings e sem produzir texto adicional. |  |
-| `$searchMessages[texto;canal?;limite?;cursor?;autor?]` | Busca mensagens; retorna indexing, messages, total e cursor. Cursor é array retornado pela página anterior. |  |
-| `$searchMessagesAdvanced[opções]` | Busca por filtros de conteúdo, IDs, autores, menções, anexos, datas e ordem; texto é opcional. Até 100 resultados, opções de até 32 KiB; page ou cursor exclusivos. |  |
-| `$sendAttachments[canal;array;conteúdo?]` | Envia de 1 a 10 anexos URL/base64 na mesma mensagem, com até 10 MB de bytes. |  |
-| `$sendFileBase64[canal;base64;nome;conteúdo?]` | Decodifica base64 e envia um anexo binário, retornando o ID. |  |
-| `$sendFiles[canal;url;nome?;conteudo?]` | Envia um anexo e retorna o ID da mensagem. |  |
-| `$sendMessage[canalID;texto ou embed]` | Envia e retorna o ID da mensagem. |  |
-| `$unpin[mensagem;canal?]` | Desafixa uma mensagem do canal. |  |
+| `$acknowledgePins` | Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot. |  |
+| `$attachment[url;name?]` | Builds an attachment spec without sending it. |  |
+| `$bulkDelete[messages;channel?]` | Deletes 1 to 100 IDs with ManageMessages for both author and bot; preserves partial results without retrying the API. |  |
+| `$bulkDeleteMyMessages[limit?;channel?]` | Deletes only the bot's messages in a window of up to 100 messages; requires ManageMessages for both author and bot, without the global session route. |  |
+| `$bulkFetchMessages[windows]` | Fetches normalized messages in up to 10 visible channels (up to 100 messages total); each window has channelID, limit and an optional cursor. |  |
+| `$cachedMessage[message]` | Looks up a message in the current channel's cache, without fetching the message from Fluxer; returns null if absent. |  |
+| `$clearReactions[message;emoji?;channel?]` | Removes all reactions or only those of one emoji. |  |
+| `$clearReadState` | Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot. |  |
+| `$createDM[user]` | Opens a DM with a user by ID, without sending a message; returns the normalized channel. |  |
+| `$crosspost[message;channel?]` | Publishes an announcement message; requires ManageMessages for both author and bot in the channel. |  |
+| `$crosspostSource[message;channel?]` | Looks up the source of a crossposted message in a visible channel. |  |
+| `$deleteAttachment[message;attachment;channel?]` | Removes an attachment from a message; own author or ManageMessages, always with the bot's authority. |  |
+| `$deleteMessage[channelID;messageID]` | Deletes a message. |  |
+| `$dm[user;content]` | Sends a direct message and returns its ID; does not mention users automatically. |  |
+| `$editMessage[channelID;messageID;text or embed]` | Edits a message. |  |
+| `$fetchMessage[channel;message;property?]` | Fetches a message and returns the object or a property. |  |
+| `$fileBase64[base64;name;description?;spoiler?]` | Builds a base64 attachment for $sendAttachments; spoiler accepts true/false, without sending. |  |
+| `$forward[destination;sourceChannel;message]` | Forwards a message to another channel and returns the new ID. |  |
+| `$messageOptions[tts?;stickerIds?;flags?]` | Send options to merge with $jsonMerge and a payload with content or embeds. TTS requires SendTtsMessages; mentions, MentionEveryone. |  |
+| `$messages[channel;limit?;before?;after?;around?]` | Lists messages, from newest to oldest; accepts only one cursor per call. |  |
+| `$pin[message;channel?]` | Pins a message in the channel. |  |
+| `$pinnedMessages[channel?;limit?]` | Lists pinned messages, from newest to oldest. |  |
+| `$pinnedMessagesPage[channel?;limit?;before?]` | Paginates messages by pin date; returns messages, pinnedAt, hasMore and nextBefore. ISO cursor from the previous page. |  |
+| `$preloadMessages[channels]` | Fetches the last message of up to 100 channels; takes an array of IDs and returns an object keyed by channel. |  |
+| `$purgeMessages[limit;author?;channel?]` | Deletes up to 100 recent messages with an optional filter; requires ManageMessages for both author and bot. |  |
+| `$react[emoji]` | Reacts to the message that ran the command. |  |
+| `$reactionInfo[property;emoji;message;channel?]` | Reads a message's reaction aggregate; empty if absent, objects are JSON. |  |
+| `$reactionUsers[message;emoji;limit?;after?;channel?]` | Lists IDs of users who reacted; limit from 1 to 100 and a per-user cursor. |  |
+| `$reactionUsersPage[message;emoji;limit?;after?;channel?]` | Returns users with IDs, hasMore and nextAfter; limit from 1 to 100 and a per-user cursor. |  |
+| `$refreshAttachmentUrls[urls]` | Refreshes up to 50 attachment URLs; bot owners only. |  |
+| `$removeReaction[message;emoji;user?;channel?]` | Removes the bot's or a user's reaction from the message. |  |
+| `$reply[text or embed]` | Replies without pings and without producing additional text. |  |
+| `$searchMessages[text;channel?;limit?;cursor?;author?]` | Searches messages; returns indexing, messages, total and cursor. The cursor is the array returned by the previous page. |  |
+| `$searchMessagesAdvanced[options]` | Searches by content, ID, author, mention, attachment, date and order filters; text is optional. Up to 100 results, options up to 32 KiB; page and cursor are mutually exclusive. |  |
+| `$sendAttachments[channel;array;content?]` | Sends 1 to 10 URL/base64 attachments in the same message, with up to 10 MB of bytes. |  |
+| `$sendFileBase64[channel;base64;name;content?]` | Decodes base64 and sends a binary attachment, returning the ID. |  |
+| `$sendFiles[channel;url;name?;content?]` | Sends an attachment and returns the message ID. |  |
+| `$sendMessage[channelID;text or embed]` | Sends a message and returns its ID. |  |
+| `$unpin[message;channel?]` | Unpins a message from the channel. |  |
 
 ## moderation
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$ban[usuário;motivo;diasDeHistórico?]` | Modera com guards e hierarquia, sem criar caso. |  |
-| `$deafenMember[usuário;ativar;motivo]` | Modera voz com permissões e hierarquia. |  |
-| `$kick[usuário;motivo]` | Modera com guards e hierarquia, sem criar caso. |  |
-| `$modBan[usuário;motivo;diasDeHistórico?]` | Modera com guards e hierarquia e cria caso; define $caseID. |  |
-| `$modDeafenMember[usuário;ativar;motivo]` | Modera voz com permissões e hierarquia, registra caso e define $caseID. |  |
-| `$modKick[usuário;motivo]` | Modera com guards e hierarquia e cria caso; define $caseID. |  |
-| `$modMoveMember[usuário;canalOuVazio;motivo]` | Modera voz com permissões e hierarquia, registra caso e define $caseID. |  |
-| `$modMuteMember[usuário;ativar;motivo]` | Modera voz com permissões e hierarquia, registra caso e define $caseID. |  |
-| `$modTimeout[usuário;duração;motivo]` | Modera com guards e hierarquia e cria caso; define $caseID. |  |
-| `$modUnban[usuário;motivo]` | Modera com guards e hierarquia e cria caso; define $caseID. |  |
-| `$moveMember[usuário;canalOuVazio;motivo]` | Modera voz com permissões e hierarquia. |  |
-| `$muteMember[usuário;ativar;motivo]` | Modera voz com permissões e hierarquia. |  |
-| `$timeout[usuário;duração;motivo]` | Modera com guards e hierarquia, sem criar caso. |  |
-| `$unban[usuário;motivo]` | Modera com guards e hierarquia, sem criar caso. |  |
+| `$ban[user;reason;historyDays?]` | Moderates with guards and hierarchy checks, without creating a case. |  |
+| `$deafenMember[user;enable;reason]` | Moderates voice with permissions and hierarchy checks. |  |
+| `$kick[user;reason]` | Moderates with guards and hierarchy checks, without creating a case. |  |
+| `$modBan[user;reason;historyDays?]` | Moderates with guards and hierarchy checks and creates a case; sets $caseID. |  |
+| `$modDeafenMember[user;enable;reason]` | Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID. |  |
+| `$modKick[user;reason]` | Moderates with guards and hierarchy checks and creates a case; sets $caseID. |  |
+| `$modMoveMember[user;channelOrEmpty;reason]` | Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID. |  |
+| `$modMuteMember[user;enable;reason]` | Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID. |  |
+| `$modTimeout[user;duration;reason]` | Moderates with guards and hierarchy checks and creates a case; sets $caseID. |  |
+| `$modUnban[user;reason]` | Moderates with guards and hierarchy checks and creates a case; sets $caseID. |  |
+| `$moveMember[user;channelOrEmpty;reason]` | Moderates voice with permissions and hierarchy checks. |  |
+| `$muteMember[user;enable;reason]` | Moderates voice with permissions and hierarchy checks. |  |
+| `$timeout[user;duration;reason]` | Moderates with guards and hierarchy checks, without creating a case. |  |
+| `$unban[user;reason]` | Moderates with guards and hierarchy checks, without creating a case. |  |
 
 ## music
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$musicClear` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
-| `$musicFilters[json?]` | Consulta ou substitui filtros padrão via JSON estrito (até 5000 caracteres); exige mesmo canal ou MoveMembers. |  |
-| `$musicLoop[off\|track\|queue?]` | Consulta ou define loop; exige mesmo canal ou MoveMembers. |  |
-| `$musicMove[de;para]` | Move faixa na fila; índices desde 1. Exige mesmo canal ou MoveMembers. |  |
-| `$musicNowPlaying` | Retorna faixa atual, posição em ms, pausa, volume e loop, sem encoded. |  |
-| `$musicPause` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
-| `$musicPlay[busca;índice?]` | Enfileira uma faixa da busca/playlist (índice desde 1), conecta à voz do autor e inicia se ocioso. |  |
-| `$musicQueue[página?]` | Lista até 25 faixas da fila; páginas começam em 1. |  |
-| `$musicRemove[índice;quantidade?]` | Remove até 25 faixas da fila (índice desde 1); exige mesmo canal ou MoveMembers. |  |
-| `$musicResume` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
-| `$musicSearch[busca;limite?]` | Busca até 25 faixas; busca de até 500 caracteres, sem blobs encoded. |  |
-| `$musicSeek[ms]` | Busca posição em milissegundos; exige faixa com seek e mesmo canal ou MoveMembers. |  |
-| `$musicShuffle` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
-| `$musicSkip` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
-| `$musicStop[limparFila?]` | Para reprodução; limpa fila por padrão. Exige mesmo canal ou MoveMembers. |  |
-| `$musicVolume[volume?]` | Consulta ou define volume inteiro de 0 a 200; exige mesmo canal ou MoveMembers. |  |
+| `$musicClear` | Controls the player; requires the same voice channel or MoveMembers. |  |
+| `$musicFilters[json?]` | Gets or replaces default filters via strict JSON (up to 5000 characters); requires the same channel or MoveMembers. |  |
+| `$musicLoop[off\|track\|queue?]` | Gets or sets loop; requires the same channel or MoveMembers. |  |
+| `$musicMove[from;to]` | Moves a track in the queue; indexes from 1. Requires the same channel or MoveMembers. |  |
+| `$musicNowPlaying` | Returns the current track, position in ms, pause, volume and loop, without encoded. |  |
+| `$musicPause` | Controls the player; requires the same voice channel or MoveMembers. |  |
+| `$musicPlay[query;index?]` | Queues a track from the search/playlist (index from 1), connects to the author's voice and starts if idle. |  |
+| `$musicQueue[page?]` | Lists up to 25 queue tracks; pages start at 1. |  |
+| `$musicRemove[index;count?]` | Removes up to 25 tracks from the queue (index from 1); requires the same channel or MoveMembers. |  |
+| `$musicResume` | Controls the player; requires the same voice channel or MoveMembers. |  |
+| `$musicSearch[query;limit?]` | Searches up to 25 tracks; query up to 500 characters, without encoded blobs. |  |
+| `$musicSeek[ms]` | Seeks to a position in milliseconds; requires a seekable track and the same channel or MoveMembers. |  |
+| `$musicShuffle` | Controls the player; requires the same voice channel or MoveMembers. |  |
+| `$musicSkip` | Controls the player; requires the same voice channel or MoveMembers. |  |
+| `$musicStop[clearQueue?]` | Stops playback; clears the queue by default. Requires the same channel or MoveMembers. |  |
+| `$musicVolume[volume?]` | Gets or sets an integer volume from 0 to 200; requires the same channel or MoveMembers. |  |
 
 ## network
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$http[método;url;corpo?;cabeçalhos?]` | Executa requisição HTTP com timeout e limite de resposta; retorna o corpo. |  |
-| `$httpChunk` | Trecho UTF-8 atual de httpStream; vazio fora do callback. |  |
-| `$httpChunkIndex` | Índice do trecho textual de httpStream, começando em zero; vazio fora dele. |  |
-| `$httpJson[método;url;corpo?;cabeçalhos?]` | Como $http, mas decodifica a resposta como JSON. |  |
-| `$httpMultipart[método;url;partes;cabeçalhos?]` | Envia partes de formulário com value textual ou base64 binário; retorna o corpo da resposta. |  |
-| `$httpStream[método;url;callback;corpo?;cabeçalhos?]` | Consome resposta por trechos UTF-8 e reavalia callback; até 1000 chunks, com backpressure, cancelamento e política HTTP do comando. |  |
+| `$http[method;url;body?;headers?]` | Performs an HTTP request with timeout and response limit; returns the body. |  |
+| `$httpChunk` | Current UTF-8 chunk of httpStream; empty outside the callback. |  |
+| `$httpChunkIndex` | Zero-based index of the text chunk in httpStream; empty outside it. |  |
+| `$httpJson[method;url;body?;headers?]` | Like $http, but decodes the response as JSON. |  |
+| `$httpMultipart[method;url;parts;headers?]` | Sends form parts with text value or binary base64; returns the response body. |  |
+| `$httpStream[method;url;callback;body?;headers?]` | Consumes a response in UTF-8 chunks and re-evaluates callback; up to 1000 chunks, with backpressure, cancellation, and the command's HTTP policy. |  |
 
 ## roles
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$addRole[usuário;cargo]` | Adiciona cargo ao usuário. |  |
-| `$createRole[nome;cor?;permissões?]` | Cria cargo; cor #RRGGBB ou número; permissões separadas por vírgula. |  |
-| `$deleteRole[cargo]` | Exclui cargo do servidor. |  |
-| `$editRole[cargo;nome?;cor?;permissões?]` | Edita cargo; texto vazio mantém cada campo. |  |
-| `$hasRole[usuário;cargo]` | Verifica se o usuário possui o cargo. |  |
-| `$moveRole[cargo;posição]` | Move cargo com autorização e hierarquia do autor e do bot; posição a partir de 1. |  |
-| `$removeRole[usuário;cargo]` | Remove cargo do usuário. |  |
-| `$resetRoleHoistPositions` | Zera separadores de cargos; exige ManageRoles e hierarquia em todos os cargos afetados. |  |
-| `$role[cargo;propriedade?]` | Resolve cargo do servidor atual; retorna o cargo ou uma propriedade. |  |
-| `$roleHasPermission[cargo;permissão]` | Verifica uma permissão do cargo no servidor atual, respeitando Administrator. |  |
-| `$roles` | Lista cargos do servidor ordenados por posição. |  |
-| `$setMemberRoles[usuário;cargos;motivo]` | Substitui cargos do membro de forma atômica; até 100 IDs como textos, array vazio limpa. Exige ManageRoles e hierarquia. |  |
-| `$setRoleHoistPositions[posições]` | Define separadores de 1 a 100 cargos por id/position; null equivale a zero. Exige ManageRoles e hierarquia. |  |
-| `$setRolePositions[posições]` | Reposiciona de 1 a 100 cargos por id/position; valida lote, permissões e hierarquia inteira antes da API. |  |
+| `$addRole[user;role]` | Adds a role to the user. |  |
+| `$createRole[name;color?;permissions?]` | Creates a role; color as #RRGGBB or number; comma-separated permissions. |  |
+| `$deleteRole[role]` | Deletes a role from the server. |  |
+| `$editRole[role;name?;color?;permissions?]` | Edits a role; empty text keeps each field unchanged. |  |
+| `$hasRole[user;role]` | Checks whether the user has the role. |  |
+| `$moveRole[role;position]` | Moves a role with author and bot authorization and hierarchy checks; position starts at 1. |  |
+| `$removeRole[user;role]` | Removes a role from the user. |  |
+| `$resetRoleHoistPositions` | Resets role hoist positions to zero; requires ManageRoles and hierarchy over all affected roles. |  |
+| `$role[role;property?]` | Resolves a role in the current server; returns the role or a property. |  |
+| `$roleHasPermission[role;permission]` | Checks a role permission in the current server, respecting Administrator. |  |
+| `$roles` | Lists server roles ordered by position. |  |
+| `$setMemberRoles[user;roles;reason]` | Atomically replaces a member's roles; up to 100 IDs as strings, empty array clears them. Requires ManageRoles and hierarchy. |  |
+| `$setRoleHoistPositions[positions]` | Sets hoist positions for 1 to 100 roles by id/position; null equals zero. Requires ManageRoles and hierarchy. |  |
+| `$setRolePositions[positions]` | Repositions 1 to 100 roles by id/position; validates the entire batch, permissions, and hierarchy before calling the API. |  |
 
 ## schedule
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$editSchedule[id;opções]` | Edita seu agendamento, cron/fuso, política e retry; interval ou cron null remove a repetição correspondente. |  |
-| `$failedSchedules` | Lista suas execuções agendadas encerradas com falha. |  |
-| `$pauseSchedule[id]` | Pausa seu agendamento, preservando o vencimento e a política de retry. |  |
-| `$resumeSchedule[id;duração?]` | Retoma seu agendamento; duração opcional define novo vencimento a partir de agora. |  |
-| `$retrySchedule[execução;duração?]` | Reagenda uma falha operacional sua; guards e efeitos de moderação impedem reexecução. |  |
-| `$schedule[duração;comando;entrada?;retry?]` | Agenda execução única; retry recebe maxAttempts, retryDelayMs, retryBackoff, retryJitter e priority (-1000 a 1000). |  |
-| `$scheduleCron[expressão;fuso;comando;entrada?;opções?]` | Agenda cron de cinco campos em fuso IANA; opções recebem missedRun (run-once ou skip) e retry com jitter e priority. |  |
-| `$scheduleEvery[duração;comando;entrada?;retry?]` | Agenda execução repetida; retry recebe maxAttempts, retryDelayMs, retryBackoff, retryJitter e priority (-1000 a 1000). |  |
-| `$scheduleHistory` | Lista o histórico dos seus agendamentos no servidor atual. |  |
-| `$schedules` | Lista agendamentos do servidor atual. |  |
-| `$unschedule[id]` | Cancela um agendamento; retorna true/false. |  |
+| `$editSchedule[id;options]` | Edits your schedule, cron/timezone, policy, and retry; setting interval or cron to null removes the corresponding recurrence. |  |
+| `$failedSchedules` | Lists your scheduled executions that ended in failure. |  |
+| `$pauseSchedule[id]` | Pauses your schedule, preserving its due time and retry policy. |  |
+| `$resumeSchedule[id;duration?]` | Resumes your schedule; optional duration sets a new due time from now. |  |
+| `$retrySchedule[execution;duration?]` | Reschedules one of your operational failures; guards and moderation side effects prevent re-execution. |  |
+| `$schedule[duration;command;input?;retry?]` | Schedules a one-time execution; retry accepts maxAttempts, retryDelayMs, retryBackoff, retryJitter, and priority (-1000 to 1000). |  |
+| `$scheduleCron[expression;timezone;command;input?;options?]` | Schedules a five-field cron in an IANA timezone; options accept missedRun (run-once or skip) and retry with jitter and priority. |  |
+| `$scheduleEvery[duration;command;input?;retry?]` | Schedules a recurring execution; retry accepts maxAttempts, retryDelayMs, retryBackoff, retryJitter, and priority (-1000 to 1000). |  |
+| `$scheduleHistory` | Lists the history of your schedules in the current server. |  |
+| `$schedules` | Lists schedules in the current server. |  |
+| `$unschedule[id]` | Cancels a schedule; returns true/false. |  |
 
 ## sdk
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$cdnURL[tipo;id?;idDoMembroOuHashOuTamanho?;hashOuTamanhoOuFormato?;tamanhoOuFormato?;formato?]` | Usa a instância atual, sem rede. Tipos: media/static (só a base); defaultAvatar (ID/índice); avatar/displayAvatar/banner (ID;hash?;tamanho?;formato?); memberAvatar/memberBanner (servidor;usuário;hash?;tamanho?;formato?); guildIcon/guildBanner/guildSplash (servidor;hash?;tamanho?); emoji/sticker (ID;tamanho?;animado?). Hash ausente retorna null ou o avatar padrão para displayAvatar. |  |
-| `$flags[família;operação;máscara?;outra?]` | Famílias: bits, permissions, message, user, publicUser, systemChannel, threadMember, memberProfile, attachment, embedMedia, gatewayIdentify, guildOperations. Operações: table, resolve, add, remove, equals, has, any, missing, names, serialize. Máscaras até 128 bits: nome, decimal ou lista (128 valores, 4 níveis); máscaras retornam texto decimal. Em permissions, Administrator implica todas nas consultas. |  |
-| `$instanceValue[operação;valor?]` | Calcula valores sem discovery de rede: normalize/discoveryURL (URL base), parse (documento), resolve (documento ou endpoints parciais; omitido usa padrões). Não altera o client. |  |
-| `$inviteURL[código;base?]` | Monta URL de convite sem consultar a rede. Usa a base da instância se omitida. |  |
-| `$sdkCacheLimit[normalizeOuResolve;valor?;padrão?]` | Calcula limites de cache sem ler ou alterar o cache real: normalize (valor ou vazio;padrão) ou resolve (objeto opcional). null representa limite infinito. |  |
-| `$sdkCollection[operação;pares;arg1?;arg2?;arg3?]` | Coleção local de até 1000 pares únicos [chave, valor], sem acesso ao cache real. Operações: clone, concat (outros pares), first/last/random (quantidade?), values, text, describe (capacidade?), set (chave;valor;capacidade?), partition (predicado), sweep (predicado?). Predicados usam $loopValue (par) e $loopIndex. set retorna entries/evicted (par menos recentemente usado removido ou null); sweep retorna entries/removed. |  |
-| `$sdkConstant[nome;chave?]` | Lê uma constante ou chave própria da lista permitida do SDK (ex.: ChannelType, ErrorCodes, DEFAULT_INSTANCE_ENDPOINTS). BigInt vira texto decimal; chave ausente retorna null. |  |
-| `$sdkError[infoOuTextoOuIsFluxer;operação]` | Executa uma vez e captura só erros reais do SDK. info retorna metadados permitidos, text resume tipo/código e isFluxer testa FluxerError. Em caso de sucesso retorna null ou false. Nunca expõe mensagem, URL, corpo ou causa; outros erros se propagam. |  |
-| `$sdkFormat[operação;valor;opção?;sufixo?]` | Formata valores: color (inteiro→hex), resolveColor (hex, RGB ou inteiro tipado), timestamp (epoch em ms;estilo?), emoji (objeto de parseEmoji), truncate (texto;limite;sufixo?). |  |
-| `$sdkParse[operação;valor;prefixo?]` | Analisa valores sem rede. Operações: prefix (texto;prefixo), userMention, roleMention, emoji, shortcode, guildInvite, groupDmInvite, uploadedAttachment, isRecord, record, number e string. Tipos incompatíveis retornam null ou false. |  |
-| `$snowflake[operação;valor]` | Operações: valid, parse (decimal exato como texto), timestamp (ms), date (ISO), deconstruct (campos e data ISO), fromTimestamp (ms→decimal). Use texto para IDs grandes. |  |
+| `$cdnURL[type;id?;memberIdOrHashOrSize?;hashOrSizeOrFormat?;sizeOrFormat?;format?]` | Uses the current instance without network access. Types: media/static (base only); defaultAvatar (ID/index); avatar/displayAvatar/banner (ID;hash?;size?;format?); memberAvatar/memberBanner (server;user;hash?;size?;format?); guildIcon/guildBanner/guildSplash (server;hash?;size?); emoji/sticker (ID;size?;animated?). If the hash is missing, returns null or the default avatar for displayAvatar. |  |
+| `$flags[family;operation;mask?;other?]` | Families: bits, permissions, message, user, publicUser, systemChannel, threadMember, memberProfile, attachment, embedMedia, gatewayIdentify, guildOperations. Operations: table, resolve, add, remove, equals, has, any, missing, names, serialize. Masks are up to 128 bits and can be a name, a decimal, or a list (128 values, 4 levels). Masks are returned as decimal text. For permissions, Administrator implies all permissions in queries. |  |
+| `$instanceValue[operation;value?]` | Computes values without network discovery: normalize/discoveryURL (base URL), parse (document), resolve (document or partial endpoints; uses defaults if omitted). Does not modify the client. |  |
+| `$inviteURL[code;base?]` | Builds an invite URL without accessing the network. If no base is provided, uses the instance base. |  |
+| `$sdkCacheLimit[normalizeOrResolve;value?;default?]` | Computes cache limits without reading or changing the actual cache: normalize (value or empty;default) or resolve (optional object). null represents an unlimited cache. |  |
+| `$sdkCollection[operation;pairs;arg1?;arg2?;arg3?]` | Local collection of up to 1000 unique [key, value] pairs, without access to the actual cache. Operations: clone, concat (other pairs), first/last/random (count?), values, text, describe (capacity?), set (key;value;capacity?), partition (predicate), sweep (predicate?). Predicates use $loopValue (the pair) and $loopIndex. set returns entries/evicted (the removed least recently used pair, or null); sweep returns entries/removed. |  |
+| `$sdkConstant[name;key?]` | Reads an allowlisted SDK constant or one of its own keys (e.g. ChannelType, ErrorCodes, DEFAULT_INSTANCE_ENDPOINTS). BigInt is converted to decimal text; a missing key returns null. |  |
+| `$sdkError[infoOrTextOrIsFluxer;operation]` | Runs the operation once and catches only genuine SDK errors. info returns allowlisted metadata, text summarizes the type/code, and isFluxer checks for FluxerError. On success, returns null or false. Never exposes the message, URL, body, or cause; other errors propagate. |  |
+| `$sdkFormat[operation;value;option?;suffix?]` | Formats values: color (integer→hex), resolveColor (hex, RGB, or a typed integer), timestamp (epoch in ms;style?), emoji (parseEmoji object), truncate (text;limit;suffix?). |  |
+| `$sdkParse[operation;value;prefix?]` | Parses values without network access. Operations: prefix (text;prefix), userMention, roleMention, emoji, shortcode, guildInvite, groupDmInvite, uploadedAttachment, isRecord, record, number, and string. Incompatible types return null or false. |  |
+| `$snowflake[operation;value]` | Operations: valid, parse (exact decimal as text), timestamp (ms), date (ISO), deconstruct (fields and ISO date), fromTimestamp (ms→decimal). Use text for large IDs. |  |
 
 ## storage
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$case[número]` | Consulta caso do servidor atual. |  |
-| `$dataTransaction[operações]` | Executa atomicamente 1–100 operações JSON get/set/delete/increment/expire/ttl entre escopos; retorna resultados na ordem. |  |
-| `$deleteGuildVar[nome]` | Remove variável persistente do escopo. |  |
-| `$deleteUserVar[nome]` | Remove variável persistente do escopo. |  |
-| `$deleteVar[nome]` | Remove variável persistente do escopo. |  |
-| `$expireGuildVar[nome;ttlMs]` | Define expiração em milissegundos; null remove TTL, zero expira imediatamente. Retorna se o valor existia. |  |
-| `$expireUserVar[nome;ttlMs]` | Define expiração em milissegundos; null remove TTL, zero expira imediatamente. Retorna se o valor existia. |  |
-| `$expireVar[nome;ttlMs]` | Define expiração em milissegundos; null remove TTL, zero expira imediatamente. Retorna se o valor existia. |  |
-| `$getGuildVar[nome;padrão?]` | Lê variável persistente do escopo. |  |
-| `$getUserVar[nome;padrão?]` | Lê variável persistente do escopo. |  |
-| `$getVar[nome;padrão?]` | Lê variável persistente do escopo. |  |
-| `$queryVars[escopo;opções?]` | Consulta prefixo de variáveis global/guild/user; opções prefix, after e limit (1–100); retorna entries e nextCursor. |  |
-| `$setGuildVar[nome;valor;ttlMs?]` | Salva variável do escopo; TTL opcional em milissegundos. Sem TTL, o valor é persistente. |  |
-| `$setUserVar[nome;valor;ttlMs?]` | Salva variável do escopo; TTL opcional em milissegundos. Sem TTL, o valor é persistente. |  |
-| `$setVar[nome;valor;ttlMs?]` | Salva variável do escopo; TTL opcional em milissegundos. Sem TTL, o valor é persistente. |  |
-| `$ttlGuildVar[nome]` | Retorna TTL restante em milissegundos; -1 persistente, -2 ausente ou expirada. |  |
-| `$ttlUserVar[nome]` | Retorna TTL restante em milissegundos; -1 persistente, -2 ausente ou expirada. |  |
-| `$ttlVar[nome]` | Retorna TTL restante em milissegundos; -1 persistente, -2 ausente ou expirada. |  |
+| `$case[number]` | Queries a case in the current server. |  |
+| `$dataTransaction[operations]` | Atomically executes 1–100 JSON get/set/delete/increment/expire/ttl operations across scopes; returns results in order. |  |
+| `$deleteGuildVar[name]` | Removes a persistent variable from the scope. |  |
+| `$deleteUserVar[name]` | Removes a persistent variable from the scope. |  |
+| `$deleteVar[name]` | Removes a persistent variable from the scope. |  |
+| `$expireGuildVar[name;ttlMs]` | Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed. |  |
+| `$expireUserVar[name;ttlMs]` | Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed. |  |
+| `$expireVar[name;ttlMs]` | Sets expiration in milliseconds; null removes TTL, zero expires immediately. Returns whether the value existed. |  |
+| `$getGuildVar[name;default?]` | Reads a persistent variable from the scope. |  |
+| `$getUserVar[name;default?]` | Reads a persistent variable from the scope. |  |
+| `$getVar[name;default?]` | Reads a persistent variable from the scope. |  |
+| `$queryVars[scope;options?]` | Queries global/guild/user variable prefixes; options prefix, after, and limit (1–100); returns entries and nextCursor. |  |
+| `$setGuildVar[name;value;ttlMs?]` | Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent. |  |
+| `$setUserVar[name;value;ttlMs?]` | Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent. |  |
+| `$setVar[name;value;ttlMs?]` | Saves a variable in the scope; optional TTL in milliseconds. Without TTL, the value is persistent. |  |
+| `$ttlGuildVar[name]` | Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired. |  |
+| `$ttlUserVar[name]` | Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired. |  |
+| `$ttlVar[name]` | Returns remaining TTL in milliseconds; -1 if persistent, -2 if missing or expired. |  |
 
 ## threads
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$activeThreads` | Lista threads ativas do servidor e suas associações. |  |
-| `$addThreadMember[thread;usuário]` | Adiciona ou remove um membro da thread. |  |
-| `$archivedThreads[canal;tipo?;limite?;antes?]` | Pagina threads arquivadas: public/private usam timestamp ISO; joined usa ID. |  |
-| `$archiveThread[thread;bloquear?]` | Arquiva thread; bloquear aceita true/false. |  |
-| `$createThread[nome;canal?;mensagem?;arquivamento?]` | Cria thread no canal atual ou informado. |  |
-| `$editThread[thread;opções]` | Edita nome, arquivamento, bloqueio, duração, slowmode e tags; exige ManageChannels. |  |
-| `$editThreadDefaults[canal;opções]` | Define autoArchiveDuration e slowmode padrão, null limpa; exige ManageChannels de autor e bot. |  |
-| `$editThreadSelf[thread;opções]` | Edita apenas a associação do bot: flags, muted e muteConfig. Exige ViewChannel de autor e bot. |  |
-| `$forumPost[canal;título;conteúdo;tags?]` | Cria post em fórum/mídia; tags separadas por vírgula. |  |
-| `$joinThread[thread]` | Faz o bot entrar na thread. |  |
-| `$leaveThread[thread]` | Faz o bot sair da thread. |  |
-| `$lockThread[thread;bloquear]` | Bloqueia ou desbloqueia thread com true/false e ManageChannels de autor e bot. |  |
-| `$removeThreadMember[thread;usuário]` | Adiciona ou remove um membro da thread. |  |
-| `$searchThreads[canal;nome?;limite?;offset?]` | Busca threads; retorna threads, total, hasMore, indexing e retryAfter. |  |
-| `$threadInfo[propriedade;thread]` | Lê campo público da thread no servidor atual; associações e tags são JSON. |  |
-| `$threadMember[thread;usuário?]` | Busca um membro da thread com flags e estado de mute; usuário padrão é o autor. |  |
-| `$threadMembers[thread;limite?;após?]` | Lista membros da thread com limite de 1 a 100 e cursor por usuário. |  |
-| `$unarchiveThread[thread]` | Desarquiva thread. |  |
+| `$activeThreads` | Lists the server's active threads and their memberships. |  |
+| `$addThreadMember[thread;user]` | Adds or removes a thread member. |  |
+| `$archivedThreads[channel;type?;limit?;before?]` | Paginates archived threads: public/private use an ISO timestamp; joined uses an ID. |  |
+| `$archiveThread[thread;lock?]` | Archives a thread; lock accepts true/false. |  |
+| `$createThread[name;channel?;message?;autoArchive?]` | Creates a thread in the current or given channel. |  |
+| `$editThread[thread;options]` | Edits name, archiving, locking, duration, slowmode and tags; requires ManageChannels. |  |
+| `$editThreadDefaults[channel;options]` | Sets the default autoArchiveDuration and slowmode, null clears; requires ManageChannels for both author and bot. |  |
+| `$editThreadSelf[thread;options]` | Edits only the bot's membership: flags, muted and muteConfig. Requires ViewChannel for both author and bot. |  |
+| `$forumPost[channel;title;content;tags?]` | Creates a forum/media post; comma-separated tags. |  |
+| `$joinThread[thread]` | Makes the bot join the thread. |  |
+| `$leaveThread[thread]` | Makes the bot leave the thread. |  |
+| `$lockThread[thread;lock]` | Locks or unlocks a thread with true/false and ManageChannels for both author and bot. |  |
+| `$removeThreadMember[thread;user]` | Adds or removes a thread member. |  |
+| `$searchThreads[channel;name?;limit?;offset?]` | Searches threads; returns threads, total, hasMore, indexing and retryAfter. |  |
+| `$threadInfo[property;thread]` | Reads a public thread field in the current server; memberships and tags are JSON. |  |
+| `$threadMember[thread;user?]` | Fetches a thread member with flags and mute state; the default user is the author. |  |
+| `$threadMembers[thread;limit?;after?]` | Lists thread members with a limit from 1 to 100 and a per-user cursor. |  |
+| `$unarchiveThread[thread]` | Unarchives a thread. |  |
 
 ## users
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$applyForDiscovery[opções]` | Envia candidatura à descoberta; description, primaryCategoryId, keywords e primaryLanguage. Exige ManageGuild de autor e bot. |  |
-| `$auditLogs[limite?]` | Logs de auditoria do servidor atual; padrão 50, máximo 100. |  |
-| `$avatar[id;tamanho?]` | URL do avatar; tamanho de 16 a 4096; vazio se ausente. |  |
-| `$banInfo[propriedade;usuário]` | Busca banimento no servidor atual com BanMembers de autor e bot; vazio quando ausente. |  |
-| `$bans[limite?]` | Banimentos do servidor atual; padrão 50, máximo 1000. |  |
-| `$channelCounts[canal?;timeout?]` | Solicita contagens ao vivo do canal ao gateway, aguardando o evento correspondente. |  |
-| `$deleteMyMessages` | Pede a exclusão de todas as mensagens do bot no servidor atual, sem credenciais sudo; exige dono do bot e ManageMessages de autor e bot. |  |
-| `$discoveryStatus` | Consulta candidatura, elegibilidade e mínimo de membros; exige ManageGuild de autor e bot. |  |
-| `$displayName[id]` | Nome de exibição do usuário; vazio se não existir. |  |
-| `$editDiscoveryApplication[opções]` | Edita candidatura à descoberta com validação completa e ManageGuild de autor e bot. |  |
-| `$editGuild[opções]` | Edita nome, ícone, banner, canal de sistema/AFK e timeout AFK; exige ManageGuild de autor e bot. |  |
-| `$editMember[usuário;opções]` | Edita apelido e/ou cargos em uma chamada com motivo obrigatório; valida permissões, hierarquia e cargos de todo o lote. |  |
-| `$guild[propriedade?]` | Servidor atual, ou uma propriedade própria. |  |
-| `$guildBanner[tamanho?]` | URL do banner do servidor atual; vazio se ausente. |  |
-| `$guildCounts[timeout?]` | Solicita contagens ao vivo de membros e online ao gateway; timeout em milissegundos. |  |
-| `$guildFeatures` | Retorna as features do servidor atual como array; exige suporte do recurso. |  |
-| `$guildIcon[tamanho?]` | URL do ícone do servidor atual; vazio se ausente. |  |
-| `$guildMe[propriedade?]` | Busca o membro do bot no servidor atual; campo opcional segue whitelist de membro, sem cache nativo. |  |
-| `$leaveGuild` | Remove o bot do servidor atual; somente o dono do servidor pode executar. |  |
-| `$member[id;propriedade?]` | Membro do servidor atual, ou propriedade; vazio se não existir. |  |
-| `$memberCount` | Total de membros do servidor atual. |  |
-| `$members[limite?]` | Membros do servidor atual; padrão 50, máximo 1000. |  |
-| `$nickname[usuário;apelido;motivo]` | Altera apelido com permissões e hierarquia; vazio remove. Retorna o membro. |  |
-| `$searchMembers[nome;limite?;offset?]` | Busca membros por nome; retorna members, total, hasMore e indexing. |  |
-| `$selfGuilds[contagens?]` | Lista servidores do bot, opcionalmente com contagens; somente donos do bot. |  |
-| `$selfLeaveGuild` | Remove o bot do servidor atual sem credenciais sudo; exige dono do bot e do servidor. |  |
-| `$selfUser` | Busca dados normalizados do usuário autenticado; somente donos do bot. |  |
-| `$setActivity[atividade;tipo?]` | Define a atividade com status online. |  |
-| `$setPresence[status;atividade?;tipo?]` | Define presença: status e atividade opcional (playing por padrão). |  |
-| `$setStatus[status]` | Define o status da presença; limpa a atividade. |  |
-| `$transferOwnership[usuário;confirmação]` | Transfere propriedade com confirmação TRANSFERIR; autor e bot devem ser donos, destino deve ser membro humano. |  |
-| `$user[id;propriedade?]` | Usuário por ID, ou uma propriedade própria; vazio se não existir. |  |
-| `$userBanner[id;tamanho?]` | URL do banner do usuário; tamanho de 16 a 4096; vazio se ausente. |  |
-| `$userCreated[id]` | Criação da conta em milissegundos; vazio se não existir. |  |
-| `$userProfile[usuário]` | Busca usuário, perfil global e perfil/membro do servidor atual quando disponível. |  |
-| `$withdrawDiscoveryApplication` | Retira candidatura do servidor atual; exige ManageGuild de autor e bot. |  |
+| `$applyForDiscovery[options]` | Submits a discovery application; description, primaryCategoryId, keywords and primaryLanguage. Requires ManageGuild for both author and bot. |  |
+| `$auditLogs[limit?]` | Audit logs of the current server; default 50, maximum 100. |  |
+| `$avatar[id;size?]` | Avatar URL; size from 16 to 4096; empty if absent. |  |
+| `$banInfo[property;user]` | Fetches a ban in the current server with BanMembers for both author and bot; empty when absent. |  |
+| `$bans[limit?]` | Bans of the current server; default 50, maximum 1000. |  |
+| `$channelCounts[channel?;timeout?]` | Requests live channel counts from the gateway, waiting for the matching event. |  |
+| `$deleteMyMessages` | Requests deletion of all the bot's messages in the current server, without sudo credentials; requires bot owner and ManageMessages for both author and bot. |  |
+| `$discoveryStatus` | Looks up the application, eligibility and member minimum; requires ManageGuild for both author and bot. |  |
+| `$displayName[id]` | User's display name; empty if it does not exist. |  |
+| `$editDiscoveryApplication[options]` | Edits a discovery application with full validation and ManageGuild for both author and bot. |  |
+| `$editGuild[options]` | Edits name, icon, banner, system/AFK channel and AFK timeout; requires ManageGuild for both author and bot. |  |
+| `$editMember[user;options]` | Edits nickname and/or roles in one call with a required reason; validates permissions, hierarchy and roles for the whole batch. |  |
+| `$guild[property?]` | Current server, or one of its own properties. |  |
+| `$guildBanner[size?]` | Current server's banner URL; empty if absent. |  |
+| `$guildCounts[timeout?]` | Requests live member and online counts from the gateway; timeout in milliseconds. |  |
+| `$guildFeatures` | Returns the current server's features as an array; requires support for the feature. |  |
+| `$guildIcon[size?]` | Current server's icon URL; empty if absent. |  |
+| `$guildMe[property?]` | Fetches the bot's member in the current server; the optional field follows the member whitelist, without native cache. |  |
+| `$leaveGuild` | Removes the bot from the current server; only the server owner can run it. |  |
+| `$member[id;property?]` | Member of the current server, or a property; empty if it does not exist. |  |
+| `$memberCount` | Total members of the current server. |  |
+| `$members[limit?]` | Members of the current server; default 50, maximum 1000. |  |
+| `$nickname[user;nickname;reason]` | Changes a nickname with permission and hierarchy checks; empty removes it. Returns the member. |  |
+| `$searchMembers[name;limit?;offset?]` | Searches members by name; returns members, total, hasMore and indexing. |  |
+| `$selfGuilds[counts?]` | Lists the bot's servers, optionally with counts; bot owners only. |  |
+| `$selfLeaveGuild` | Removes the bot from the current server without sudo credentials; requires bot owner and server owner. |  |
+| `$selfUser` | Fetches normalized data for the authenticated user; bot owners only. |  |
+| `$setActivity[activity;type?]` | Sets the activity with online status. |  |
+| `$setPresence[status;activity?;type?]` | Sets presence: status and optional activity (playing by default). |  |
+| `$setStatus[status]` | Sets the presence status; clears the activity. |  |
+| `$transferOwnership[user;confirmation]` | Transfers ownership with the TRANSFERIR confirmation; author and bot must be owners, the target must be a human member. |  |
+| `$user[id;property?]` | User by ID, or one of its own properties; empty if it does not exist. |  |
+| `$userBanner[id;size?]` | User's banner URL; size from 16 to 4096; empty if absent. |  |
+| `$userCreated[id]` | Account creation time in milliseconds; empty if it does not exist. |  |
+| `$userProfile[user]` | Fetches the user, the global profile and the current server's profile/member when available. |  |
+| `$withdrawDiscoveryApplication` | Withdraws the current server's application; requires ManageGuild for both author and bot. |  |
 
 ## values
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$and[a;b;...]` | E lógico com avaliação curta. |  |
-| `$eq[a;b]` | Compara igualdade textual. |  |
-| `$join[separador;valor;...]` | Junta valores. |  |
-| `$length[texto]` | Transformação de texto. |  |
-| `$lowercase[texto]` | Transformação de texto. |  |
-| `$math[a;operador;b]` | Calcula +, -, *, / ou % sem eval. |  |
-| `$ne[a;b]` | Compara diferença textual. |  |
-| `$not[valor]` | Inverte condição. |  |
-| `$or[a;b;...]` | OU lógico com avaliação curta. |  |
-| `$prop[objeto;propriedade]` | Obtém uma propriedade própria de objeto. |  |
-| `$random[mínimo;máximo]` | Inteiro aleatório com ambos os limites inclusivos. |  |
-| `$replace[texto;busca;substituição]` | Substitui todas as ocorrências literais. |  |
-| `$timestamp` | Timestamp Unix em milissegundos. |  |
-| `$trim[texto]` | Transformação de texto. |  |
-| `$uppercase[texto]` | Transformação de texto. |  |
+| `$and[a;b;...]` | Logical AND with short-circuit evaluation. |  |
+| `$eq[a;b]` | Compares textual equality. |  |
+| `$join[separator;value;...]` | Joins values. |  |
+| `$length[text]` | Text transformation. |  |
+| `$lowercase[text]` | Text transformation. |  |
+| `$math[a;operator;b]` | Computes +, -, *, /, or % without eval. |  |
+| `$ne[a;b]` | Compares textual inequality. |  |
+| `$not[value]` | Inverts a condition. |  |
+| `$or[a;b;...]` | Logical OR with short-circuit evaluation. |  |
+| `$prop[object;property]` | Gets an own property from an object. |  |
+| `$random[min;max]` | Random integer with both bounds inclusive. |  |
+| `$replace[text;search;replacement]` | Replaces all literal occurrences. |  |
+| `$timestamp` | Unix timestamp in milliseconds. |  |
+| `$trim[text]` | Text transformation. |  |
+| `$uppercase[text]` | Text transformation. |  |
 
 ## voice
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$botVoiceChannel` | Retorna o canal da conexão do bot ou texto vazio. |  |
-| `$botVoiceState[selfMute?;selfDeaf?]` | Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers. |  |
-| `$voiceChannelOf[usuário?]` | Consulta voz do usuário no servidor; não expõe sessão autenticada. |  |
-| `$voiceJoin[canal?]` | Conecta ao canal do autor ou informado; exige Connect do autor e Connect/Speak do bot. |  |
-| `$voiceLeave[canal?]` | Sai da voz; exige mesmo canal do bot ou MoveMembers, inclusive sem conexão. |  |
-| `$voiceMembers[canal?]` | Lista até 100 participantes; padrão: canal de voz do autor. |  |
-| `$voiceState[usuário?]` | Consulta voz do usuário no servidor; não expõe sessão autenticada. |  |
-| `$voiceStates` | Lista até 100 estados de voz do servidor, sem sessões. |  |
-| `$voiceStatus` | Retorna conexão, canal, servidor, reprodução e volume; não expõe endpoint/token. |  |
-| `$voiceStop` | Para áudio e vídeo; exige mesmo canal do bot ou MoveMembers. |  |
-| `$voiceVolume[volume?]` | Lê ou define volume inteiro de 0 a 200; exige mesmo canal do bot ou MoveMembers. |  |
+| `$botVoiceChannel` | Returns the channel of the bot's connection or empty text. |  |
+| `$botVoiceState[selfMute?;selfDeaf?]` | Updates the bot's mute/deaf; requires the bot's same channel or MoveMembers. |  |
+| `$voiceChannelOf[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
+| `$voiceJoin[channel?]` | Connects to the author's or the given channel; requires Connect for the author and Connect/Speak for the bot. |  |
+| `$voiceLeave[channel?]` | Leaves voice; requires the bot's same channel or MoveMembers, even without a connection. |  |
+| `$voiceMembers[channel?]` | Lists up to 100 participants; default: the author's voice channel. |  |
+| `$voiceState[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
+| `$voiceStates` | Lists up to 100 voice states of the server, without sessions. |  |
+| `$voiceStatus` | Returns connection, channel, server, playback and volume; does not expose endpoint/token. |  |
+| `$voiceStop` | Stops audio and video; requires the bot's same channel or MoveMembers. |  |
+| `$voiceVolume[volume?]` | Reads or sets an integer volume from 0 to 200; requires the bot's same channel or MoveMembers. |  |
 
 ## webhooks
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$createWebhook[canal;nome]` | Cria webhook no canal e retorna suas informações. |  |
-| `$deleteWebhook[id;token?]` | Apaga webhook do servidor atual com ManageWebhooks; token não contorna autorização. |  |
-| `$deleteWebhookMessage[webhook;mensagem;thread?]` | Apaga uma mensagem do webhook com ManageWebhooks de autor e bot, sem passar o token no script. |  |
-| `$editWebhook[id;nome;token?]` | Renomeia webhook do servidor atual com ManageWebhooks; sem token usa a autenticação do bot. |  |
-| `$editWebhookMessage[webhook;mensagem;texto;thread?]` | Edita até 2000 caracteres de uma mensagem do webhook, sem menções automáticas; exige ManageWebhooks de autor e bot. |  |
-| `$fetchWebhookMessage[webhook;mensagem;thread?]` | Busca uma mensagem do webhook com ManageWebhooks de autor e bot; o script não recebe o token. |  |
-| `$sendWebhook[id;token;texto]` | Envia via webhook do servidor atual com ManageWebhooks do autor e bot; token não contorna autorização. |  |
-| `$webhookInfo[propriedade;id]` | Lê webhook do servidor atual com ManageWebhooks de autor e bot; nunca expõe token. |  |
-| `$webhooks[canal?]` | Lista webhooks do canal (padrão: canal atual). |  |
+| `$createWebhook[channel;name]` | Creates a webhook in the channel and returns its info. |  |
+| `$deleteWebhook[id;token?]` | Deletes a webhook in the current server with ManageWebhooks; token does not bypass authorization. |  |
+| `$deleteWebhookMessage[webhook;message;thread?]` | Deletes a webhook message with author and bot ManageWebhooks, without passing the token in the script. |  |
+| `$editWebhook[id;name;token?]` | Renames a webhook in the current server with ManageWebhooks; without a token, uses bot authentication. |  |
+| `$editWebhookMessage[webhook;message;text;thread?]` | Edits up to 2000 characters of a webhook message, without automatic mentions; requires author and bot ManageWebhooks. |  |
+| `$fetchWebhookMessage[webhook;message;thread?]` | Fetches a webhook message with author and bot ManageWebhooks; the script does not receive the token. |  |
+| `$sendWebhook[id;token;text]` | Sends via a webhook in the current server with author and bot ManageWebhooks; token does not bypass authorization. |  |
+| `$webhookInfo[property;id]` | Reads a webhook in the current server with author and bot ManageWebhooks; never exposes the token. |  |
+| `$webhooks[channel?]` | Lists webhooks in the channel (default: current channel). |  |

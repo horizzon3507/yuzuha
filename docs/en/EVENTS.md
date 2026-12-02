@@ -21,11 +21,11 @@ exclusions are `debug` — the gateway's internal log, which has no stable
 contract and may contain session IDs and resume URLs — and
 `webauthnCredentialsUpdate`, which carries authentication material. Both remain
 available through `bot.on` and `bot.contextEvent`; see
-[NATIVE.md](NATIVE.md#eventos-tipados-e-erros-assíncronos).
+[NATIVE.md](NATIVE.md#typed-events-and-async-errors).
 
 | Option | Behavior |
 |---|---|
-| `event` | Any event listed in [Families and payloads](#famílias-e-payloads) |
+| `event` | Any event listed in [Families and payloads](#families-and-payloads) |
 | `code` | Script compiled at registration; functions must already be registered |
 | `channelID` | Destination for automatic output; replaces the original channel for that output |
 | `actorID` | Fixed principal for authorization and user data scope; defaults to the event's user |
@@ -48,7 +48,7 @@ concurrently: one handler finishing does not block the event's other handlers.
 | `$eventContent` | Known message content |
 | `$eventOldContent` | Known previous content in `messageUpdate` |
 | `$eventEmoji` | Unicode, or `nome:id` for a custom emoji |
-| `$eventData[caminho?;padrão?]` | Normalized, redacted payload; dotted path with indexes, e.g. `old.name` or `reactions.0.emoji.name` |
+| `$eventData[path?;default?]` | Normalized, redacted payload; dotted path with indexes, e.g. `old.name` or `reactions.0.emoji.name` |
 
 Missing values return `null`, including authors of uncached messages. Text
 interpolation turns `null` into empty text; an argument made up solely of the
@@ -62,8 +62,6 @@ read, so `__proto__` and `constructor` count as missing. A malformed path, such
 as `a..b`, raises an error. Lists are capped at 100 items and come with a
 `<lista>Count` field holding the total received; strings are capped at 4000
 characters. Dates become ISO-8601 and unknown nested fields become `null`.
-
-<a id="famílias-e-payloads"></a>
 
 ## Families and payloads
 
@@ -170,4 +168,4 @@ Beyond script errors, the bot forwards the client's `Events.Error` and
 `Events.ShardError` to `onError(error)`, without `ctx`. A shard failure emitted
 on both events is reported only once. With no callback configured, the
 framework uses `console.error`. Shutdown waits for pending reports; see also
-[native events](NATIVE.md#eventos-tipados-e-erros-assíncronos).
+[native events](NATIVE.md#typed-events-and-async-errors).

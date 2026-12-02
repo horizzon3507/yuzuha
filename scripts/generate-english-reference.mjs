@@ -52,8 +52,9 @@ await mkdir(dirname(referencePath), { recursive: true });
 await writeFile(referencePath, reference.join('\n'));
 
 const parityPath = join(root, 'docs/en/PARITY-MATRIX.md');
-if (existsSync(parityPath)) {
-  let matrix = await readFile(parityPath, 'utf8');
+if (existsSync(join(root, 'docs/PARITY-MATRIX.md'))) {
+  await mkdir(dirname(parityPath), { recursive: true });
+  let matrix = await readFile(join(root, 'docs/PARITY-MATRIX.md'), 'utf8');
   const staticTranslations = new Map([
     ['# Matriz automática de paridade', '# Automated parity matrix'],
     ['Esta matriz é gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Execute `npm run docs:generate` para atualizá-la; não edite o resultado à mão.', 'This matrix is generated from installed declarations and `scripts/parity/*.jsonl`. Run `npm run docs:generate` to update it; do not edit the result by hand.'],
@@ -68,10 +69,12 @@ if (existsSync(parityPath)) {
     ['## Pendências por área', '## Pending items by area'],
     ['| Área | Itens pending |', '| Area | Pending items |'],
     ['| ID | Tipo | Status | Funções / exclusão | Justificativa |', '| ID | Type | Status | Functions / exclusion | Justification |'],
+    ['Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.', 'Denominator = function + equivalent + pending; excluded is not counted. Each row is one unit, including re-exports in different packages; this is not a measurement of tests or parameter completeness.'],
+    ['Pacotes:', 'Packages:'],
   ]);
   for (const [pt, en] of staticTranslations) matrix = matrix.replaceAll(pt, en);
   let replaced = 0;
-  for (const [pt, en] of Object.entries(parityNotes)) {
+  for (const [pt, en] of Object.entries(parityNotes).sort((a, b) => b[0].length - a[0].length)) {
     if (matrix.includes(pt)) {
       matrix = matrix.replaceAll(pt, en);
       replaced += 1;

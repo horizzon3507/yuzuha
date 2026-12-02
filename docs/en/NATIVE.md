@@ -358,7 +358,7 @@ accept 1 to 100 items per call. Positions start at 0. Categories must
 belong to the same guild as the channel.
 
 `expressions.createEmoji` and `createSticker` take a **base64** image, per
-the SDK. `$createEmoji[nome;url]` downloads and converts it using `ctx.http`;
+the SDK. `$createEmoji[name;url]` downloads and converts it using `ctx.http`;
 `$createSticker` takes base64 directly. Sticker editing supports name,
 description, and reason; tags are accepted on creation.
 

@@ -46,19 +46,19 @@ These are all `$` functions with explicit arity. `$embed` combines the parts.
 | `$title`, `$description`, `$footer` | part | Text. |
 | `$url[url]` | part | Title link. |
 | `$embedTimestamp[iso\|agora]` | part | Embed timestamp. |
-| `$author[nome;url?;iconURL?]` | part | Author. |
+| `$author[name;url?;iconURL?]` | part | Author. |
 | `$footerIcon[iconURL]` | part | Footer icon; use after `$footer`. |
 | `$image[url]`, `$thumbnail[url]` | part | Image and thumbnail. |
-| `$imageAlt[texto]`, `$thumbnailAlt[texto]` | part | Alternative text; combine with `$image` and `$thumbnail`. |
+| `$imageAlt[text]`, `$thumbnailAlt[text]` | part | Alternative text; combine with `$image` and `$thumbnail`. |
 | `$color[cor]` | part | Color, as described in the table above. |
-| `$field[nome;valor;inline?]` | part | A single field. |
-| `$fields[array]` | part | Multiple fields: `$array[nome;valor;true]` or `{name, value, inline}` objects. |
-| `$addField[embed;nome;valor;inline?]` | embed | A copy with the field appended. |
-| `$removeField[embed;índice]` | embed | A copy without the field at the given index (starting at 0). |
-| `$editField[embed;índice;nome;valor;inline?]` | embed | A copy with the field replaced; if `inline` is omitted, keeps its previous value. |
-| `$embedFromObject[objeto\|json]` | embed | Builds an embed from an object or JSON using the same rules. |
+| `$field[name;value;inline?]` | part | A single field. |
+| `$fields[array]` | part | Multiple fields: `$array[name;value;true]` or `{name, value, inline}` objects. |
+| `$addField[embed;name;value;inline?]` | embed | A copy with the field appended. |
+| `$removeField[embed;index]` | embed | A copy without the field at the given index (starting at 0). |
+| `$editField[embed;index;name;value;inline?]` | embed | A copy with the field replaced; if `inline` is omitted, keeps its previous value. |
+| `$embedFromObject[object\|json]` | embed | Builds an embed from an object or JSON using the same rules. |
 | `$embeds[embed;...]` | list | A list of up to 10 embeds to send. |
-| `$addEmbed[lista;embed]` | list | A new list with the embed appended. |
+| `$addEmbed[list;embed]` | list | A new list with the embed appended. |
 | `$messageOptions[tts?;stickerIds?;flags?]` | options | Options to merge into a payload using `$jsonMerge`. |
 
 These functions copy and validate the embed on each call, leaving the original unchanged.

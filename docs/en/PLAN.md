@@ -49,7 +49,7 @@ The script runtime is registered only when you use function mode.
 4. Transport: a small, typed, replaceable interface, with a real Fluxer adapter
    and an in-memory adapter for testing without a token. Message objects retain
    the data the context uses; access to the original object is explicit.
-5. Language: a recursive parser for text and `$nome[argumentos]`; `;` separates
+5. Language: a recursive parser for text and `$name[arguments]`; `;` separates
    arguments and `\` escapes delimiters. The AST tracks offsets, lines, and columns.
    Calls are evaluated left to right. User data is never reinterpreted as code.
 6. Execution: an extensible function registry, lazy evaluation for guards and

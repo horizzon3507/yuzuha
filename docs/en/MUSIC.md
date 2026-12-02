@@ -324,13 +324,13 @@ All functions require a guild and do not work in DMs.
 
 | Function | Return value and behavior |
 |---|---|
-| `$voiceState[usuário?]` | Normalized voice state for the user (the author by default), without `sessionID`; `null` if absent |
-| `$voiceChannelOf[usuário?]` | The user's channel ID or an empty string |
-| `$voiceMembers[canal?]` | Up to 100 voice states in the channel; defaults to the author's voice channel |
+| `$voiceState[user?]` | Normalized voice state for the user (the author by default), without `sessionID`; `null` if absent |
+| `$voiceChannelOf[user?]` | The user's channel ID or an empty string |
+| `$voiceMembers[channel?]` | Up to 100 voice states in the channel; defaults to the author's voice channel |
 | `$voiceStates` | Up to 100 voice states in the guild, without authenticated sessions |
 | `$botVoiceChannel` | The bot's connected channel or an empty string |
-| `$voiceJoin[canal?]` | Joins the specified channel or the author's voice channel and returns its ID |
-| `$voiceLeave[canal?]` | Leaves the current connection; if specified, the channel must match the bot's |
+| `$voiceJoin[channel?]` | Joins the specified channel or the author's voice channel and returns its ID |
+| `$voiceLeave[channel?]` | Leaves the current connection; if specified, the channel must match the bot's |
 | `$voiceStatus` | `connected`, `channelID`, `guildID`, `playing`, `playingVideo`, `volume` |
 | `$voiceStop` | Stops audio and video |
 | `$voiceVolume[volume?]` | Gets or sets an integer volume from 0 to 200 |
@@ -387,15 +387,15 @@ remain outside function mode.
 
 | Function | Return value and behavior |
 |---|---|
-| `$musicSearch[busca;limite?]` | Metadata for up to 25 results (default 10); query length is 1 to 500 characters |
-| `$musicPlay[busca;índice?]` | Selects **one** track from a search or playlist (index 1 to 100, default 1), connects if necessary, queues it, and starts playback if idle; returns track metadata |
+| `$musicSearch[query;limit?]` | Metadata for up to 25 results (default 10); query length is 1 to 500 characters |
+| `$musicPlay[query;index?]` | Selects **one** track from a search or playlist (index 1 to 100, default 1), connects if necessary, queues it, and starts playback if idle; returns track metadata |
 | `$musicNowPlaying` | `{current, position, paused, volume, loop}`; `current: null` when idle |
-| `$musicQueue[página?]` | `{page, total, tracks}`; pages start at 1, with up to 25 tracks per page; a page beyond the end returns an empty list |
+| `$musicQueue[page?]` | `{page, total, tracks}`; pages start at 1, with up to 25 tracks per page; a page beyond the end returns an empty list |
 | `$musicPause` / `$musicResume` | Pauses or resumes playback |
 | `$musicSkip` | Advances and returns the next track's metadata, or `null` if there is no next track |
-| `$musicStop[limparFila?]` | Stops playback; `true` by default, `false` preserves the queue; does not leave voice |
-| `$musicRemove[índice;quantidade?]` | Removes and returns up to 25 tracks; the default count is 1 |
-| `$musicMove[de;para]` | Moves a track within the queue |
+| `$musicStop[clearQueue?]` | Stops playback; `true` by default, `false` preserves the queue; does not leave voice |
+| `$musicRemove[index;count?]` | Removes and returns up to 25 tracks; the default count is 1 |
+| `$musicMove[from;to]` | Moves a track within the queue |
 | `$musicShuffle` / `$musicClear` | Shuffles or clears the queue without changing the current track |
 | `$musicLoop[off\|track\|queue?]` | Gets or sets loop mode |
 | `$musicVolume[volume?]` | Gets or sets an integer volume from 0 to 200 in function mode |

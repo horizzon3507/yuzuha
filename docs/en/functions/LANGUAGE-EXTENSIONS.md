@@ -5,7 +5,7 @@ and execution budget and do not execute JavaScript found in data.
 
 ## While loops and loop control
 
-`$while[condição;corpo;...]` reevaluates the condition before each iteration.
+`$while[condition;body;...]` reevaluates the condition before each iteration.
 In addition to the limits on calls, output, depth, and execution time, it has
 a limit of 1000 iterations. `$loopIndex` starts at zero and is available in
 the condition.
@@ -31,7 +31,7 @@ effects, such as replies already sent, are not undone.
 
 ## Array comparators
 
-`$arraySortWith[array;comparador]` evaluates the expression with `$sortLeft`
+`$arraySortWith[array;comparator]` evaluates the expression with `$sortLeft`
 and `$sortRight`. The result must be a finite number: a negative value puts
 the left item first, zero preserves their order, and a positive value puts
 the right item first.
@@ -48,17 +48,17 @@ failures propagate through `$try`.
 
 ## Regex limits
 
-- `$regexTest[texto;padrão;flags?;timeoutMs?]` returns a boolean.
-- `$regexMatch[texto;padrão;flags?;timeoutMs?]` returns matches with
+- `$regexTest[text;pattern;flags?;timeoutMs?]` returns a boolean.
+- `$regexMatch[text;pattern;flags?;timeoutMs?]` returns matches with
   `value`, `index`, `captures`, and `groups`. Missing captures are null.
-- `$regexReplace[texto;padrão;substituição;flags?;timeoutMs?]` returns text.
+- `$regexReplace[text;pattern;replacement;flags?;timeoutMs?]` returns text.
 
 ```text
 $reply[$regexReplace[Yuzuha 17;Yuzuha (.+);Versão $1;;2000]]
 ```
 
 Reply: `Versão 17`. The replacement supports JavaScript RegExp capture
-references, including `$1`, `$<nome>`, `$&`, and `$$`. These values are not
+references, including `$1`, `$<name>`, `$&`, and `$$`. These values are not
 interpreted as Yuzuha functions. Escape script delimiters in the pattern:
 `\[` and `\]` represent the brackets of a regex character class.
 
@@ -80,7 +80,7 @@ operational errors that can be caught.
 
 ## Exact decimals
 
-`$decimal[a;operador;b;casas?]` accepts `+`, `-`, `*`, `/`, and `%`. Values are
+`$decimal[a;operator;b;places?]` accepts `+`, `-`, `*`, `/`, and `%`. Values are
 decimal strings that use a period as the decimal separator, without an exponent
 and with up to 1000 digits. The calculation uses BigInt within that budget,
 without converting operands to Number.
@@ -96,7 +96,7 @@ by default. When you specify a number of places, the result is rounded, with
 ties rounded away from zero. Trailing zeros and negative zero are normalized.
 The result respects the 1000-digit limit; division by zero is rejected.
 
-`$decimalCompare[a;b]` returns -1, 0, or 1. `$decimalRound[valor;casas]` rounds
+`$decimalCompare[a;b]` returns -1, 0, or 1. `$decimalRound[value;places]` rounds
 using the same rule. The JS/TS API exports `decimal`, `decimalCompare`, and
 `decimalRound` from `yuzuha` with equivalent contracts.
 

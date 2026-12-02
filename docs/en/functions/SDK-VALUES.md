@@ -58,7 +58,7 @@ $jsonGet[$arrayFind[$get[pares];$arrayGet[$loopValue;0]==b];1]
 
 ## Errors
 
-`$sdkError[info;operação]` evaluates the expression once and serializes only
+`$sdkError[info;operation]` evaluates the expression once and serializes only
 recognized SDK error types: the error type, any known code, and allowed REST
 metadata (status, method, whether a retry is possible, and rate limit data).
 If no error occurs, `info` and `text` return `null`. `isFluxer` is true only for

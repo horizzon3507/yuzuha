@@ -51,9 +51,9 @@ permissions are correct.
 | `ARITY` | Argument count does not match the signature |
 | Unclosed bracket | Missing `]` or unescaped literal |
 | Text containing `;` becomes another argument | Escape it as `\;`, using `String.raw` in JS/TS |
-| `.id` appears as text | Use `$prop[$get[objeto];id]`; `.id` access is not part of the grammar |
+| `.id` appears as text | Use `$prop[$get[object];id]`; `.id` access is not part of the grammar |
 | An embed reports an invalid part | Separate each `$title`, `$field`, and so on with `;` |
-| Unknown `$endif` | Use `$if[condição;então;senão]` |
+| Unknown `$endif` | Use `$if[condition;then;else]` |
 
 Function names are case-insensitive; variable names are case-sensitive.
 `$reply[]` has no argument and is invalid. See the

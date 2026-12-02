@@ -205,7 +205,7 @@ The command is responsible for the bot's data access policy.
 third argument. `$ttlVar`, `$ttlGuildVar`, and `$ttlUserVar` read the TTL;
 `$expireVar`, `$expireGuildVar`, and `$expireUserVar` change or remove it.
 
-`$dataTransaction[operações]` takes a JSON array of 1–100 declarative operations:
+`$dataTransaction[operations]` takes a JSON array of 1–100 declarative operations:
 
 ```text
 $dataTransaction[$jsonDecode[[{"op":"increment","scope":"guild","name":"saldo","delta":-10},{"op":"increment","scope":"user","userID":"123","name":"saldo","delta":10},{"op":"get","scope":"guild","name":"saldo"}]]]
