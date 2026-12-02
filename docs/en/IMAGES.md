@@ -1,10 +1,10 @@
-# Imagens e anexos por stream
+# Images and streamed attachments
 
-O módulo `yuzuha/images` é opcional e separado do runtime e da raiz da biblioteca.
-Ele usa o `sharp` que você instala; importar a raiz do Yuzuha não carrega
-a biblioteca de imagens nem inicia processos.
+The `yuzuha/images` module is optional and separate from both the runtime and the
+library root. It uses the `sharp` package you install. Importing the Yuzuha root
+does not load the image library or start any processes.
 
-## Instalação e transformação
+## Installation and transformation
 
 ```sh
 npm install yuzuha@0.2.0 sharp@^0.35.5
@@ -28,57 +28,57 @@ await ctx.resources.messages.sendBytes(ctx.message.channelID, [{
 }]);
 ```
 
-Passe `bytes` como um `Uint8Array` obtido de uma fonte confiável ou pelo
-serviço HTTP sujeito à política do comando. O módulo não abre caminhos de arquivo
-nem baixa a partir de strings. Ele retorna `data`, `format`, `width` e `height`;
-autorizar o envio e escolher o canal é sua responsabilidade.
+Pass `bytes` as a `Uint8Array` from a trusted source or obtained through the HTTP
+service under the command's policy. The module does not open file paths or
+download data from strings. It returns `data`, `format`, `width`, and `height`.
+You are responsible for authorizing the send and choosing the channel.
 
-Entradas aceitas: PNG, JPEG e WebP estáticos. Saída: `png` (padrão), `jpeg` ou
-`webp`. SVG, PDF, GIF, arquivos arbitrários e imagens animadas são recusados.
-`rotate` aceita 0, 90, 180 ou 270 graus. `grayscale` é booleano; `quality` vai de
-1 a 100, padrão 80 para JPEG/WebP. PNG usa compressão sem redução de paleta.
-A saída remove os metadados e não aplica a orientação EXIF
-implicitamente; para girar, informe `rotate`.
+Supported inputs are static PNG, JPEG, and WebP images. Output can be `png`
+(default), `jpeg`, or `webp`. SVG, PDF, GIF, arbitrary files, and animated images
+are rejected. `rotate` accepts 0, 90, 180, or 270 degrees. `grayscale` is a
+boolean. `quality` ranges from 1 to 100 and defaults to 80 for JPEG/WebP. PNG
+uses compression without palette reduction. The output strips metadata and does
+not automatically apply EXIF orientation. To rotate the image, specify `rotate`.
 
-## Dimensões e limites
+## Dimensions and limits
 
-`width` e `height` aceitam inteiros de 1 a 4096; informe um ou ambos.
-`fit` aceita `inside` (padrão), `contain` ou `cover`. A transformação não amplia
-imagens menores; `contain` pode acrescentar bordas ao canvas solicitado.
-Os pixels de entrada são limitados a 16777216 e cada entrada/saída a 10 MB.
+`width` and `height` accept integers from 1 to 4096; specify either or both.
+`fit` accepts `inside` (default), `contain`, or `cover`. The transformation does
+not upscale smaller images; `contain` may pad the requested canvas. Input is
+limited to 16777216 pixels, and each input and output is limited to 10 MB.
 
-Canvas também executa renderização em processo filho; Sharp e Canvas compartilham
-duas vagas por processo do bot, sem fila implícita. O prazo padrão do Sharp é
-5000 ms; aceita 10–30000 ms e inclui inicialização, transformação e encerramento.
-Cancelamento ou fim do prazo encerra o processo filho, incluindo o
-processamento nativo, e libera a vaga depois de confirmar o fechamento. A
-entrada é copiada, nunca transferida nem alterada.
+Canvas also renders in a child process. Sharp and Canvas share two child process
+slots per bot process, with no implicit queue. Sharp's default timeout is
+5000 ms. It accepts 10–30000 ms and covers startup, transformation, and shutdown.
+Cancellation or a timeout terminates the child process, including native
+processing, and releases the slot once the process has closed. The input is
+copied, never transferred or modified.
 
-Cada filho usa uma thread de processamento, cache Sharp desabilitado e heap
-JS limitado a 128 MB. A memória nativa do decoder é limitada indiretamente por
-bytes, pixels e concorrência, sem teto rígido de RSS. Esta API transforma
-imagens; ela não compõe cenas nem oferece texto, fontes ou acesso ao filesystem.
+Each child process uses one processing thread, disables the Sharp cache, and
+caps the JS heap at 128 MB. The decoder's native memory use is bounded indirectly
+by byte, pixel, and concurrency limits, with no hard RSS cap. This API transforms
+images; it does not compose scenes or provide text, fonts, or filesystem access.
 
-## Erros
+## Errors
 
-- `IMAGE_DEPENDENCY`: Sharp ausente ou sem binário compatível; instale-o no bot.
-- `IMAGE_INPUT`: bytes vazios/excessivos ou formato não permitido.
-- `IMAGE_OPTIONS`: dimensões, formato, rotação, qualidade ou prazo inválidos.
-- `IMAGE_PROCESS`: decoder recusou dados corrompidos, pixels excessivos ou outra
-  falha no processo. O módulo não tenta repetir a transformação.
-- `EXECUTION_LIMIT`: prazo, concorrência ou tamanho da saída excedidos.
-- `EXECUTION_ABORTED`: sinal cancelado.
+- `IMAGE_DEPENDENCY`: Sharp is missing or has no compatible binary; install it in the bot.
+- `IMAGE_INPUT`: empty or oversized input, or a disallowed format.
+- `IMAGE_OPTIONS`: invalid dimensions, format, rotation, quality, or timeout.
+- `IMAGE_PROCESS`: the decoder rejected corrupt data or too many pixels, or the
+  process failed for another reason. The module does not retry the transformation.
+- `EXECUTION_LIMIT`: the timeout, concurrency limit, or output size limit was exceeded.
+- `EXECUTION_ABORTED`: the signal was aborted.
 
-Graças ao peer opcional, o restante do Yuzuha funciona sem Sharp instalado.
-Para compor cartões com texto, avatares, fontes, gradientes, badges ou barras,
-use [`yuzuha/canvas`](CANVAS.md) — `yuzuha/canvas/card` para o builder — que tem
-seu próprio peer opcional. Sharp transforma uma imagem existente; Canvas monta
-uma cena nova. Os dois compartilham o limite de dois processos simultâneos.
-Confira se os binários da versão instalada suportam seu sistema operacional e
-arquitetura na [instalação do Sharp](https://sharp.pixelplumbing.com/install/)
-e na [API de saída do Sharp](https://sharp.pixelplumbing.com/api-output/).
+Because Sharp is an optional peer dependency, the rest of Yuzuha works without
+it. To compose cards with text, avatars, fonts, gradients, badges, or bars, use
+[`yuzuha/canvas`](CANVAS.md), or `yuzuha/canvas/card` for the builder. Canvas has
+its own optional peer dependency. Sharp transforms an existing image; Canvas
+composes a new scene. They share a limit of two concurrent processes.
+Check the [Sharp installation guide](https://sharp.pixelplumbing.com/install/)
+and the [Sharp output API](https://sharp.pixelplumbing.com/api-output/) to see
+whether the installed version's binaries support your OS and architecture.
 
-## Entrada de anexo por stream
+## Streamed attachment input
 
 ```ts
 const response = await ctx.http.stream({
@@ -92,28 +92,28 @@ await ctx.sendStream(response.body, {
 });
 ```
 
-`sendStream` aceita `ReadableStream<Uint8Array>` e retorna o ID da mensagem.
-O terceiro argumento opcional escolhe o canal (padrão: o canal atual). Nome e
-opções são validados antes de adquirir o reader. O método copia os chunks — até
-10000 — e limita o total a `maxBytes` (1–10000000, padrão 10000000). O prazo de
-leitura vai de 1 a 30000 ms (padrão 5000). Falha, overflow, timeout ou
-cancelamento descartam o conteúdo sem enviar anexos parciais, e o reader é
-cancelado e liberado.
+`sendStream` accepts `ReadableStream<Uint8Array>` and returns the message ID.
+The optional third argument selects the channel (default: the current channel).
+The method validates the name and options before acquiring the reader. It copies
+the chunks (up to 10000) and limits the total to `maxBytes` (1–10000000, default
+10000000). The read timeout ranges from 1 to 30000 ms (default 5000). A failure,
+overflow, timeout, or cancellation discards the content without sending partial
+attachments, and the reader is canceled and released.
 
-A leitura usa backpressure, mas acumula os bytes antes de chamar `sendBytes` —
-o SDK 3.4.0 aceita Blob/ArrayBuffer/Uint8Array/URL e não tem contrato de upload
-por ReadableStream, então não há transmissão contínua de multipart pela rede.
-A memória cresce com os bytes lidos e o buffer final exige outra cópia. O prazo
-cobre a leitura, não o upload do SDK. Depois de iniciar o envio, o método
-aguarda a confirmação ou a falha do transporte; uma mensagem já enviada não pode
-ser desfeita por cancelamento. `ATTACHMENT_TIMEOUT` identifica o prazo de
-leitura e `EXECUTION_LIMIT` identifica bytes ou chunks excessivos.
+Reading uses backpressure but buffers the bytes before calling `sendBytes`. SDK
+3.4.0 accepts Blob/ArrayBuffer/Uint8Array/URL but has no ReadableStream upload
+contract, so it does not stream multipart data over the network. Memory usage
+grows with the number of bytes read, and the final buffer requires another copy.
+The timeout covers the read, not the SDK upload. Once the send starts, the
+method waits for the transport to confirm or fail; cancellation cannot undo a
+message that has already been sent. `ATTACHMENT_TIMEOUT` indicates a read
+timeout, and `EXECUTION_LIMIT` indicates too many bytes or chunks.
 
 
-## URLs do CDN
+## CDN URLs
 
 `cdn`/`ctx.cdn` (`avatar`, `banner`, `guildIcon`, `guildBanner`,
 `guildSplash`, `memberAvatar`, `memberBanner`, `emoji`, `sticker`,
-`asset(url, { size?, format? })`) monta URLs sem depender do cliente;
-hashes `a_*` produzem `.gif`. `users.bannerURL` resolve o banner pelo
-endpoint de perfil. Configure a base por `YuzuhaOptions.cdn.mediaBase`.
+`asset(url, { size?, format? })`) builds URLs without relying on the client.
+`a_*` hashes produce `.gif` URLs. `users.bannerURL` resolves the banner through
+the profile endpoint. Set the base URL with `YuzuhaOptions.cdn.mediaBase`.

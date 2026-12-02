@@ -1,33 +1,32 @@
-# Canvas para cartões
+# Canvas for cards
 
-`yuzuha/canvas` é a API de desenho compatível com `@napi-rs/canvas` —
-`createCanvas`, `loadImage`, `GlobalFonts`, `Path2D`, `ImageData`, `DOMMatrix`
-e os demais exports do pacote — rodando em processo para código confiável.
-`yuzuha/canvas/card` mantém o builder de cartões com texto, imagens, formas,
-badges e barras, renderizado em processo filho. Use Canvas para montar uma
-imagem nova; quando já tiver uma imagem e quiser transformá-la com Sharp, use
-[`yuzuha/images`](IMAGES.md).
+`yuzuha/canvas` is the in-process drawing API for trusted code. It mirrors
+`@napi-rs/canvas`, including `createCanvas`, `loadImage`, `GlobalFonts`, `Path2D`,
+`ImageData`, `DOMMatrix`, and the package's other exports.
+`yuzuha/canvas/card` provides the card builder for text, images, shapes, badges,
+and bars, with rendering in a child process. Use Canvas to compose a new image.
+To transform an existing image with Sharp, use [`yuzuha/images`](IMAGES.md).
 
-## Instalação
+## Installation
 
-O backend é um peer opcional. Instale-o somente nos bots que renderizam Canvas:
+The backend is an optional peer dependency. Install it only in bots that render with Canvas:
 
 ```sh
 npm install yuzuha@0.9.0 @napi-rs/canvas@^1.0.13
 ```
 
-Os imports `yuzuha`, `yuzuha/functions` e `yuzuha/canvas/card` continuam
-disponíveis sem o peer. Criar um bot ou um `CanvasBuilder` não carrega Skia nem
-inicia um processo. `import 'yuzuha/canvas'` tenta carregar o peer; sem uma
-versão compatível, as funções e classes exportadas falham com
-`CANVAS_DEPENDENCY` e informam a instalação necessária. O renderer do builder
-só é importado pelo processo filho quando `render()` começa. Canvas não
-depende de Sharp.
+You can still import `yuzuha`, `yuzuha/functions`, and `yuzuha/canvas/card`
+without the peer dependency. Creating a bot or a `CanvasBuilder` does not load
+Skia or start a process. `import 'yuzuha/canvas'` attempts to load the peer
+dependency. Without a compatible version, the exported functions and classes
+fail with `CANVAS_DEPENDENCY` and tell you what to install. The child process
+loads the builder's renderer only when `render()` starts. Canvas does not depend
+on Sharp.
 
-## API napi em processo
+## In-process napi API
 
-`yuzuha/canvas` cobre os mesmos exports de `@napi-rs/canvas`, para desenho
-direto em código confiável do bot:
+`yuzuha/canvas` exposes the same exports as `@napi-rs/canvas` for drawing
+directly in trusted bot code:
 
 ```ts
 import { createCanvas, loadImage, registerFonts } from 'yuzuha/canvas';
@@ -45,20 +44,22 @@ ctx.drawImage(avatar, 24, 56, 128, 128);
 const png = await canvas.encode('png');
 ```
 
-`createCanvas` valida as dimensões contra `CANVAS_LIMITS` (4096 px por eixo,
-16.777.216 pixels) com `CANVAS_OPTIONS` antes de criar o canvas. `loadImage`
-aceita `Buffer`, `Uint8Array`, caminhos, data URLs e imagens como o original;
-URLs `http(s)` são baixadas via `HttpService` — com guarda de rede privada,
-limite de bytes e cancelamento — e inspecionadas como PNG, JPEG ou WebP
-estáticos antes do decode. As opções aceitam `http`, `signal` e `timeoutMs`.
-`registerFonts(dir)` registra cada `.ttf`, `.otf`, `.woff` e `.woff2` do
-diretório via `GlobalFonts` e retorna a contagem — 0 quando o diretório não
-existe.
+`createCanvas` validates dimensions against `CANVAS_LIMITS` (4096 px per axis,
+16.777.216 pixels) with `CANVAS_OPTIONS` before creating the canvas. Like the
+original, `loadImage` accepts `Buffer`, `Uint8Array`, paths, data URLs, and
+images. `http(s)` URLs are downloaded through `HttpService`, with a private
+network guard, a byte limit, and cancellation. The downloaded data is checked
+to ensure it is a static PNG, JPEG, or WebP before decoding. The options accept
+`http`, `signal`, and `timeoutMs`.
+`registerFonts(dir)` registers each `.ttf`, `.otf`, `.woff`, and `.woff2` file in
+the directory through `GlobalFonts` and returns the count, or 0 if the directory
+does not exist.
 
-No contexto de comando ou evento, `ctx.canvas.send(canvas)` codifica e envia um
-canvas napi como anexo, com as mesmas opções `name`, `channelID`, `content`,
-`description`, `format` e `quality` do builder. `ctx.canvas.loadImage(source)`
-é o wrapper acima já vinculado ao `ctx.http` e ao sinal do contexto:
+In a command or event context, `ctx.canvas.send(canvas)` encodes and sends a
+napi canvas as an attachment, using the same `name`, `channelID`, `content`,
+`description`, `format`, and `quality` options as the builder.
+`ctx.canvas.loadImage(source)` is the wrapper above, already bound to `ctx.http`
+and the context's cancellation signal:
 
 ```ts
 const canvas = createCanvas(320, 120);
@@ -69,16 +70,15 @@ context.fillText(`Olá, ${ctx.authorName}`, 16, 64);
 await ctx.canvas.send(canvas, { name: 'cartao.png' });
 ```
 
-Esta rota executa Skia no próprio processo, sem isolamento — reserve-a para
-código do bot. O function mode (`$canvas*`) e o builder de
-`yuzuha/canvas/card` continuam renderizando em processo filho com prazo,
-limites e orçamento de processos.
+This path runs Skia directly in the process without isolation; reserve it for
+trusted bot code. Function mode (`$canvas*`) and the `yuzuha/canvas/card` builder
+still render in a child process with a timeout, limits, and a process budget.
 
-## Um cartão nativo
+## Building a card with the native API
 
-Em comandos JS/TS, `ctx.canvas` usa o sinal de cancelamento, os limites HTTP e o
-transporte do contexto. `send()` não lê `ctx.message`, então também funciona em
-eventos sem mensagem:
+In JS/TS commands, `ctx.canvas` uses the context's cancellation signal, HTTP
+limits, and transport. `send()` does not read `ctx.message`, so it also works
+in events without a message:
 
 ```ts
 const author = await ctx.resources.users.user(ctx.authorID);
@@ -97,14 +97,14 @@ card.text(ctx.authorName, {
 await ctx.canvas.send(card, { name: 'perfil.png' });
 ```
 
-`send()` envia por `resources.messages.sendBytes` e retorna o ID da mensagem.
-O canal padrão é `ctx.channelID`; passe `channelID` quando o evento não tiver
-canal. O método aceita também `content`, `description`, `format`, `quality`,
-`matte` e `timeoutMs`. A mensagem só é enviada depois de a renderização
-terminar e o sinal ser verificado novamente.
+`send()` sends through `resources.messages.sendBytes` and returns the message ID.
+The default channel is `ctx.channelID`; pass `channelID` when the event has no
+channel. The method also accepts `content`, `description`, `format`, `quality`,
+`matte`, and `timeoutMs`. The message is sent only after rendering finishes and
+the cancellation signal is checked again.
 
-Use `bot.contextEvent` para eventos com contexto. O callback recebe um
-`EventContext`; eventos como `guildMemberAdd` não exigem mensagem:
+Use `bot.contextEvent` for events with context. The callback receives an
+`EventContext`; events such as `guildMemberAdd` do not require a message:
 
 ```ts
 bot.contextEvent({
@@ -118,11 +118,11 @@ bot.contextEvent({
 });
 ```
 
-## Uso independente
+## Standalone use
 
-`createCard()` de `yuzuha/canvas/card` cria o mesmo builder sem contexto de bot
-(na 0.3.0, o antigo `createCanvas()` de `yuzuha/canvas` virou a API napi;
-migre para `createCard`):
+`createCard()` from `yuzuha/canvas/card` creates the same builder without a bot
+context. In 0.3.0, the old `createCanvas()` from `yuzuha/canvas` became the napi
+API; migrate to `createCard`:
 
 ```ts
 import { createCard } from 'yuzuha/canvas/card';
@@ -136,68 +136,68 @@ const image = await createCard(640, 240, { scale: 2, background: '#101722' })
 await writeFile('./perfil.png', image.data);
 ```
 
-Para buscar fontes ou imagens remotas no uso independente, passe `http` e,
-opcionalmente, `signal`, `assets`, `fonts` e `timeoutMs` nas opções de
-`createCard`. Sem `http`, as fontes remotas são recusadas; caminhos, `file:` e
-data URLs não são aceitos.
+To fetch remote fonts or images in standalone mode, pass `http` and optionally
+`signal`, `assets`, `fonts`, and `timeoutMs` in the `createCard` options.
+Without `http`, remote sources are rejected. Paths, `file:`, and data URLs are
+not accepted.
 
 ## Builder
 
-Todas as chamadas de composição retornam o próprio builder. A ordem das
-chamadas define a sobreposição. As coordenadas usam unidades lógicas; `scale`
-altera somente a resolução física de 1 a 4.
+All composition calls return the builder itself. Call order determines layering.
+Coordinates use logical units; `scale` changes only the physical resolution,
+with a scale factor from 1 to 4.
 
-| Método | Uso |
+| Method | Use |
 |---|---|
-| `font(family, source, { weight? })` | Registra uma fonte TTF/OTF para a cena, peso 400 ou 700. |
-| `rect(options)` | Retângulo com preenchimento, borda e raio. |
-| `circle(options)` | Círculo pelo centro `x/y` e `radius`. |
-| `line(options)` | Segmento com espessura, cor e acabamento. |
-| `image(source, options)` | Imagem em uma caixa com ajuste e recorte. |
-| `avatar(source, options)` | Imagem quadrada em círculo, com borda opcional. |
-| `text(value, options)` | Texto com quebra, redução e overflow. |
-| `badges(items, options)` | Fileira medida de badges com contador `+N`. |
-| `progress(options)` | Barra limitada entre zero e `max`. |
-| `render(options?)` | Retorna `Promise<CanvasResult>`. |
+| `font(family, source, { weight? })` | Registers a TTF/OTF font for the scene at weight 400 or 700. |
+| `rect(options)` | Rectangle with fill, border, and corner radius. |
+| `circle(options)` | Circle defined by its center `x/y` and `radius`. |
+| `line(options)` | Line segment with thickness, color, and cap style. |
+| `image(source, options)` | Image in a box with fitting and cropping. |
+| `avatar(source, options)` | Square image clipped to a circle, with an optional border. |
+| `text(value, options)` | Text with wrapping, shrinking, and overflow handling. |
+| `badges(items, options)` | Row of badges sized to their labels, with a `+N` counter. |
+| `progress(options)` | Progress bar clamped between zero and `max`. |
+| `render(options?)` | Returns `Promise<CanvasResult>`. |
 
-Retângulos e imagens usam a origem no canto superior esquerdo. Círculos usam o
-centro. `opacity` vai de 0 a 1. Cada operação restaura o estado interno do
-contexto de desenho. Sombras usam `{ color, blur, offsetX, offsetY }`. Cores
-aceitas: hexadecimal e `rgb()`/`rgba()`; cores CSS desconhecidas são recusadas.
+Rectangles and images use the upper-left corner as their origin. Circles use the
+center. `opacity` ranges from 0 to 1. Each operation restores the drawing
+context's internal state. Shadows use `{ color, blur, offsetX, offsetY }`.
+Hexadecimal colors and `rgb()`/`rgba()` are accepted; unrecognized CSS colors are
+rejected.
 
-Preenchimentos aceitam uma cor ou um gradiente linear/radial. Gradientes usam
-coordenadas lógicas e de 2 a 16 stops com offsets crescentes entre 0 e 1.
-Retângulos, círculos, linhas, imagens e texto validam cores e medidas antes de
-iniciar o worker.
+Fills accept a color or a linear or radial gradient. Gradients use logical
+coordinates and 2 to 16 stops with increasing offsets between 0 and 1.
+Rectangles, circles, lines, images, and text validate colors and dimensions
+before starting the worker.
 
-Imagens aceitam `fit: 'cover' | 'contain' | 'stretch'`, com `cover` como padrão.
-`cropX` e `cropY` ajustam o ponto de recorte entre 0 e 1; o padrão é o centro.
-`clip` aceita `rect`, `rounded` ou `circle`. `contain` mantém transparentes as
-áreas vazias. Avatares sempre usam recorte circular e `cover`.
+Images accept `fit: 'cover' | 'contain' | 'stretch'`, with `cover` as the default.
+`cropX` and `cropY` adjust the crop anchor between 0 and 1; the default is the
+center. `clip` accepts `rect`, `rounded`, or `circle`. `contain` leaves unused
+areas transparent. Avatars always use circular clipping and `cover`.
 
-Texto usa Inter, peso 400, 24 px, branco e alinhamento à esquerda por padrão.
-`x/y` iniciam a caixa e `maxWidth` define seu limite horizontal; se omitido,
-vale a largura restante do cartão. `wrap` aceita `none` ou `word`; `maxLines`
-é 1 por padrão, `lineHeight` é 1.2 e `overflow` é `ellipsis`. `minFontSize`
-permite reduzir a fonte para caber. Quebra e reticências respeitam grafemas
-Unicode, incluindo acentos e sequências combinadas. Uma fonte própria adiciona
-os glifos que contém; não há promessa de cobertura universal de idiomas ou
-emojis.
+Text defaults to Inter, weight 400, 24 px, white, and left alignment.
+`x/y` set the start of the box and `maxWidth` sets its horizontal limit. If
+omitted, the box uses the card's remaining width. `wrap` accepts `none` or
+`word`. By default, `maxLines` is 1, `lineHeight` is 1.2, and `overflow` is
+`ellipsis`. `minFontSize` lets the text shrink to fit. Wrapping and ellipses
+preserve Unicode grapheme clusters, including accents and combining sequences.
+A custom font adds the glyphs it contains; support for every language or emoji
+is not guaranteed.
 
-Os badges preservam a ordem, medem os rótulos, respeitam `maxWidth` e
-reservam espaço para o contador `+N`; marque um item com `selected` para
-destacá-lo. `progress` exige `max > 0` e limita valores fora da faixa aos
-extremos.
+Badges preserve their order, measure their labels, respect `maxWidth`, and reserve
+room for the `+N` counter. Mark an item with `selected` to highlight it.
+`progress` requires `max > 0` and clamps out-of-range values to the endpoints.
 
-## Fontes e assets
+## Fonts and assets
 
-Inter 4.1 Regular e Bold, sem alterações, está em `assets/canvas/`, com a licença
-SIL OFL 1.1 e origem. O worker não depende das fontes instaladas no sistema.
-Famílias próprias podem vir de `Uint8Array`, de `asset:nome` ou de uma URL
-HTTP/HTTPS.
+Inter 4.1 Regular and Bold are provided unmodified in `assets/canvas/`, alongside
+the SIL OFL 1.1 license and source information. The worker does not rely on fonts
+installed on the system. Custom font families can come from a `Uint8Array`, an
+`asset:nome` reference, or an HTTP/HTTPS URL.
 
-O código confiável da configuração pode carregar arquivos locais e registrar
-os bytes no bot:
+Trusted configuration code can load local files and register their bytes with
+the bot:
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -216,38 +216,40 @@ const bot = new Yuzuha({
 });
 ```
 
-Scripts podem usar `asset:avatar`, mas não recebem caminhos, bytes, base64,
-objetos Skia nem acesso ao filesystem. Assets e fontes remotos passam por
-`ctx.http.requestBytes` e respeitam os hosts permitidos, redirects, status HTTP,
-cancelamento e limites de bytes do serviço. O padrão HTTP é 1 MB; para respostas
-maiores, configure `new HttpService({ maxBytes: 10_000_000 })` no bot — o Canvas
-não aumenta o limite. Cada URL é baixado uma vez por renderização, sem cache
-entre cenas.
+Scripts can use `asset:avatar` but do not receive paths, bytes, base64, Skia
+objects, or filesystem access. Remote assets and fonts go through
+`ctx.http.requestBytes` and respect the HTTP service's allowed hosts, redirects,
+HTTP status, cancellation, and byte limits. The HTTP default is 1 MB. For larger
+responses, configure `new HttpService({ maxBytes: 10_000_000 })` on the bot;
+Canvas does not raise the limit. Each URL is downloaded once per render, with
+no caching between scenes.
 
-Uma família própria desconhecida gera `CANVAS_INPUT`. Se a fonte tiver só
-o arquivo regular, o peso 700 o reutiliza. O limite é de oito arquivos próprios
-por cena.
+An unregistered custom family raises `CANVAS_INPUT`. If only the regular font
+file is available, weight 700 reuses it. A scene can use up to eight custom font
+files.
 
-## Formatos e snapshots
+## Formats and snapshots
 
-PNG é o padrão e mantém transparência. JPEG e WebP aceitam `quality` de 1 a 100,
-padrão 85; informar `quality` para PNG gera `CANVAS_OPTIONS`. JPEG compõe áreas
-transparentes sobre `matte`, branco por padrão. O resultado contém bytes
-isolados em `Uint8Array`, formato, largura e altura físicos.
+PNG is the default and preserves transparency. JPEG and WebP accept `quality`
+from 1 to 100 (default 85); specifying `quality` for PNG raises `CANVAS_OPTIONS`.
+JPEG composites transparent areas against `matte`, which defaults to white.
+The result contains isolated bytes in a `Uint8Array`, the format, and the
+physical width and height.
 
-Se o nome for omitido, o anexo usa `canvas.png`, `canvas.jpg` ou `canvas.webp`.
-Nomes sem extensão recebem a extensão correspondente; extensões fornecidas
-precisam corresponder ao formato. Opções e bytes são copiados ao entrar no
-builder. `render()` captura a cena antes do primeiro `await`; mudanças posteriores
-afetam renderizações futuras.
+If the name is omitted, the attachment uses `canvas.png`, `canvas.jpg`, or
+`canvas.webp`. Names without an extension receive the matching extension; any
+supplied extension must match the format. Options and bytes are copied when
+passed to the builder. `render()` captures the scene before the first `await`;
+subsequent changes affect future renders.
 
 ## Function mode
 
-O function mode oferece 12 funções da categoria `canvas`, levando o catálogo a
-322 funções na 0.1.9. Todas retornam texto vazio, inclusive `$canvasSend`, para
-impedir uma resposta automática além do anexo. Os IDs são únicos por execução,
-aceitam de 1 a 64 letras, números, `_` ou `-` e podem ser reutilizados depois de
-`$canvasDispose`. Enviar não descarta o builder; cada tentativa é explícita.
+Function mode provides 12 functions in the `canvas` category, bringing the
+catalog to 322 functions in 0.1.9. All of them return an empty string, including
+`$canvasSend`, to prevent an automatic reply in addition to the attachment.
+IDs are unique within each execution, accept 1 to 64 letters, numbers, `_`, or
+`-`, and can be reused after `$canvasDispose`. Sending does not dispose of the
+builder; each send attempt is explicit.
 
 ```text
 $canvasCreate[perfil;1000;340;$object[scale;2;background;#101722]]
@@ -256,7 +258,7 @@ $canvasProgress[perfil;48;220;400;14;75;100;$object[fill;#70d8bc;background;#202
 $canvasSend[perfil;$object[name;perfil.png]]
 ```
 
-| Função | Assinatura |
+| Function | Signature |
 |---|---|
 | `$canvasCreate` | `[id;largura;altura;opções?]` |
 | `$canvasFont` | `[id;família;fonte;opções?]` |
@@ -271,60 +273,60 @@ $canvasSend[perfil;$object[name;perfil.png]]
 | `$canvasSend` | `[id;opções?]` |
 | `$canvasDispose` | `[id]` |
 
-Opções são objetos e arrays criados com as funções de linguagem existentes.
-Cada `Evaluator` mantém seu próprio mapa privado, fora de `ctx.vars`, e o limpa
-em `finally`, também em `$stop`, falhas e cancelamento. Duas execuções podem usar
-o mesmo ID sem compartilhar canvases. Texto retornado de dados do usuário não é
-reavaliado como código.
+Options are objects and arrays created with the existing language functions.
+Each `Evaluator` keeps its own private map outside `ctx.vars` and clears it in
+`finally`, including on `$stop`, failure, or cancellation. Two executions can
+use the same ID without sharing canvases. Text returned from user data is not
+re-evaluated as code.
 
-## Limites, processos e erros
+## Limits, processes, and errors
 
-| Recurso | Limite inicial |
+| Resource | Initial limit |
 |---|---:|
-| Saída física por eixo | 4096 pixels |
-| Pixels de saída ou entrada | 16.777.216 |
-| Entrada por eixo | 8192 pixels |
-| Operações por cena, incluindo itens de badges | 512 |
-| Imagens distintas por cena | 64 |
-| Fontes próprias por cena | 8 arquivos |
-| Bytes por imagem ou fonte | 10 MB |
-| Assets e fontes por cena | 20 MB |
-| Texto por operação / cena | 4096 / 32.768 caracteres |
-| Badges por chamada | 32 |
-| Saída codificada | 10 MB |
-| Prazo padrão / configurável | 5000 / 10–30.000 ms |
-| Script por execução | 4 canvases ativos e 4 tentativas de envio |
+| Physical output per axis | 4096 pixels |
+| Output or input pixels | 16.777.216 |
+| Input per axis | 8192 pixels |
+| Operations per scene, including badge items | 512 |
+| Distinct images per scene | 64 |
+| Custom fonts per scene | 8 files |
+| Bytes per image or font | 10 MB |
+| Assets and fonts per scene | 20 MB |
+| Text per operation / scene | 4096 / 32.768 characters |
+| Badges per call | 32 |
+| Encoded output | 10 MB |
+| Default / configurable timeout | 5000 / 10–30.000 ms |
+| Per script execution | 4 active canvases and 4 send attempts |
 
-PNG, JPEG e WebP estáticos têm assinatura, estrutura e dimensões inspecionadas
-antes do decode. GIF, SVG, dados truncados e imagens animadas são recusados; as
-dimensões são conferidas outra vez depois de decodificar. O prazo inclui assets,
-inicialização, desenho, codificação e encerramento. Cancelamento e timeout
-encerram o processo filho. Canvas e Sharp compartilham duas vagas de processo,
-sem fila implícita. O heap JS do processo filho é limitado, mas isso não define
-um teto de RSS da memória nativa.
+Static PNG, JPEG, and WebP inputs are checked for signature, structure, and
+dimensions before decoding. GIF, SVG, truncated data, and animated images are
+rejected. Dimensions are checked again after decoding. The timeout covers
+assets, startup, drawing, encoding, and shutdown. Cancellation and timeouts
+terminate the child process. Canvas and Sharp share two process slots, with no
+implicit queue. The child process's JS heap is limited, but that does not cap
+the RSS of native memory.
 
-- `CANVAS_OPTIONS`: opções, formatos, cores ou medidas inválidas.
-- `CANVAS_INPUT`: imagem/fonte inválida ou família não registrada.
-- `CANVAS_ASSET`: alias ausente, HTTP sem sucesso ou remoto sem serviço HTTP.
-- `CANVAS_STATE`: ID duplicado/inexistente ou builder de outro contexto.
-- `CANVAS_DEPENDENCY`: peer ausente ou incompatível.
-- `CANVAS_PROCESS`: falha no worker, decode ou codificação.
-- `EXECUTION_LIMIT`: quota, concorrência, prazo ou tamanho excedidos.
-- `EXECUTION_ABORTED`: contexto cancelado.
+- `CANVAS_OPTIONS`: invalid options, formats, colors, or dimensions.
+- `CANVAS_INPUT`: invalid image or font, or an unregistered family.
+- `CANVAS_ASSET`: missing alias, unsuccessful HTTP response, or remote source without an HTTP service.
+- `CANVAS_STATE`: duplicate or missing ID, or a builder from another context.
+- `CANVAS_DEPENDENCY`: missing or incompatible peer dependency.
+- `CANVAS_PROCESS`: worker, decoding, or encoding failure.
+- `EXECUTION_LIMIT`: quota, concurrency, time, or size limit exceeded.
+- `EXECUTION_ABORTED`: the context was canceled.
 
-Use `$try` para capturar falhas normais de opções, assets e estado e aplicar
-um fallback explícito. Guards, limites e cancelamento atravessam `$try`;
-renderizações e envios nunca são repetidos automaticamente.
+Use `$try` to catch ordinary option, asset, and state failures and apply an
+explicit fallback. Guards, limits, and cancellation are not caught by `$try`.
+Renders and sends are never retried automatically.
 
-## Exemplos offline
+## Offline examples
 
-Os exemplos usam uma fixture local e dados demonstrativos. Eles cobrem perfil,
-boas-vindas em evento sem mensagem e ranking com dez nomes e barras:
+The examples use a local fixture and sample data. They cover a profile card,
+a welcome card for a message-less event, and a ranking with ten names and bars:
 
 ```sh
 npm run examples:canvas
 ```
 
-Os fontes JS/TS, os scripts e os PNGs exportados ficam em
-[`examples/canvas`](../../examples/canvas). Os exemplos chamam o renderer real e
-não fazem login nem tráfego de rede.
+The JS/TS sources, scripts, and exported PNGs are in
+[`examples/canvas`](../../examples/canvas). The examples use the real renderer
+without logging in or making network requests.
