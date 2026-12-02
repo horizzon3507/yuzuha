@@ -43,8 +43,8 @@ Partindo de uma chave ausente, `!contar` responde `Contagem: 1`. Duas execuçõe
 concorrentes a partir de zero geram `Contagem: 1` e `Contagem: 2`, sem perder
 incrementos.
 
-O `0` é o fallback quando a chave não existe. O callback recebe o valor atual e
-retorna o próximo; ele precisa ser síncrono. O store serializa a atualização e
+O `0` é o fallback quando a chave não existe. O callback recebe o valor atual,
+retorna o próximo e precisa ser síncrono. O store serializa a atualização e
 confirma o estado validado. Se o callback lançar, a alteração não é confirmada.
 
 Ler com `get`, somar e gravar com `set` pode perder incrementos quando dois
@@ -85,7 +85,7 @@ resultado.
 Memória é útil para testes e dados descartáveis. JSON usa substituição atômica
 de arquivo. SQLite usa WAL e transações para processos concorrentes.
 
-Os caminhos padrão seguem XDG. Escolher um nome de bot diferente separa o estado
+Os caminhos padrão seguem XDG. Um nome de bot diferente separa o estado
 padrão. Trocar de backend não migra dados automaticamente.
 
 ## Encerrar stores compartilhados

@@ -1,8 +1,8 @@
 # Receitas
 
-Os comandos abaixo funcionam como exports default de arquivos em `commands/`.
+Cada comando funciona como export default de um arquivo em `commands/`.
 Salve em `.js` ou `.ts` e use `defineCommand` para inferência. As receitas
-começam pelo caminho nativo; quando usam `code`, indicam function mode.
+usam o caminho nativo; quando usam `code`, indicam function mode.
 
 ## Ban com caso
 
@@ -44,7 +44,7 @@ export default script({
 });
 ```
 
-O runtime é ativado no registro do comando. O terceiro argumento opcional de
+O registro do comando ativa o runtime. O terceiro argumento opcional de
 `$modBan` remove de 0 a 7 dias; `$ban` não registra caso.
 
 ## Timeout com duração e motivo
@@ -85,8 +85,8 @@ export default defineCommand({
 ```
 
 A ajuda omite comandos com `hidden: true`. O cooldown é por autor, canal,
-servidor e comando. `$reply` tem limite de 2000 caracteres; bots com catálogos
-grandes devem paginar a ajuda com um comando nativo.
+servidor e comando. `$reply` tem limite de 2000 caracteres; se o catálogo do
+bot for grande, pagine a ajuda com um comando nativo.
 
 ## Embed de perfil
 
@@ -107,7 +107,7 @@ export default defineCommand({
 });
 ```
 
-As partes do embed são objetos tipados e precisam de `;` entre si.
+Separe as partes do embed, que são objetos tipados, com `;` entre si.
 Quebrar linha não separa argumentos. O adaptador desativa menções nas respostas.
 
 ## Configuração por servidor
@@ -202,7 +202,7 @@ export default defineCommand({
 });
 ```
 
-O retorno contém IDs, na ordem da API. Para obter a próxima página, passe o
+O retorno contém IDs na ordem da API. Para obter a próxima página, passe o
 último ID no quinto argumento de `reactionUsers`. Em script, a operação é
 `$reactionUsers[mensagem;👍;100;após?;canal?]`.
 
@@ -215,8 +215,8 @@ $let[soma;$arrayReduce[$get[quadrados];0;$math[$loopAccumulator;+;$loopValue]]]
 $reply[Soma dos quadrados pares: $get[soma]]
 ```
 
-O resultado é `220`. As expressões são avaliadas para cada item com o mesmo
-orçamento do script. Dados recebidos em `$loopValue` continuam sendo dados,
+O resultado é `220`. O runtime avalia as expressões para cada item com o
+mesmo orçamento do script. Dados recebidos em `$loopValue` continuam sendo dados,
 inclusive quando contêm nomes de funções.
 
 ## Instalar uma função JS própria
@@ -249,7 +249,7 @@ export default defineConfig({
 ```
 
 Um comando pode usar `$reply[$saudar[$username]]`. Valide pela config para que
-o plugin seja instalado antes de compilar o comando. A CLI `functions` lista
+o plugin seja instalado antes da compilação do comando. A CLI `functions` lista
 apenas as funções internas.
 
 ## Cronometrar comandos com middleware

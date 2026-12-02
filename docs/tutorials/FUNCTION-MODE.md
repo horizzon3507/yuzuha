@@ -19,8 +19,8 @@ export default script({
 ```
 
 Valide a configuração com `yuzuha check`. Registrar um comando com `code` ativa
-os builtins sob demanda. Você pode misturar esse arquivo com comandos
-`defineCommand` que usam um handler `run`.
+os builtins sob demanda. Misture esse arquivo com comandos `defineCommand`
+que usam um handler `run`.
 
 ## Ler a sintaxe
 
@@ -37,7 +37,7 @@ $reply[Olá, $get[nome]!]
 ```
 
 `$let` grava a variável e não produz texto. `$get` recupera o valor. Essas
-variáveis desaparecem ao fim da execução; elas não são dados persistentes.
+variáveis desaparecem ao fim da execução; não são dados persistentes.
 
 ## Não executar dados recebidos
 
@@ -91,7 +91,7 @@ yuzuha functions --search reply --category messages
 yuzuha functions --search '$arrayMap' --json
 ```
 
-A busca ignora maiúsculas e procura nome, aliases e descrição. Na documentação,
+A busca ignora maiúsculas e procura em nome, aliases e descrição. Na documentação,
 a área Funções separa o catálogo por categoria e oferece uma página para cada
 assinatura. Aliases não aumentam a contagem canônica de funções.
 

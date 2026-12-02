@@ -24,10 +24,10 @@ npm run typecheck
 npm test
 ```
 
-O `init` declara a versão npm da Yuzuha, para que o projeto possa ser
-compartilhado e instalado em outra máquina. Use `--js` para JavaScript e omita
-`npm run typecheck`, pois o scaffold JS não inclui esse script. A opção
-`--functions` acrescenta um comando de exemplo de function mode.
+O `init` declara a versão npm da Yuzuha, para que você possa
+compartilhar o projeto e instalá-lo em outra máquina. Use `--js` para
+JavaScript e omita `npm run typecheck`, pois o scaffold JS não inclui esse
+script. A opção `--functions` acrescenta um comando de exemplo de function mode.
 
 ## Usar uma cópia local da biblioteca
 
@@ -48,8 +48,8 @@ O modo TS é o padrão. As opções `--js` e `--functions` também valem para o
 scaffold local. Em JavaScript, config e comandos usam `.js`, e não há script
 `typecheck`.
 
-A instalação gerada usa `file:` apontando para a cópia local da Yuzuha e depende
-desse caminho continuar existindo. Para adicionar a biblioteca a um projeto ESM
+A instalação gerada usa `file:` apontando para a cópia local da Yuzuha e exige
+que esse caminho continue existindo. Para adicionar a biblioteca a um projeto ESM
 já existente, compile a Yuzuha e execute
 `npm install /caminho/absoluto/yuzuha` no consumidor.
 
@@ -129,10 +129,10 @@ export default defineCommand({
 });
 ```
 
-Use `!somar 10 20`. Os argumentos são convertidos antes de `run`, e os schemas
-inferem os tipos recebidos pelo handler.
+Use `!somar 10 20`. A Yuzuha converte os argumentos antes de `run`, e os
+schemas inferem os tipos recebidos pelo handler.
 
-Cada arquivo deve exportar um comando default ou um array de comandos. O
+Exporte um comando default ou um array de comandos em cada arquivo. O
 carregador percorre as pastas recursivamente e ignora arquivos ocultos,
 `node_modules` e declarações `.d.ts`.
 
@@ -175,8 +175,8 @@ npm run typecheck
 Execute `npm run typecheck` apenas no scaffold TS. O `check` valida nomes,
 aliases, guards declarativos e scripts sem se conectar e sem carregar `.env`
 automaticamente. A configuração e os comandos são importados, portanto seu
-código de inicialização é executado. Um `setup` que faz rede continua fazendo
-rede por conta própria.
+código de inicialização é executado. Um `setup` que acessa a rede continua
+acessando por conta própria.
 
 Para testar respostas sem token, use o
 [tutorial de testes com fixtures offline](tutorials/TESTING.md).

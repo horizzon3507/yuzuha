@@ -63,8 +63,8 @@ nem reutilize um store de produção.
 
 Moderação exige casos próprios para autor, bot, hierarquia e falha parcial. Se
 uma ação já foi aplicada antes de uma falha de persistência, o handler não deve
-repeti-la, e o teste precisa conferir essa ausência de repetição. Esse cenário
-é diferente de uma falha anterior à ação.
+repeti-la, e o teste precisa conferir que ela não se repete. Esse cenário é
+diferente de uma falha anterior à ação.
 
 ## Controlar o relógio e simular serviços
 
