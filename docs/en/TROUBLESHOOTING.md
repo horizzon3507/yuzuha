@@ -1,135 +1,140 @@
-# Problemas comuns
+# Common problems
 
-Comece com `node --version`, `yuzuha --version` e `yuzuha check`. Para erros
-de execução, configure `onError` para integrar seus logs; sem esse callback,
-o framework escreve os erros em `console.error`. A mensagem enviada ao usuário
-omite detalhes internos. Para filtrar códigos conhecidos em handlers, use
-`isYuzuhaError(error, ...)` com o catálogo `YUZUHA_ERROR_CODES`, ou verifique
-as subclasses `ConfigError`, `StoreError` e `TransportError`.
+Start with `node --version`, `yuzuha --version`, and `yuzuha check`. For runtime
+errors, configure `onError` to integrate with your logging. Without that
+callback, the framework logs errors to `console.error`. The user-facing
+message omits internal details. To filter for known codes in handlers, use
+`isYuzuhaError(error, ...)` with the `YUZUHA_ERROR_CODES` catalog, or check for
+the subclasses `ConfigError`, `StoreError`, and `TransportError`.
 
-## Instalação e runtime
+## Installation and runtime
 
-| Sintoma | O que conferir |
+| Symptom | What to check |
 |---|---|
-| `Cannot use import statement outside a module` | O consumidor precisa de `"type": "module"` ou arquivos `.mjs` |
-| Entry point ou `dist` ausente | Rode `npm run build` na biblioteca antes de instalar/gerar o consumidor |
-| Dependência `file:` ausente | Em projetos `--local`, preserve a instalação local ou troque pela versão npm do Yuzuha |
-| Versão antiga na CLI | Confira `npm ls yuzuha` no consumidor e atualize a dependência |
-| `node:sqlite` indisponível | Requer Node >=22.13; use JSON/memória se não precisar de SQLite |
-| Aviso experimental do SQLite | Algumas versões do Node sinalizam essa API; ela só é carregada ao usar SQLite |
+| `Cannot use import statement outside a module` | The consuming project needs `"type": "module"` or `.mjs` files |
+| Missing entry point or `dist` | Run `npm run build` in the library before installing it in or scaffolding the consuming project |
+| Missing `file:` dependency | In `--local` projects, keep the local installation or switch to the npm version of Yuzuha |
+| Outdated CLI version | Run `npm ls yuzuha` in the consuming project and update the dependency |
+| `node:sqlite` unavailable | Requires Node >=22.13; use JSON or memory storage if you do not need SQLite |
+| SQLite experimental warning | Some Node versions mark this API as experimental; it is loaded only when you use SQLite |
 
-Imports suportados: `yuzuha`, `yuzuha/functions`, `yuzuha/sdk` e `yuzuha/testing`. Deep imports
-internos não são parte do contrato distribuído.
+Supported imports: `yuzuha`, `yuzuha/functions`, `yuzuha/sdk`, and `yuzuha/testing`.
+Deep imports of internal modules are not part of the public package contract.
 
-## Config e token
+## Configuration and token
 
-Erros de configuração, validação de opções do bot e token ausente são lançados
-como `ConfigError` (subclasse de `YuzuhaError`).
+Configuration errors, invalid bot options, and missing tokens throw
+`ConfigError` (a subclass of `YuzuhaError`).
 
-`CONFIG_MISSING` significa que a CLI não encontrou config no diretório atual.
-Passe o caminho explicitamente ou rode na pasta do bot. `commands` é relativo
-à pasta da config, não necessariamente ao diretório de onde o comando foi chamado.
-`CONFIG_INVALID` aponta exportação ou tipos inválidos na config; códigos como
-`PREFIX`, `EMOJI_OPTIONS`, `ENGINE_INVALID`, `MEMBER_CACHE_OPTIONS`,
-`VARIABLE_SWEEP_OPTIONS` e `OPTIONS` indicam opções inválidas na construção do
-bot.
+`CONFIG_MISSING` means the CLI did not find a configuration in the current
+directory. Pass the path explicitly or run the command from the bot directory.
+`commands` is relative to the configuration directory, not necessarily the
+directory you ran the command from. `CONFIG_INVALID` indicates an invalid
+export or invalid types in the configuration. Codes such as `PREFIX`,
+`EMOJI_OPTIONS`, `ENGINE_INVALID`, `MEMBER_CACHE_OPTIONS`,
+`VARIABLE_SWEEP_OPTIONS`, and `OPTIONS` indicate invalid constructor options.
 
-`TOKEN_MISSING` exige `FLUXER_BOT_TOKEN`. `run` e `dev` leem `.env` junto da
-config; `bot.login()` usado diretamente só consulta o ambiente do processo.
-Uma variável já definida no processo tem prioridade sobre `.env`.
+`TOKEN_MISSING` means you need to set `FLUXER_BOT_TOKEN`. `run` and `dev` read
+`.env` alongside the configuration; calling `bot.login()` directly checks only
+the process environment. A variable already set in the process takes
+precedence over `.env`.
 
-`check` não faz login nem carrega `.env` automaticamente. Passar no check não
-comprova validade do token, disponibilidade do servidor ou permissões remotas.
+`check` does not log in or load `.env` automatically. Passing the check does
+not verify that the token is valid, the server is reachable, or remote
+permissions are correct.
 
-## Script não compila
+## Script does not compile
 
-| Código ou sintoma | Causa comum |
+| Code or symptom | Common cause |
 |---|---|
-| `UNKNOWN_FUNCTION` | Nome incorreto ou plugin não registrado antes da carga |
-| `ARITY` | Quantidade de argumentos diferente da assinatura |
-| Colchete incompleto | Falta de `]` ou literal sem escape |
-| Texto com `;` vira outro argumento | Escape como `\;`, usando `String.raw` em JS/TS |
-| `.id` aparece como texto | Use `$prop[$get[objeto];id]`; acesso `.id` não faz parte da gramática |
-| Embed acusa parte inválida | Separe cada `$title`, `$field` etc. com `;` |
-| `$endif` desconhecido | Use `$if[condição;então;senão]` |
+| `UNKNOWN_FUNCTION` | Incorrect name or plugin not registered before loading |
+| `ARITY` | Argument count does not match the signature |
+| Unclosed bracket | Missing `]` or unescaped literal |
+| Text containing `;` becomes another argument | Escape it as `\;`, using `String.raw` in JS/TS |
+| `.id` appears as text | Use `$prop[$get[objeto];id]`; `.id` access is not part of the grammar |
+| An embed reports an invalid part | Separate each `$title`, `$field`, and so on with `;` |
+| Unknown `$endif` | Use `$if[condição;então;senão]` |
 
-Funções não distinguem maiúsculas e minúsculas; variáveis distinguem.
-`$reply[]` não possui argumento e é inválido. Consulte a
-[linguagem](functions/LANGUAGE.md) e a [referência gerada](functions/FUNCTIONS.md).
+Function names are case-insensitive; variable names are case-sensitive.
+`$reply[]` has no argument and is invalid. See the
+[language guide](functions/LANGUAGE.md) and the [generated reference](functions/FUNCTIONS.md).
 
-Se o script usa uma função de plugin, valide a config em vez da pasta isolada:
-`yuzuha check yuzuha.config.ts`.
+If the script uses a plugin function, validate the configuration rather than
+the commands directory on its own: `yuzuha check yuzuha.config.ts`.
 
-## Mensagem ignorada ou comando duplicado
+## Ignored message or duplicate command
 
-O framework ignora mensagens de bots, do próprio bot, prefixos alheios,
-comandos desconhecidos, IDs vistos recentemente e novas mensagens durante
-encerramento. Em testes, `mockMessage` cria um ID novo; reutilizar um objeto
-simula duplicação.
+The framework ignores messages from bots or from itself, messages with other
+prefixes, unknown commands, recently seen IDs, and new messages during
+shutdown. In tests, `mockMessage` creates a new ID. Reuse a message object to
+simulate a duplicate.
 
-`COMMAND_DUPLICATE` indica colisão de nome ou alias, inclusive entre arquivos
-e comandos de `setup`. Comparação de nomes não distingue caixa.
+`COMMAND_DUPLICATE` indicates a name or alias collision, including between
+commands loaded from files and commands registered in `setup`. Names are
+compared case-insensitively.
 
-## Moderação recusada ou parcialmente concluída
+## Moderation refused or partially completed
 
-Autor e bot precisam da permissão adequada. O dono do servidor, o autor e
-o próprio bot são protegidos. Administrador não ignora hierarquia de cargos;
-timeout não pode ser aplicado a administradores.
+The author and the bot both need the appropriate permission. The server owner,
+the author, and the bot itself are protected. Administrator permission does not
+bypass role hierarchy, and administrators cannot be timed out.
 
-Motivo é obrigatório e tem até 512 caracteres. Duração de timeout deve ser
-positiva e até 28 dias; exclusão de histórico aceita inteiros de 0 a 7.
+A reason is required and can be at most 512 characters. A timeout must be
+positive and no longer than 28 days; message history deletion accepts integers
+from 0 to 7.
 
-`MODERATION_PARTIAL` significa que a API confirmou a ação, mas o caso não foi
-salvo. Preserve o erro e sua `cause`, confira o store e reconcilie o registro.
-**Não repita a ação.** `$try` não captura falhas parciais.
+`MODERATION_PARTIAL` means the API confirmed the action, but the case was not
+saved. Preserve the error and its `cause`, check the store, and reconcile the
+record. **Do not repeat the action.** `$try` does not catch partial failures.
 
-Falha de rede após envio pode deixar o resultado desconhecido. Confira o servidor
-antes de tentar novamente. Os detalhes estão em [STORAGE.md](STORAGE.md).
+A network failure after sending the request can leave the outcome unknown.
+Check the server before retrying. See [STORAGE.md](STORAGE.md) for details.
 
-## Dados não aparecem ou store falha
+## Missing data or store failure
 
-Falhas de persistência e validação de estado lançam `StoreError` (subclasse de
-`YuzuhaError`). Da mesma forma, falhas estruturais do adaptador de transporte
-lançam `TransportError` (`ROLES_UNAVAILABLE`, `CHANNEL_GUILD`, `VOICE_CHANNEL`,
-`MODERATION_ACTION`, além de `NOT_FOUND` e `API_ERROR` em `MockTransport`).
+Persistence and state validation failures throw `StoreError` (a subclass of
+`YuzuhaError`). Similarly, structural failures in the transport adapter throw
+`TransportError` (`ROLES_UNAVAILABLE`, `CHANNEL_GUILD`, `VOICE_CHANNEL`,
+`MODERATION_ACTION`, plus `NOT_FOUND` and `API_ERROR` in `MockTransport`).
 
-O padrão é `~/.local/share/yuzuha/<nome>/state.json`. Um `XDG_DATA_HOME`
-absoluto substitui `~/.local/share`; um caminho relativo é ignorado.
-Sem nome, a pasta é `default`. Trocar `name` muda o local padrão; um nome
-inválido falha com `STORE_NAME`.
+The default path is `~/.local/share/yuzuha/<nome>/state.json`. An absolute
+`XDG_DATA_HOME` replaces `~/.local/share`; a relative path is ignored. If you
+do not supply a name, the directory is `default`. Changing `name` changes the
+default location; an invalid name fails with `STORE_NAME`.
 
-`STORE_CORRUPT` preserva o arquivo em vez de reiniciar vazio. Pare os escritores,
-faça backup e inspecione schema e conteúdo. Não apague o arquivo na primeira
-tentativa. JSON exige uma única instância escritora por arquivo.
+`STORE_CORRUPT` leaves the file intact rather than starting over with empty
+state. Stop the writers, make a backup, and inspect the schema and contents.
+Do not delete the file as a first step. JSON allows only one writer per file.
 
-`STORE_INVALID` indica que a transação produziu dados fora do schema ou do
-JSON; `STORE_ASYNC` indica callback assíncrono; `STORE_CLOSED` indica uso após
-`close()` no SQLite; `STORE_READONLY` indica escrita em modo somente leitura
-na CLI. Nesses casos, a atualização não é confirmada. Faça chamadas de rede
-fora de `update`.
+`STORE_INVALID` means the transaction produced data outside the schema or data
+that is not JSON. `STORE_ASYNC` indicates an asynchronous callback.
+`STORE_CLOSED` indicates SQLite use after `close()`. `STORE_READONLY` indicates
+an attempted write in CLI read-only mode. In these cases, the update is not
+committed. Make network calls outside `update`.
 
-SQLite pode aguardar até 5 segundos por um lock. Transações devem ser curtas
-e síncronas. Para backup por cópia, feche todos os escritores primeiro e
-preserve WAL/SHM quando existirem.
+SQLite can wait up to 5 seconds for a lock. Keep transactions short and
+synchronous. To back up by copying files, close all writers first and preserve
+WAL/SHM files when present.
 
-## Recarga ou encerramento
+## Reloading or shutting down
 
-`dev` observa comandos, preserva a versão anterior em erro e mantém registros
-de `setup`. Config, ambiente e plugins exigem reinício. Dependências importadas
-podem continuar no cache ESM. Um watcher indisponível exige reiniciar `dev`.
+`dev` watches command files, keeps the previous version if reloading fails,
+and preserves registrations from `setup`. Configuration, environment, and
+plugin changes require a restart. Imported dependencies may remain in the ESM
+cache. If the watcher is unavailable, restart `dev`.
 
-Para recarga manual preservando outros comandos, use `bot.reload(dir)`.
-`bot.load(dir)` substitui todo o conjunto por compatibilidade.
+To reload manually while keeping other commands, use `bot.reload(dir)`.
+`bot.load(dir)` replaces the entire set for compatibility.
 
-`destroy` aguarda execuções ativas. Uma função nativa com promise pendurada
-pode impedir o término, pois o prazo do runtime é cooperativo. Se você injetou
-um store, feche-o após `destroy`; a biblioteca não assume sua propriedade.
+`destroy` waits for active executions. A native function with a promise that
+never settles can prevent shutdown because the runtime deadline is cooperative.
+If you injected a store, close it after `destroy`; the library does not own it.
 
-## Falhas do gateway
+## Gateway failures
 
-O bot já trata os eventos `error` e `shardError` do client. Eles chegam a
-`onError(error)` sem contexto de comando; verifique a presença de `ctx` antes
-de acessar seus campos. Quando o SDK emite os dois para a mesma falha de shard,
-o framework reporta a falha uma só vez. Sem `onError`, confira a saída de erro
-do processo. `destroy()` aguarda callbacks de erro pendentes, portanto um
-callback que nunca termina impede a conclusão do encerramento.
+The bot already handles the client's `error` and `shardError` events. They
+reach `onError(error)` without a command context. Check that `ctx` exists before
+accessing its fields. If the SDK emits both events for the same shard failure,
+the framework reports it only once. Without `onError`, check the process's
+error output. `destroy()` waits for pending error callbacks, so a callback that
+never finishes prevents shutdown from completing.
