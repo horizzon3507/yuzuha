@@ -4,7 +4,7 @@
 
 Ser um Fluxer.js melhorado: manter o SDK e o gateway originais e entregar a
 ergonomia que falta para bots — comandos, argumentos tipados, guards, estado,
-moderação, recursos, agendamentos, HTTP e testes offline. Function mode é um
+moderação, recursos, agendamentos, HTTP e testes offline. O function mode é um
 adaptador opcional, não a identidade do projeto. Implementação original em
 TypeScript, saída ESM e declarações de tipos. Node >=22.13.
 
@@ -33,11 +33,11 @@ $reply[Membro banido. Caso #$caseID.]
 ```
 
 As duas formas compartilham guards, permissões, moderação, persistência e
-recursos. O runtime de scripts só é registrado quando o function mode é usado.
+recursos. O runtime de scripts só é registrado quando você usa o function mode.
 
 ## Arquitetura e decisões
 
-1. SDK: fixar `@fluxerjs/core` 3.3.0, reexportar em `yuzuha/sdk` e expor
+1. SDK: fixar `@fluxerjs/core` 3.4.0, reexportar em `yuzuha/sdk` e expor
    `bot.client`. Não reimplementar gateway, REST, cache ou voz. Atualizações do SDK
    exigem revisão da matriz de cobertura e testes do adaptador.
 2. Entrypoints: `yuzuha` é nativo; `yuzuha/functions` contém parser, AST,
@@ -48,10 +48,10 @@ recursos. O runtime de scripts só é registrado quando o function mode é usado
    A CLI injeta `functions()` automaticamente. Bots 100% nativos não carregam o runtime.
 4. Transporte: interface pequena, tipada e substituível. Adaptador Fluxer real e
    adaptador em memória para testes sem token. Objetos de mensagens preservam os
-   dados usados pelo contexto; acesso ao objeto original é explícito.
+   dados usados pelo contexto; o acesso ao objeto original é explícito.
 5. Linguagem: parser recursivo para texto e `$nome[argumentos]`; `;` separa
-   argumentos, `\` escapa delimitadores. AST com offsets, linha e coluna. Chamadas
-   são awaitadas da esquerda para a direita. Dados de usuário nunca são
+   argumentos, `\` escapa delimitadores. AST com offsets, linha e coluna. As chamadas
+   são avaliadas da esquerda para a direita. Dados de usuário nunca são
    reinterpretados como código.
 6. Execução: registro extensível de funções, avaliação preguiçosa para guards e
    condicionais, valores tipados quando uma expressão ocupa todo o argumento,
@@ -60,28 +60,40 @@ recursos. O runtime de scripts só é registrado quando o function mode é usado
    código confiável; limites cooperativos não constituem sandbox de processos.
 7. Framework: prefixos, aliases, argumentos declarativos opcionais, middleware,
    cooldown, permissões, hooks e carregamento de comandos JS/TS. Novo conjunto de
-   comandos só substitui o anterior após carregar e validar todos os arquivos.
+   comandos só substitui o anterior depois de carregar e validar todos os arquivos.
 8. Moderação: checagens compartilhadas entre JS/TS e scripts, permissões efetivas,
    hierarquia do autor e do bot, proteção do dono/bot/autor, casos por servidor.
-   Não repetir uma ação se o registro posterior falhar: erro parcial específico.
+   Se o registro posterior falhar, a ação não se repete: erro parcial específico.
 9. Estado: memória, JSON com substituição atômica e SQLite com WAL e transações
    para processos concorrentes; numeração de casos e variáveis por escopo.
-   Arquivos fora do cwd por padrão via XDG. Falha de leitura não apaga dados.
+   Arquivos fora do cwd por padrão via XDG. Uma falha de leitura não apaga dados.
 10. CLI: scaffolds JS/TS com `init`, execução/recarga com `run`/`dev`, diagnóstico
     com `check`/`doctor`, `lint` textual, catálogos de funções, cenários offline
-    e manutenção de dados. Nenhuma ferramenta de validação faz login.
+    e manutenção de dados. Nenhuma ferramenta de validação faz login real.
+    Projetos novos exportam `bootstrap()` em `src/index`; a CLI também aceita
+    configs planas de `yuzuha.config` por compatibilidade. `bootstrap()` não
+    carrega function mode sozinho; a CLI injeta `functions()` quando a instância
+    ainda não tem engine, preservando a decisão 3.
 
 ## Entregas e dependências
 
+A atualização 0.9.0 move o SDK para 3.4.0 e amplia o contrato de paridade
+segura para dez pacotes, incluindo `@fluxerjs/sharding-redis`: 957/957 itens
+seguros cobertos, zero pending e 471 funções canônicas. Ela adiciona crosspost,
+canais de anúncios, discovery, experimentos, badges, renovação de anexos,
+dados de posts, eventos redigidos de saúde/sinalização/operator pass e campos
+normalizados novos de entidades, além de bootstrap/config aninhada, sharding
+com `src/index` e website estático. O schema SQLite permanece em 3.
+
 A atualização 0.8.0 fecha o contrato de paridade segura por funções sobre nove
 pacotes do SDK: 934/934 itens seguros cobertos, zero pending e 459 funções
-canônicas. Integra operações puras, recursos administrativos autorizados,
+canônicas. Ela integra operações puras, recursos administrativos autorizados,
 entidades, eventos redigidos e controles de voz/música, além de otimizações de
 tokenização, execução de scripts e escritas pontuais de SQLite. O SDK continua
 fixado em 3.3.0 e o schema SQLite permanece em 3.
 
 A atualização 0.7.0 aprofunda a cobertura nativa do SDK, sharding, clusters e
-operação contínua sobre o Fluxer.js 3.3.0: expõe contexto de shard nativo
+operação contínua sobre o Fluxer.js 3.3.0: ela expõe contexto de shard nativo
 (`bot.shard`, `ctx.shard`, `shardIdForGuild`, coordenação leader-only padrão do
 scheduler/sweep), supervisão multiprocesso em `yuzuha run --shards <auto|N>
 [--shards-per-process <N>]` sobre `@fluxerjs/sharding` e supervisão multi-bot em
@@ -100,7 +112,7 @@ suporte declarativo a `cacheSweepers`, `discovery` (`Yuzuha.fromDiscovery` e
 resolução em `login()`) e inspeção `client` no `yuzuha doctor`.
 
 A atualização 0.6.0 expande a ergonomia nativa, internacionalização, plugins e
-observabilidade operacional: introduz `MessageCatalog`, `DEFAULT_MESSAGES` e
+observabilidade operacional: ela introduz `MessageCatalog`, `DEFAULT_MESSAGES` e
 resolução multi-idioma síncrona/assíncrona (`messages`, `locale`, `ctx.locale`,
 `ctx.t`) cobrindo argumentos, ajuda, guardas e moderação; adiciona tipos de
 argumento registráveis (`bot.argumentType`, `arg.custom<T>`, `parseArgumentsAsync`,
@@ -117,7 +129,7 @@ produção com `MetricsSink`, exportador Prometheus zero-dependency em
 `--health-host` na CLI) e `GuildSettings` com cache em memória e `guildPrefix`.
 
 A atualização 0.5.0 reformula a camada de persistência e introduz os ports
-distribuídos: `MemoryStore` passa a usar snapshots estruturais copy-on-write e
+distribuídos: `MemoryStore` usa snapshots estruturais copy-on-write e
 validação incremental restrita às fatias/chaves sujas; `JsonStore` aceita
 `JsonStoreOptions` (`flushMs`, `pretty`, `onError`, `timers`) com saída JSON
 compacta por padrão, coalescência de gravações concorrentes e métodos `flush()`
@@ -132,7 +144,7 @@ leitura na CLI. Para clusters e Redis, entrega os ports injetáveis `RateLimiter
 `benchmarks/store-throughput.mjs` (10k–100k variáveis).
 
 A atualização 0.4.0 foca em eficiência do despacho em bots grandes e
-observabilidade/erros tipados: deduplica consultas em `FluxerTransport.member`
+observabilidade/erros tipados: ela deduplica consultas em `FluxerTransport.member`
 com ordenação numérica de snowflakes sem `BigInt`, adiciona `MemberMemo` em
 autorização/moderação e `MemberCache` opcional invalidado pelo gateway, roteia
 `edit`/`delete`/`react` por rotas REST diretas, troca o polling de 1s do
@@ -150,7 +162,7 @@ com Pino, `currentExecution()` via `AsyncLocalStorage` e `destroy({ timeoutMs })
 com `handleSignals()` e handlers de falha fatal na CLI.
 
 A atualização 0.3.0 isola o function mode da raiz e abre o canvas em processo:
-`yuzuha/canvas` passa a espelhar `@napi-rs/canvas` com `createCanvas`,
+`yuzuha/canvas` espelha `@napi-rs/canvas` com `createCanvas`,
 `loadImage` via `HttpService` e `registerFonts`, enquanto o builder de cartões
 vai para `yuzuha/canvas/card` como `createCard`. O runtime de scripts migra para
 `src/functions/` atrás do port `ScriptEngine` (`src/ports/script-engine.ts`) —
@@ -162,10 +174,10 @@ JS/TS como experiência principal e move os guias do function mode para
 
 A atualização 0.2.0 completa os embeds: `url`, `timestamp`, `author`, ícones, alt
 text em imagem e miniatura, campos incrementais e `$embedFromObject`. Mensagens
-passam a aceitar até 10 embeds, `tts`, `stickerIds`, `flags` e `allowedMentions`
+aceitam até 10 embeds, `tts`, `stickerIds`, `flags` e `allowedMentions`
 com autorização (`MentionEveryone` e `SendTtsMessages`). `$fetchMessage` e
 `$messages` devolvem os embeds recebidos em formato normalizado, com campos de
-resposta somente leitura. O catálogo atual tem 459 funções. Detalhes em
+resposta somente leitura. O catálogo atual tem 471 funções. Detalhes em
 [EMBEDS.md](EMBEDS.md). Gerada por `scripts/parity-matrix.mjs`, a
 [matriz de paridade](PARITY-MATRIX.md) registra a cobertura segura e as exclusões;
 eventos do function mode e controles de áudio estão integrados na 0.8.0.
@@ -221,7 +233,7 @@ cancelamento independente. Uma sessão antiga não confirma transações de fila
 
 A atualização 0.1.5 acrescenta subcomandos e flags tipadas, ajuda e uso derivados
 dos metadados, scaffolds com dependência npm e testes offline gerados. O helper
-`createTestBot` reúne fixtures e relógio controlável para cooldown, TTL e tarefas.
+`createTestBot` reúne fixtures e um relógio controlável para cooldown, TTL e tarefas.
 Grupos preservam suas restrições nos filhos e a recarga continua atômica.
 O SDK permanece em 3.3.0, o schema em 2 e o catálogo em 288 funções.
 

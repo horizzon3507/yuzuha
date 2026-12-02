@@ -1,0 +1,86 @@
+{
+  "embed": {
+    "description": "Combines typed embed parts. Separate them with semicolons.",
+    "usage": "$embed[part;part;...]"
+  },
+  "title": {
+    "description": "Embed part.",
+    "usage": "$title[text]"
+  },
+  "description": {
+    "description": "Embed part.",
+    "usage": "$description[text]"
+  },
+  "footer": {
+    "description": "Embed part.",
+    "usage": "$footer[text]"
+  },
+  "url": {
+    "description": "Clickable URL for the embed title (HTTP/HTTPS).",
+    "usage": "$url[url]"
+  },
+  "embedTimestamp": {
+    "description": "Embed timestamp in ISO-8601 with timezone, or \"agora\" for the current time.",
+    "usage": "$embedTimestamp[iso|agora]"
+  },
+  "footerIcon": {
+    "description": "Embed footer icon (HTTP/HTTPS). Use after $footer.",
+    "usage": "$footerIcon[iconURL]"
+  },
+  "author": {
+    "description": "Embed author, with optional link and icon (HTTP/HTTPS).",
+    "usage": "$author[name;url?;iconURL?]"
+  },
+  "image": {
+    "description": "Embed image or thumbnail (HTTP/HTTPS).",
+    "usage": "$image[url]"
+  },
+  "imageAlt": {
+    "description": "Alternative text for the embed image.",
+    "usage": "$imageAlt[description]"
+  },
+  "thumbnail": {
+    "description": "Embed image or thumbnail (HTTP/HTTPS).",
+    "usage": "$thumbnail[url]"
+  },
+  "thumbnailAlt": {
+    "description": "Alternative text for the embed thumbnail.",
+    "usage": "$thumbnailAlt[description]"
+  },
+  "color": {
+    "description": "Embed color: #RRGGBB, r,g,b tuple (0 to 255), or simple name (red, blue, green...).",
+    "usage": "$color[#RRGGBB|r,g,b|name]"
+  },
+  "field": {
+    "description": "Embed field. Value can be empty when the field is inline.",
+    "usage": "$field[name;value;inline?]"
+  },
+  "fields": {
+    "description": "Embed fields from an array of {name, value, inline} objects or [name, value, inline?] arrays.",
+    "usage": "$fields[array]"
+  },
+  "addField": {
+    "description": "Returns a copy of the embed with a field appended at the end.",
+    "usage": "$addField[embed;name;value;inline?]"
+  },
+  "removeField": {
+    "description": "Returns a copy of the embed without the field at the given index, starting at 0.",
+    "usage": "$removeField[embed;index]"
+  },
+  "editField": {
+    "description": "Returns a copy of the embed with the field at the given index replaced. Without inline, keeps the previous value.",
+    "usage": "$editField[embed;index;name;value;inline?]"
+  },
+  "embedFromObject": {
+    "description": "Builds an embed from an object or JSON string, using the same rules as $embed. Fluxer response fields are discarded.",
+    "usage": "$embedFromObject[object|json]"
+  },
+  "embeds": {
+    "description": "Builds a list of up to 10 validated embeds, for $reply, $sendMessage, or $editMessage.",
+    "usage": "$embeds[embed;embed;...]"
+  },
+  "addEmbed": {
+    "description": "Returns a new embed list with the embed appended at the end, respecting the limit of 10.",
+    "usage": "$addEmbed[list;embed]"
+  }
+}

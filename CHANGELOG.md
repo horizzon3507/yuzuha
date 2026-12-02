@@ -21,6 +21,66 @@ documentos. Veja a [política completa](VERSIONING.md).
 
 </details>
 
+## v0.9.0 · 02/12/2026
+
+Fluxer.js 3.4.0 com paridade ampliada, bootstrap opcional para composição de
+bots, configuração aninhada compatível, integração de sharding com entrypoints
+`src/index`, website estático compatível com js.org, documentação navegável e
+relicenciamento para Apache 2.0 — a atualização da biblioteca Yuzuha foi
+preparada em 02/12/2026 (v0.9.0).
+
+**Notas de comportamento**
+- A licença do pacote e da extensão de editor muda de MIT para Apache 2.0.
+  Revise avisos de copyright, redistribuição e compliance antes de publicar ou
+  incorporar esta versão.
+- O SDK fixado muda de 3.3.0 para 3.4.0. A série 3.4.0 passa a usar os
+  endpoints hospedados de fluxer.com por padrão, exige campos novos em alguns
+  tipos de API e valida IDs em resolve/fetch de managers; instâncias
+  auto-hospedadas devem continuar usando `discovery`/`clientOptions`.
+- `LimitedCollection` do SDK passa a promover entradas lidas/atualizadas como
+  LRU quando limitada. Coleções e caches que dependiam da ordem de inserção
+  devem ser revistos.
+- `bootstrap()` e `config: {...}` são aditivos e compatíveis: configs planas com
+  `defineConfig()` continuam aceitas. Gramática do function mode e schema
+  persistido não mudam.
+
+- **Bootstrap e configuração aninhada:** `bootstrap()` cria o bot, executa
+  `setup` e prepara comandos para CLI ou login explícito; a CLI aceita instância
+  exportada de `src/index`, além de `yuzuha.config`, e organiza opções de
+  comportamento sob `config` sem remover o formato plano.
+- **Sharding no fluxo de bootstrap:** `yuzuha run --shards` descobre
+  `src/index` e reutiliza a instância preparada em cada processo filho,
+  carregando comandos uma única vez antes de anexar `ShardClientUtil` e logar.
+- **Website e documentação estática:** novo site sem dependências de build em
+  `website/`, pronto para GitHub Pages e `yuzuha.js.org`, com instalação por
+  npm/pnpm/yarn/bun, botão Adotar, navegação própria e artefato publicado por
+  GitHub Actions.
+- **Documentação navegável:** os Markdowns de `docs/` passam a gerar páginas
+  internas com sidebar, links e âncoras reescritos, TOC por página e histórico
+  integrado de changelog/versionamento.
+- **Interface bilíngue e tema do website:** landing e documentação têm
+  versões em português e inglês, idioma inicial conforme navegador/sistema com
+  escolha persistida, troca PT/EN no mesmo local sem recarregar e seletor de
+  tema no footer com os modos System, Dark e Light.
+- **Fluxer.js 3.4.0 e paridade ampliada:** todos os pacotes fixados sobem para
+  3.4.0; `yuzuha/sdk/sharding-redis` espelha o novo peer opcional; a cobertura
+  segura chega a 957/957 itens (100,00%, zero pending) em 1.874 itens de
+  inventário, com 471 funções canônicas.
+- **Novas operações 3.4.0:** crosspost e origem de crosspost, seguidores de
+  canais de anúncio, origem de emojis/stickers, categorias e busca de discovery,
+  experimentos, badges da instância, renovação de URLs de anexos e dados de
+  posts entram no function mode com guards e validação.
+- **Eventos e entidades 3.4.0:** `guildHealthUpdate`, `voiceSignal` e
+  `operatorPassUpdate` são aceitos como eventos de script com payloads redigidos;
+  `Role.icon`, `VoiceChannel.rtcP2p` e estados `partial` de usuário, servidor e
+  canal entram na normalização autorizada.
+- **Referência individual de funções:** as 471 funções do function mode ganham
+  páginas próprias, 27 categorias navegáveis e links diretos a partir da
+  referência gerada, sem backend ou serviço externo obrigatório.
+- **Licença Apache 2.0:** `LICENSE`, metadados do pacote, extensão VS Code,
+  README, documentação e website passam a declarar Apache 2.0 com copyright da
+  horyworks.
+
 ## v0.8.0 · 19/11/2026
 
 Paridade segura do SDK no function mode, 459 funções, eventos redigidos,

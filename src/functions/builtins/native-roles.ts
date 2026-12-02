@@ -4,7 +4,7 @@ import type { FunctionCall } from '../runtime/types.js';
 import { defineFunctions } from './definition.js';
 import { integer } from './language/common.js';
 
-const ROLE_PROPERTIES = ['id', 'name', 'color', 'position', 'permissions', 'hoist', 'mentionable', 'unicodeEmoji', 'managed', 'guildID', 'createdTimestamp', 'createdAt'] as const;
+const ROLE_PROPERTIES = ['id', 'name', 'color', 'position', 'permissions', 'hoist', 'mentionable', 'unicodeEmoji', 'icon', 'managed', 'guildID', 'createdTimestamp', 'createdAt'] as const;
 type RoleProperty = (typeof ROLE_PROPERTIES)[number];
 
 function isRoleProperty(value: string): value is RoleProperty {

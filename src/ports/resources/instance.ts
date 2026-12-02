@@ -106,4 +106,12 @@ export interface InstanceResources {
   emojiMetadata(emojiID: string): Promise<EmojiMetadataInfo>;
   stickerMetadata(stickerID: string): Promise<StickerMetadataInfo>;
   resolveEmoji(emoji: string | EmojiReference, guildID?: string): Promise<string>;
+  emojiSource?(emojiID: string): Promise<unknown>;
+  stickerSource?(stickerID: string): Promise<unknown>;
+  discoveryCategories?(): Promise<unknown>;
+  searchDiscoveryGuilds?(input?: Record<string, unknown>): Promise<unknown>;
+  experiments?(): Promise<unknown>;
+  refreshAttachmentUrls?(urls: string[]): Promise<unknown>;
+  badges?(input?: { ids?: string; after?: string; limit?: number; version?: string }): Promise<unknown>;
+  channelPostData?(channelID: string, threadIDs: string[]): Promise<unknown>;
 }

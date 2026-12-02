@@ -1,27 +1,27 @@
 # Matriz automática de paridade
 
-Gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Atualize com `npm run docs:generate`; não edite à mão.
+Esta matriz é gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Execute `npm run docs:generate` para atualizá-la; não edite o resultado à mão.
 
 ## Contrato semântico do function mode
 
-Paridade significa toda operação segura do SDK alcançável por scripts, com exclusões justificadas. Não é inferida por nomes usados no código nativo. Cada ID inclui pacote, export e membro ou evento.
+Paridade significa que toda operação segura do SDK pode ser alcançada por scripts, com exclusões justificadas. A cobertura não é inferida por nomes usados no código nativo. Cada ID inclui pacote, export e membro ou evento.
 
 - **function**: operação alcançada pelas funções listadas.
 - **equivalent**: comportamento equivalente por composição de funções existentes, descrito na justificativa.
 - **excluded**: fora da linguagem por segurança ou por não representar operação; categoria e motivo visíveis.
 - **pending**: operação segura reservada à área indicada; permitida durante desenvolvimento, não no gate de release.
 
-**Function-mode safe coverage: 100.00%** (934/934). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
+**Function-mode safe coverage: 100.00%** (957/957). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
 
 Inventário: todos os exports (inclusive tipos), membros próprios não privados de classes, construtores e eventos dos contratos exportados *Events. Membros herdados aparecem no export de origem. Enums/constantes de runtime precisam de classificação operacional; interfaces e aliases são data-only. APIs novas exigem revisão explícita.
 
-Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @fluxerjs/sharding, @fluxerjs/rest, @fluxerjs/ws, @fluxerjs/collection, @fluxerjs/util.
+Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @fluxerjs/sharding, @fluxerjs/sharding-redis, @fluxerjs/rest, @fluxerjs/ws, @fluxerjs/collection, @fluxerjs/util.
 
 | Status | Itens |
 |---|---:|
-| function | 410 |
-| equivalent | 524 |
-| excluded | 871 |
+| function | 427 |
+| equivalent | 530 |
+| excluded | 917 |
 | pending | 0 |
 
 ## Pendências por área
@@ -74,9 +74,10 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/collection#LimitedCollection.bounded` | accessor | function | $sdkCollection | describe retorna bounded; null em maxSize significa sem capacidade explícita. |
 | `@fluxerjs/collection#LimitedCollection.clone` | method | equivalent | $sdkCollection | describe copia os pares e acompanha a capacidade explícita, sem callback ou estado vivo. |
 | `@fluxerjs/collection#LimitedCollection.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
+| `@fluxerjs/collection#LimitedCollection.get` | method | function | $sdkCollection | Operação get em pares locais da coleção. |
 | `@fluxerjs/collection#LimitedCollection.maxSize` | property | function | $sdkCollection | describe retorna maxSize; null representa capacidade ilimitada. |
 | `@fluxerjs/collection#LimitedCollection.onEvict` | property | equivalent | $sdkCollection, $jsonGet, $if | set retorna o par evicted para tratamento explícito com $if, sem callback JS. |
-| `@fluxerjs/collection#LimitedCollection.set` | method | function | $sdkCollection | set retorna a nova coleção e o par expulso em FIFO, se houver. |
+| `@fluxerjs/collection#LimitedCollection.set` | method | function | $sdkCollection | set retorna a nova coleção e o par menos recentemente usado expulso, se houver. |
 | `@fluxerjs/collection#LimitedCollection.sweep` | method | function | $sdkCollection | sweep retorna os pares restantes e a contagem de removidos; aceita predicado de script. |
 | `@fluxerjs/collection#LimitedCollectionOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/collection#ReadonlyCollection` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -340,14 +341,20 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#APIBulkMessageFetchResponse` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIBulkMessageFetchResponseChannel` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannel` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIChannelFollowerStats` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannelOverwrite` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannelPartial` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannelPinItem` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannelPinsPage` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIChannelSlowmodeState` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIConnectedAccount` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APICrosspostSource` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIDefaultReactionEmoji` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIDiscoveryApplication` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIDiscoveryCategory` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIDiscoveryGuild` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIDiscoveryGuildList` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIDiscoveryGuildSearchOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIDiscoveryStatus` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIEmbed` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIEmbedAuthor` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -360,6 +367,9 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#APIEmojiWithUser` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIErrorBody` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIErrorCode` | enum | function | $sdkConstant | Leitura explícita de APIErrorCode ou de uma chave própria; BigInt é texto decimal. |
+| `@fluxerjs/types#APIExperimentAssignments` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIExpressionSourceGuild` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIFollowedChannel` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIForumTag` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIForumTagUpdate` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIForumThreadMessageRequest` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -383,14 +393,19 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#APIInstanceAgePolicy` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceAgePolicyGeo` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceAppPublic` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIInstanceBadges` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIInstanceBuiltInGuildBadgeImages` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceCaptcha` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceCommunity` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIInstanceConnectionProvider` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceDomainMigration` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceEndpoints` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceFeatures` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceGif` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIInstanceGuildBadge` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceLimitRule` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceLimits` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIInstanceNotice` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstancePush` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceRegistration` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIInstanceServices` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -413,6 +428,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#APIPreloadMessagesResponse` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIProfileResponse` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIReactionEmoji` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIRefreshAttachmentUrlsResponse` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIRole` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIRtcRegion` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APISearchIndexNotReady` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -427,6 +443,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#APIThreadMemberMuteConfig` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIThreadMemberSettingsRequest` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIThreadMetadata` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#APIThreadPostDataResponse` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIThreadSearchResponse` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIThreadsListing` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#APIUser` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -490,6 +507,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#GatewayGuildCreateDispatchData` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayGuildDeleteDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayGuildEmojisUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#GatewayGuildHealthUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayGuildMemberAddDispatchData` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayGuildMemberListItem` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayGuildMemberListUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -523,6 +541,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#GatewayMessageReactionRemoveEmojiDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayMessageUpdateDispatchData` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayOpcodes` | enum | function | $sdkConstant | Leitura explícita de GatewayOpcodes ou de uma chave própria; BigInt é texto decimal. |
+| `@fluxerjs/types#GatewayOperatorPassUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayPassiveUpdatesDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayPresenceUpdateBulkDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayPresenceUpdateData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -564,6 +583,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#GatewayUserSettingsUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayUserUpdateDispatchData` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayVoiceServerUpdateDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#GatewayVoiceSignalDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayVoiceStateAckDispatchData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayVoiceStatesSyncData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#GatewayVoiceStateUpdateData` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -627,6 +647,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#RESTPostAPIMessageAttachmentMeta` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#RESTPostAPIMessageUploadedAttachment` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#RESTPostAPIPreloadMessagesJSONBody` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/types#RESTRefreshAttachmentUrlsBody` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#RESTUpdateRoleBody` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/types#Routes` | variable | excluded | raw-transport | Rotas REST autenticadas arbitrárias contornariam os ports e guards; usar operações tipadas. |
 | `@fluxerjs/types#Snowflake` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -772,11 +793,17 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Client.emit` | method | excluded | lifecycle | Ciclo de vida, emissão ou coordenação de processos é controlado pela configuração nativa, não por scripts. |
 | `@fluxerjs/core#Client.events` | property | excluded | raw-transport | Objeto/transporte cru ou introspecção arbitrária pode contornar guards ou revelar estado da sessão. |
 | `@fluxerjs/core#Client.fetchApplication` | method | function | $applicationInfo | Retorna a aplicação autenticada sem clientSecret, com guarda de dono. |
+| `@fluxerjs/core#Client.fetchChannelPostData` | method | function | $channelPostData | $channelPostData consulta dados de posts por canal autorizado e IDs validados. |
+| `@fluxerjs/core#Client.fetchDiscoveryCategories` | method | function | $discoveryCategories | $discoveryCategories consulta categorias por recurso de instância com guarda de dono. |
 | `@fluxerjs/core#Client.fetchEmojiMetadata` | method | function | $emojiMetadata | Retorna metadados normalizados pelo ID do emoji. |
+| `@fluxerjs/core#Client.fetchEmojiSource` | method | function | $emojiSource | $emojiSource consulta origem do emoji por recurso autorizado. |
+| `@fluxerjs/core#Client.fetchExperiments` | method | function | $experiments | $experiments consulta atribuições da conta autenticada somente para donos do bot. |
 | `@fluxerjs/core#Client.fetchGatewayInfo` | method | function | $gatewayInfo | Consulta informações normalizadas do gateway, com guarda de dono. |
 | `@fluxerjs/core#Client.fetchInstance` | method | function | $instanceInfo | Consulta a descoberta da instância configurada, com guarda de dono. |
+| `@fluxerjs/core#Client.fetchInstanceBadges` | method | function | $instanceBadges | $instanceBadges consulta badges da instância com guarda de dono. |
 | `@fluxerjs/core#Client.fetchOAuthApplications` | method | function | $oauthApplications | Consulta aplicações sob guarda de dono e remove clientSecret de cada item. |
 | `@fluxerjs/core#Client.fetchStickerMetadata` | method | function | $stickerMetadata | Retorna metadados normalizados pelo ID do sticker. |
+| `@fluxerjs/core#Client.fetchStickerSource` | method | function | $stickerSource | $stickerSource consulta origem do sticker por recurso autorizado. |
 | `@fluxerjs/core#Client.getOrCreateUser` | method | excluded | internal | Helper interno, backing state ou patch de sessão; usar a operação pública autorizada. |
 | `@fluxerjs/core#Client.guilds` | property | equivalent | $guild, $selfGuilds | Leitura normalizada do servidor atual ou dos servidores do bot sob guarda de dono. |
 | `@fluxerjs/core#Client.instance` | property | equivalent | $instanceInfo | Descrição normalizada da instância resolvida, com descoberta e endpoints. |
@@ -790,12 +817,14 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Client.preloadMessages` | method | function | $preloadMessages | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Client.preloadMessagesAlt` | method | excluded | internal | Helper interno, backing state ou patch de sessão; usar a operação pública autorizada. |
 | `@fluxerjs/core#Client.readyAt` | property | function | $botReadiness | Retorna ready, readyAt e uptimeMs do runtime atual. |
+| `@fluxerjs/core#Client.refreshAttachmentUrls` | method | function | $refreshAttachmentUrls | $refreshAttachmentUrls valida lote limitado de URLs e usa o recurso autorizado da instância. |
 | `@fluxerjs/core#Client.requestChannelMemberCounts` | method | function | $channelCounts | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Client.requestForumUnreads` | method | function | $requestForumUnreads | Pedido validado por fórum/post e leitura autorizada no servidor atual. |
 | `@fluxerjs/core#Client.requestGuildCounts` | method | function | $requestGuildCounts | Pedido para o servidor atual com ManageGuild de autor e bot. |
 | `@fluxerjs/core#Client.requestGuildMembers` | method | function | $requestGatewayMembers, $fetchGatewayMembers | Pedido validado e limitado, com ManageGuild de autor e bot; inclui versão aguardável. |
 | `@fluxerjs/core#Client.resolveEmoji` | method | function | $resolveEmoji | Resolve emoji textual e considera o servidor quando disponível. |
 | `@fluxerjs/core#Client.rest` | property | excluded | raw-transport | Referência ao client/transporte SDK não é valor de script; usar recursos autorizados. |
+| `@fluxerjs/core#Client.searchDiscoveryGuilds` | method | function | $searchDiscoveryGuilds | $searchDiscoveryGuilds valida opções e consulta discovery por recurso autorizado. |
 | `@fluxerjs/core#Client.searchMessages` | method | equivalent | $searchMessagesAdvanced | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Client.sendToGateway` | method | excluded | raw-transport | Objeto/transporte cru ou introspecção arbitrária pode contornar guards ou revelar estado da sessão. |
 | `@fluxerjs/core#Client.static:fromDiscovery` | method | excluded | internal | Fábrica de instâncias/configuração nativa; script usa operações e valores normalizados. |
@@ -899,6 +928,28 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/rest#RetryPolicyContext` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/rest#Routes` | variable | excluded | raw-transport | Rotas REST autenticadas arbitrárias contornariam os ports e guards; usar operações tipadas. |
 | `@fluxerjs/rest#sharedFetch` | function | excluded | raw-transport | Helper de transporte HTTP cru; usar operações tipadas e políticas de anexos/HTTP. |
+| `@fluxerjs/sharding-redis#RedisBroker` | class | excluded | data-only | Identidade da classe não é operação de script; infraestrutura distribuída é configurada nativamente. |
+| `@fluxerjs/sharding-redis#RedisBroker.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
+| `@fluxerjs/sharding-redis#RedisBroker.destroy` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisBroker.publish` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisBroker.subscribe` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisBrokerOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator` | class | excluded | data-only | Identidade da classe não é operação de script; infraestrutura distribuída é configurada nativamente. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.claim` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.destroy` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.getPlan` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.heartbeat` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.hostId` | property | excluded | internal | Identidade operacional do host pertence ao supervisor nativo e não deve ser manipulada por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.onPlanChange` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.publishReshard` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinator.release` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisClusterCoordinatorOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
+| `@fluxerjs/sharding-redis#RedisSessionStore` | class | excluded | data-only | Identidade da classe não é operação de script; infraestrutura distribuída é configurada nativamente. |
+| `@fluxerjs/sharding-redis#RedisSessionStore.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
+| `@fluxerjs/sharding-redis#RedisSessionStore.retrieveSessionInfo` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisSessionStore.updateSessionInfo` | method | excluded | lifecycle | Ciclo de vida, coordenação distribuída e sessões de gateway são controlados pela configuração nativa, não por scripts. |
+| `@fluxerjs/sharding-redis#RedisSessionStoreOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/sharding#attachShardClientUtil` | function | excluded | lifecycle | Ciclo de vida, emissão ou coordenação de processos é controlado pela configuração nativa, não por scripts. |
 | `@fluxerjs/sharding#BETA_SHARDING_WARNING` | variable | excluded | internal | Marcador/aviso do protocolo de supervisão nativa; sem operação de produto. |
 | `@fluxerjs/sharding#ClusterManagerOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -1091,6 +1142,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/builders#MessagePayload.static:create` | method | excluded | internal | Fábrica de instância SDK; compor payload declarativo em vez de construir objeto SDK. |
 | `@fluxerjs/builders#MessagePayload.toJSON` | method | equivalent | $object, $jsonMerge, $reply | Payload declarativo validado no envio em vez de instância mutável. |
 | `@fluxerjs/core#AnnouncementChannel` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
+| `@fluxerjs/core#AnnouncementChannel.fetchFollowerStats` | method | function | $announcementFollowerStats | $announcementFollowerStats consulta o recurso autorizado do canal de anúncios no servidor atual. |
+| `@fluxerjs/core#AnnouncementChannel.follow` | method | function | $followAnnouncement | $followAnnouncement segue canal de anúncios por port autorizado, com ManageWebhooks nos canais. |
 | `@fluxerjs/core#AttachmentBuilder` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
 | `@fluxerjs/core#AttachmentBuilder.attachment` | property | equivalent | $fileBase64, $sendAttachments | Anexo declarativo carrega bytes, nome e descrição; envio faz upload pelo adaptador. |
 | `@fluxerjs/core#AttachmentBuilder.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
@@ -1147,6 +1200,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Channel.lastPinTimestamp` | property | equivalent | $channel | $channel expõe lastPinTimestamp no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#Channel.messages` | accessor | equivalent | $messages | Listar mensagens normalizadas do canal em vez de expor manager mutável. |
 | `@fluxerjs/core#Channel.name` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
+| `@fluxerjs/core#Channel.partial` | property | equivalent | $channel | $channel expõe partial no objeto normalizado e na leitura por propriedade; ausências são vazias. |
 | `@fluxerjs/core#Channel.requestAttachmentUploads` | method | equivalent | $sendAttachments | Uploads são resolvidos dentro do envio de anexos declarativos, sem expor URLs de sessão. |
 | `@fluxerjs/core#Channel.static:createDM` | method | excluded | internal | Fábrica de instâncias/configuração nativa; script usa operações e valores normalizados. |
 | `@fluxerjs/core#Channel.static:from` | method | excluded | internal | Fábrica de instâncias/configuração nativa; script usa operações e valores normalizados. |
@@ -1233,6 +1287,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Guild.features` | property | equivalent | $guild, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Guild.fetchActiveThreads` | method | equivalent | $activeThreads | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Guild.fetchAuditLogs` | method | equivalent | $auditLogs | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
+| `@fluxerjs/core#Guild.fetchBan` | method | function | $banInfo | $banInfo consulta banimento individual no servidor atual com BanMembers de autor e bot. |
 | `@fluxerjs/core#Guild.fetchBans` | method | equivalent | $bans | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Guild.fetchChannels` | method | function | $channels | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Guild.fetchDiscoveryStatus` | method | function | $discoveryStatus | $discoveryStatus opera no servidor atual por port autorizado; valida argumentos e preserva erros, sem repetir mutações. |
@@ -1261,6 +1316,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Guild.nsfwLevel` | property | equivalent | $guild | $guild expõe nsfwLevel no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#Guild.onlineCount` | property | equivalent | $guild | $guild expõe onlineCount no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#Guild.ownerId` | property | equivalent | $guild, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
+| `@fluxerjs/core#Guild.partial` | property | equivalent | $guild | $guild expõe partial no objeto normalizado e na leitura por propriedade; ausências são vazias. |
 | `@fluxerjs/core#Guild.permissions` | property | equivalent | $guild | O leitor $guild expõe permissions pelo contrato normalizado; objetos e arrays novos são JSON, ausências são vazias. |
 | `@fluxerjs/core#Guild.resetRoleHoistPositions` | method | function | $resetRoleHoistPositions | $resetRoleHoistPositions opera no servidor atual por port autorizado; valida argumentos e preserva erros, sem repetir mutações. |
 | `@fluxerjs/core#Guild.resolveRoleId` | method | equivalent | $role | $role[consulta;id] resolve ID, menção ou nome no servidor atual e retorna somente o ID normalizado. |
@@ -1439,12 +1495,14 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Message.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
 | `@fluxerjs/core#Message.content` | property | equivalent | $fetchMessage, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Message.createdAt` | property | equivalent | $fetchMessage, $prop, $date | Derivar data de MessageInfo.createdTimestamp. |
+| `@fluxerjs/core#Message.crosspost` | method | function | $crosspost | $crosspost publica mensagem de anúncio por port autorizado no canal atual. |
 | `@fluxerjs/core#Message.delete` | method | function | $deleteMessage | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Message.deleteAttachment` | method | function | $deleteAttachment | Remove anexo da mensagem local: autoria dispensa ManageMessages apenas para o próprio ator; demais autoridades são verificadas. |
 | `@fluxerjs/core#Message.edit` | method | function | $editMessage | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Message.editedAt` | property | equivalent | $fetchMessage | O leitor $fetchMessage expõe editedAt pelo contrato normalizado; objetos e arrays novos são JSON, ausências são vazias. |
 | `@fluxerjs/core#Message.embeds` | property | equivalent | $fetchMessage, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Message.fetch` | method | equivalent | $fetchMessage | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
+| `@fluxerjs/core#Message.fetchCrosspostSource` | method | function | $crosspostSource | $crosspostSource consulta origem normalizada de mensagem crosspostada no canal atual. |
 | `@fluxerjs/core#Message.fetchReactionUsers` | method | equivalent | $reactionUsers | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Message.fetchReactionUsersPage` | method | equivalent | $reactionUsersPage | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Message.flags` | property | equivalent | $fetchMessage | O leitor $fetchMessage expõe flags pelo contrato normalizado; objetos e arrays novos são JSON, ausências são vazias. |
@@ -1587,6 +1645,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Role.has` | method | equivalent | $roleHasPermission | Verifica a permissão do cargo no servidor atual, incluindo Administrator. |
 | `@fluxerjs/core#Role.hoist` | property | equivalent | $role, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Role.hoistPosition` | property | equivalent | $role, $prop | RoleInfo.hoistPosition preserva posição de destaque normalizada. |
+| `@fluxerjs/core#Role.icon` | property | equivalent | $role | $role expõe icon no objeto normalizado e na leitura por propriedade; null é vazio. |
 | `@fluxerjs/core#Role.id` | property | equivalent | $role, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Role.mentionable` | property | equivalent | $role, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#Role.name` | property | equivalent | $role, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
@@ -1672,9 +1731,11 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#User.createdTimestamp` | accessor | equivalent | $user, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#User.discriminator` | property | equivalent | $user | $user expõe discriminator no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#User.displayAvatarURL` | method | function | $avatar | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
+| `@fluxerjs/core#User.fetch` | method | equivalent | $user | $user busca usuário por ID e retorna o objeto normalizado; acesso direto à instância SDK é substituído pelo recurso autorizado. |
 | `@fluxerjs/core#User.flags` | property | equivalent | $user | $user expõe flags no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#User.globalName` | property | equivalent | $user | $user expõe globalName no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#User.id` | property | equivalent | $user, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
+| `@fluxerjs/core#User.partial` | property | equivalent | $user | $user expõe partial no objeto normalizado e na leitura por propriedade; ausências são vazias. |
 | `@fluxerjs/core#User.send` | method | function | $dm | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#User.system` | property | equivalent | $user | $user expõe system no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#User.toString` | method | equivalent | $mention | Formata a menção pelo ID numérico. |
@@ -1696,6 +1757,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#VoiceChannel.nsfw` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#VoiceChannel.nsfwOverride` | property | equivalent | $channel | $channel expõe nsfwOverride no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#VoiceChannel.rateLimitPerUser` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
+| `@fluxerjs/core#VoiceChannel.rtcP2p` | property | equivalent | $channel | $channel expõe rtcP2p no objeto normalizado e na leitura por propriedade; null é vazio. |
 | `@fluxerjs/core#VoiceChannel.rtcRegion` | property | equivalent | $channel | $channel expõe rtcRegion no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#VoiceChannel.setSlowmode` | method | function | $slowmode | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#VoiceChannel.topic` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
@@ -1745,6 +1807,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#ClientEvents:guildCreate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:guildDelete` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:guildEmojisUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
+| `@fluxerjs/core#ClientEvents:guildHealthUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:guildMemberAdd` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:guildMemberRemove` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:guildMembersChunk` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
@@ -1766,6 +1829,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#ClientEvents:messageReactionRemoveAll` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:messageReactionRemoveEmoji` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:messageUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
+| `@fluxerjs/core#ClientEvents:operatorPassUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:presenceUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:presenceUpdateBulk` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:ready` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
@@ -1787,6 +1851,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#ClientEvents:userConnectionsUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:userUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:voiceServerUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
+| `@fluxerjs/core#ClientEvents:voiceSignal` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:voiceStateAck` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:voiceStatesSync` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:voiceStateUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
@@ -1797,7 +1862,10 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | ID | Tipo | Status | Funções / exclusão | Justificativa |
 |---|---|---|---|---|
+| `@fluxerjs/voice#buildLiveKitUrlForRtcSdk` | function | excluded | internal | Construção interna de endpoint LiveKit pertence ao adaptador de voz nativo. |
+| `@fluxerjs/voice#defaultVoiceScheme` | function | excluded | internal | Configuração de esquema de voz é selecionada pela infraestrutura nativa, sem operação de script. |
 | `@fluxerjs/voice#getVoiceManager` | function | equivalent | $voiceJoin, $voiceStatus | Gerenciador é obtido sob demanda pelo adaptador; scripts operam somente a conexão do servidor atual. |
+| `@fluxerjs/voice#isLiveKitEndpoint` | function | excluded | internal | Predicado interno de roteamento LiveKit pertence ao adaptador de voz nativo. |
 | `@fluxerjs/voice#joinVoiceChannel` | function | function | $voiceJoin | Conecta via NativeVoice com validação do servidor e Connect do autor, Connect/Speak do bot. |
 | `@fluxerjs/voice#LiveKitAudioFrame` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/voice#LiveKitReceiveSubscription` | type | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -1830,6 +1898,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:serverLeave` | event | function | $eventName, $eventGuildID, $eventChannelID | Evento voiceServerLeave via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStart` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Evento voiceSpeakerStart via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. Identidade numérica validada e limite de 20 eventos/s por conexão. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStop` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Evento voiceSpeakerStop via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. Identidade numérica validada e limite de 20 eventos/s por conexão. |
+| `@fluxerjs/voice#resolveLiveKitToken` | function | excluded | credentials | Token de sessão de voz é credencial efêmera e não é exposto a scripts. |
 | `@fluxerjs/voice#VideoPlayOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/voice#VoiceConnection` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
 | `@fluxerjs/voice#VoiceConnection.channel` | property | equivalent | $botVoiceChannel | Retorna somente ID do canal da conexão do bot no servidor atual. |

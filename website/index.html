@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR" data-page-lang="pt" data-language-counterpart="en/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yuzuha — Framework TypeScript para bots do Fluxer</title>
+  <meta name="description" content="Yuzuha é um framework TypeScript para bots do Fluxer com comandos tipados, function mode opcional, moderação, dados, música e sharding nativo.">
+  <meta name="theme-color" content="#14120b">
+  <meta property="og:title" content="Yuzuha">
+  <meta property="og:description" content="Framework TypeScript para bots do Fluxer, com comandos tipados e function mode opcional.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const root = document.documentElement;
+      const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
+      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') root.dataset.theme = yuzuhaTheme;
+      else root.removeAttribute('data-theme');
+      const storedLanguage = localStorage.getItem('yuzuha-language');
+      const systemLanguage = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+      const wantedLanguage = storedLanguage === 'pt' || storedLanguage === 'en' ? storedLanguage : systemLanguage;
+      if (wantedLanguage !== root.dataset.pageLang && root.dataset.languageCounterpart) {
+        location.replace(new URL(root.dataset.languageCounterpart, location.href).href);
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#topo" aria-label="Yuzuha, início">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="28" height="28">
+        <span>yuzuha</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#recursos">Recursos</a>
+        <a href="#comecar">Começar</a>
+        <a href="#cli">CLI</a>
+        <a href="docs/">Documentação</a>
+      </nav>
+      <div class="header-actions">
+        <button class="header-action" type="button" data-copy="npm install yuzuha@{{VERSION}}" data-adopt>Adotar</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero shell" id="topo" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Framework TypeScript para bots do Fluxer</h1>
+        <p class="lede">Comandos tipados em JavaScript ou TypeScript, function mode opcional, moderação, estado, música e sharding nativo em um runtime ESM.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#comecar">Criar um bot</a>
+          <a class="button secondary" href="docs/">Ler a documentação</a>
+        </div>
+        <dl class="hero-facts" aria-label="Resumo do projeto">
+          <div>
+            <dt>Funções de script</dt>
+            <dd>471</dd>
+          </div>
+          <div>
+            <dt>Testes offline</dt>
+            <dd>sem token</dd>
+          </div>
+          <div>
+            <dt>Licença</dt>
+            <dd>Apache 2.0</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-visual" aria-label="Exemplo de comando em TypeScript">
+        <div class="hero-landscape" aria-hidden="true"></div>
+        <div class="terminal-card">
+          <div class="terminal-bar" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <p>commands/eco.ts</p>
+          </div>
+          <pre><code><span class="code-keyword">import</span> { arg, defineCommand } <span class="code-keyword">from</span> <span class="code-string">'yuzuha'</span>;
+
+<span class="code-keyword">export default</span> <span class="code-function">defineCommand</span>({
+  name: <span class="code-string">'eco'</span>,
+  description: <span class="code-string">'Repete o texto informado.'</span>,
+  args: {
+    texto: arg.<span class="code-function">text</span>().<span class="code-function">rest</span>().<span class="code-function">required</span>(),
+  },
+  <span class="code-keyword">async</span> <span class="code-function">run</span>(ctx) {
+    <span class="code-keyword">await</span> ctx.<span class="code-function">reply</span>(ctx.args.<span class="code-function">get</span>(<span class="code-string">'texto'</span>));
+  },
+});</code></pre>
+        </div>
+        <div class="runtime-note">
+          <span class="note-label">resposta</span>
+          <p><strong>!eco Olá, Yuzuha</strong> → Olá, Yuzuha</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-band" id="comecar" aria-labelledby="install-title">
+      <div class="shell install-inner">
+        <div>
+          <p class="section-kicker">Começar</p>
+          <h2 id="install-title">Um scaffold com testes antes do primeiro login</h2>
+        </div>
+        <div class="command-copy">
+          <code>npx yuzuha@{{VERSION}} init ./meu-bot --ts</code>
+          <button class="copy-button" type="button" data-copy="npx yuzuha@{{VERSION}} init ./meu-bot --ts">Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="recursos" aria-labelledby="features-title">
+      <div class="section-heading">
+        <p class="section-kicker">Recursos</p>
+        <h2 id="features-title">Duas formas de escrever comandos, uma base compartilhada</h2>
+        <p>Plugins, guards, moderação, stores e recursos do Fluxer ficam disponíveis tanto para comandos nativos quanto para scripts.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card wide">
+          <div class="split-feature">
+            <div>
+              <p class="card-index">01</p>
+              <h3>Comandos nativos tipados</h3>
+              <p>Argumentos, flags, aliases, subcomandos, cooldowns e ajuda gerada a partir dos metadados. O TypeScript infere o schema declarado com <code>arg.*</code>.</p>
+            </div>
+            <div>
+              <p class="card-index">02</p>
+              <h3>Function mode opcional</h3>
+              <p>Scripts <code>$...</code> rodam em um engine explícito e isolado, com 471 funções para mensagens, guards, variáveis, JSON, loops e agendamentos.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <p class="card-index">03</p>
+          <h3>Moderação com hierarquia</h3>
+          <p>Ban, kick, timeout, unban e moderação de voz respeitam autor, bot, hierarquia e falhas parciais, com casos registrados por servidor.</p>
+        </article>
+
+        <article class="feature-card">
+          <p class="card-index">04</p>
+          <h3>Dados e agendamentos</h3>
+          <p>Memória, JSON e SQLite com TTL, transações e backup. O scheduler persiste cron, fusos IANA, pausas, histórico e retry.</p>
+        </article>
+
+        <article class="feature-card">
+          <p class="card-index">05</p>
+          <h3>Música, voz e canvas</h3>
+          <p>Lavalink v4, filas editáveis, filtros e ponte de áudio para Fluxer. Cartões usam texto, avatares, imagens, badges e progresso.</p>
+        </article>
+
+        <article class="feature-card">
+          <p class="card-index">06</p>
+          <h3>Sharding e multi-bot</h3>
+          <p><code>bot.shard</code>, <code>ctx.shard</code> e scheduler coordenado entre shards. <code>yuzuha run --shards</code> supervisiona processos, inclusive com <code>bootstrap()</code> em <code>src/index</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section cli-section" id="cli" aria-labelledby="cli-title">
+      <div class="section-heading compact">
+        <p class="section-kicker">CLI</p>
+        <h2 id="cli-title">Valide o projeto sem conectar o bot</h2>
+        <p>A CLI cria scaffolds com <code>bootstrap()</code> em <code>src/index</code>, verifica configuração e comandos, diagnostica ambiente e consulta funções sem exigir token.</p>
+      </div>
+
+      <div class="cli-layout">
+        <div class="command-list" aria-label="Comandos da CLI">
+          <div>
+            <code>npx yuzuha check</code>
+            <span>valida configuração e comandos</span>
+          </div>
+          <div>
+            <code>npx yuzuha doctor</code>
+            <span>diagnostica ambiente e store</span>
+          </div>
+          <div>
+            <code>npx yuzuha lint commands --json</code>
+            <span>analisa scripts sem importar módulos</span>
+          </div>
+          <div>
+            <code>npx yuzuha functions --search mensagem</code>
+            <span>busca funções por nome ou descrição</span>
+          </div>
+        </div>
+
+        <div class="terminal-card cli-terminal" aria-label="Saída de exemplo da verificação">
+          <div class="terminal-bar" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <p>exemplo ilustrativo</p>
+          </div>
+          <pre><code><span class="code-muted">$</span> npm run check
+<span class="code-success">✓</span> configuração carregada
+<span class="code-success">✓</span> 3 comandos válidos
+<span class="code-success">✓</span> tipos conferidos
+<span class="code-success">✓</span> testes offline executados
+
+<span class="code-muted">$</span> npm run dev
+<span class="code-accent">Yuzuha conectado</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section docs-section" id="documentacao" aria-labelledby="docs-title">
+      <div class="section-heading compact">
+        <p class="section-kicker">Documentação</p>
+        <h2 id="docs-title">Guias para cada camada do bot</h2>
+      </div>
+
+      <div class="docs-grid">
+        <a class="doc-card" href="docs/quickstart.html">
+          <span>Guia inicial</span>
+          <p>Configuração, comandos e primeira execução</p>
+        </a>
+        <a class="doc-card" href="docs/native.html">
+          <span>Guia nativo</span>
+          <p>Eventos, plugins, checks, middleware e persistência</p>
+        </a>
+        <a class="doc-card" href="docs/functions/language.html">
+          <span>Function mode</span>
+          <p>Linguagem, assinaturas e cobertura das funções</p>
+        </a>
+        <a class="doc-card" href="docs/music.html">
+          <span>Música e voz</span>
+          <p>Lavalink, filas, recuperação e ponte de áudio</p>
+        </a>
+        <a class="doc-card" href="docs/testing.html">
+          <span>Testes</span>
+          <p>Transporte simulado, stores e relógio controlável</p>
+        </a>
+        <a class="doc-card" href="docs/cookbook.html">
+          <span>Receitas</span>
+          <p>Exemplos prontos para copiar e adaptar</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="final-cta shell" aria-labelledby="final-title">
+      <div>
+        <p class="section-kicker">Pronto para testar</p>
+        <h2 id="final-title">Crie um bot, rode os testes e conecte quando estiver pronto</h2>
+      </div>
+      <div class="install-panel">
+        <div class="runtime-switch" role="tablist" aria-label="Formato de instalação">
+          <button class="runtime-option active" type="button" role="tab" aria-selected="true" data-install-command="npm install yuzuha@{{VERSION}}">npm</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="pnpm add yuzuha@{{VERSION}}">pnpm</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="yarn add yuzuha@{{VERSION}}">yarn</button>
+          <button class="runtime-option" type="button" role="tab" aria-selected="false" data-install-command="bun add yuzuha@{{VERSION}}">bun</button>
+        </div>
+        <div class="command-copy large">
+          <code>npm install yuzuha@{{VERSION}}</code>
+          <button class="copy-button" type="button" data-copy="npm install yuzuha@{{VERSION}}">Copiar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>© {{YEAR}} horyworks — v{{VERSION}} (<a href="{{COMMIT_URL}}">{{COMMIT_SHA}}</a>)</p>
+      <div class="footer-controls">
+        <a class="language-switch" href="en/" hreflang="en" data-language-choice="en" aria-label="Read this page in English">EN</a>
+        <details class="theme-menu" data-theme-menu>
+          <summary aria-label="Selecionar tema" title="Selecionar tema">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+          </summary>
+          <div class="theme-options" role="menu" aria-label="Selecionar tema">
+            <button type="button" role="menuitemradio" data-theme-choice="system">Sistema</button>
+            <button type="button" role="menuitemradio" data-theme-choice="dark">Escuro</button>
+            <button type="button" role="menuitemradio" data-theme-choice="light">Claro</button>
+          </div>
+        </details>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/horizzon3507/yuzuha">GitHub</a>
+        <a href="https://www.npmjs.com/package/yuzuha">npm</a>
+        <a href="https://github.com/horizzon3507/yuzuha/blob/main/LICENSE">Apache 2.0</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "eventName": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventName"
+  },
+  "eventUserID": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventUserID"
+  },
+  "eventGuildID": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventGuildID"
+  },
+  "eventChannelID": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventChannelID"
+  },
+  "eventMessageID": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventMessageID"
+  },
+  "eventContent": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventContent"
+  },
+  "eventOldContent": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventOldContent"
+  },
+  "eventEmoji": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventEmoji"
+  },
+  "eventErrorCode": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventErrorCode"
+  },
+  "eventErrorMessage": {
+    "description": "Queries the event field; requires an event context and preserves missing values as null.",
+    "usage": "$eventErrorMessage"
+  },
+  "eventData": {
+    "description": "Reads the normalized, redacted event payload by dot-and-index path, e.g. \"old.name\"; without a path returns the entire object, and missing values return the default or null.",
+    "usage": "$eventData[path?;default?]"
+  }
+}

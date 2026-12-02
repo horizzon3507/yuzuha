@@ -101,5 +101,29 @@ export function createInstanceResources(client: Client): InstanceResources {
     resolveEmoji(emoji, guildID) {
       return client.resolveEmoji(emoji, guildID);
     },
+    emojiSource(emojiID) {
+      return client.fetchEmojiSource(emojiID);
+    },
+    stickerSource(stickerID) {
+      return client.fetchStickerSource(stickerID);
+    },
+    discoveryCategories() {
+      return client.fetchDiscoveryCategories();
+    },
+    searchDiscoveryGuilds(input) {
+      return client.searchDiscoveryGuilds(input);
+    },
+    experiments() {
+      return client.fetchExperiments();
+    },
+    refreshAttachmentUrls(urls) {
+      return client.refreshAttachmentUrls(urls);
+    },
+    badges(input) {
+      return client.fetchInstanceBadges(input);
+    },
+    channelPostData(channelID, threadIDs) {
+      return client.fetchChannelPostData(channelID, threadIDs);
+    },
   };
 }

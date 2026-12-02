@@ -4,7 +4,7 @@
   "description": "Diagnósticos, funções, assinaturas e catálogos de plugins do Yuzuha.",
   "version": "0.1.9",
   "publisher": "yuzuha-local",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"
   },

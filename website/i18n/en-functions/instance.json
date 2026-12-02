@@ -1,0 +1,58 @@
+{
+  "instanceInfo": {
+    "description": "Returns discovery info for the configured instance; bot owners only.",
+    "usage": "$instanceInfo"
+  },
+  "gatewayInfo": {
+    "description": "Returns gateway URL, shards, and session limits; bot owners only.",
+    "usage": "$gatewayInfo"
+  },
+  "applicationInfo": {
+    "description": "Returns the authenticated application without clientSecret; bot owners only.",
+    "usage": "$applicationInfo"
+  },
+  "oauthApplications": {
+    "description": "Lists OAuth applications without clientSecret; bot owners only.",
+    "usage": "$oauthApplications"
+  },
+  "emojiMetadata": {
+    "description": "Returns emoji metadata by ID.",
+    "usage": "$emojiMetadata[emoji]"
+  },
+  "stickerMetadata": {
+    "description": "Returns sticker metadata by ID.",
+    "usage": "$stickerMetadata[sticker]"
+  },
+  "resolveEmoji": {
+    "description": "Resolves an emoji by text, ID, or mention in the current server (when available).",
+    "usage": "$resolveEmoji[emoji]"
+  },
+  "emojiSource": {
+    "description": "Queries the source server of an emoji; bot owners only.",
+    "usage": "$emojiSource[emoji]"
+  },
+  "stickerSource": {
+    "description": "Queries the source server of a sticker; bot owners only.",
+    "usage": "$stickerSource[sticker]"
+  },
+  "discoveryCategories": {
+    "description": "Lists discovery categories; bot owners only.",
+    "usage": "$discoveryCategories"
+  },
+  "searchDiscoveryGuilds": {
+    "description": "Searches discovery servers with optional JSON options; bot owners only.",
+    "usage": "$searchDiscoveryGuilds[options?]"
+  },
+  "experiments": {
+    "description": "Queries experiments for the authenticated account; bot owners only.",
+    "usage": "$experiments"
+  },
+  "instanceBadges": {
+    "description": "Lists instance badges with optional filters; bot owners only.",
+    "usage": "$instanceBadges[options?]"
+  },
+  "botReadiness": {
+    "description": "Returns ready, readyAt, and uptimeMs; timestamps in milliseconds, absent before connecting.",
+    "usage": "$botReadiness"
+  }
+}

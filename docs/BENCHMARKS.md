@@ -1,16 +1,16 @@
 # Benchmarks locais
 
-O runner usa `MockTransport`, `MemoryStore` e funções determinísticas, sem token,
-rede ou ações reais. Mede nove cenários com a configuração padrão:
+O runner usa `MockTransport`, `MemoryStore` e funções determinísticas, sem
+token, rede ou ações reais. Ele mede nove cenários com a configuração padrão:
 
 - Dispatch nativo e function mode, sequenciais e com concorrência configurável.
 - Compilação de um script fixo e avaliação de um programa já compilado.
 - Transações concorrentes com duas chaves, verificando que não há incrementos perdidos.
 - Dispatch com 1000 comandos e avaliação de um payload de 4096 caracteres.
 
-Após as medições, executa cinco rodadas adicionais de 1000 despachos e registra
-heap/RSS entre rodadas, com GC explícito quando disponível. Os comandos não
-enviam mensagens nem acumulam respostas no mock.
+Após as medições, ele executa cinco rodadas adicionais de 1000 despachos e
+registra heap/RSS entre rodadas, com GC explícito quando disponível. Os
+comandos não enviam mensagens nem acumulam respostas no mock.
 
 ## Executar
 
@@ -33,17 +33,18 @@ O pacote npm também contém `benchmarks/run.mjs`, utilizável com os arquivos d
 
 Cada cenário aquece até 200 operações antes de medir. O relatório registra
 amostras, mediana, p95 do tempo total de cada amostra, operações por segundo e
-variação de heap/RSS, além de Node, versão do pacote, CPU, plataforma e parâmetros.
-Com `--expose-gc`, há GC explícito antes e depois da série, fora dos tempos medidos.
+variação de heap/RSS, além de Node, versão do pacote, CPU, plataforma e
+parâmetros. Com `--expose-gc`, há GC explícito antes e depois da série, fora
+dos tempos medidos.
 
-Concorrência significa tarefas simultâneas no event loop; não paralelismo de
+Concorrência significa tarefas simultâneas no event loop, não paralelismo de
 CPU. Dispatch inclui contexto, roteamento e deduplicação. Os comandos usados
-não enviam respostas; os dados não se acumulam no mock de mensagens.
+não enviam respostas, e os dados não se acumulam no mock de mensagens.
 
-O p95 é das amostras, não de latências individuais. Variação de memória pode
-ser negativa e inclui efeitos de caches, GC e do processo. Não comprova ausência
-de vazamentos. Os cenários executam trabalhos diferentes; não representam uma
-comparação direta de custo entre comandos equivalentes.
+O p95 é das amostras, não de latências individuais. A variação de memória pode
+ser negativa e inclui efeitos de caches, GC e do processo; não comprova
+ausência de vazamentos. Os cenários executam trabalhos diferentes e não
+representam uma comparação direta de custo entre comandos equivalentes.
 
 ## Comparar uma referência salva
 
@@ -53,12 +54,12 @@ node --expose-gc benchmarks/run.mjs --baseline baseline.json --json > atual.json
 node --expose-gc benchmarks/run.mjs --baseline baseline.json --max-regression 20
 ```
 
-O comparador exige CPU, plataforma, arquitetura, versão exata do Node, modo de GC e
-parâmetros iguais. Mantenha também a carga de fundo ao
-comparar versões. Cenários novos aparecem como `new`; os comuns mostram variação
-percentual de throughput e diferença de heap. `--max-regression 20` termina com
-código 1 se algum cenário comparável perder mais de 20% de operações por segundo.
-Sem esse argumento, a comparação é informativa. O p95 continua sendo de amostras.
+O comparador exige CPU, plataforma, arquitetura, versão exata do Node, modo de
+GC e parâmetros iguais. Mantenha a mesma carga de fundo ao comparar versões.
+Cenários novos aparecem como `new`; os comuns mostram variação percentual de
+throughput e diferença de heap. `--max-regression 20` termina com código 1 se
+algum cenário comparável perder mais de 20% de operações por segundo. Sem esse
+argumento, a comparação é informativa. O p95 continua sendo de amostras.
 
 Relatórios da 0.1.2 podem servir de referência para os sete cenários comuns.
 Parâmetros novos ausentes nesses relatórios não impedem a comparação; as cargas
@@ -71,11 +72,11 @@ Os parâmetros adicionais são `--catalog-size` (1–10000), `--payload-size`
 node --expose-gc benchmarks/run.mjs --iterations 1000 --soak-rounds 200 --json > memoria.json
 ```
 
-Isso acrescenta 200000 despachos e 201 pontos de memória ao relatório. Crescimento
-de heap não é diagnosticado automaticamente como vazamento: caches limitados,
-JIT e GC também afetam a série. Repita as medições e conserve o JSON original.
-Não há um limiar de desempenho obrigatório no CI nem medição de latência da
-API/gateway do Fluxer.
+Isso acrescenta 200000 despachos e 201 pontos de memória ao relatório.
+Crescimento de heap não é diagnosticado automaticamente como vazamento: caches
+limitados, JIT e GC também afetam a série. Repita as medições e conserve o JSON
+original. Não há limiar de desempenho obrigatório no CI nem medição de latência
+da API/gateway do Fluxer.
 
 ## Contagem de chamadas REST
 
@@ -147,12 +148,12 @@ Na medição de 28/10/2026, Node 26.11.1, as medianas foram:
 | Deduplicação, 25.000 cooldowns ativos | 1.000 | 352,340 ms | 0,630 ms |
 | Consulta de cooldown, 25.000 ativos | 1.000 | 332,808 ms | 0,159 ms |
 
-Os dois últimos cenários avançam o relógio fictício em 1 segundo a cada operação,
-forçando os pontos de limpeza da implementação anterior. Eles demonstram o
-custo removido da manutenção: mensagens e consultas de cooldown ativo deixam
-de varrer o mapa. Não representam throughput geral de despacho ou latência do
-Fluxer. Os cenários do mesmo tick incluem variações de +8,4%, +3,9% e −16,3%
-no tempo medido; não comprovam melhora geral.
+Os dois últimos cenários avançam o relógio fictício em 1 segundo a cada
+operação, forçando os pontos de limpeza da implementação anterior. Eles
+demonstram o custo removido da manutenção: mensagens e consultas de cooldown
+ativo deixam de varrer o mapa. Não representam throughput geral de despacho ou
+latência do Fluxer. Os cenários do mesmo tick tiveram variações de +8,4%, +3,9%
+e −16,3% no tempo medido; não comprovam melhora geral.
 
 Entradas expiradas podem permanecer até uma nova tentativa de cooldown. O mapa
 continua limitado a 100.000 entradas; ao atingir o teto, a inserção coleta
@@ -203,11 +204,11 @@ em milissegundos por amostra completa:
 | Expressão curta | 22 | 45,428 | 44,917 |
 | Chamadas densas | 260 | 958,666 | 963,572 |
 
-Os ganhos concentram-se nos trechos longos de texto. Os cenários curtos e densos
-ficaram próximos nesta rodada; ela não demonstra ganho nesses casos. São
+Os ganhos concentram-se nos trechos longos de texto. Os cenários curtos e
+densos ficaram próximos nesta rodada, que não demonstra ganho nesses casos. São
 microbenchmarks locais com TypeScript carregado pelo tsx, sujeitos a JIT, GC e
 carga da máquina. Não medem latência de rede nem demonstram aceleração do
-despacho completo. Rodadas anteriores exploratórias não tinham relatório raw
+despacho completo. As rodadas exploratórias anteriores não tinham relatório raw
 preservado e não são a fonte desta tabela.
 
 ## Cargas adicionais de performance da 0.1.6
@@ -218,11 +219,11 @@ node --expose-gc benchmarks/performance.mjs --json > performance.json
 node --expose-gc benchmarks/performance.mjs --baseline referencia.json --json
 ```
 
-Essa suíte mede mensagens comuns/bots/comandos desconhecidos que serão ignorados,
-dispatch com 4096 caracteres de entrada simples, entre aspas ou com apóstrofo,
-registro de 1000 comandos e leitura de
-uma variável em um estado com 2000 chaves. São os caminhos alterados na 0.1.6.
-Não usa token, HTTP real nem áudio.
+Essa suíte mede mensagens comuns, de bots e de comandos desconhecidos que
+serão ignorados, dispatch com 4096 caracteres de entrada simples, entre aspas
+ou com apóstrofo, registro de 1000 comandos e leitura de uma variável em um
+estado com 2000 chaves. São os caminhos alterados na 0.1.6. Não usa token,
+HTTP real nem áudio.
 
 Para reproduzir uma referência com o mesmo runner e o build de outra versão:
 
@@ -231,14 +232,14 @@ node --expose-gc benchmarks/performance.mjs --package-root /caminho/versao-anter
 node --expose-gc benchmarks/performance.mjs --baseline referencia.json --json > atual.json
 ```
 
-A pasta indicada deve conter o pacote confiável já compilado em `dist`. O runner
-importa esse pacote nativo, como a aplicação faria; não é um avaliador de scripts.
-Use o mesmo arquivo de runner nas duas versões. O padrão é 10000 operações e
-nove amostras; dispatch longo e leitura de estado usam um décimo das iterações,
-e cada operação de registro instala um catálogo inteiro. Nesse último cenário,
-`operationsPerSecond` conta comandos registrados, incluindo construção, inspeção
-do catálogo e encerramento do bot. `unitsPerOperation` e `iterations` registram
-essas diferenças; p95 continua sendo tempo por amostra.
+A pasta indicada deve conter o pacote confiável já compilado em `dist`. O
+runner importa esse pacote nativo, como a aplicação faria; não é um avaliador
+de scripts. Use o mesmo arquivo de runner nas duas versões. O padrão é 10000
+operações e nove amostras; dispatch longo e leitura de estado usam um décimo
+das iterações, e cada operação de registro instala um catálogo inteiro. Nesse
+último cenário, `operationsPerSecond` conta comandos registrados, incluindo
+construção, inspeção do catálogo e encerramento do bot. `unitsPerOperation` e
+`iterations` registram essas diferenças; p95 continua sendo tempo por amostra.
 
 As opções adicionais são `--state-keys` (1–10000), `--catalog-size`,
 `--payload-size`, `--iterations` e `--samples`. Comparações exigem a versão exata
@@ -289,7 +290,7 @@ de música e flags:
 As razões maiores são específicas dessas cargas: tokenização de texto simples
 sem aspas/escapes e leitura de um valor sem copiar o restante do estado. Não
 representam aceleração de todo comando, persistência em disco ou transferência
-de áudio. O ganho de leitura pontual é de memória/JSON já carregado; SQLite
+de áudio. O ganho de leitura pontual é de memória/JSON já carregado; o SQLite
 continua lendo e validando seu snapshot.
 
 Relatórios brutos, incluindo todas as amostras, p95, heap/RSS e configurações:
@@ -331,15 +332,15 @@ registram SHA-256 dos módulos para distinguir os dois builds da mesma versão.
 
 A referência pagina com `player.queue.slice(...)`, copiando a fila inteira;
 `queuePage` copia só as 25 faixas solicitadas. O ganho depende da razão entre
-tamanho da fila e da página, e não acelera a transmissão de áudio. No lote de
-buscas, a contagem caiu de **32 para 1 requisição simulada**, ou **96,875% menos**,
-mantendo cancelamento e cópias por chamada. Isso mede custo de cliente e deduplicação,
-não latência de um servidor Lavalink real.
+tamanho da fila e da página e não acelera a transmissão de áudio. No lote de
+buscas, a contagem caiu de **32 para 1 requisição simulada**, ou **96,875%
+menos**, mantendo cancelamento e cópias por chamada. Isso mede custo de cliente
+e deduplicação, não latência de um servidor Lavalink real.
 
 O parsing isolado melhorou nas três rodadas. O dispatch com flags variou de
 −4,6% a +41,7%; não há ganho estável demonstrado nesse cenário completo.
 As rodadas piloto de aquecimento menor também variaram e ficaram nos artefatos
-locais; os números da tabela usam o aquecimento e os hashes registrados abaixo.
+locais; os números da tabela usam o aquecimento e os hashes registrados acima.
 
 - [Primeira implementação da 0.1.6](../benchmarks/results/v0.1.6/refinement-initial.json).
 - [Refinamento, rodada 1](../benchmarks/results/v0.1.6/refinement-final.json).
@@ -353,10 +354,10 @@ não medem qualidade ou latência do áudio.
 
 ## Série da 0.1.4
 
-A comparação local da 0.1.4 reexecuta a 0.1.3 a partir do tarball anterior com o
-mesmo runner e a mesma versão exata do Node, **26.11.1**. As séries antigas em
-Node 26.8.2 permanecem históricas; trocar o runtime impede atribuir sua variação
-à biblioteca.
+A comparação local da 0.1.4 reexecuta a 0.1.3 a partir do tarball anterior,
+com o mesmo runner e a mesma versão exata do Node, **26.11.1**. As séries
+antigas em Node 26.8.2 permanecem históricas; trocar o runtime impede atribuir
+sua variação à biblioteca.
 
 `artifacts/benchmark-0.1.3-reference-0.1.4-long.json` contém a referência renovada;
 `artifacts/benchmark-0.1.4-long.json` contém a versão atual e a comparação.

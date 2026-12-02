@@ -5,9 +5,9 @@ import { Runtime, registerBuiltins } from '../dist/functions.js';
 const functions = registerBuiltins(new Runtime()).functions();
 const categories = [...new Set(functions.map(fn => fn.category))].sort();
 const lines = ['# Referência das funções', '',
-  'Function mode opcional, importado de `yuzuha/functions`.',
-  `Gerada do registro executável: **${functions.length} funções**. Atualize com \`npm run docs:generate\`.`, '',
-  'Aliases não contam como funções adicionais. Índices e semântica estão em [LANGUAGE.md](LANGUAGE.md).', ''];
+  'O function mode é opcional e é importado de `yuzuha/functions`.',
+  `Esta referência é gerada do registro executável e cobre **${functions.length} funções**. Execute \`npm run docs:generate\` para atualizá-la.`, '',
+  'Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.', ''];
 for (const category of categories) {
   lines.push(`## ${category}`, '', '| Função | Descrição | Aliases |', '|---|---|---|');
   for (const fn of functions.filter(fn => fn.category === category).sort((a, b) => a.name.localeCompare(b.name))) {

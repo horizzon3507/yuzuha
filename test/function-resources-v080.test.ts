@@ -297,3 +297,58 @@ test('dispatch real com MockTransport recebe snapshot local antes de conectar', 
   assert.equal(await fixture.send('!teste'), 'success');
   assert.deepEqual(JSON.parse(fixture.transport.messages[0]!.payload.content!), { ready: false, readyAt: null, uptimeMs: null });
 });
+
+test('funções 3.4 cobrem crosspost, anúncios e helpers de instância com guards', async () => {
+  const calls: unknown[] = [];
+  const resources: MockResourceOverrides = {
+    messages: {
+      async crosspost(channelID, messageID) { calls.push(['crosspost', channelID, messageID]); return message; },
+      async crosspostSource(channelID, messageID) { calls.push(['source', channelID, messageID]); return { guildID: '100', name: 'Origem', icon: null }; },
+    },
+    channels: {
+      async follow(channelID, targetID) { calls.push(['follow', channelID, targetID]); return { channel_id: targetID, webhook_id: '700' }; },
+      async followerStats(channelID) { calls.push(['stats', channelID]); return { channel_count: 2, guild_count: 3 }; },
+    },
+    instance: {
+      async emojiSource(id) { calls.push(['emoji', id]); return { id: '100', name: 'Origem' }; },
+      async stickerSource(id) { calls.push(['sticker', id]); return { id: '100', name: 'Origem' }; },
+      async discoveryCategories() { calls.push(['categories']); return [{ id: '1', name: 'Games' }]; },
+      async searchDiscoveryGuilds(input) { calls.push(['search', input]); return { guilds: [], total: 0 }; },
+      async experiments() { calls.push(['experiments']); return { assignments: {} }; },
+      async refreshAttachmentUrls(urls) { calls.push(['refresh', urls]); return { refreshed_urls: [] }; },
+      async badges(input) { calls.push(['badges', input]); return { badges: [], next: null, version: '1' }; },
+      async channelPostData(channelID, threadIDs) { calls.push(['postData', channelID, threadIDs]); return { threads: {} }; },
+    },
+  };
+  const { run } = harness(resources);
+  assert.equal((await run('$crosspost[99]') as MessageInfo).id, '99');
+  assert.deepEqual(await run('$crosspostSource[99]'), { guildID: '100', name: 'Origem', icon: null });
+  assert.deepEqual(await run('$followAnnouncement[200;201]'), { channel_id: '201', webhook_id: '700' });
+  assert.deepEqual(await run('$announcementFollowerStats[200]'), { channel_count: 2, guild_count: 3 });
+  assert.deepEqual(await run('$emojiSource[123]'), { id: '100', name: 'Origem' });
+  assert.deepEqual(await run('$stickerSource[123]'), { id: '100', name: 'Origem' });
+  assert.deepEqual(await run('$discoveryCategories'), [{ id: '1', name: 'Games' }]);
+  assert.deepEqual(await run('$searchDiscoveryGuilds[$get[entrada]]', { query: 'hory', category: 'games', limit: 5, offset: 2 }), { guilds: [], total: 0 });
+  assert.deepEqual(await run('$experiments'), { assignments: {} });
+  assert.deepEqual(await run('$refreshAttachmentUrls[$get[entrada]]', ['https://cdn.example/a.png']), { refreshed_urls: [] });
+  assert.deepEqual(await run('$instanceBadges[$get[entrada]]', { limit: 10, version: '1' }), { badges: [], next: null, version: '1' });
+  assert.deepEqual(await run('$channelPostData[200;$get[entrada]]', ['201']), { threads: {} });
+  assert.deepEqual(calls, [
+    ['crosspost', '200', '99'], ['source', '200', '99'], ['follow', '200', '201'], ['stats', '200'],
+    ['emoji', '123'], ['sticker', '123'], ['categories'],
+    ['search', { query: 'hory', category: 'games', limit: 5, offset: 2 }], ['experiments'],
+    ['refresh', ['https://cdn.example/a.png']], ['badges', { limit: 10, version: '1' }],
+    ['postData', '200', ['201']],
+  ]);
+
+  for (const code of ['$refreshAttachmentUrls[$get[entrada]]', '$searchDiscoveryGuilds[$get[entrada]]']) {
+    await assert.rejects(run(`$try[${code};ignorado]`, code.includes('refresh') ? ['ftp://x'] : { categoryID: 'errado' }), GuardError);
+  }
+  const guest = harness(resources, { owner: false });
+  for (const code of ['$discoveryCategories', '$experiments', '$instanceBadges']) {
+    await assert.rejects(guest.run(`$try[${code};ignorado]`), { reason: 'OWNER_ONLY' });
+  }
+  const outsider = harness(resources, { authorID: '2' });
+  await assert.rejects(outsider.run('$try[$followAnnouncement[200;201];ignorado]'), { reason: 'PERMISSION_MISSING_AUTHOR' });
+  await assert.rejects(harness(resources, { dm: true }).run('$channelPostData[200;$get[entrada]]', ['201']), GuardError);
+});

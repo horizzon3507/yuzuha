@@ -35,7 +35,7 @@ function fixture() {
 
 test('todo evento seguro do SDK é aceito por scriptEvent; debug e WebAuthn ficam fora', async t => {
   const f = fixture(); t.after(() => f.bot.destroy());
-  assert.equal(scriptEventNames.length, 70);
+  assert.equal(scriptEventNames.length, 73);
   for (const event of scriptEventNames) f.bot.scriptEvent({ event, code: '' });
   for (const event of ['debug', 'webauthnCredentialsUpdate']) {
     assert.throws(() => f.bot.scriptEvent({ event: event as never, code: '' }),
@@ -146,7 +146,7 @@ test('membros, bans, cargos e expressões expõem estado normalizado e ator do e
 
 test('voz: tokens, endpoints, session_id, connection_id e chaves E2EE nunca chegam ao script', async t => {
   const f = fixture(); t.after(() => f.bot.destroy());
-  for (const event of ['voiceStateUpdate', 'voiceServerUpdate', 'voiceStateAck', 'voiceStatesSync', 'entranceSoundPlay'] as const) {
+  for (const event of ['voiceStateUpdate', 'voiceServerUpdate', 'voiceStateAck', 'voiceStatesSync', 'entranceSoundPlay', 'voiceSignal', 'guildHealthUpdate', 'operatorPassUpdate'] as const) {
     f.bot.scriptEvent({ event, code: '$capture[$jsonEncode[$eventData]]' });
   }
   const state = { guild_id: '100', channel_id: '200', user_id: '2', session_id: 'SESSAO-SECRETA', connection_id: 'CONEXAO-SECRETA',
@@ -157,16 +157,22 @@ test('voz: tokens, endpoints, session_id, connection_id e chaves E2EE nunca cheg
   f.emit('voiceStateAck', { guild_id: '100', channel_id: '200', status: 'ok', connection_id: 'CONEXAO-SECRETA', canonical_state: state });
   f.emit('voiceStatesSync', { guildId: '100', voiceStates: [state] });
   f.emit('entranceSoundPlay', { guild_id: '100', channel_id: '200', user_id: '2', sound_id: '9', url: 'https://cdn.example/s.ogg', duration_ms: 900 });
+  f.emit('voiceSignal', { guild_id: '100', channel_id: '200', user_id: '2', from: 'CONEXAO-SECRETA', data: { sdp: 'SDP-SECRETA', candidate: 'CANDIDATO-SECRETO' } });
+  f.emit('guildHealthUpdate', { guild_id: '100', degraded: true });
+  f.emit('operatorPassUpdate', { offers: [{ price: 'SEGREDO-BILLING' }] });
   await flush();
   assert.equal(f.errors.length, 0);
-  assert.equal(f.seen.length, 5);
+  assert.equal(f.seen.length, 8);
   for (const item of f.seen) {
     const text = JSON.stringify(item);
-    for (const secret of ['SECRETA', 'SECRETO', 'CHAVE-STREAM', 'voz.example']) assert.equal(text.includes(secret), false, `${item.name} vazou ${secret}`);
+    for (const secret of ['SECRETA', 'SECRETO', 'CHAVE-STREAM', 'voz.example', 'SDP', 'CANDIDATO', 'BILLING']) assert.equal(text.includes(secret), false, `${item.name} vazou ${secret}`);
   }
   assert.deepEqual(f.seen[1]?.data, { guildID: '100', channelID: '200', hasEndpoint: true, redacted: true });
   assert.equal(JSON.parse(String(f.seen[0]?.fields[0])).state.selfMute, true);
   assert.equal(f.seen[0]?.actor, '2');
+  assert.deepEqual(f.seen[5]?.data, { guildID: '100', channelID: '200', userID: '2', hasData: true, redacted: true });
+  assert.deepEqual(f.seen[6]?.data, { guildID: '100', degraded: true });
+  assert.deepEqual(f.seen[7]?.data, { redacted: true });
 });
 
 test('presença, digitação, usuário, convites, webhooks e auditoria', async t => {

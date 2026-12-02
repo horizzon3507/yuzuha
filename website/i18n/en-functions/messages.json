@@ -1,0 +1,158 @@
+{
+  "reply": {
+    "description": "Replies without pings and without producing additional text.",
+    "usage": "$reply[text or embed]"
+  },
+  "sendMessage": {
+    "description": "Sends a message and returns its ID.",
+    "usage": "$sendMessage[channelID;text or embed]"
+  },
+  "editMessage": {
+    "description": "Edits a message.",
+    "usage": "$editMessage[channelID;messageID;text or embed]"
+  },
+  "deleteMessage": {
+    "description": "Deletes a message.",
+    "usage": "$deleteMessage[channelID;messageID]"
+  },
+  "react": {
+    "description": "Reacts to the message that ran the command.",
+    "usage": "$react[emoji]"
+  },
+  "messageOptions": {
+    "description": "Send options to merge with $jsonMerge and a payload with content or embeds. TTS requires SendTtsMessages; mentions, MentionEveryone.",
+    "usage": "$messageOptions[tts?;stickerIds?;flags?]"
+  },
+  "preloadMessages": {
+    "description": "Fetches the last message of up to 100 channels; takes an array of IDs and returns an object keyed by channel.",
+    "usage": "$preloadMessages[channels]"
+  },
+  "removeReaction": {
+    "description": "Removes the bot's or a user's reaction from the message.",
+    "usage": "$removeReaction[message;emoji;user?;channel?]"
+  },
+  "clearReactions": {
+    "description": "Removes all reactions or only those of one emoji.",
+    "usage": "$clearReactions[message;emoji?;channel?]"
+  },
+  "reactionUsers": {
+    "description": "Lists IDs of users who reacted; limit from 1 to 100 and a per-user cursor.",
+    "usage": "$reactionUsers[message;emoji;limit?;after?;channel?]"
+  },
+  "reactionUsersPage": {
+    "description": "Returns users with IDs, hasMore and nextAfter; limit from 1 to 100 and a per-user cursor.",
+    "usage": "$reactionUsersPage[message;emoji;limit?;after?;channel?]"
+  },
+  "fetchMessage": {
+    "description": "Fetches a message and returns the object or a property.",
+    "usage": "$fetchMessage[channel;message;property?]"
+  },
+  "messages": {
+    "description": "Lists messages, from newest to oldest; accepts only one cursor per call.",
+    "usage": "$messages[channel;limit?;before?;after?;around?]"
+  },
+  "pin": {
+    "description": "Pins a message in the channel.",
+    "usage": "$pin[message;channel?]"
+  },
+  "unpin": {
+    "description": "Unpins a message from the channel.",
+    "usage": "$unpin[message;channel?]"
+  },
+  "pinnedMessages": {
+    "description": "Lists pinned messages, from newest to oldest.",
+    "usage": "$pinnedMessages[channel?;limit?]"
+  },
+  "pinnedMessagesPage": {
+    "description": "Paginates messages by pin date; returns messages, pinnedAt, hasMore and nextBefore. ISO cursor from the previous page.",
+    "usage": "$pinnedMessagesPage[channel?;limit?;before?]"
+  },
+  "sendFiles": {
+    "description": "Sends an attachment and returns the message ID.",
+    "usage": "$sendFiles[channel;url;name?;content?]"
+  },
+  "attachment": {
+    "description": "Builds an attachment spec without sending it.",
+    "usage": "$attachment[url;name?]"
+  },
+  "dm": {
+    "description": "Sends a direct message and returns its ID; does not mention users automatically.",
+    "usage": "$dm[user;content]"
+  },
+  "forward": {
+    "description": "Forwards a message to another channel and returns the new ID.",
+    "usage": "$forward[destination;sourceChannel;message]"
+  },
+  "searchMessages": {
+    "description": "Searches messages; returns indexing, messages, total and cursor. The cursor is the array returned by the previous page.",
+    "usage": "$searchMessages[text;channel?;limit?;cursor?;author?]"
+  },
+  "searchMessagesAdvanced": {
+    "description": "Searches by content, ID, author, mention, attachment, date and order filters; text is optional. Up to 100 results, options up to 32 KiB; page and cursor are mutually exclusive.",
+    "usage": "$searchMessagesAdvanced[options]"
+  },
+  "fileBase64": {
+    "description": "Builds a base64 attachment for $sendAttachments; spoiler accepts true/false, without sending.",
+    "usage": "$fileBase64[base64;name;description?;spoiler?]"
+  },
+  "sendFileBase64": {
+    "description": "Decodes base64 and sends a binary attachment, returning the ID.",
+    "usage": "$sendFileBase64[channel;base64;name;content?]"
+  },
+  "sendAttachments": {
+    "description": "Sends 1 to 10 URL/base64 attachments in the same message, with up to 10 MB of bytes.",
+    "usage": "$sendAttachments[channel;array;content?]"
+  },
+  "bulkFetchMessages": {
+    "description": "Fetches normalized messages in up to 10 visible channels (up to 100 messages total); each window has channelID, limit and an optional cursor.",
+    "usage": "$bulkFetchMessages[windows]"
+  },
+  "cachedMessage": {
+    "description": "Looks up a message in the current channel's cache, without fetching the message from Fluxer; returns null if absent.",
+    "usage": "$cachedMessage[message]"
+  },
+  "crosspost": {
+    "description": "Publishes an announcement message; requires ManageMessages for both author and bot in the channel.",
+    "usage": "$crosspost[message;channel?]"
+  },
+  "crosspostSource": {
+    "description": "Looks up the source of a crossposted message; author and bot need ReadMessageHistory in the channel.",
+    "usage": "$crosspostSource[message;channel?]"
+  },
+  "refreshAttachmentUrls": {
+    "description": "Refreshes up to 50 attachment URLs; bot owners only.",
+    "usage": "$refreshAttachmentUrls[urls]"
+  },
+  "reactionInfo": {
+    "description": "Reads a message's reaction aggregate; empty if absent, objects are JSON.",
+    "usage": "$reactionInfo[property;emoji;message;channel?]"
+  },
+  "acknowledgePins": {
+    "description": "Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot.",
+    "usage": "$acknowledgePins"
+  },
+  "clearReadState": {
+    "description": "Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot.",
+    "usage": "$clearReadState"
+  },
+  "createDM": {
+    "description": "Opens a DM with a user by ID, without sending a message; returns the normalized channel.",
+    "usage": "$createDM[user]"
+  },
+  "deleteAttachment": {
+    "description": "Removes an attachment from a message; own author or ManageMessages, always with the bot's authority.",
+    "usage": "$deleteAttachment[message;attachment;channel?]"
+  },
+  "bulkDelete": {
+    "description": "Deletes 1 to 100 IDs with ManageMessages for both author and bot; preserves partial results without retrying the API.",
+    "usage": "$bulkDelete[messages;channel?]"
+  },
+  "purgeMessages": {
+    "description": "Deletes up to 100 recent messages with an optional filter; requires ManageMessages for both author and bot.",
+    "usage": "$purgeMessages[limit;author?;channel?]"
+  },
+  "bulkDeleteMyMessages": {
+    "description": "Deletes only the bot's messages in a window of up to 100 messages; requires ManageMessages for both author and bot, without the global session route.",
+    "usage": "$bulkDeleteMyMessages[limit?;channel?]"
+  }
+}

@@ -4,13 +4,13 @@ Framework TypeScript para bots do [Fluxer](https://fluxer.app), com comandos
 tipados em JavaScript/TypeScript e uma linguagem opcional de scripts.
 Os dois modos compartilham permissões, moderação, estado e recursos.
 
-O Yuzuha usa **Fluxer.js 3.3.0**. Você continua tendo acesso ao client original
+O Yuzuha usa **Fluxer.js 3.4.0**. Você continua tendo acesso ao client original
 por `bot.client`, aos exports do SDK em `yuzuha/sdk` e a todos os subpaths e
 pacotes satélites por `yuzuha/sdk/*` (client, errors, message, cluster, internal,
-types, rest, ws, builders, collection e util, além de voice e sharding como peers
-opcionais).
+types, rest, ws, builders, collection e util, além de voice, sharding e sharding-redis
+como peers opcionais).
 
-[0.8.0](CHANGELOG.md) · Node **22.13+** · ESM · [MIT](LICENSE)
+[0.9.0](CHANGELOG.md) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
 [Começar](#começar) · [Comandos](#escrever-comandos) · [Recursos](#recursos) · [Testes](#testar-sem-token) · [Documentação](#documentação)
 
@@ -19,7 +19,7 @@ opcionais).
 ### Criar um bot
 
 ```sh
-npx yuzuha@0.8.0 init ./meu-bot --ts
+npx yuzuha@0.9.0 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check
@@ -45,11 +45,11 @@ para incluir um comando de exemplo com scripts.
 ### Usar em um projeto existente
 
 ```sh
-npm install yuzuha@0.8.0
+npm install yuzuha@0.9.0
 ```
 
 Use `"type": "module"` no `package.json`. O [guia inicial](docs/QUICKSTART.md)
-mostra como configurar o bot e carregar comandos.
+mostra como configurar o bot com `bootstrap()` e carregar comandos.
 
 ## Escrever comandos
 
@@ -92,7 +92,7 @@ bot.command(script({
 }));
 ```
 
-O function mode tem **459 funções** para mensagens, guards, moderação, variáveis,
+O function mode tem **471 funções** para mensagens, guards, moderação, variáveis,
 JSON, arrays, loops, eventos e agendamentos.
 
 As funções seguem as assinaturas e regras do runtime do Yuzuha. Consulte a

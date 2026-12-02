@@ -35,7 +35,7 @@
 {"id":"@fluxerjs/collection#LimitedCollection.constructor","area":"pure","status":"excluded","note":"Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados.","reason":"internal"}
 {"id":"@fluxerjs/collection#LimitedCollection.maxSize","area":"pure","status":"function","note":"describe retorna maxSize; null representa capacidade ilimitada.","functions":["$sdkCollection"]}
 {"id":"@fluxerjs/collection#LimitedCollection.onEvict","area":"pure","status":"equivalent","note":"set retorna o par evicted para tratamento explícito com $if, sem callback JS.","functions":["$sdkCollection","$jsonGet","$if"]}
-{"id":"@fluxerjs/collection#LimitedCollection.set","area":"pure","status":"function","note":"set retorna a nova coleção e o par expulso em FIFO, se houver.","functions":["$sdkCollection"]}
+{"id":"@fluxerjs/collection#LimitedCollection.set","area":"pure","status":"function","note":"set retorna a nova coleção e o par menos recentemente usado expulso, se houver.","functions":["$sdkCollection"]}
 {"id":"@fluxerjs/collection#LimitedCollection.sweep","area":"pure","status":"function","note":"sweep retorna os pares restantes e a contagem de removidos; aceita predicado de script.","functions":["$sdkCollection"]}
 {"id":"@fluxerjs/collection#LimitedCollectionOptions","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
 {"id":"@fluxerjs/collection#ReadonlyCollection","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
@@ -686,3 +686,24 @@
 {"id":"@fluxerjs/util#UserFlagsString","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
 {"id":"@fluxerjs/builders#MessagePayload.static:ContentMaxLength","area":"pure","status":"function","note":"ContentMaxLength é o limite padrão do SDK; não modifica o payload.","functions":["$sdkConstant"]}
 {"id":"@fluxerjs/core#MessagePayload.static:ContentMaxLength","area":"pure","status":"function","note":"ContentMaxLength é o limite padrão do SDK; não modifica o payload.","functions":["$sdkConstant"]}
+{"id":"@fluxerjs/collection#LimitedCollection.get","area":"pure","status":"function","note":"Operação get em pares locais da coleção.","functions":["$sdkCollection"]}
+{"id":"@fluxerjs/types#APIChannelFollowerStats","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APICrosspostSource","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIDiscoveryCategory","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIDiscoveryGuild","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIDiscoveryGuildList","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIDiscoveryGuildSearchOptions","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIExperimentAssignments","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIExpressionSourceGuild","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIFollowedChannel","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIInstanceBadges","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIInstanceBuiltInGuildBadgeImages","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIInstanceConnectionProvider","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIInstanceGuildBadge","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIInstanceNotice","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIRefreshAttachmentUrlsResponse","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#APIThreadPostDataResponse","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#GatewayGuildHealthUpdateDispatchData","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#GatewayOperatorPassUpdateDispatchData","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#GatewayVoiceSignalDispatchData","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}
+{"id":"@fluxerjs/types#RESTRefreshAttachmentUrlsBody","area":"pure","status":"excluded","note":"Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias.","reason":"data-only"}

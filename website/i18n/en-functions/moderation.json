@@ -1,0 +1,58 @@
+{
+  "moveMember": {
+    "description": "Moderates voice with permissions and hierarchy checks.",
+    "usage": "$moveMember[user;channelOrEmpty;reason]"
+  },
+  "modMoveMember": {
+    "description": "Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID.",
+    "usage": "$modMoveMember[user;channelOrEmpty;reason]"
+  },
+  "muteMember": {
+    "description": "Moderates voice with permissions and hierarchy checks.",
+    "usage": "$muteMember[user;enable;reason]"
+  },
+  "modMuteMember": {
+    "description": "Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID.",
+    "usage": "$modMuteMember[user;enable;reason]"
+  },
+  "deafenMember": {
+    "description": "Moderates voice with permissions and hierarchy checks.",
+    "usage": "$deafenMember[user;enable;reason]"
+  },
+  "modDeafenMember": {
+    "description": "Moderates voice with permissions and hierarchy checks, records a case, and sets $caseID.",
+    "usage": "$modDeafenMember[user;enable;reason]"
+  },
+  "ban": {
+    "description": "Moderates with guards and hierarchy checks, without creating a case.",
+    "usage": "$ban[user;reason;historyDays?]"
+  },
+  "modBan": {
+    "description": "Moderates with guards and hierarchy checks and creates a case; sets $caseID.",
+    "usage": "$modBan[user;reason;historyDays?]"
+  },
+  "kick": {
+    "description": "Moderates with guards and hierarchy checks, without creating a case.",
+    "usage": "$kick[user;reason]"
+  },
+  "modKick": {
+    "description": "Moderates with guards and hierarchy checks and creates a case; sets $caseID.",
+    "usage": "$modKick[user;reason]"
+  },
+  "timeout": {
+    "description": "Moderates with guards and hierarchy checks, without creating a case.",
+    "usage": "$timeout[user;duration;reason]"
+  },
+  "modTimeout": {
+    "description": "Moderates with guards and hierarchy checks and creates a case; sets $caseID.",
+    "usage": "$modTimeout[user;duration;reason]"
+  },
+  "unban": {
+    "description": "Moderates with guards and hierarchy checks, without creating a case.",
+    "usage": "$unban[user;reason]"
+  },
+  "modUnban": {
+    "description": "Moderates with guards and hierarchy checks and creates a case; sets $caseID.",
+    "usage": "$modUnban[user;reason]"
+  }
+}

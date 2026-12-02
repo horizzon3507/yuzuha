@@ -1,8 +1,8 @@
 # Integrações e suporte da plataforma
 
 Auditoria de 23/10/2026 sobre os exports e declarações instalados de
-`@fluxerjs/core 3.3.0` e `@fluxerjs/builders 3.0.0`. Recursos de outros pacotes e
-versões não se tornam contratos do Yuzuha por aparecerem numa página do SDK.
+`@fluxerjs/core 3.4.0` e `@fluxerjs/builders 3.4.0`. Recursos de outros pacotes
+ou versões não viram contratos do Yuzuha só por aparecerem numa página do SDK.
 
 ## Servidor e anexos
 
@@ -26,9 +26,9 @@ webhooks em vez de handlers de comandos de aplicação.
 
 Assim, `$button`, `$select`, `$modal` e comandos de aplicação não são funções
 executáveis do Yuzuha. Não há endpoint, payload ou evento equivalente verificado
-nessa dependência que justifique implementar esses nomes. O Yuzuha oferece
-`awaitMessage`, `awaitReaction` e `confirm` para conversas com limite de tempo;
-eles mantêm seus próprios contratos e não simulam componentes clicáveis.
+nessa dependência que justifique esses nomes. Para conversas com limite de
+tempo, use `awaitMessage`, `awaitReaction` e `confirm`, que têm contratos
+próprios e não simulam componentes clicáveis.
 
 Fonte: [guia oficial de padrões do SDK](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/from-discordjs.mdx).
 A ausência de exports foi conferida no pacote fixado, e não inferida apenas pela
@@ -36,7 +36,7 @@ página externa, que pode acompanhar versões mais novas.
 
 ## Sharding e múltiplas instâncias
 
-O core 3.3.0 aceita `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
+O core 3.4.0 aceita `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
 `sessionStore` e `identifyThrottler`, e o Yuzuha expõe o contexto de shard
 nativamente em `bot.shard` e `ctx.shard` (`BotShard` / `ShardInfo`):
 
@@ -79,9 +79,45 @@ demanda; se ausente, falha com `ConfigError('SHARDING_UNAVAILABLE')`). Em um
 processo filho do `ShardingManager`, `bot.login()` anexa `attachShardClientUtil`
 automaticamente quando necessário e notifica `notifyReady()` após conectar.
 
+Com a CLI, o supervisor também descobre `src/index` exportado por `bootstrap()`:
+
+```sh
+yuzuha run --shards 4
+yuzuha run --shards auto
+```
+
+Cada processo filho importa a mesma instância preparada pelo bootstrap, carrega
+os comandos uma única vez e anexa o `ShardClientUtil` antes do login.
+
 Não execute callbacks serializados ou `broadcastEval` com dados não confiáveis de
 usuários ou scripts. Para estado compartilhado entre shards, prefira um store
-transacional com `Lock` e `RateLimiter` distribuídos; veja [SCHEDULER.md](SCHEDULER.md).
+transacional com `Lock` e `RateLimiter` distribuídos; veja o [guia do
+Scheduler](SCHEDULER.md).
+
+### Redis para sharding multi-máquina
+
+`yuzuha/sdk/sharding-redis` espelha o peer opcional `@fluxerjs/sharding-redis`
+3.4.0. O pacote oferece `RedisBroker`, `RedisClusterCoordinator` e
+`RedisSessionStore` para coordenar leases de shards entre máquinas, propagar
+mensagens do cluster e preservar sessões de gateway para resume. Ele exige o
+peer `redis` e clientes conectados do próprio consumidor:
+
+```ts
+import { createClient } from 'redis';
+import { RedisClusterCoordinator, RedisSessionStore } from 'yuzuha/sdk/sharding-redis';
+
+const redis = createClient({ url: process.env.REDIS_URL });
+const subscriber = redis.duplicate();
+await Promise.all([redis.connect(), subscriber.connect()]);
+
+const coordinator = new RedisClusterCoordinator({ redis, subscriber });
+const sessionStore = new RedisSessionStore({ redis });
+```
+
+Esses objetos pertencem à infraestrutura nativa de sharding. O Yuzuha espelha o
+subpath para uso em código confiável, mas não expõe leases, pub/sub nem sessões
+de gateway a scripts `$...`; lifecycle, credenciais e coordenação distribuída
+continuam fora do function mode.
 
 Fonte: [guia oficial de sharding](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/sharding.mdx).
 A conexão real de shards precisa de validação num servidor autorizado; os testes
@@ -89,7 +125,8 @@ da biblioteca conferem roteamento snowflake, liderança, IPC mockado e client se
 
 ### Cluster multi-bot no mesmo processo (`YuzuhaCluster`)
 
-Enquanto sharding divide **um mesmo token** em fatias de servidores, `YuzuhaCluster`
+Enquanto o sharding divide **um mesmo token** em fatias de servidores,
+`YuzuhaCluster`
 e `YuzuhaClusterEvents` supervisionam **múltiplos bots independentes** (tokens
 distintos ou instâncias Fluxer separadas via `discovery`) no mesmo processo sobre
 `ClientCluster`:
@@ -120,4 +157,5 @@ await cluster.addAll([
 Cada entrada mantém seu próprio `Client`, `Yuzuha`, registro de comandos e `Store`
 isolados. Tokens nunca ficam retidos nas entradas nem na receita interna: `restart(id, { token })`
 exige o novo token explicitamente, destrói o bot e o client anteriores sem vazar
-listeners e reconstrói o runtime com a mesma configuração não sensível. Veja [API.md](API.md).
+listeners e reconstrói o runtime com a mesma configuração não sensível. Veja a
+[referência da API](API.md).

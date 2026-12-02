@@ -1,0 +1,114 @@
+{
+  "createLinkChannel": {
+    "description": "Creates a link channel with author and bot authorization.",
+    "usage": "$createLinkChannel[name;url;category?]"
+  },
+  "editLinkChannel": {
+    "description": "Changes the URL of a link channel in the current server.",
+    "usage": "$editLinkChannel[channel;url;reason?]"
+  },
+  "setContentWarning": {
+    "description": "Sets a content warning: 0 inherits, 1 enables, empty removes the override.",
+    "usage": "$setContentWarning[channel;level;text?;reason?]"
+  },
+  "moveChannel": {
+    "description": "Moves a channel to the given position, starting at 0.",
+    "usage": "$moveChannel[channel;position]"
+  },
+  "setCategory": {
+    "description": "Sets the channel's category; an empty category removes the link.",
+    "usage": "$setCategory[channel;category;reason?]"
+  },
+  "channel": {
+    "description": "Shows a channel; with a property, shows only that property.",
+    "usage": "$channel[channel;property?]"
+  },
+  "channels": {
+    "description": "Lists the current server's channels by position.",
+    "usage": "$channels"
+  },
+  "createChannel": {
+    "description": "Creates a channel and shows its data.",
+    "usage": "$createChannel[name;type?;category?]"
+  },
+  "editChannel": {
+    "description": "Edits a channel; empty keeps the current value.",
+    "usage": "$editChannel[channel;name?;topic?;slowmode?]"
+  },
+  "deleteChannel": {
+    "description": "Deletes a channel.",
+    "usage": "$deleteChannel[channel]"
+  },
+  "slowmode": {
+    "description": "Sets slow mode (0 to 21600s).",
+    "usage": "$slowmode[seconds;channel?]"
+  },
+  "channelPerms": {
+    "description": "Sets local permissions; comma-separated lists.",
+    "usage": "$channelPerms[channel;target;allow?;deny?]"
+  },
+  "channelPermsOf": {
+    "description": "User's effective permissions in the channel.",
+    "usage": "$channelPermsOf[channel;user]"
+  },
+  "channelSlowmode": {
+    "description": "Looks up the slow mode of a visible channel in the current server.",
+    "usage": "$channelSlowmode[channel]"
+  },
+  "channelRtcRegions": {
+    "description": "Looks up the RTC regions of a visible channel in the current server.",
+    "usage": "$channelRtcRegions[channel]"
+  },
+  "followAnnouncement": {
+    "description": "Follows an announcement channel into the destination; requires ManageWebhooks for both author and bot in both channels.",
+    "usage": "$followAnnouncement[announcement;destination]"
+  },
+  "announcementFollowerStats": {
+    "description": "Looks up follower statistics for a visible announcement channel.",
+    "usage": "$announcementFollowerStats[channel]"
+  },
+  "channelPostData": {
+    "description": "Looks up forum/media post data in a visible channel; threads is an array of up to 100 IDs.",
+    "usage": "$channelPostData[channel;threads]"
+  },
+  "sendTyping": {
+    "description": "Sends a typing indicator in the current server; requires SendMessages for both author and bot.",
+    "usage": "$sendTyping[channel?]"
+  },
+  "canSend": {
+    "description": "Checks the bot's or author's effective ViewChannel and SendMessages in a channel of the current server.",
+    "usage": "$canSend[channel?;user?]"
+  },
+  "setChannelPositions": {
+    "description": "Repositions 1 to 100 channels by id/position; validates all of them in the current server with ManageChannels for both author and bot.",
+    "usage": "$setChannelPositions[positions]"
+  },
+  "addRecipient": {
+    "description": "Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot.",
+    "usage": "$addRecipient[user]"
+  },
+  "removeRecipient": {
+    "description": "Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot.",
+    "usage": "$removeRecipient[user]"
+  },
+  "typing": {
+    "description": "Sends a typing indicator in the current channel; requires SendMessages for both author and bot.",
+    "usage": "$typing"
+  },
+  "rtcRegions": {
+    "description": "Lists the RTC regions of the current server's voice channel.",
+    "usage": "$rtcRegions[channel?]"
+  },
+  "fetchSlowmode": {
+    "description": "Looks up the up-to-date slow mode of the current server's channel.",
+    "usage": "$fetchSlowmode[channel?]"
+  },
+  "setDefaultForumLayout": {
+    "description": "Sets the forum's default/list/grid layout; empty removes the override. Requires ManageChannels for both author and bot.",
+    "usage": "$setDefaultForumLayout[channel;layout]"
+  },
+  "deleteChannelOverwrite": {
+    "description": "Removes a local overwrite with ManageRoles for both author and bot and target hierarchy.",
+    "usage": "$deleteChannelOverwrite[channel;target;reason?]"
+  }
+}

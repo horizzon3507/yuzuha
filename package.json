@@ -1,9 +1,9 @@
 {
   "name": "yuzuha",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Fluxer bots with simple scripts and typed JavaScript/TypeScript.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/horizzon3507/yuzuha.git"
@@ -92,7 +92,7 @@
     "examples:canvas": "npm run build && tsx examples/canvas/render.ts",
     "check": "npm run typecheck && npm run check:architecture && npm test && npm run build && npm run check:editor && node scripts/generate-functions.mjs --check && node scripts/parity-matrix.mjs --check && npm run check:docs",
     "prepack": "npm run build",
-    "docs:generate": "npm run build && node scripts/generate-functions.mjs && node scripts/parity-matrix.mjs",
+    "docs:generate": "npm run build && node scripts/generate-functions.mjs && node scripts/parity-matrix.mjs && node scripts/generate-english-reference.mjs",
     "smoke:package": "node scripts/smoke-package.mjs",
     "music:build-plugin": "node bridges/lavalink/build.mjs",
     "music:integration": "npm run build && npm run music:build-plugin && node bridges/lavalink/integration.mjs",
@@ -102,34 +102,37 @@
     "bench:performance": "npm run build && node --expose-gc benchmarks/performance.mjs",
     "bench:refinement": "npm run build && node --expose-gc benchmarks/refinement.mjs",
     "check:editor": "tsc -p editors/vscode/tsconfig.json",
-    "package:editor": "node scripts/package-editor.mjs"
+    "package:editor": "node scripts/package-editor.mjs",
+    "website:build": "node website/build.mjs"
   },
   "dependencies": {
-    "@fluxerjs/builders": "3.0.0",
-    "@fluxerjs/collection": "3.0.0",
-    "@fluxerjs/core": "3.3.0",
-    "@fluxerjs/rest": "3.1.0",
-    "@fluxerjs/types": "3.3.0",
-    "@fluxerjs/util": "3.1.0",
-    "@fluxerjs/ws": "3.1.0",
+    "@fluxerjs/builders": "3.4.0",
+    "@fluxerjs/collection": "3.4.0",
+    "@fluxerjs/core": "3.4.0",
+    "@fluxerjs/rest": "3.4.0",
+    "@fluxerjs/types": "3.4.0",
+    "@fluxerjs/util": "3.4.0",
+    "@fluxerjs/ws": "3.4.0",
     "tsx": "^4.20.0",
     "ws": "^8.22.0"
   },
   "devDependencies": {
-    "@fluxerjs/sharding": "^3.0.0",
-    "@fluxerjs/voice": "^3.1.0",
+    "@fluxerjs/sharding": "3.4.0",
+    "@fluxerjs/voice": "3.4.0",
     "@napi-rs/canvas": "1.0.13",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.140.0",
     "@types/ws": "^8.18.2",
     "sharp": "0.35.5",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "@fluxerjs/sharding-redis": "3.4.0"
   },
   "peerDependencies": {
-    "@fluxerjs/sharding": "^3.0.0",
-    "@fluxerjs/voice": "^3.1.0",
+    "@fluxerjs/sharding": "^3.4.0",
+    "@fluxerjs/voice": "^3.4.0",
     "@napi-rs/canvas": "^1.0.13",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "@fluxerjs/sharding-redis": "^3.4.0"
   },
   "peerDependenciesMeta": {
     "@fluxerjs/sharding": {
@@ -143,11 +146,18 @@
     },
     "@napi-rs/canvas": {
       "optional": true
+    },
+    "@fluxerjs/sharding-redis": {
+      "optional": true
     }
   },
   "overrides": {
     "@fluxerjs/sharding": {
-      "@fluxerjs/core": "3.3.0"
-    }
+      "@fluxerjs/core": "3.4.0"
+    },
+    "@fluxerjs/sharding-redis": {
+      "@fluxerjs/core": "3.4.0"
+    },
+    "undici": "7.30.3"
   }
 }

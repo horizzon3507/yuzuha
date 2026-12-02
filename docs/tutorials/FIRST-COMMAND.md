@@ -15,7 +15,7 @@ cd meu-bot
 npm install
 ```
 
-O scaffold inclui `yuzuha.config.ts`, `.env.example`, comandos e um teste
+O scaffold inclui `src/index.ts`, `.env.example`, comandos e um teste
 offline. Para testar uma cópia local da biblioteca, compile a biblioteca e execute
 na raiz dela:
 
@@ -63,16 +63,19 @@ de `.default(...)`. Flags e argumentos posicionais têm schemas separados.
 O scaffold já configura o diretório de comandos. A forma mínima é:
 
 ```ts
-import { defineConfig } from 'yuzuha';
+import { bootstrap } from 'yuzuha';
 
-export default defineConfig({
-  name: 'meu-bot',
-  prefix: '!',
-  commands: './commands',
+export default bootstrap({
+  config: {
+    name: 'meu-bot',
+    prefix: '!',
+    commands: './commands',
+  },
 });
 ```
 
-O caminho `commands` é relativo ao arquivo de configuração, não ao shell. Cada
+Em `src/index`, `./commands` aponta para a pasta `commands` na raiz do projeto,
+não para `src/commands`. Cada
 arquivo exporta um comando default ou um array de comandos. Arquivos de
 declaração `.d.ts`, diretórios ocultos e links simbólicos não são percorridos.
 Colisões de nomes ou aliases recusam a carga completa antes de trocar o
@@ -101,9 +104,9 @@ test('hello usa o nome ou o padrão', async t => {
 ```
 
 O teste envia mensagens pelo mesmo dispatch do bot, com transporte simulado e
-store em memória. Assim, parsing, valor padrão e resposta são exercitados sem
-login. O import termina em `.js` para conservar o contrato ESM do projeto
-TypeScript. Sempre destrua a fixture para drenar recursos e tarefas pendentes.
+store em memória, e exercita parsing, valor padrão e resposta sem login. O
+import termina em `.js` para conservar o contrato ESM do projeto TypeScript.
+Sempre destrua a fixture para drenar recursos e tarefas pendentes.
 
 ## Validar antes de conectar
 
@@ -117,9 +120,9 @@ npm test
 
 Cada comando tem uma função: `check` importa e valida os comandos sem login,
 `typecheck` confere os tipos e `test` executa o teste offline. Um import pode
-executar código de inicialização próprio, por isso configurações e plugins são
-código de confiança. Essas verificações não comprovam o token nem as permissões
-remotas.
+executar código de inicialização próprio, portanto trate configurações e
+plugins como código de confiança. Essas verificações não comprovam o token nem
+as permissões remotas.
 
 ## Executar no Fluxer
 

@@ -10,13 +10,13 @@ Use Node >=22.13 e npm. Em um projeto ESM existente, instale a versão desta
 documentação:
 
 ```sh
-npm install yuzuha@0.8.0
+npm install yuzuha@0.9.0
 ```
 
 Para gerar um bot em uma pasta nova, execute:
 
 ```sh
-npx yuzuha@0.8.0 init ./meu-bot --ts
+npx yuzuha@0.9.0 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check
@@ -24,10 +24,10 @@ npm run typecheck
 npm test
 ```
 
-O `init` declara a versão npm da Yuzuha, para que o projeto possa ser
-compartilhado e instalado em outra máquina. Use `--js` para JavaScript e omita
-`npm run typecheck`, pois o scaffold JS não inclui esse script. A opção
-`--functions` acrescenta um comando de exemplo de function mode.
+O `init` declara a versão npm da Yuzuha, para que você possa
+compartilhar o projeto e instalá-lo em outra máquina. Use `--js` para
+JavaScript e omita `npm run typecheck`, pois o scaffold JS não inclui esse
+script. A opção `--functions` acrescenta um comando de exemplo de function mode.
 
 ## Usar uma cópia local da biblioteca
 
@@ -48,8 +48,8 @@ O modo TS é o padrão. As opções `--js` e `--functions` também valem para o
 scaffold local. Em JavaScript, config e comandos usam `.js`, e não há script
 `typecheck`.
 
-A instalação gerada usa `file:` apontando para a cópia local da Yuzuha e depende
-desse caminho continuar existindo. Para adicionar a biblioteca a um projeto ESM
+A instalação gerada usa `file:` apontando para a cópia local da Yuzuha e exige
+que esse caminho continue existindo. Para adicionar a biblioteca a um projeto ESM
 já existente, compile a Yuzuha e execute
 `npm install /caminho/absoluto/yuzuha` no consumidor.
 
@@ -79,7 +79,8 @@ meu-bot/
     hello.ts
   test/
     hello.test.ts
-  yuzuha.config.ts
+  src/
+    index.ts
   package.json
   tsconfig.json
   .env.example
@@ -93,19 +94,43 @@ O nome do diretório define o nome do bot e seu diretório de dados por padrão.
 
 ## Configurar o bot
 
-```ts
-import { defineConfig } from 'yuzuha';
+O scaffold cria `src/index.ts` com `bootstrap()`:
 
-export default defineConfig({
-  name: 'meu-bot',
-  prefix: '!',
-  commands: './commands',
+```ts
+import { bootstrap } from 'yuzuha';
+
+export default bootstrap({
+  clientOptions: {
+    defaultReplyPing: false,
+  },
+  config: {
+    name: 'meu-bot',
+    prefix: '!',
+    owners: ['123'],
+    commands: './commands',
+  },
 });
 ```
 
-O caminho `commands` é relativo à pasta da configuração. O mesmo código funciona
-em `.js` e `.ts`. Você pode usar um array de prefixos, como `['!', '?']`, ou uma
-função assíncrona que escolhe prefixos para cada mensagem.
+Use o nível raiz para client e infraestrutura (`clientOptions`, `client`,
+`discovery`, `transport`, `store`). Use `config` para o comportamento do bot
+(`owners`, `prefix`, `commands`, caches, concorrência e hooks). Campos repetidos
+no nível raiz prevalecem sobre `config`. Em `src/index`, `./commands` aponta
+para a pasta `commands` na raiz do projeto; em `yuzuha.config`, o caminho
+continua relativo ao próprio arquivo.
+
+`bootstrap()` prepara o bot, executa `setup(bot)` e carrega os comandos no
+primeiro login. Ele não instala function mode por padrão; para scripts, passe
+`engine: functions()` em `config`. A CLI entende esse export diretamente; um
+`yuzuha.config.ts` com `defineConfig()` continua compatível. Para executar sem
+a CLI, faça login explicitamente:
+
+```ts
+const bot = await bootstrap({
+  config: { name: 'meu-bot', prefix: '!', commands: './commands' },
+});
+await bot.login();
+```
 
 ## Criar um comando nativo JS/TS
 
@@ -129,10 +154,10 @@ export default defineCommand({
 });
 ```
 
-Use `!somar 10 20`. Os argumentos são convertidos antes de `run`, e os schemas
-inferem os tipos recebidos pelo handler.
+Use `!somar 10 20`. A Yuzuha converte os argumentos antes de `run`, e os
+schemas inferem os tipos recebidos pelo handler.
 
-Cada arquivo deve exportar um comando default ou um array de comandos. O
+Exporte um comando default ou um array de comandos em cada arquivo. O
 carregador percorre as pastas recursivamente e ignora arquivos ocultos,
 `node_modules` e declarações `.d.ts`.
 
@@ -175,8 +200,8 @@ npm run typecheck
 Execute `npm run typecheck` apenas no scaffold TS. O `check` valida nomes,
 aliases, guards declarativos e scripts sem se conectar e sem carregar `.env`
 automaticamente. A configuração e os comandos são importados, portanto seu
-código de inicialização é executado. Um `setup` que faz rede continua fazendo
-rede por conta própria.
+código de inicialização é executado. Um `setup` que acessa a rede continua
+acessando por conta própria.
 
 Para testar respostas sem token, use o
 [tutorial de testes com fixtures offline](tutorials/TESTING.md).

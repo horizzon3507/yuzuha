@@ -1,11 +1,11 @@
 # Embeds e mensagens
 
-Referência dos embeds de envio e de leitura, das opções de mensagem e dos limites
-validados pelo Yuzuha. Vale para a API nativa (`ctx.reply`, `ctx.send`, `ctx.edit`)
-e para o function mode (`$reply`, `$sendMessage`, `$editMessage`), que usam as
+Referência dos embeds de envio e leitura, das opções de mensagem e dos limites
+que o Yuzuha valida. Vale para a API nativa (`ctx.reply`, `ctx.send`, `ctx.edit`)
+e para o function mode (`$reply`, `$sendMessage`, `$editMessage`), que seguem as
 mesmas regras.
 
-Os limites seguem o `EmbedBuilder` de `@fluxerjs/core` 3.3.0. Regras sem fonte no SDK
+Os limites seguem o `EmbedBuilder` de `@fluxerjs/core` 3.4.0. Regras sem fonte no SDK
 ou no servidor estão marcadas abaixo. Só uma validação ao vivo, em servidor de teste,
 confirma esses pontos.
 
@@ -62,8 +62,7 @@ Todas são funções `$` com aridade explícita. Partes são combinadas por `$em
 | `$addEmbed[lista;embed]` | lista | Nova lista com o embed no fim. |
 | `$messageOptions[tts?;stickerIds?;flags?]` | opções | Opções para mesclar com `$jsonMerge` e um payload. |
 
-Os embeds de `$addField`, `$removeField`, `$editField` e `$embedFromObject` são
-copiados e validados a cada chamada. O resultado original não é alterado.
+Essas funções copiam e validam o embed a cada chamada; o original não muda.
 
 ## Enviar mensagens com objeto
 
@@ -79,7 +78,8 @@ embeds (`$embeds`) ou um objeto de mensagem. O objeto aceita somente estas chave
 | `flags` | inteiro | De 0 a 2³¹−1. |
 | `allowedMentions` | objeto | Veja [Menções](#menções). |
 
-Chave desconhecida é erro `MESSAGE_KEY`. Um objeto sem conteúdo nem embeds também é erro.
+Uma chave desconhecida gera `MESSAGE_KEY`; um objeto sem conteúdo nem embeds
+também falha.
 
 ```text
 $sendMessage[200;$jsonMerge[$object[embeds;$array[$embed[$title[Oi]]]];$messageOptions[false;;4]]]
@@ -98,8 +98,9 @@ mensagem do Yuzuha muda esse padrão sem pedido explícito.
 - `users` e `roles` aceitam até 100 IDs numéricos.
 - `parse: []` e `repliedUser: false` não relaxam nada e não exigem permissão.
 
-Na API nativa, `allowedMentions` é repassado como o desenvolvedor escreveu. O
-código nativo já é a autoridade do bot, então a checagem de autor fica no function mode.
+Na API nativa, `allowedMentions` é repassado como você o escreveu: o
+código nativo já é a autoridade do bot, então a checagem do autor só existe no
+function mode.
 
 ## Leitura
 
@@ -150,4 +151,4 @@ embed foi montado.
 - Alt text, a quantidade de stickers e a quantidade de IDs de menção usam limites
   escolhidos pelo Yuzuha. O SDK não os declara.
 - Anexos dentro de embed (`attachment://`) não são aceitos. Use `files` ou `$sendFiles`.
-- Não há validação ao vivo offline. Use um servidor de teste antes de publicar.
+- Não há validação ao vivo offline; teste em um servidor de teste antes de publicar.

@@ -5,7 +5,7 @@ import { userID } from '../../domain/values.js';
 import { hasPermission } from '../../domain/permissions.js';
 
 const USER = ['id', 'username', 'displayName', 'bot', 'avatarURL', 'bannerURL', 'createdTimestamp',
-  'avatar', 'banner', 'avatarColor', 'discriminator', 'flags', 'globalName', 'system'];
+  'avatar', 'banner', 'avatarColor', 'discriminator', 'flags', 'globalName', 'system', 'partial'];
 const MEMBER = [...USER, 'nickname', 'joinedTimestamp', 'roles', 'permissions', 'timedOutUntil',
   'guildID', 'partial', 'deaf', 'mute', 'profileFlags', 'mentionFlags', 'bannable', 'kickable', 'moderatable'];
 const GUILD = ['id', 'name', 'ownerID', 'iconURL', 'bannerURL', 'memberCount', 'createdTimestamp', 'features',
@@ -13,11 +13,11 @@ const GUILD = ['id', 'name', 'ownerID', 'iconURL', 'bannerURL', 'memberCount', '
   'splashHeight', 'splashWidth', 'splashCardAlignment', 'embedSplash', 'verificationLevel', 'mfaLevel', 'nsfwLevel',
   'nsfw', 'contentWarningLevel', 'contentWarningText', 'disabledOperations', 'defaultMessageNotifications',
   'explicitContentFilter', 'messageHistoryCutoff', 'systemChannelFlags', 'systemChannelId', 'rulesChannelId',
-  'vanityURLCode', 'onlineCount', 'permissions'];
+  'vanityURLCode', 'onlineCount', 'permissions', 'partial'];
 const CHANNEL = ['id', 'name', 'type', 'guildID', 'parentID', 'position', 'topic', 'slowmode', 'nsfw', 'url',
   'recipientIDs', 'ownerID', 'contentWarningLevel', 'contentWarningText', 'createdTimestamp', 'icon',
   'createdAt', 'lastPinTimestamp', 'lastMessageId', 'nsfwOverride', 'bitrate', 'userLimit', 'voiceConnectionLimit', 'rtcRegion',
-  'defaultAutoArchiveDuration', 'defaultThreadRateLimitPerUser', 'defaultForumLayout', 'nicks', 'permissionOverwrites'];
+  'defaultAutoArchiveDuration', 'defaultThreadRateLimitPerUser', 'defaultForumLayout', 'nicks', 'permissionOverwrites', 'partial', 'rtcP2p'];
 const THREAD = ['id', 'name', 'parentID', 'archived', 'locked', 'messageCount', 'ownerID', 'guildID',
   'archiveTimestamp', 'autoArchiveDuration', 'memberCount', 'totalMessageSent', 'appliedTags', 'rateLimitPerUser',
   'invitable', 'flags', 'lastMessageId', 'member'];

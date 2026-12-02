@@ -1,0 +1,46 @@
+{
+  "voiceState": {
+    "description": "Looks up the user's voice state in the server; does not expose the authenticated session.",
+    "usage": "$voiceState[user?]"
+  },
+  "voiceChannelOf": {
+    "description": "Looks up the user's voice state in the server; does not expose the authenticated session.",
+    "usage": "$voiceChannelOf[user?]"
+  },
+  "voiceStates": {
+    "description": "Lists up to 100 voice states of the server, without sessions.",
+    "usage": "$voiceStates"
+  },
+  "voiceMembers": {
+    "description": "Lists up to 100 participants; default: the author's voice channel.",
+    "usage": "$voiceMembers[channel?]"
+  },
+  "botVoiceChannel": {
+    "description": "Returns the channel of the bot's connection or empty text.",
+    "usage": "$botVoiceChannel"
+  },
+  "voiceJoin": {
+    "description": "Connects to the author's or the given channel; requires Connect for the author and Connect/Speak for the bot.",
+    "usage": "$voiceJoin[channel?]"
+  },
+  "voiceStatus": {
+    "description": "Returns connection, channel, server, playback and volume; does not expose endpoint/token.",
+    "usage": "$voiceStatus"
+  },
+  "voiceLeave": {
+    "description": "Leaves voice; requires the bot's same channel or MoveMembers, even without a connection.",
+    "usage": "$voiceLeave[channel?]"
+  },
+  "voiceStop": {
+    "description": "Stops audio and video; requires the bot's same channel or MoveMembers.",
+    "usage": "$voiceStop"
+  },
+  "voiceVolume": {
+    "description": "Reads or sets an integer volume from 0 to 200; requires the bot's same channel or MoveMembers.",
+    "usage": "$voiceVolume[volume?]"
+  },
+  "botVoiceState": {
+    "description": "Updates the bot's mute/deaf; requires the bot's same channel or MoveMembers.",
+    "usage": "$botVoiceState[selfMute?;selfDeaf?]"
+  }
+}

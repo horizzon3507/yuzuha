@@ -46,11 +46,11 @@ try {
 ```
 
 O retorno contém `status`, `ok`, `headers` e `body`, um
-`ReadableStream<Uint8Array>`. A primeira parte da resposta pode ser consumida
-antes de o servidor terminar. O limite de bytes é acumulado entre chunks e
-`Content-Length` excessivo é recusado antes da leitura. O timeout permanece ativo
-até terminar ou cancelar o corpo, inclusive quando ninguém começa a ler.
-Cancelar o reader cancela o corpo recebido e remove o listener de cancelamento.
+`ReadableStream<Uint8Array>` que você consome antes mesmo de o servidor terminar
+a resposta. O limite de bytes acumula entre chunks e um `Content-Length`
+excessivo é recusado antes da leitura. O timeout fica ativo até o corpo terminar
+ou ser cancelado, mesmo quando ninguém começa a ler. Cancelar o reader cancela
+o corpo e remove o listener de cancelamento.
 
 `request` reúne o corpo e decodifica UTF-8; `requestBytes` reúne bytes sem
 conversão. Ambos retornam os mesmos metadados. Streaming está na API nativa; o
@@ -124,10 +124,11 @@ export default defineCommand({
 
 `command.http` restringe o serviço antes de vinculá-lo ao sinal do contexto.
 `service.withPolicy(policy)` permite aplicar a mesma regra em código nativo.
-Hosts são intersectados com a lista do serviço pai; uma interseção vazia é
-recusada. Hosts são exatos, sem wildcard, protocolo ou caminho. Os limites podem
-ser reduzidos; valores maiores preservam o limite do pai. Uma política não pode
-habilitar rede privada, substituir o fetch ou remover cancelamento.
+Os hosts da política são intersectados com a lista do serviço pai e uma
+interseção vazia é recusada; hosts são exatos, sem wildcard, protocolo ou
+caminho. Você pode reduzir os limites — valores maiores preservam o limite do
+pai — mas uma política não habilita rede privada, substitui o fetch nem remove
+o cancelamento.
 
 Por exemplo, um serviço limitado a `a.example.com` e `b.example.com`, restringido
 por um comando a `b.example.com` e `c.example.com`, permite apenas
@@ -140,7 +141,7 @@ Os erros incluem `HTTP_HOST`, `HTTP_PRIVATE`, `HTTP_TIMEOUT`,
 `HTTP_POLICY`. Cancelamento externo produz `EXECUTION_ABORTED` e não pode ser
 capturado por `$try`.
 
-Veja [guia nativo](NATIVE.md) e [referência de funções](functions/FUNCTIONS.md).
+Veja o [guia nativo](NATIVE.md) e a [referência de funções](functions/FUNCTIONS.md).
 
 ## Streaming em scripts
 
@@ -154,10 +155,11 @@ concatena as expressões concluídas do callback, sujeito ao limite de saída;
 `reply` envia cada resposta e retorna vazio. O consumidor lê o próximo trecho
 somente depois do callback, sem carregar a resposta inteira na memória.
 
-`httpChunkIndex` começa em zero e `httpChunk` fornece texto literal. A decodificação
-preserva caracteres divididos entre chunks; não cria mensagens SSE, linhas ou
-objetos NDJSON automaticamente. Um trecho pode conter várias linhas ou parte de
-uma. Esses formatos exigem um parser incremental próprio no modo nativo.
+`httpChunkIndex` começa em zero e `httpChunk` fornece texto literal. A
+decodificação preserva caracteres divididos entre chunks; um trecho pode conter
+várias linhas ou parte de uma, mas o stream não monta mensagens SSE, linhas ou
+objetos NDJSON sozinho. Para esses formatos, escreva um parser incremental no
+modo nativo.
 
 Até 1000 chunks de bytes são aceitos, além dos limites de resposta, tempo e
 hosts da política HTTP do comando. Texto e retorno seguem o limite de saída do

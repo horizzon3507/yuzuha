@@ -4,12 +4,14 @@ Os exports suportados são `yuzuha` (nativo), `yuzuha/functions` (function mode)
 `yuzuha/sdk`, `yuzuha/testing`, `yuzuha/tooling` (auxiliares de editor),
 `yuzuha/metrics` (exportador Prometheus sem dependências) e
 `yuzuha/music` (Lavalink, filas e voz opcional).
-A fonte das assinaturas completas são as declarações TypeScript distribuídas em
-`dist/`. Este guia explica os contratos usados pelos comandos e extensões.
+As assinaturas completas estão nas declarações TypeScript distribuídas em
+`dist/`; este guia explica os contratos usados pelos comandos e extensões.
 
 ## Bot
 
-`Yuzuha` e `Bot` são a mesma classe.
+`Yuzuha` e `Bot` são a mesma classe. `bootstrap(config)` cria uma instância,
+executa `setup` e prepara o carregamento de `commands` para CLI ou para o
+primeiro `login()` explícito.
 
 | Opção de construção | Contrato |
 |---|---|
@@ -42,6 +44,7 @@ A fonte das assinaturas completas são as declarações TypeScript distribuídas
 | `rateLimits` | Opções de capacidade e janela do `MemoryRateLimiter` padrão (`maxCooldowns`, `onCooldownCapacity`, `maxDedupe`, `dedupeWindowMs`) |
 | `rateLimiter` | Implementação síncrona ou assíncrona de `RateLimiter` para cooldowns e deduplicação distribuída |
 | `sharding` | `boolean` ou `{ leaderShardID?, schedulerMode?: 'leader' \| 'all' \| 'disabled', ids?, count?, shardUtil? }` para expor `bot.shard`/`ctx.shard` e coordenar o scheduler entre shards |
+| `config` | Objeto aninhado com opções de comportamento do bot (`owners`, `prefix`, caches, concorrência e hooks); campos repetidos no nível raiz prevalecem. `commands`/`setup` aninhados são consumidos por `bootstrap()` e pela CLI, não por `new Yuzuha()` |
 | `variables` | `false` ou `{ sweepIntervalMs?, sweepBatch? }` para varredura periódica de variáveis expiradas após `login()` |
 | `context(ctx)` | Fábrica sync/async chamada antes de `ctx.prepare()`, checks, middleware e eventos com contexto para popular `ctx.locals` |
 | `onError(error, ctx?, info)` | Observação de falhas internas e operacionais com metadados congelados `ErrorReportInfo` |
@@ -53,8 +56,8 @@ A fonte das assinaturas completas são as declarações TypeScript distribuídas
 
 `onCommand` recebe `success`, `guarded` ou `error` após o despacho; mensagens
 ignoradas retornam `ignored` de `handle` e não chegam a esse hook.
-Middleware pode encerrar a cadeia sem executar o corpo; nesse caso, se não lançar
-erro, o resultado continua sendo `success`.
+Um middleware pode encerrar a cadeia sem executar o corpo; se não lançar erro,
+o resultado continua `success`.
 
 | Método | Resultado e uso |
 |---|---|
@@ -85,22 +88,22 @@ erro, o resultado continua sendo `success`.
 | `login(token?)` | Usa o argumento ou `FLUXER_BOT_TOKEN`; só aqui conecta |
 | `destroy()` | Aguarda handlers, encerra client e store próprio; idempotente |
 
-`client`, `transport`, `store`, `runtime` e `signal` são acessíveis. `signal` é
+`client`, `transport`, `store`, `runtime` e `signal` ficam acessíveis. `signal` é
 abortado quando o encerramento começa. `login` após
 `destroy` falha com `BOT_CLOSED`; mensagens novas após o início do encerramento
-são ignoradas. O bot não fecha store injetado; a CLI fecha o store da config.
+são ignoradas. O bot não fecha um store injetado; a CLI fecha o store da config.
 
 Chamadas externas de `destroy` aguardam o encerramento completo. Se o próprio
 comando, middleware ou hook chamar `destroy`, ele solicita a parada e recebe
 confirmação imediata para poder terminar; o encerramento efetivo aguarda esse
-retorno. O login pendente recebe cancelamento. Não use esse reconhecimento
+retorno, e um login pendente é cancelado. Não trate essa confirmação
 dentro do handler como se todos os recursos já estivessem fechados.
 
 ## Cluster multi-bot (`YuzuhaCluster`)
 
-`YuzuhaCluster<TMeta>` supervisiona múltiplos bots `Yuzuha` com tokens
+`YuzuhaCluster<TMeta>` supervisiona vários bots `Yuzuha` com tokens
 independentes no mesmo processo sobre `ClientCluster` (`@fluxerjs/core/cluster`),
-sem armazenar tokens em memória inspecionável.
+sem guardar tokens em memória inspecionável.
 
 | Opção (`YuzuhaClusterOptions<TMeta>`) | Contrato |
 |---|---|
@@ -147,7 +150,7 @@ export default defineCommand({
 });
 ```
 
-Esse exemplo valida a duração e responde; ele não agenda um lembrete.
+Esse exemplo valida a duração e responde; não agenda um lembrete.
 `duration` retorna milissegundos. Em `cooldown`, durações (`string | number`) ou
 `CooldownOptions` (`{ duration, scope?, uses?, bypass? }`, onde `scope` é
 `'user' | 'channel' | 'guild' | 'global'`) definem a janela de uso; metadados
@@ -185,9 +188,9 @@ Tipos de argumento:
 `required` exige presença; `choices` compara a representação textual;
 `rest` junta os tokens restantes e só pode aparecer no último argumento.
 `defaultValue`, `min`, `max` e `validators` também existem no formato de array.
-Checks rodam após a preparação e antes dos middlewares globais e locais;
+Os checks rodam após a preparação e antes dos middlewares globais e locais;
 `false` ou uma string recusam a execução. Veja [NATIVE.md](NATIVE.md).
-Nomes/aliases são únicos sem distinção entre maiúsculas e minúsculas.
+Nomes e aliases são únicos, sem distinção entre maiúsculas e minúsculas.
 
 ## Contexto
 
@@ -245,7 +248,7 @@ ao store para aquele autor, não uma combinação automática servidor+usuário.
 ## Recursos, agendador e HTTP
 
 `Resources` agrupa contratos por área. O bot cria a implementação Fluxer; para
-testes, `mockResources` simula apenas as áreas necessárias.
+testes, `mockResources` simula só as áreas necessárias.
 
 ```ts
 import type { Resources } from 'yuzuha';
@@ -260,7 +263,7 @@ async function exemplo(resources: Resources, guildID: string) {
 
 Os retornos são objetos serializáveis, não classes do SDK. As áreas e assinaturas
 estão em `src/ports/resources/` e nas declarações distribuídas; a referência de
-uso por script fica em [FUNCTIONS.md](functions/FUNCTIONS.md).
+uso em scripts fica em [FUNCTIONS.md](functions/FUNCTIONS.md).
 
 Implementações próprias de `MessagesResources` precisam fornecer `pinnedPage`
 e `reactionUsersPage`; `ThreadsResources` inclui `member`. Os retornos mantêm
@@ -395,10 +398,10 @@ limites, dependência de voz opcional e instalação do plugin de áudio está e
 Recursos customizados devem fornecer `GuildInfo.features`; a ausência é um erro
 `NATIVE_UNAVAILABLE`, não uma lista vazia presumida.
 
-`await ctx.leaveGuild()` solicita a saída do bot pelo SDK. Exige um contexto de
-servidor e autor identificado como dono; um bot que seja dono não pode sair.
+`await ctx.leaveGuild()` pede a saída do bot pelo SDK. Exige contexto de
+servidor e um autor identificado como dono; um bot que seja dono não pode sair.
 A operação é opcional em `UsersResources.leaveGuild`. Falhas do transporte são
-propagadas, sem repetição automática. O acesso direto ao recurso permanece uma
+propagadas, sem repetição automática. O acesso direto ao recurso continua uma
 operação nativa confiável; prefira o auxiliar autorizado do contexto.
 
 `decimal(a, operador, b, casas?)`, `decimalCompare(a, b)` e
@@ -473,4 +476,4 @@ format })`); `users.bannerURL(userID, guildID?)` resolve o banner pelo
 perfil. A base é configurável por `YuzuhaOptions.cdn.mediaBase`. `ctx.members.resolve`/`resolveUser`/`resolveBan` resolvem texto
 livre em alvos com `status` `found`/`ambiguous`/`missing`;
 `resolveUser('', { default: 'author' })` resolve o autor do contexto, inclusive
-em DMs; veja docs/NATIVE.md para a forma do resultado.
+em DMs; veja a forma do resultado em [NATIVE.md](NATIVE.md).

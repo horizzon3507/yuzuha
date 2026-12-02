@@ -62,6 +62,12 @@ export interface ReactionInfo {
   count: number; me: boolean; emoji: { id?: string; name: string; animated?: boolean }; emojiIdentifier: string;
 }
 
+export interface CrosspostSourceInfo {
+  guildID: string;
+  name: string;
+  icon: string | null;
+}
+
 export interface MessagesResources {
   preload(channelIDs: string[]): Promise<Record<string, MessageInfo | null>>;
   cached?(channelID: string, messageID: string): Promise<MessageInfo | null>;
@@ -84,6 +90,8 @@ export interface MessagesResources {
   sendBytes(channelID: string, files: BinaryAttachmentSpec[], content?: string): Promise<string>;
   sendAttachments(channelID: string, files: (AttachmentSpec | BinaryAttachmentSpec)[], content?: string): Promise<string>;
   deleteAttachment(channelID: string, messageID: string, attachmentID: string): Promise<void>;
+  crosspost?(channelID: string, messageID: string): Promise<MessageInfo>;
+  crosspostSource?(channelID: string, messageID: string): Promise<CrosspostSourceInfo>;
   sendTo(channelID: string, content: string): Promise<string>;
   bulkDelete(channelID: string, messageIDs: string[], options?: BulkDeleteOptions): Promise<string[]>;
   /** Opcional em adaptadores próprios; sem ele, `ctx.purge` lança `NATIVE_UNAVAILABLE`. */

@@ -1,8 +1,8 @@
 # Testes e validação
 
-O núcleo é testado sem token usando o mesmo caminho de dispatch, runtime e
-moderação da execução normal. O transporte simula respostas da API; os stores
-usam memória ou diretórios temporários.
+Os testes exercitam o núcleo sem token, pelo mesmo caminho de dispatch,
+runtime e moderação da execução normal. O transporte simula respostas da API;
+os stores usam memória ou diretórios temporários.
 
 ## Verificações do repositório
 
@@ -26,13 +26,14 @@ Os comandos da tabela abaixo são executados na raiz do repositório.
 | `npm run check` | Executa as verificações acima e detecta referência gerada desatualizada |
 | `npm run smoke:package` | Empacota, instala e testa consumidores isolados JS/TS |
 
-`smoke:package` precisa do registry npm para instalar dependências dos consumidores.
-Cria fixtures temporários e os remove ao concluir. Ele verifica imports públicos,
-paridade dos exports do SDK, CLI, scaffolds e comandos sem login. Também exercita
-redução de arrays, usuários de reações e HTTP binário a partir do tarball instalado.
-Também valida `yuzuha/tooling`, TTL, transações declarativas e entre escopos,
-histórico/reexecução, pausa/retomada, `doctor`, catálogo do editor e os tipos
-novos de moderação, threads e perfis em um consumidor TS isolado.
+`smoke:package` precisa do registry npm para instalar as dependências dos
+consumidores. Ele cria fixtures temporários, removidos ao concluir, e verifica
+imports públicos, paridade dos exports do SDK, CLI, scaffolds e comandos sem
+login. A partir do tarball instalado, exercita redução de arrays, usuários de
+reações e HTTP binário, além de `yuzuha/tooling`, TTL, transações declarativas
+e entre escopos, histórico/reexecução, pausa/retomada, `doctor`, catálogo do
+editor e os tipos novos de moderação, threads e perfis em um consumidor TS
+isolado.
 
 Na 0.1.6, o tarball também verifica `yuzuha/music`, filas e controles com
 `MockMusicBackend`, paginação, recuperação de sessão, tipos de música e construção de `FluxerVoice` sem carregar
@@ -62,17 +63,18 @@ yuzuha lint commands --json
 yuzuha test scenarios.json --json
 ```
 
-O formato versionado e as expectativas estão em [CLI.md](CLI.md). Para plugins,
-exporte o catálogo com uma config confiável indicada explicitamente; depois,
-lint e editor usam somente o JSON declarativo.
+O formato versionado e as expectativas estão na [referência da CLI](CLI.md).
+Para plugins, exporte o catálogo com uma config confiável indicada
+explicitamente; depois, lint e editor usam somente o JSON declarativo.
 
-`npm run bench` e `npm run bench:performance` medem dispatch/runtime, memória e concorrência separadamente dos
-testes de aceitação; veja [BENCHMARKS.md](BENCHMARKS.md). A extensão pode ser
-empacotada localmente com `npm run package:editor`; veja [EDITOR.md](EDITOR.md).
+`npm run bench` e `npm run bench:performance` medem dispatch/runtime, memória e
+concorrência separadamente dos testes de aceitação; veja
+[Benchmarks](BENCHMARKS.md). A extensão pode ser empacotada localmente com
+`npm run package:editor`; veja [Editor e diagnóstico local](EDITOR.md).
 
-A verificação de links confere arquivos locais; não valida páginas externas nem
-o significado do conteúdo. A verificação de arquitetura não substitui teste
-de comportamento.
+A verificação de links confere arquivos locais; ela não valida páginas
+externas nem o significado do conteúdo. A verificação de arquitetura não
+substitui teste de comportamento.
 
 ## Fixture para comandos nativos
 
@@ -131,10 +133,10 @@ fornecidos continuam sendo responsabilidade do chamador.
 o trabalho conforme o contrato do bot. Use `t.after` ou `await using` para
 garantir o descarte, inclusive quando uma asserção falhar.
 
-Os scaffolds JS/TS já incluem `test/hello.test.js` ou `.ts` com essa fixture.
-Execute `npm test` no projeto gerado. Os cenários JSON da CLI continuam
-declarativos e atendem comandos de script; o helper permite testar handlers
-JS/TS e scripts pelo mesmo caminho de dispatch.
+Os scaffolds JS/TS já incluem `test/hello.test.js` ou `.ts` com essa fixture;
+execute `npm test` no projeto gerado. Os cenários JSON da CLI continuam
+declarativos e atendem comandos de script; o helper testa handlers JS/TS e
+scripts pelo mesmo caminho de dispatch.
 
 ## Primeiro teste de comando com os ports
 
@@ -232,19 +234,19 @@ diferenças entre instâncias Fluxer. Para isso, use um bot e servidor de teste
 autorizados, com alvos de teste e um store separado.
 
 A matriz de CI está configurada para Node 22, 24 e 26. Execução configurada
-não equivale a execução remota concluída. Resultados efetivamente observados
-estão em [VALIDATION.md](VALIDATION.md).
+não equivale a execução remota concluída. Os resultados observados estão em
+[Validação local](VALIDATION.md).
 
 
 ## Autorização em testes
 
 `createTestBot({ authorization: 'off' })` desliga o wrapper
-`bindAuthorizedResources` — `ctx.resources` expõe os recursos brutos do
-mock sem precisar simular o grafo de permissões. O padrão `'on'` mantém a
-autorização real (use para testar guards). O switch usa
-`YuzuhaOptions.unsafeDisableResourceAuthorization`, marcado apenas para
-testes e registrado via `onLog` `authorization.disabled`; guards de
-comando, `ctx.mod` e `requirePermission` não são afetados.
+`bindAuthorizedResources`: `ctx.resources` expõe os recursos brutos do mock,
+sem simular o grafo de permissões. O padrão `'on'` mantém a autorização real;
+use-a para testar guards. A chave usa
+`YuzuhaOptions.unsafeDisableResourceAuthorization`, marcada apenas para testes
+e registrada via `onLog` `authorization.disabled`. Guards de comando,
+`ctx.mod` e `requirePermission` não são afetados.
 
 `CommandContextLike` (export de `yuzuha`) é um `Pick` estrutural de
 `CommandContext` (`reply`, `send`, `args`, `members`, `mod`, `resources`,

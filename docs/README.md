@@ -1,12 +1,11 @@
 # Documentação da Yuzuha
 
-Esta documentação cobre a Yuzuha 0.8.0, em JavaScript ESM e TypeScript, para
-Node >=22.13. O pacote usa `@fluxerjs/core` 3.3.0.
+Esta documentação cobre a Yuzuha 0.9.0, em JavaScript ESM e TypeScript, para
+Node >=22.13. O pacote usa `@fluxerjs/core` 3.4.0.
 
 JS/TS é o caminho principal da biblioteca. Function mode (`$...`) é opcional e
-fica em `yuzuha/functions`. O guia inicial explica tanto a instalação pelo npm
-quanto o uso de uma cópia local. Os exemplos de testes e validação não se
-conectam ao Fluxer.
+fica em `yuzuha/functions`. O guia inicial cobre a instalação pelo npm e o uso
+de uma cópia local. Os exemplos de testes e validação não se conectam ao Fluxer.
 
 ## Escolha por onde começar
 
@@ -36,7 +35,7 @@ conectam ao Fluxer.
 | [Música e voz](MUSIC.md) | Lavalink v4, plugin e ponte de áudio para Fluxer, filas e recuperação |
 | [Logs, correlação e métricas](OBSERVABILITY.md) | Eventos estruturados, `MetricsSink`, `yuzuha/metrics` e privacidade |
 | [Cobertura](PARITY.md) | Acesso ao SDK, contratos do function mode e limites |
-| [Matriz de paridade](PARITY-MATRIX.md) | Status automático de cada export e membro do SDK 3.3.0 |
+| [Matriz de paridade](PARITY-MATRIX.md) | Status automático de cada export e membro do SDK 3.4.0 |
 | [Embeds e mensagens](EMBEDS.md) | Modelo, funções, limites, menções e leitura de embeds |
 
 ## Testar e diagnosticar
@@ -63,8 +62,8 @@ conectam ao Fluxer.
 | [Changelog](../CHANGELOG.md) | Histórico por versão |
 
 Os exemplos usam imports públicos de `yuzuha`, `yuzuha/functions`, `yuzuha/sdk` e
-`yuzuha/testing`. Caminhos em `src/` aparecem para explicar a implementação e
-não são subpaths novos do pacote.
+`yuzuha/testing`. Caminhos em `src/` explicam a implementação e não são
+subpaths novos do pacote.
 
 Consulte também os guias de [loops, regex e decimais](functions/LANGUAGE-EXTENSIONS.md),
 [transformação de imagens e streams de anexos](IMAGES.md) e

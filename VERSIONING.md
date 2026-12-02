@@ -1,16 +1,16 @@
 # Versionamento
 
 O Yuzuha aplica o formato Hory ao histórico e usa **SemVer simples** no pacote.
-A versão desta atualização é **0.8.0**.
+A versão desta atualização é **0.9.0**.
 
 ## Pacote e histórico
 
 | Lugar | Formato nesta versão |
 |---|---|
-| `package.json` e entrada raiz de `package-lock.json` | `0.8.0` |
-| Pacote npm e saída de `yuzuha --version` | `0.8.0` |
-| Título do changelog | `## v0.8.0 · 19/11/2026` |
-| Tag Git | `v0.8.0` |
+| `package.json` e entrada raiz de `package-lock.json` | `0.9.0` |
+| Pacote npm e saída de `yuzuha --version` | `0.9.0` |
+| Título do changelog | `## v0.9.0 · 02/12/2026` |
+| Tag Git | `v0.9.0` |
 
 O SDK e a CLI pertencem ao mesmo pacote. Para bibliotecas, a convenção Hory mantém
 SemVer sem `m`, sem seções por superfície e sem sufixos de canal.
@@ -41,6 +41,43 @@ A versão do SDK é fixada separadamente. Atualizá-la exige revisar
 gerado por `init` pertence ao consumidor e não precisa acompanhar a biblioteca.
 
 ## Preparar uma atualização
+
+### Migrar para 0.9.0
+
+A 0.9.0 atualiza o SDK fixado para **3.4.0**, amplia o function mode para
+**471 funções** e adiciona `bootstrap()`/`config: {...}` de forma compatível.
+A gramática dos scripts e o schema persistido não mudam. A mudança jurídica é
+a relicença para Apache 2.0; documentação e distribuição ganham um website
+estático próprio.
+
+- Revise avisos de copyright, redistribuição e compliance ao sair de MIT para
+  Apache 2.0. O texto canônico fica em `LICENSE` e na extensão de editor.
+- O SDK 3.4.0 usa os endpoints hospedados de fluxer.com por padrão. Bots em
+  instâncias auto-hospedadas devem manter `discovery` ou `clientOptions`
+  explícitos. Tipos de API com campos novos obrigatórios e validação mais
+  estrita de IDs em managers vêm do SDK; fixtures locais podem precisar desses
+  campos.
+- `LimitedCollection` passa a comportar-se como LRU ao ler/atualizar entradas
+  quando há limite. Revise consumidores que dependiam da ordem de inserção.
+- `@fluxerjs/sharding-redis` é peer opcional e aparece espelhado em
+  `yuzuha/sdk/sharding-redis`; instale-o com `redis` apenas para sharding
+  multi-máquina.
+- Eventos 3.4.0 são redigidos em scripts: `voiceSignal` não expõe `data`,
+  `from`, SDP/candidates ou connection IDs; `operatorPassUpdate` expõe somente
+  a ocorrência redigida.
+- Recursos `Resources` novos são opcionais nos contratos, então adaptadores
+  próprios existentes continuam compilando; implemente-os para habilitar as
+  funções correspondentes.
+- O website em `website/` é artefato estático de documentação; ele não é
+  necessário para executar bots nem altera o pacote consumido por Node.
+- Projetos novos usam `src/index` com `bootstrap()`, mas `yuzuha.config`
+  continua descoberto primeiro quando existe. Em `src/index`, `./commands`
+  aponta para a pasta `commands` na raiz do projeto.
+- Comandos de instalação documentados passam a apontar para `yuzuha@0.9.0`.
+
+```sh
+npm install yuzuha@0.9.0
+```
 
 ### Migrar para 0.8.0
 

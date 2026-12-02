@@ -59,6 +59,9 @@ export type {
 } from './ports/metrics.js';
 export type {
   YuzuhaOptions,
+  YuzuhaRuntimeOptions,
+  YuzuhaBehaviorOptions,
+  YuzuhaNestedOptions,
   HelpRenderContext,
   HelpRenderer,
   ErrorReplyResult,

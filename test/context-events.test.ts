@@ -107,6 +107,8 @@ function createSdkFixtures(bot: Yuzuha) {
     position: 1,
     permissions: '0',
     mentionable: false,
+    unicode_emoji: null,
+    icon: null,
   }, '100');
   const ban = (botAccount = false) => new GuildBan(client, {
     user: apiUser(botAccount ? '9' : '2', botAccount, botAccount ? 'Robo' : 'Ana'),

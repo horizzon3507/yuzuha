@@ -1,0 +1,62 @@
+{
+  "prop": {
+    "description": "Gets an own property from an object.",
+    "usage": "$prop[object;property]"
+  },
+  "eq": {
+    "description": "Compares textual equality.",
+    "usage": "$eq[a;b]"
+  },
+  "ne": {
+    "description": "Compares textual inequality.",
+    "usage": "$ne[a;b]"
+  },
+  "not": {
+    "description": "Inverts a condition.",
+    "usage": "$not[value]"
+  },
+  "and": {
+    "description": "Logical AND with short-circuit evaluation.",
+    "usage": "$and[a;b;...]"
+  },
+  "or": {
+    "description": "Logical OR with short-circuit evaluation.",
+    "usage": "$or[a;b;...]"
+  },
+  "math": {
+    "description": "Computes +, -, *, /, or % without eval.",
+    "usage": "$math[a;operator;b]"
+  },
+  "random": {
+    "description": "Random integer with both bounds inclusive.",
+    "usage": "$random[min;max]"
+  },
+  "lowercase": {
+    "description": "Text transformation.",
+    "usage": "$lowercase[text]"
+  },
+  "uppercase": {
+    "description": "Text transformation.",
+    "usage": "$uppercase[text]"
+  },
+  "trim": {
+    "description": "Text transformation.",
+    "usage": "$trim[text]"
+  },
+  "length": {
+    "description": "Text transformation.",
+    "usage": "$length[text]"
+  },
+  "replace": {
+    "description": "Replaces all literal occurrences.",
+    "usage": "$replace[text;search;replacement]"
+  },
+  "join": {
+    "description": "Joins values.",
+    "usage": "$join[separator;value;...]"
+  },
+  "timestamp": {
+    "description": "Unix timestamp in milliseconds.",
+    "usage": "$timestamp"
+  }
+}

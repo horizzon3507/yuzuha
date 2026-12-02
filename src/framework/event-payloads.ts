@@ -205,6 +205,10 @@ export function eventPayload(name: ClientEventName, raw: readonly unknown[]): Ev
     case 'entranceSoundPlay': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'), userID: read(a, 'user_id'),
       soundID: read(a, 'sound_id'), url: read(a, 'url'), durationMs: read(a, 'duration_ms'), contentType: read(a, 'content_type') };
     case 'voiceStatesSync': return { guildID: read(a, 'guildId'), ...counted('states', record(a)?.['voiceStates'], voiceState) };
+    case 'guildHealthUpdate': return { guildID: read(a, 'guild_id'), degraded: Boolean(record(a)?.['degraded']) };
+    case 'voiceSignal': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'), userID: read(a, 'user_id'),
+      hasData: record(a)?.['data'] !== undefined, redacted: true };
+    case 'operatorPassUpdate': return { redacted: true };
     case 'channelPinsUpdate': return { channelID: read(a, 'channelId'), guildID: read(a, 'guildId'), lastPinTimestamp: read(a, 'lastPinTimestamp') };
     case 'channelRecipientAdd':
     case 'channelRecipientRemove': return { channelID: read(a, 'channelId'), user: user(record(a)?.['user']) };

@@ -28,11 +28,11 @@ alinhadas em **0.1.8**; SDK **3.3.0**, schema **2** e sete entrypoints.
 | Histórico em commits | PASS: 17 snapshots intermediários verificados isoladamente com typecheck e build antes dos metadados da release |
 | Migração | Novos métodos de recursos customizados, autorização de expressões e restrições HTTP documentados em [VERSIONING.md](../VERSIONING.md) |
 
-Esta seção registra a validação anterior à publicação. Os testes usam mocks e
-stores temporários, sem login nem ações reais no Fluxer. As medições de
-cooldowns permanecem locais e não comprovam aceleração geral; veja
-[BENCHMARKS.md](BENCHMARKS.md). A revisão anterior em Node 22/26 está preservada
-abaixo com as versões e os fatos originais.
+Esta seção registra a validação anterior à publicação. Os testes usaram mocks
+e stores temporários, sem login nem ações reais no Fluxer. As medições de
+cooldowns são locais e não comprovam aceleração geral; veja
+[Benchmarks](BENCHMARKS.md). A revisão anterior em Node 22/26 fica preservada
+abaixo, com as versões e os fatos originais.
 
 ## Revisão local após a 0.1.7 (28/10/2026)
 
@@ -50,9 +50,9 @@ em 0.1.7, com o SDK fixado em 3.3.0 e o schema de estado preservado.
 | HTTP e anexos | PASS: IPv6 e redes especiais, redirects, cópia de buffers reutilizados, cancelamento pendente, metadados estáveis e readers liberados |
 | Cooldowns | PASS: expiração, capacidade, renovação e deduplicação; resultados comparativos e limites da medição em [BENCHMARKS.md](BENCHMARKS.md) |
 
-Os testes usam mocks, fontes sintéticas e stores temporários, sem login ou
+Os testes usaram mocks, fontes sintéticas e stores temporários, sem login ou
 ações reais de bot. A validação DNS anterior à conexão não elimina DNS
-rebinding; o contrato e as restrições estão em [HTTP.md](HTTP.md).
+rebinding; o contrato e as restrições estão em [HTTP](HTTP.md).
 Essas mudanças não publicam pacote, release, tag ou bot.
 
 ## Preparação final da 0.1.7 — 24/10/2026
@@ -70,10 +70,11 @@ Verificação em Linux x64, Node **26.11.1** e **22.22.3**, npm **12.2.1**.
 | Distribuição | PASS: workers de regex/imagens, tipos, fontes e guias incluídos; apps, workspaces, dependências web e metadados exclusivos do site ausentes |
 
 Os trechos longos melhoraram no microbenchmark do parser; os casos curtos e
-densos ficaram próximos. A medição não demonstra aceleração do despacho completo.
-O site anterior está preservado na branch local `archive/site-0.1.7-20261024`.
-Esta preparação não criou tag, push, publicação npm ou release remota. Os testes
-usaram mocks, stores temporários e imagens sintéticas, sem conexão ao Fluxer.
+densos ficaram próximos, e a medição não demonstra aceleração do despacho
+completo. O site anterior está preservado na branch local
+`archive/site-0.1.7-20261024`. Esta preparação não criou tag, push, publicação
+npm ou release remota. Os testes usaram mocks, stores temporários e imagens
+sintéticas, sem conexão ao Fluxer.
 
 ## Lacunas implementadas na 0.1.7 — registro de 23/10/2026
 
@@ -99,7 +100,7 @@ O índice SQLite é derivado e reconstruído na primeira consulta após escrita;
 as escritas ainda serializam o estado integral. Anexos recebidos por stream
 são acumulados antes do upload exigido pelo SDK. Componentes interativos e
 comandos de aplicação continuam sem contrato equivalente verificado.
-[FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md) e [INTEGRATIONS.md](INTEGRATIONS.md)
+[Lacunas de funções](functions/FUNCTION-GAPS.md) e [Integrações](INTEGRATIONS.md)
 registram essas limitações. Não houve publicação ou ações reais de bot.
 
 ## Monorepo e documentação web — rodada anterior
@@ -119,10 +120,10 @@ e Bun **1.4.2**. O pacote permanece em 0.1.7; os apps são privados.
 | Acento | PASS: `#EACB1A`; texto escuro no amarelo a **9,30:1**, links claros em variante escura a **6,79:1** |
 
 Esse registro corresponde à organização anterior, com landing e documentação
-web. O site e os relatórios de interface foram preservados na branch local
+web. O site e os relatórios de interface ficaram na branch local
 `archive/site-0.1.7-20261024`. A biblioteca voltou à raiz com guias Markdown;
 as medições de interface acima são históricas. O ensaio do Worker não publicou
-o site; nenhum bot fez login, e nenhum pacote, tag ou release foi criado.
+o site; nenhum bot fez login e nenhum pacote, tag ou release foi criado.
 
 ## Atualização 0.1.7
 
@@ -137,8 +138,9 @@ A distribuição inclui o conteúdo preparado na 0.1.6 e acrescenta busca na CLI
 | `npm pack --dry-run` | PASS: versão 0.1.7, CLI, música, fontes do plugin, extensão e documentação incluídas |
 
 Os testes não fizeram login nem ações reais no Fluxer. As integrações de áudio
-e comparações de performance descritas na 0.1.6 abaixo são evidências históricas;
-não foram repetidas nesta preparação. Nenhum pacote, tag ou release foi publicado.
+e as comparações de performance descritas na 0.1.6 abaixo são evidências
+históricas, não repetidas nesta preparação. Nenhum pacote, tag ou release foi
+publicado.
 
 ## Atualização 0.1.6
 
@@ -163,7 +165,7 @@ Preparação local em **22/10/2026**, Linux x64, Node **26.11.1**, npm **12.2.1*
 | Pacote instalado | PASS: sexto entrypoint `yuzuha/music`, tipos da ponte/stream, fontes do plugin, recuperação sobre mocks e construção sem dependência opcional de voz |
 | Compatibilidade | PASS: SDK 3.3.0, schema 2, 288 funções e exports anteriores preservados |
 
-Os relatórios em [BENCHMARKS.md](BENCHMARKS.md) registram duas rodadas iniciais,
+Os relatórios em [Benchmarks](BENCHMARKS.md) registram duas rodadas iniciais,
 uma reexecução do build refinado e uma suíte adicional, contra a referência 0.1.5.
 Nessa reexecução, dispatch nativo sequencial ficou em **3,03×**, scripts em
 **1,73×**, e avaliação em **1,37×**. Transações variaram de −7,2% a +4,9% nas
@@ -179,18 +181,19 @@ variou de −4,6% a +41,7%, sem ganho estável demonstrado. A reexecução com a
 manteve **224×** na página da fila e **6,12×** no lote de buscas. Configurações,
 hashes e amostras estão nos quatro relatórios de refinamento em [BENCHMARKS.md](BENCHMARKS.md).
 
-Os testes principais usam `MockTransport`, `MockMusicBackend`, drivers/fetch/sockets
-simulados e stores temporários. A integração adicional subiu um Lavalink 4.2.2
-temporário com o plugin `yuzuha-audio`, WAV sintético e decoder real do SDK.
-Os trechos pausados e com volume zero tiveram RMS 0; a recuperação voltou a
-produzir áudio. Relatórios de [Node 22](../bridges/lavalink/results/node22.json)
-e [Node 26](../bridges/lavalink/results/node26.json) incluem medidas, verificações
-e hashes do servidor, plugin e módulos executados.
+Os testes principais usaram `MockTransport`, `MockMusicBackend`,
+drivers/fetch/sockets simulados e stores temporários. A integração adicional
+subiu um Lavalink 4.2.2 temporário com o plugin `yuzuha-audio`, WAV sintético
+e decoder real do SDK. Os trechos pausados e com volume zero tiveram RMS 0; a
+recuperação voltou a produzir áudio. Relatórios de
+[Node 22](../bridges/lavalink/results/node22.json) e
+[Node 26](../bridges/lavalink/results/node26.json) incluem medidas,
+verificações e hashes do servidor, plugin e módulos executados.
 
 Somente a publicação LiveKit foi simulada: não houve login nem áudio em uma
-sala real. O pacote e o plugin estão preparados localmente, sem publicação npm,
-tag ou release remota. Instalação e limites estão em [MUSIC.md](MUSIC.md).
-As evidências abaixo da 0.1.5 e anteriores permanecem históricas.
+sala real. O pacote e o plugin ficaram preparados localmente, sem publicação
+npm, tag ou release remota. Instalação e limites estão em [Música](MUSIC.md).
+As evidências da 0.1.5 e anteriores permanecem históricas.
 
 ## Atualização 0.1.5
 
@@ -213,11 +216,11 @@ sem conexão de bot ao Fluxer. A distribuição pública foi conferida separadam
 | Matriz local | PASS: `check` e `smoke:package` em Node **22.23.4**, **24.22.1** e **26.11.1** |
 | GitHub Actions | PASS: matriz Node 22, 24 e 26 no commit da release |
 
-O smoke confere o range npm do scaffold padrão e instala os exemplos com
+O smoke conferiu o range npm do scaffold padrão e instalou os exemplos com
 `--local`, usando o pacote em teste. Após a publicação, scaffolds padrão JS/TS
 também foram instalados pelo npm e passaram testes, check e typecheck TS.
 HTTP nos testes usa fetch simulado; moderação usa `MockTransport`; stores de
-teste são isolados. Relógio controlável não altera timers globais, timeout de
+teste são isolados. O relógio controlável não altera timers globais, timeout de
 rede ou relógios de schedulers fornecidos pelo consumidor. Não foi executada
 validação ao vivo no Fluxer.
 
@@ -241,10 +244,10 @@ e os da tag passaram nas três versões de Node.
 Uma pasta temporária instalou a versão exata pelo registro e verificou a CLI,
 os cinco entrypoints, 288 funções, paridade dos exports do SDK e execução de
 subcomando com flag tipada sobre mocks. Scaffolds JS e TS gerados sem `--local`
-instalaram `yuzuha@0.1.5` pelo npm e passaram `npm test`, `check` e o typecheck TS.
-O comprovante local está em `artifacts/release-0.1.5-public-receipt.json`.
+instalaram `yuzuha@0.1.5` pelo npm e passaram `npm test`, `check` e typecheck
+TS. O comprovante local está em `artifacts/release-0.1.5-public-receipt.json`.
 
-As seções seguintes preservam o registro histórico da 0.1.4, incluindo suas
+As seções seguintes preservam o registro histórico da 0.1.4, com suas
 medições e a publicação anterior; esses resultados não são medições da 0.1.5.
 
 ## Registro anterior: 0.1.4
@@ -322,18 +325,18 @@ reabertura JSON/SQLite, histórico/retry de tarefas e isolamento por autor/guild
 Também inclui parser e limites, dados de usuário inertes, caminhos/propriedades
 próprias, diagnósticos UTF-16 e o host simulado da extensão VS Code.
 
-A raiz nativa continua sem exports de parser/runtime e não carrega o function mode;
-comandos com `code` e eventos de script exigem `engine: functions()` de `yuzuha/functions`.
-Reload, fechamento, store injetado e identidade das
-classes públicas em configs/comandos TS continuam cobertos.
+A raiz nativa continua sem exports de parser/runtime e não carrega o function
+mode; comandos com `code` e eventos de script exigem `engine: functions()` de
+`yuzuha/functions`. Reload, fechamento, store injetado e identidade das classes
+públicas em configs/comandos TS continuam cobertos.
 
 ## Limites da evidência
 
-Os testes usam `MockTransport`, clientes sem conexão, stores temporários e fetch
-simulado. A matriz remota de CI e uma sessão gráfica real do VS Code não foram
-executadas. Exportar todo o SDK não equivale a cobrir cada método com scripts.
-Esta evidência registra a verificação local anterior à publicação; ela não
-comprova a presença do pacote no registro. A publicação exige autorização e
+Os testes usaram `MockTransport`, clientes sem conexão, stores temporários e
+fetch simulado. A matriz remota de CI e uma sessão gráfica real do VS Code não
+foram executadas. Exportar todo o SDK não equivale a cobrir cada método com
+scripts. Esta evidência registra a verificação local anterior à publicação; ela
+não comprova a presença do pacote no registro. A publicação exige autorização e
 verificação separadas. Nenhum bot foi conectado ao Fluxer nesta validação.
 
 ## Medições de desempenho
@@ -365,15 +368,16 @@ totalizando 200000 despachos nessa etapa.
 | Catálogo grande | 86613 | 88190 | +1,8% |
 | Payload maior | 576592 | 617030 | +7,0% |
 
-Transações removem cópias e adaptadores redundantes, mas essa carga não mostrou
-ganho de throughput. A série padrão curta variou mais, incluindo quedas de cerca
-de 22–25% em dois cenários de dispatch; ela permanece nos arquivos brutos.
-Não há alegação de melhoria universal ou limiar de desempenho aprovado.
+Transações removem cópias e adaptadores redundantes, mas essa carga não
+mostrou ganho de throughput. A série padrão curta variou mais, com quedas de
+cerca de 22–25% em dois cenários de dispatch; ela permanece nos arquivos
+brutos. Não há alegação de melhoria universal nem limiar de desempenho
+aprovado.
 
 A série ampliada terminou com variação de heap de **55240 bytes** após GC e
-RSS menor. Isso não comprova ausência de vazamentos. Os resultados são
-exploratórios desta máquina; não medem latência real do Fluxer. Metodologia e
-opções estão em [BENCHMARKS.md](BENCHMARKS.md).
+RSS menor, o que não comprova ausência de vazamentos. Os resultados são
+exploratórios desta máquina e não medem latência real do Fluxer. Metodologia e
+opções estão em [Benchmarks](BENCHMARKS.md).
 
 ## Publicação confirmada no npm
 
