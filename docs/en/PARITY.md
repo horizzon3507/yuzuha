@@ -1,250 +1,250 @@
-# Cobertura e compatibilidade
+# Coverage and compatibility
 
-Referência fixada: **@fluxerjs/core 3.4.0**, instalada e inspecionada nesta entrega.
-Fontes primárias: [repositório Fluxer.js](https://github.com/fluxerjs/core) e
-[documentação](https://fluxer.js.org). O Yuzuha é um projeto independente.
+Pinned reference: **@fluxerjs/core 3.4.0**, installed and inspected in this release.
+Primary sources: [Fluxer.js repository](https://github.com/fluxerjs/core) and
+[documentation](https://fluxer.js.org). Yuzuha is an independent project.
 
-O produto é o framework nativo sobre o Fluxer.js. A coluna de function mode é
-opcional e cobre comandos escritos na sintaxe `$função[argumentos]` do
-Yuzuha. Os dois modos usam o mesmo contexto e os mesmos serviços.
+The product is the native framework built on top of Fluxer.js. The function mode column is
+optional and covers commands written in Yuzuha's `$função[argumentos]`
+syntax. Both modes use the same context and the same services.
 
-## O que significa paridade
+## What parity means
 
-A v0.9.0 entrega **toda operação segura do SDK alcançável pelo function mode,
-com exclusões documentadas**. A cobertura segura é **100,00% (957/957)**,
-com **zero pending**, 427 itens function, 530 equivalent e 917 excluded,
-no inventário de 1.874 itens. O registro contém **471 funções canônicas**.
-A [matriz automática](PARITY-MATRIX.md) inventaria os exports (inclusive tipos),
-membros próprios não privados de classes e eventos dos contratos `*Events` de
+v0.9.0 delivers **every safe SDK operation reachable through function mode,
+with documented exclusions**. Safe coverage is **100.00% (957/957)**,
+with **zero pending**, 427 function items, 530 equivalent, and 917 excluded,
+out of an inventory of 1,874 items. The registry contains **471 canonical functions**.
+The [automated matrix](PARITY-MATRIX.md) inventories exports (including types),
+non-private own class members, and events from the `*Events` contracts of
 `@fluxerjs/core`, `builders`, `types`, `voice`, `sharding`, `sharding-redis`,
-`rest`, `ws`, `collection` e `util`. Membros herdados constam no export de origem. Reexports
-em pacotes diferentes têm IDs diferentes e contam em separado.
+`rest`, `ws`, `collection`, and `util`. Inherited members are listed on their origin export. Re-exports
+across different packages have distinct IDs and are counted separately.
 
-A fonte de cobertura é `scripts/parity/{pure,resources,entities,events,voice}.jsonl`:
-um objeto JSON por linha, identificado por `@pacote#Export.membro`,
-`@pacote#Export.static:membro` ou `@pacote#ContratoEvents:evento`. Cada ID tem
-`area`, `status` e `note`, mais:
+The coverage source is `scripts/parity/{pure,resources,entities,events,voice}.jsonl`:
+one JSON object per line, identified by `@pacote#Export.membro`,
+`@pacote#Export.static:membro`, or `@pacote#ContratoEvents:evento`. Each ID has
+`area`, `status`, and `note`, plus:
 
-| Status | Campos e significado |
+| Status | Fields and meaning |
 |---|---|
-| `function` | `functions`: nomes `$...` registrados que alcançam a operação |
-| `equivalent` | `functions`: composição existente; `note` explica a equivalência, sem exigir objetos mutáveis SDK |
-| `excluded` | `reason`: internal, credentials, lifecycle, eval, raw-transport ou data-only |
-| `pending` | `area`: pure, resources, entities, events ou voice; implementação segura ainda ausente |
+| `function` | `functions`: registered `$...` names that reach the operation |
+| `equivalent` | `functions`: existing composition; `note` explains the equivalence without requiring mutable SDK objects |
+| `excluded` | `reason`: internal, credentials, lifecycle, eval, raw-transport, or data-only |
+| `pending` | `area`: pure, resources, entities, events, or voice; safe implementation still missing |
 
 **Function-mode safe coverage** = `(function + equivalent) / (function +
-equivalent + pending) × 100`. Tipos apagados, identidades de classes e exclusões
-não entram no denominador. Constantes de runtime não são automaticamente
-data-only: precisam de acesso por função ou ficam pending. A porcentagem mede
-operações/linhas, não testes nem completude de parâmetros opcionais.
+equivalent + pending) × 100`. Erased types, class identities, and exclusions
+are excluded from the denominator. Runtime constants are not automatically
+data-only: they require function access or remain pending. The percentage measures
+operations/lines, not tests or completeness of optional parameters.
 
-Excluímos login/destroy/emit, construtores/fábricas de instâncias e iteradores,
-`_patch`, campos privados/internos, raw ws/REST/Routes, broadcastEval/eval e
-credenciais/segredos sudo em scripts. Dados públicos de entidades não são
-excluídos só por falta de normalização: ficam pending. Eventos com dados
-sensíveis exigem redação explícita; autenticação WebAuthn é excluída.
-JS/TS confiável mantém o acesso ao SDK, sem ampliar a autoridade dos scripts.
+We exclude login/destroy/emit, instance constructors/factories and iterators,
+`_patch`, private/internal fields, raw ws/REST/Routes, broadcastEval/eval, and
+credentials/sudo secrets in scripts. Public entity data is not
+excluded merely due to missing normalization: it remains pending. Events with sensitive
+data require explicit redaction; WebAuthn authentication is excluded.
+Trusted JS/TS retains access to the SDK without expanding script authority.
 
-Nas entidades, `Guild.delete` e `GuildManager.delete` ficam excluídos por
-`lifecycle`: destruir um servidor é irreversível e excede a autoridade do script.
-`UserManager.sweep` fica em `internal`, como manutenção do cache nativo.
-`DMChannel.purgeMessages` fica em `credentials`: no SDK 3.4.0 só opera em
-anotações pessoais (tipo 999), dependentes de sessão de usuário. O recurso
-autorizado já recusa esse canal; não expomos sessão/sudo para contornar isso.
-`$bulkDeleteMyMessages` usa em vez disso exclusão limitada às mensagens do bot
-em janela de até 100 mensagens no servidor, com ManageMessages de autor e bot.
+Among entities, `Guild.delete` and `GuildManager.delete` are excluded under
+`lifecycle`: deleting a guild is irreversible and exceeds script authority.
+`UserManager.sweep` is under `internal`, as native cache maintenance.
+`DMChannel.purgeMessages` is under `credentials`: in SDK 3.4.0 it only operates on
+personal notes (type 999), which depend on a user session. The authorized
+resource already rejects that channel; we do not expose session/sudo to work around it.
+`$bulkDeleteMyMessages` instead uses deletion restricted to the bot's own messages
+within a window of up to 100 messages in the guild, requiring `ManageMessages` from both author and bot.
 
-`npm run check` rejeita ID sem classificação, duplicado ou obsoleto, status/área/
-motivo inválido, função inexistente e evento marcado coberto sem adaptação.
-Pending é permitido durante o desenvolvimento. O gate obrigatório da release é
-`node scripts/parity-matrix.mjs --check --release`, que exige **zero pending**.
-`scripts/parity-areas.json` e `scripts/parity-equivalents.json` preservam o
-catálogo nativo histórico; não são fonte de cobertura semântica de scripts.
+`npm run check` rejects unclassified, duplicate, or obsolete IDs, invalid status/area/
+reason values, nonexistent functions, and events marked covered without adaptation.
+Pending items are allowed during development. The mandatory release gate is
+`node scripts/parity-matrix.mjs --check --release`, which requires **zero pending**.
+`scripts/parity-areas.json` and `scripts/parity-equivalents.json` preserve the
+historical native catalog; they are not the source of semantic script coverage.
 
-### Adicionar uma função e atualizar o contrato
+### Adding a function and updating the contract
 
-1. Escolha o ID pending no JSONL da área e defina argumentos, retorno,
-   contexto parcial/DM, autorização, limites, cancelamento e falhas parciais.
-2. Use `defineFunctions` em `src/functions/builtins/*.ts`; inclua novo módulo em
-   `src/functions/builtins/index.ts`. Reutilize `ctx.resources`/serviços; se faltar
-   operação, amplie port, adaptador, autorização e mocks, não o acesso cru ao SDK.
-3. Teste offline caminho normal, vazio, erro e negação de permissão; moderação
-   também testa autor/bot/hierarquia/falha parcial. Eventos requerem adaptação
-   em `src/framework/script-events.ts` e contexto normalizado, não só `$eventName`.
-4. Altere **a linha existente** para `function` ou `equivalent`, liste nomes
-   `$...` e explique a rota/composição em `note`. Acrescente uma linha somente
-   para ID novo. Não duplique IDs nem reordene arquivos: PRs paralelos editam
-   apenas sua área. Exclusões novas exigem revisão da justificativa.
-5. Rode `npm run docs:generate` e `npm run check`; para mudança de pacote/CLI,
-   também `npm run smoke:package`. Não edite a matriz gerada à mão.
+1. Pick the pending ID in the area's JSONL file and define arguments, return value,
+   partial/DM context, authorization, limits, cancellation, and partial failures.
+2. Use `defineFunctions` in `src/functions/builtins/*.ts`; include any new module in
+   `src/functions/builtins/index.ts`. Reuse `ctx.resources`/services; if an operation is
+   missing, extend the port, adapter, authorization, and mocks—not raw SDK access.
+3. Test offline for normal, empty, error, and permission-denied paths; moderation
+   also tests author/bot/hierarchy/partial-failure paths. Events require adaptation
+   in `src/framework/script-events.ts` and normalized context, not just `$eventName`.
+4. Update **the existing line** to `function` or `equivalent`, list `$...`
+   names, and explain the route/composition in `note`. Append a line only
+   for a new ID. Do not duplicate IDs or reorder files: parallel PRs edit
+   only their own area. New exclusions require reviewing the justification.
+5. Run `npm run docs:generate` and `npm run check`; for package/CLI changes,
+   also run `npm run smoke:package`. Do not edit the generated matrix by hand.
 
-`yuzuha/sdk` executa `export * from '@fluxerjs/core'` e preserva os exports
-públicos da raiz do pacote e seus tipos. `bot.client` é uma instância real de
-`Client`; `SDK` na raiz do Yuzuha é um namespace do mesmo pacote. O acesso nativo
-não é uma reprodução parcial do client.
+`yuzuha/sdk` executes `export * from '@fluxerjs/core'` and preserves the public
+exports of the package root and their types. `bot.client` is a real `Client`
+instance; `SDK` at the Yuzuha root is a namespace of the same package. Native access
+is not a partial reimplementation of the client.
 
-Os subpaths do pacote e os pacotes satélites do monorepo também são espelhados:
+Package subpaths and monorepo satellite packages are mirrored as well:
 `yuzuha/sdk/client`, `yuzuha/sdk/errors`, `yuzuha/sdk/message`,
-`yuzuha/sdk/cluster` e `yuzuha/sdk/internal` equivalem a `@fluxerjs/core/*`;
+`yuzuha/sdk/cluster`, and `yuzuha/sdk/internal` map to `@fluxerjs/core/*`;
 `yuzuha/sdk/types`, `yuzuha/sdk/types/routes`, `yuzuha/sdk/rest`,
 `yuzuha/sdk/rest/request-manager`, `yuzuha/sdk/ws`, `yuzuha/sdk/builders`,
-`yuzuha/sdk/collection` e `yuzuha/sdk/util` reexportam os pacotes homônimos, que
-passam a ser dependências diretas do Yuzuha. `yuzuha/sdk/voice` e
-`yuzuha/sdk/sharding` reexportam os pacotes opcionais homônimos, exigindo o peer
-instalado. O teste de consumidor compara os exports de cada subpath `yuzuha/sdk*`
-aos do pacote correspondente instalado.
+`yuzuha/sdk/collection`, and `yuzuha/sdk/util` re-export the corresponding packages, which
+become direct dependencies of Yuzuha. `yuzuha/sdk/voice` and
+`yuzuha/sdk/sharding` re-export the corresponding optional packages, requiring the peer
+to be installed. The consumer test compares the exports of each `yuzuha/sdk*` subpath
+against the corresponding installed package.
 
-Isso não significa que cada método tem uma função `$...`. `@fluxerjs/sharding`
-declara peer em `@fluxerjs/core` 3.0.0 exato; consumidores que o instalarem
-precisam de `overrides` para o core fixado, como no manifesto do Yuzuha.
+This does not mean every method has a `$...` function. `@fluxerjs/sharding`
+declares an exact peer dependency on `@fluxerjs/core` 3.0.0; consumers that install it
+need `overrides` for the pinned core version, as in Yuzuha's manifest.
 
-| Área | JS/TS pelo client/SDK | Function mode |
+| Area | JS/TS via client/SDK | Function mode |
 |---|---|---|
-| Gateway, conexão, heartbeat e reconexão | Herdado do SDK; `ctx.resources.gateway.fetchMembers` aguarda chunks de membros e os pedidos brutos (`request*`, assinatura de threads, envio por shard) seguem pelo mesmo recurso | Via inicialização do bot |
-| Eventos | `bot.on/once/off`, `bot.event`, `bot.contextEvent` (qualquer `ClientEventName` com `EventContext` e `adaptClientEvent`), `bot.scriptEvent` e `bot.client.on` | Todo evento seguro do SDK, com payload redigido em `$eventData`; `debug` e WebAuthn só no modo nativo |
-| Mensagens e replies | API completa do SDK | reply, sendMessage, editMessage, deleteMessage, fetchMessage, messages com cursores, pin/unpin, pinnedMessagesPage, dm, forward, searchMessages, searchMessagesAdvanced e preloadMessages |
-| Reações e collectors | API do SDK; `awaitMessage`, `awaitReaction` e streams `collectMessages`/`collectReactions` como `AsyncIterable` com `filter` síncrono e metadados completos de `IncomingMessage` | react, removeReaction, clearReactions, reactionUsers, reactionUsersPage, awaitMessage, awaitReaction, confirm e lotes declarativos collectMessages/collectReactions |
-| Embeds e anexos | Builders do SDK, sendBytes e sendAttachments | Embeds completos (autor, link, data, campos, alt text e rodapé com ícone), até 10 embeds, opções de envio com autorização, anexos URL/base64 e múltiplos anexos; leitura normalizada em `$fetchMessage` |
-| Membros, cargos, canais e permissões | API do SDK e `ctx.members` | User/member, perfil completo, contagens ao vivo, nickname, roles, canais de link, avisos, posição, categorias e overwrites |
-| Ban, kick, timeout, unban e moderação de voz | SDK + `ctx.mod` e `ctx.moderate` | Versões simples e mod* com casos, incluindo move/mute/deafen |
-| Servidor, convites, webhooks e expressões | API do SDK e auxiliares autorizados | guildFeatures, leaveGuild, editGuild, convites/vanity, clonagem e mutações de emojis/stickers, createEmojisBulk; CRUD e envio de webhooks |
-| Threads e fóruns | API do SDK | Criação, edição, busca, posts, membros, threadMember e listagens ativas/arquivadas com paginação |
-| Presença | `bot.setPresence`, `bot.rotatePresence`, `users.setPresence` (`PresenceInput` com `activities[]`, `customStatus` e `afk`) e `client.user.setPresence` | setPresence, setStatus e setActivity |
-| Cache e presença | `ctx.resources.cache` (estatísticas, limites e limpezas), `cacheSweepers` periódicos (`messages`, `members`, `users`) e opções do SDK | cacheStats, sweepCache, cascadeCache e evictCachedChannel, somente para donos do bot |
-| Usuário autenticado | `ctx.resources.self` (fetch, guilds, saída e limpeza com verificação sudo) | selfUser, selfGuilds, selfLeaveGuild e deleteMyMessages sem aceitar segredos sudo; setPresence, setStatus, setActivity e leaveGuild |
-| Instância e aplicação | `ctx.resources.instance` (describe, gatewayInfo, application, oauthApplications, metadados de emoji/sticker, resolveEmoji); `discovery` em `YuzuhaOptions`/`defineConfig`, `Yuzuha.fromDiscovery`, `Client.fromDiscovery` e client injetado | instanceInfo, gatewayInfo, applicationInfo e oauthApplications para donos do bot, sem clientSecret; emojiMetadata, stickerMetadata e resolveEmoji |
-| Áudio em voz | `bot.voiceStates` / `ctx.voiceStates` (`VoiceStateTracker`) para estados de voz; `FluxerVoice` sobre `@fluxerjs/voice` opcional; Lavalink v4 com plugin de áudio, `FluxerLavalinkBridge`, filas editáveis e recuperação em `yuzuha/music` | `$voiceState`, `$voiceMembers`, `$voiceJoin` e controles de voz; `$musicPlay`, `$musicSearch`, fila, pausa, seek e filtros declarativos com autorização; mídia bruta permanece nativa. Veja [Música e voz](MUSIC.md) |
-| Sharding | `bot.shard`, `ctx.shard`, `shardIdForGuild`, scheduler líder por padrão e `yuzuha/sdk/sharding` sobre `@fluxerjs/sharding` (peer opcional) | shardInfo, shardIdForGuild, botReadiness e gatewayStatus; somente consultas |
-| Cluster/subpaths | `YuzuhaCluster` e `YuzuhaClusterEvents` sobre `ClientCluster`; `yuzuha/sdk/cluster` e demais subpaths `yuzuha/sdk/*` espelham `@fluxerjs/core/*` e os pacotes satélites | clusterInfo para donos do bot, sem controle de processos |
-| Estado e casos | `ctx.data`, TTL, userFor, transaction entre chaves e stores | Variáveis, TTL, incrementos, listas, casos e dataTransaction com operações declarativas |
-| Agendamentos | `ctx.scheduler`, cron/fusos, concorrência limitada, histórico, heartbeat e controles | schedule, scheduleEvery, scheduleCron, controles, histórico, reexecução e retry com jitter |
-| HTTP | `request`, `requestBytes`, `stream`, `multipart`, `withPolicy` e cancelamento | `$http`, `$httpJson`, `$httpMultipart` e download de imagens com política de rede por comando |
-| CLI, plugins, comandos e middleware | Recursos próprios do Yuzuha; lint/catálogos/cenários e manutenção de dados | 471 funções canônicas; comandos e eventos de script |
-| Composição de cartões | `ctx.canvas`, `yuzuha/canvas` (napi em processo) e `yuzuha/canvas/card` (builder isolado), com peer opcional `@napi-rs/canvas`; envio pelo contexto | 12 funções `$canvas*` para cenas privadas por execução; envio sem retorno automático |
+| Gateway, connection, heartbeat, and reconnection | Inherited from the SDK; `ctx.resources.gateway.fetchMembers` awaits member chunks and raw requests (`request*`, thread subscriptions, per-shard sends) go through the same resource | Via bot startup |
+| Events | `bot.on/once/off`, `bot.event`, `bot.contextEvent` (any `ClientEventName` with `EventContext` and `adaptClientEvent`), `bot.scriptEvent`, and `bot.client.on` | Every safe SDK event, with redacted payload in `$eventData`; `debug` and WebAuthn are native-only |
+| Messages and replies | Full SDK API | reply, sendMessage, editMessage, deleteMessage, fetchMessage, messages with cursors, pin/unpin, pinnedMessagesPage, dm, forward, searchMessages, searchMessagesAdvanced, and preloadMessages |
+| Reactions and collectors | SDK API; `awaitMessage`, `awaitReaction`, and `collectMessages`/`collectReactions` streams as `AsyncIterable` with synchronous `filter` and full `IncomingMessage` metadata | react, removeReaction, clearReactions, reactionUsers, reactionUsersPage, awaitMessage, awaitReaction, confirm, and declarative collectMessages/collectReactions batches |
+| Embeds and attachments | SDK builders, sendBytes, and sendAttachments | Full embeds (author, link, timestamp, fields, alt text, and footer with icon), up to 10 embeds, authorized send options, URL/base64 attachments, and multiple attachments; normalized reading in `$fetchMessage` |
+| Members, roles, channels, and permissions | SDK API and `ctx.members` | User/member, full profile, live counts, nickname, roles, link channels, announcements, position, categories, and overwrites |
+| Ban, kick, timeout, unban, and voice moderation | SDK + `ctx.mod` and `ctx.moderate` | Simple and mod* variants with cases, including move/mute/deafen |
+| Guild, invites, webhooks, and expressions | SDK API and authorized helpers | guildFeatures, leaveGuild, editGuild, invites/vanity, cloning and mutations of emojis/stickers, createEmojisBulk; webhook CRUD and sending |
+| Threads and forums | SDK API | Creation, editing, fetching, posts, members, threadMember, and paginated active/archived listings |
+| Presence | `bot.setPresence`, `bot.rotatePresence`, `users.setPresence` (`PresenceInput` with `activities[]`, `customStatus`, and `afk`), and `client.user.setPresence` | setPresence, setStatus, and setActivity |
+| Cache and presence | `ctx.resources.cache` (stats, limits, and sweeps), periodic `cacheSweepers` (`messages`, `members`, `users`), and SDK options | cacheStats, sweepCache, cascadeCache, and evictCachedChannel, for bot owners only |
+| Authenticated user | `ctx.resources.self` (fetch, guilds, leave, and purge with sudo verification) | selfUser, selfGuilds, selfLeaveGuild, and deleteMyMessages without accepting sudo secrets; setPresence, setStatus, setActivity, and leaveGuild |
+| Instance and application | `ctx.resources.instance` (describe, gatewayInfo, application, oauthApplications, emoji/sticker metadata, resolveEmoji); `discovery` in `YuzuhaOptions`/`defineConfig`, `Yuzuha.fromDiscovery`, `Client.fromDiscovery`, and injected client | instanceInfo, gatewayInfo, applicationInfo, and oauthApplications for bot owners without clientSecret; emojiMetadata, stickerMetadata, and resolveEmoji |
+| Voice audio | `bot.voiceStates` / `ctx.voiceStates` (`VoiceStateTracker`) for voice states; `FluxerVoice` over optional `@fluxerjs/voice`; Lavalink v4 with audio plugin, `FluxerLavalinkBridge`, editable queues, and recovery in `yuzuha/music` | `$voiceState`, `$voiceMembers`, `$voiceJoin`, and voice controls; `$musicPlay`, `$musicSearch`, queue, pause, seek, and declarative filters with authorization; raw media remains native. See [Music and voice](MUSIC.md) |
+| Sharding | `bot.shard`, `ctx.shard`, `shardIdForGuild`, leader scheduler by default, and `yuzuha/sdk/sharding` over `@fluxerjs/sharding` (optional peer) | shardInfo, shardIdForGuild, botReadiness, and gatewayStatus; queries only |
+| Cluster/subpaths | `YuzuhaCluster` and `YuzuhaClusterEvents` over `ClientCluster`; `yuzuha/sdk/cluster` and other `yuzuha/sdk/*` subpaths mirror `@fluxerjs/core/*` and satellite packages | clusterInfo for bot owners, without process control |
+| State and cases | `ctx.data`, TTL, userFor, cross-key transaction, and stores | Variables, TTL, increments, lists, cases, and dataTransaction with declarative operations |
+| Scheduling | `ctx.scheduler`, cron/timezones, bounded concurrency, history, heartbeat, and controls | schedule, scheduleEvery, scheduleCron, controls, history, re-execution, and retry with jitter |
+| HTTP | `request`, `requestBytes`, `stream`, `multipart`, `withPolicy`, and cancellation | `$http`, `$httpJson`, `$httpMultipart`, and image downloads with per-command network policy |
+| CLI, plugins, commands, and middleware | Yuzuha-native features; lint/catalogs/scenarios and data maintenance | 471 canonical functions; script commands and script events |
+| Card composition | `ctx.canvas`, `yuzuha/canvas` (in-process napi), and `yuzuha/canvas/card` (isolated builder), with optional peer `@napi-rs/canvas`; sending through context | 12 `$canvas*` functions for private per-execution scenes; sending without automatic return |
 
-A camada nativa do Yuzuha — o caminho principal — acrescenta schemas de argumentos
-e flags com inferência, subcomandos, ajuda detalhada, checks e middleware por comando, eventos com encaminhamento de
-erros e plugins que agrupam comandos e eventos. Os mesmos contratos de recursos atendem scripts
-e comandos nativos, e `ctx.scheduler`/`ctx.http` expõem agendamento e rede sem
-duplicar regras. Veja o [guia nativo](NATIVE.md) e o
-[inventário de lacunas](functions/FUNCTION-GAPS.md), que separa wrappers ausentes de
-recursos já acessíveis no SDK.
+Yuzuha's native layer — the primary path — adds argument and flag schemas
+with inference, subcommands, detailed help, per-command checks and middleware, events with error
+forwarding, and plugins that group commands and events. The same resource contracts serve scripts
+and native commands, and `ctx.scheduler`/`ctx.http` expose scheduling and networking without
+duplicating rules. See the [native guide](NATIVE.md) and the
+[gaps inventory](functions/FUNCTION-GAPS.md), which separates missing wrappers from
+features already accessible in the SDK.
 
-Canvas é um módulo de composição com builder, imagens, texto e formas. Ele não
-transforma imagens existentes como `yuzuha/images`/Sharp: use [CANVAS.md](CANVAS.md)
-para criar cartões e [IMAGES.md](IMAGES.md) para redimensionar, converter ou
-aplicar transformações a bytes de imagem.
+Canvas is a composition module with a builder, images, text, and shapes. It does not
+transform existing images like `yuzuha/images`/Sharp: use [CANVAS.md](CANVAS.md)
+to create cards and [IMAGES.md](IMAGES.md) to resize, convert, or
+apply transformations to image bytes.
 
-`createTestBot`, em `yuzuha/testing`, facilita testes nativos sobre mocks com
-relógio controlável; não conecta ao gateway. Os cenários JSON de `yuzuha test`
-continuam sendo um formato declarativo para scripts. Os projetos de `init`
-incluem um teste nativo e usam a dependência npm por padrão (`--local` é explícito).
+`createTestBot`, in `yuzuha/testing`, facilitates native tests over mocks with a
+controllable clock; it does not connect to the gateway. The JSON scenarios of `yuzuha test`
+remain a declarative format for scripts. Projects generated by `init`
+include a native test and use the npm dependency by default (`--local` is explicit).
 
-O lockfile registra a árvore exata. Ao atualizar o SDK, rode os testes de tipos,
-do adaptador, de consumidores JS/TS e de paridade de exports antes de alterar esta tabela.
+The lockfile records the exact dependency tree. When upgrading the SDK, run the type,
+adapter, JS/TS consumer, and export-parity tests before updating this table.
 
-## Autorização dos recursos de contexto
+## Context resource authorization
 
-Mutações de `ctx.resources.roles`, `channels`, `webhooks` e `expressions` passam pelo mesmo
-serviço em comandos JS/TS e em scripts. Cargos exigem `ManageRoles` de autor e bot,
-hierarquia sobre o cargo e o membro, proteção de `@everyone` e metadado
-`managed: false` conhecido. Permissões concedidas por cargo ou overwrite devem
-estar disponíveis para ambos os atores. O SDK 3.4.0 não expõe um sinal de cargo
-gerenciado em `Role`/`APIRole`; o adaptador informa `false` quando esse campo está
-ausente. Recursos customizados precisam informar esse booleano explicitamente.
+Mutations on `ctx.resources.roles`, `channels`, `webhooks`, and `expressions` go through the same
+service in JS/TS commands and in scripts. Roles require `ManageRoles` from both author and bot,
+hierarchy over the role and member, `@everyone` protection, and a known
+`managed: false` metadata value. Permissions granted by a role or overwrite must
+be available to both actors. SDK 3.4.0 does not expose a managed-role flag on
+`Role`/`APIRole`; the adapter reports `false` when that field is
+absent. Custom resources must supply that boolean explicitly.
 
-Canais e categorias devem pertencer ao servidor do contexto. Edição, remoção,
-slowmode, posição e categoria exigem `ManageChannels` efetivo no canal; criação
-em categoria verifica as permissões dessa categoria. Overwrites exigem
-`ManageRoles` local, resolução do alvo no servidor e hierarquia. Permissões
-locais vêm de `transport.member(guildID, userID, channelID)`.
+Channels and categories must belong to the context's guild. Editing, deletion,
+slowmode, position, and category require effective `ManageChannels` on the channel; creating
+under a category checks that category's permissions. Overwrites require
+local `ManageRoles`, target resolution in the guild, and hierarchy. Local
+permissions come from `transport.member(guildID, userID, channelID)`.
 
-Criação, listagem, consulta, envio, leitura de mensagem (`fetchMessage`), edição e exclusão de webhooks exigem
-`ManageWebhooks` efetivo para autor e bot no canal do webhook; quando `webhooks.edit`
-move o webhook para outro `channelID`, ambos também precisam de `ManageWebhooks`
-efetivo no canal de destino do mesmo servidor. Mesmo com token,
-o webhook precisa ser consultável pela autenticação do bot e pertencer ao
-servidor atual. `users.auditLogs` exige `ViewAuditLog` de autor e bot no
-servidor atual e valida filtros/cursores antes de consultar o port. Criação, edição, exclusão e clonagem de emojis/stickers exigem
-`ManageExpressions` de autor e bot no servidor atual. `$createEmoji` verifica
-ambos antes do download, e o contexto revalida antes da mutação.
-`bot.resources` e `bot.client` preservam a autoridade direta do
-SDK; seu uso é uma decisão explícita do código nativo confiável.
+Creating, listing, fetching, sending, reading messages (`fetchMessage`), editing, and deleting webhooks require
+effective `ManageWebhooks` for both author and bot on the webhook's channel; when `webhooks.edit`
+moves the webhook to another `channelID`, both also need effective `ManageWebhooks`
+on the destination channel in the same guild. Even with a token,
+the webhook must be queryable under the bot's authentication and belong to the
+current guild. `users.auditLogs` requires `ViewAuditLog` from both author and bot in the
+current guild and validates filters/cursors before querying the port. Creating, editing, deleting, and cloning emojis/stickers require
+`ManageExpressions` from both author and bot in the current guild. `$createEmoji` checks
+both before downloading, and the context revalidates before mutating.
+`bot.resources` and `bot.client` preserve the direct authority of the
+SDK; using them is an explicit decision of trusted native code.
 
-Em scripts, `$fetchWebhookMessage`, `$editWebhookMessage` e
-`$deleteWebhookMessage` obtêm o token pelo recurso autorizado; não aceitam
-nem retornam o token. Uma thread explícita precisa pertencer ao canal do webhook
-e também exige `ManageWebhooks` de autor e bot. Edições de texto não interpretam
-menções. `$deleteMyMessages` exige dono do bot e `ManageMessages` de ambos no
-servidor atual. Se a instância exigir verificação sudo, a requisição falha:
-scripts não podem informar senha, MFA ou WebAuthn.
+In scripts, `$fetchWebhookMessage`, `$editWebhookMessage`, and
+`$deleteWebhookMessage` obtain the token through the authorized resource; they neither accept
+nor return the token. An explicit thread must belong to the webhook's channel
+and also requires `ManageWebhooks` from both author and bot. Text edits do not parse
+mentions. `$deleteMyMessages` requires bot owner and `ManageMessages` from both in the
+current guild. If the instance requires sudo verification, the request fails:
+scripts cannot supply a password, MFA, or WebAuthn.
 
-Pedidos de membros pelo gateway exigem `ManageGuild` de autor e bot e
-limitam a resposta pretendida a 100 membros. Pedidos por canal e de não lidos
-validam servidor, visibilidade e, para não lidos, histórico do canal e dos
-posts. `$subscribeThreads` também exige dono do bot. `$collectMessages` e
-`$collectReactions` operam no canal atual com filtros declarativos, até 20
-itens e 30 segundos por chamada; não retornam objetos brutos do SDK.
+Gateway member requests require `ManageGuild` from both author and bot and
+cap the requested response at 100 members. Per-channel and unread requests
+validate guild, visibility, and, for unreads, channel and post
+history. `$subscribeThreads` also requires bot owner. `$collectMessages` and
+`$collectReactions` operate in the current channel with declarative filters, up to 20
+items and 30 seconds per call; they do not return raw SDK objects.
 
-`messages.preload` recebe de 1 a 100 IDs e retorna a última mensagem normalizada
-por canal, ou `null`. `expressions.createEmojisBulk` recebe de 1 a 50 imagens em
-base64, limitadas a 10 MB decodificados no total, e preserva as listas `success`
-e `failed` do SDK. No contexto, a criação em lote exige `ManageExpressions` de
-ambos os atores. Os lotes são validados por inteiro antes da chamada ao SDK.
+`messages.preload` accepts 1 to 100 IDs and returns the latest normalized message
+per channel, or `null`. `expressions.createEmojisBulk` accepts 1 to 50 base64
+images, capped at 10 MB decoded in total, and preserves the SDK's `success`
+and `failed` lists. In context, bulk creation requires `ManageExpressions` from
+both actors. Batches are validated in full before calling the SDK.
 
-## Contratos do function mode
+## Function mode contracts
 
-O parser e o runtime são implementações do Yuzuha. Cada função tem assinatura,
-retorno e limites próprios, publicados na referência gerada:
+The parser and runtime are Yuzuha implementations. Each function has its own signature,
+return value, and limits, published in the generated reference:
 
-- Usa `$função[argumento;argumento]`, funções aninhadas e texto interpolado.
-- Inclui funções de contexto e autorização: `$reply`, `$username`, `$onlyIf`, `$onlyPerms`,
+- Uses `$função[argumento;argumento]`, nested functions, and interpolated text.
+- Includes context and authorization functions: `$reply`, `$username`, `$onlyIf`, `$onlyPerms`,
   `$mentioned`, `$message`, `$let`, `$get`, `$ban`.
-- O contrato de cada função é o do catálogo do Yuzuha; nomes iguais em outras linguagens não garantem equivalência.
-- Usa `$if[condição;então;senão]`, sem blocos `$endif` nesta versão.
-- Não executa JavaScript embutido em scripts; funções JS são registradas explicitamente.
-- Comandos de aplicação, modais e componentes interativos dependem de suporte no Fluxer e não estão implementados nesta versão.
-- `mentioned` é 1-based; `message` e `messageSlice` são 0-based.
-- Embeds recebem partes separadas por `;`, preservando objetos tipados.
-- Moderação simples também verifica permissões e hierarquia; funções `mod*`
-  acrescentam casos e definem `$caseID`.
+- Each function's contract is that of Yuzuha's catalog; matching names in other languages do not guarantee equivalence.
+- Uses `$if[condição;então;senão]`, with no `$endif` blocks in this version.
+- Does not execute embedded JavaScript in scripts; JS functions are registered explicitly.
+- Application commands, modals, and interactive components depend on Fluxer support and are not implemented in this version.
+- `mentioned` is 1-based; `message` and `messageSlice` are 0-based.
+- Embeds receive parts separated by `;`, preserving typed objects.
+- Simple moderation also checks permissions and hierarchy; `mod*` functions
+  add cases and set `$caseID`.
 
-As leituras por propriedade de `$user`, `$member`, `$guild` e `$channel` aceitam
-somente campos públicos normalizados. Propriedades desconhecidas geram erro com
-a lista válida; `null` e campos ausentes retornam texto vazio, objetos e arrays
-retornam JSON. `$channel` restringe a leitura ao servidor atual ou à própria DM.
-`$threadInfo[propriedade;thread]` segue a mesma convenção no servidor atual,
-incluindo tags, arquivamento, contagens e associação do bot.
+Property reads on `$user`, `$member`, `$guild`, and `$channel` accept
+only normalized public fields. Unknown properties raise an error listing
+valid fields; `null` and missing fields return an empty string, while objects and arrays
+return JSON. `$channel` restricts reads to the current guild or the bot's own DM.
+`$threadInfo[propriedade;thread]` follows the same convention in the current guild,
+including tags, archiving, counts, and bot membership.
 
-Ao adaptar um script, revise cada chamada na referência gerada em
-[FUNCTIONS.md](functions/FUNCTIONS.md). Use a matriz acima para separar funções de script
-dos recursos acessíveis pelo SDK nativo.
+When adapting a script, review each call in the generated reference at
+[FUNCTIONS.md](functions/FUNCTIONS.md). Use the matrix above to separate script functions
+from features accessible through the native SDK.
 
-## Extensões opcionais e ferramentas
+## Optional extensions and tooling
 
-Música na 0.1.6 reúne `FluxerVoice`, o protocolo de controle Lavalink v4 e
-`FluxerLavalinkBridge`. O plugin `yuzuha-audio` do Yuzuha fornece a saída de
-áudio no servidor; a ponte a publica pelo SDK do Fluxer. A integração local usa
-Lavalink/plugin/decoder reais e áudio sintético, com publicação LiveKit simulada.
-`MusicVoiceAdapter` permanece como alternativa para servidores que implementem
-outro transporte compatível. Veja [MUSIC.md](MUSIC.md).
+Music in 0.1.6 combines `FluxerVoice`, the Lavalink v4 control protocol, and
+`FluxerLavalinkBridge`. Yuzuha's `yuzuha-audio` plugin provides the audio
+output on the server; the bridge publishes it through the Fluxer SDK. Local integration uses
+real Lavalink/plugin/decoder and synthetic audio, with simulated LiveKit publishing.
+`MusicVoiceAdapter` remains an alternative for servers that implement
+another compatible transport. See [MUSIC.md](MUSIC.md).
 
-A extensão VS Code oferece autocomplete, hover, assinatura, diagnósticos e
-catálogos JSON de plugins; os auxiliares ficam em `yuzuha/tooling`.
-Logs opcionais e correlação estão em [OBSERVABILITY.md](OBSERVABILITY.md).
-A CLI inclui lint textual, exportação de catálogos e cenários JSON offline.
-O scheduler e a rede têm guias próprios em [SCHEDULER.md](SCHEDULER.md) e
-[HTTP.md](HTTP.md); estatísticas, limpeza, backups e restauração estão em
-[STORAGE.md](STORAGE.md). Ferramentas de migração continuam fora desta versão.
-Valide a integração ao vivo em
-um servidor de teste antes de distribuir um bot para produção.
+The VS Code extension provides autocomplete, hover, signatures, diagnostics, and
+plugin JSON catalogs; the helpers live in `yuzuha/tooling`.
+Optional logging and correlation are in [OBSERVABILITY.md](OBSERVABILITY.md).
+The CLI includes textual linting, catalog export, and offline JSON scenarios.
+The scheduler and networking have dedicated guides in [SCHEDULER.md](SCHEDULER.md) and
+[HTTP.md](HTTP.md); statistics, cleanup, backups, and restoration are in
+[STORAGE.md](STORAGE.md). Migration tools remain outside this version.
+Validate live integration on a
+test server before deploying a bot to production.
 
-`yuzuha/images` oferece transformações opcionais com Sharp; `yuzuha/canvas`
-oferece composição opcional com `@napi-rs/canvas`. Shards são expostos em
-`bot.shard` e `ctx.shard`, com supervisão de processos pelo peer opcional
-`@fluxerjs/sharding`, e múltiplos bots de tokens distintos no mesmo processo são
-supervisionados por `YuzuhaCluster`. Veja [IMAGES.md](IMAGES.md) e a [auditoria de integrações](INTEGRATIONS.md).
+`yuzuha/images` provides optional transformations with Sharp; `yuzuha/canvas`
+provides optional composition with `@napi-rs/canvas`. Shards are exposed on
+`bot.shard` and `ctx.shard`, with process supervision via the optional peer
+`@fluxerjs/sharding`, and multiple bots with distinct tokens in the same process are
+supervised by `YuzuhaCluster`. See [IMAGES.md](IMAGES.md) and the [integrations audit](INTEGRATIONS.md).
 
-A CLI também gera sete bases nativas JS/TS com testes offline específicos;
-`templates` lista as opções sem configuração. Esses comandos de bot não são
-novos wrappers de script nem ampliam a paridade do SDK. Veja [BOT-BASES.md](BOT-BASES.md).
+The CLI also generates seven native JS/TS templates with dedicated offline tests;
+`templates` lists the options with no configuration. These bot commands are not
+new script wrappers and do not expand SDK parity. See [BOT-BASES.md](BOT-BASES.md).
