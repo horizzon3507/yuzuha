@@ -1,121 +1,123 @@
-# Function mode: linguagem de scripts
+# Function mode: scripting language
 
-O function mode é opcional e exige um engine: passe `engine: functions()`
-de `yuzuha/functions` nas opções do bot, ou `bot.useEngine(...)` depois; a CLI
-injeta o engine automaticamente. Comandos nativos não usam esta linguagem.
+Function mode is optional and requires an engine: pass `engine: functions()`
+from `yuzuha/functions` in the bot options, or call `bot.useEngine(...)` later.
+The CLI provides the engine automatically. Native commands do not use this language.
 
-## Sintaxe
+## Syntax
 
 ```text
 $reply[Olá, $username!]
 ```
 
-Funções começam com `$`, usam nomes sem espaços e recebem argumentos entre `[`
-e `]`; `;` separa os argumentos. Nomes de funções não distinguem
-maiúsculas/minúsculas; nomes de variáveis distinguem. Uma função sem argumentos
-pode omitir os colchetes. `$reply[]` é inválido porque não contém argumento.
+Functions begin with `$`, have names without spaces, and take arguments between
+`[` and `]`, separated by `;`. Function names are case-insensitive; variable
+names are case-sensitive. A call with no arguments can omit the brackets.
+`$reply[]` is invalid because it does not supply an argument.
 
 ```text
 $reply[$uppercase[$username]]
 ```
 
-Escape caracteres literais com `\$`, `\[`, `\]`, `\;` ou `\\`. Colchetes
-balanceados dentro de um argumento também valem literalmente, então você pode
-passar JSON sem escapar cada nível:
+Escape literal characters with `\$`, `\[`, `\]`, `\;`, or `\\`. Balanced
+brackets within an argument are also treated as literal, so you can pass JSON
+without escaping each level:
 
 ```text
 $httpJson[POST;https://exemplo.com;[1,2,3]]
 ```
 
-Aspas não são delimitadores especiais na linguagem; em textos com `;`, escape
-o caractere. No JS/TS, use `String.raw` para preservar os escapes:
+Quotation marks are not special delimiters in this language. If your text
+contains `;`, escape it. In JS/TS, use `String.raw` to preserve the escapes:
 
 ```ts
 const code = String.raw`$reply[Preço: \$10\; opções: \[A\] e \[B\]]`;
 ```
 
-## Execução e valores
+## Execution and values
 
-As chamadas executam na ordem do texto, de cima para baixo e da esquerda para
-a direita. Cada argumento é avaliado no máximo uma vez por chamada. Funções que
-realizam ações normalmente retornam texto vazio; `$sendMessage` retorna um ID.
+Calls run in the order they appear, from top to bottom and left to right.
+Each argument is evaluated at most once per call. Functions that perform
+actions usually return an empty string; `$sendMessage` returns an ID.
 
-Uma expressão isolada preserva o valor tipado: booleano, número ou objeto.
-Interpolação em texto converte para string. Objetos isolados entre espaços e
-quebras de linha também preservam o tipo, para permitir embeds multilinha.
-Leia propriedades de objetos com `$prop[objeto;nome]`: a sintaxe `.id` depois
-de `$get[...]` é texto literal, não acesso a propriedade.
+A standalone expression preserves its typed value: a boolean, number, or
+object. Interpolating a value into text converts it to a string. A standalone
+object surrounded by spaces and line breaks also retains its type, so embeds
+can span multiple lines. Read object properties with `$prop[objeto;nome]`:
+putting `.id` after `$get[...]` produces literal text, not a property lookup.
 
 ```text
 $let[total;$math[2;+;3]]
 $reply[Total: $get[total]]
 ```
 
-Texto literal restante no nível principal vira uma resposta automática ao
-final, sem espaços e quebras de linha nas bordas. Prefira `$reply` quando você
-quiser controlar exatamente o que é enviado.
+Any remaining top-level literal text is sent as an automatic reply at the
+end, with leading and trailing spaces and line breaks removed. Use `$reply`
+when you need exact control over what is sent.
 
 ```text
 Olá, $username!
 ```
 
-Dados retornados por `$message`, `$username` ou funções JS são valores: mesmo
-que contenham `$ban[...]`, nunca são recompilados como script.
+Data returned by `$message`, `$username`, or JS functions is treated as values.
+Even if it contains `$ban[...]`, it is never recompiled as a script.
 
-## Condicionais e guards
+## Conditionals and guards
 
 ```text
 $if[$eq[$authorID;123];$reply[Olá, dono!];$reply[Olá!]]
 ```
 
-Somente o ramo escolhido executa. `$and` e `$or` também param assim que o
-resultado é conhecido. Esta versão usa `$if[condição;então;senão]`; não há
-blocos `$endif` ou `$else`.
+Only the selected branch runs. `$and` and `$or` also stop as soon as the
+result is known. This version uses `$if[condição;então;senão]`; there are no
+`$endif` or `$else` blocks.
 
 ```text
 $onlyIf[$mentioned[1]!=;Mencione um membro.]
 $onlyIf[$messageSlice[1]!=;Informe o motivo.]
 ```
 
-Condições textuais aceitam `==`, `!=`, `>`, `<`, `>=`, `<=`; a igualdade é
-textual e a ordenação é numérica. Para dados arbitrários, prefira `$eq[a;b]` e
-`$ne[a;b]` e evite ambiguidade com operadores presentes no próprio texto.
-Textos vazios, `false`, `0`, `null` e `undefined` são falsos. Outras strings
-são verdadeiras.
+Text conditions accept `==`, `!=`, `>`, `<`, `>=`, and `<=`. Equality
+compares strings, while ordering comparisons are numeric. For arbitrary data,
+prefer `$eq[a;b]` and `$ne[a;b]` to avoid ambiguity when the text itself
+contains operators. Empty strings, `false`, `0`, `null`, and `undefined` are
+falsy. Other strings are truthy.
 
-Quando `$onlyIf`, guards de permissão e `$requireGuild` falham, encerram o
-comando com uma mensagem para o usuário. `$stop` encerra sem resposta
-automática. `$try[operação;fallback]` captura falhas operacionais, mas não
-captura guards, limites de execução ou moderação parcialmente concluída.
+When `$onlyIf`, permission guards, or `$requireGuild` fail, they stop the
+command and send a message to the user. `$stop` ends execution without an
+automatic reply. `$try[operação;fallback]` catches operational failures, but
+not guard failures, execution limit violations, or partially completed
+moderation actions.
 
-## Argumentos de mensagem
+## Message arguments
 
-Para `!ban @membro spam no chat`:
+For `!ban @membro spam no chat`:
 
-| Expressão | Resultado |
+| Expression | Result |
 |---|---|
-| `$mentioned[1]` | ID do primeiro usuário mencionado |
-| `$message` | Texto completo depois do nome do comando |
-| `$message[0]` | Primeiro argumento, a menção |
+| `$mentioned[1]` | ID of the first mentioned user |
+| `$message` | Full text after the command name |
+| `$message[0]` | First argument, the mention |
 | `$messageSlice[1]` | `spam no chat` |
 | `$messageSlice[1;2]` | `spam` |
 
-`mentioned` começa em **1**; `message` e `messageSlice` começam em **0**.
-Menções ausentes retornam vazio. Argumentos da mensagem aceitam aspas simples
-ou duplas e escapes com barra invertida. `messageSlice` junta os tokens com um
-espaço e não preserva os espaços/aspas originais; `$message` preserva o texto.
+`mentioned` starts at **1**; `message` and `messageSlice` start at **0**.
+A missing mention returns an empty string. Message arguments support single
+or double quotes and backslash escapes. `messageSlice` joins the tokens with a
+single space and does not preserve the original spacing or quotes; `$message`
+preserves the text.
 
-## Moderação curta
+## Moderation shortcuts
 
 ```text
 $modBan[$mentioned[1];$messageSlice[1]]
 $reply[Membro banido. Caso #$caseID.]
 ```
 
-`modBan` verifica servidor, alvo, motivo, permissões do autor e do bot, dono
-e hierarquia. O histórico é preservado por padrão; o terceiro argumento
-opcional remove de 0 a 7 dias de mensagens. `ban` faz as mesmas verificações
-e não cria caso.
+`modBan` checks the server, target, reason, command author and bot
+permissions, server ownership, and hierarchy. Message history is kept by
+default; the optional third argument deletes 0 to 7 days of messages.
+`ban` performs the same checks but does not create a case.
 
 ```text
 $modKick[$mentioned[1];$messageSlice[1]]
@@ -127,36 +129,36 @@ $modTimeout[$mentioned[1];10m;$messageSlice[1]]
 $reply[Membro silenciado. Caso #$caseID.]
 ```
 
-`timeout` aceita duração de até 28 dias e não pode ser aplicado a
-administradores. `unban` aceita um ID sem exigir que o usuário pertença ao
-servidor. Todas essas ações exigem motivo e não pedem confirmação implícita:
-a chamada executa a ação após as checagens. Para pedir confirmação antes, use
-`$confirm`.
+`timeout` accepts durations of up to 28 days and cannot be applied to
+administrators. `unban` accepts an ID without requiring the user to be a
+member of the server. All these actions require a reason and run after their
+checks without prompting for confirmation. To ask for confirmation first,
+use `$confirm`.
 
-## Interações e coletores
+## Interactions and collectors
 
 ```text
 $onlyIf[$confirm[30;Confirmar banimento?];Cancelado.]
 $modBan[$mentioned[1];$messageSlice[1]]
 ```
 
-| Função | Resultado |
+| Function | Result |
 |---|---|
-| `$awaitMessage[segundos;usuario?;canal?]` | Conteúdo da próxima mensagem, ou vazio no timeout |
-| `$awaitReaction[segundos;emoji?;mensagem?]` | ID do autor da reação, ou vazio no timeout |
-| `$confirm[segundos;texto?]` | `true` para ✅, `false` para ❌, timeout ou outra reação |
+| `$awaitMessage[segundos;usuario?;canal?]` | Content of the next message, or an empty string on timeout |
+| `$awaitReaction[segundos;emoji?;mensagem?]` | ID of the user who reacted, or an empty string on timeout |
+| `$confirm[segundos;texto?]` | `true` for ✅; `false` for ❌, a timeout, or any other reaction |
 
-`$confirm` responde com a pergunta, reage com ✅ e ❌ e aceita apenas a reação
-do autor do comando. `$awaitMessage` e `$awaitReaction` usam a mensagem atual
-por padrão. A duração aceita segundos puros (`30`) ou o formato de
-`parseDuration` (`500ms`, `5s`, `10m`). O prazo de `limits.timeoutMs` é
-verificado entre chamadas; `$awaitMessage`, `$awaitReaction` e `$confirm` usam
-`call.wait` e não consomem o prazo enquanto esperam. Funções HTTP fazem o mesmo
-com a requisição.
+`$confirm` replies with the question, adds ✅ and ❌ reactions, and accepts
+only the command author's reaction. `$awaitMessage` and `$awaitReaction` use
+the current message by default. Supply durations as plain seconds (`30`) or
+in the format accepted by `parseDuration` (`500ms`, `5s`, `10m`).
+The `limits.timeoutMs` deadline is checked between calls. `$awaitMessage`,
+`$awaitReaction`, and `$confirm` use `call.wait`, so waiting does not count
+toward the deadline. HTTP functions do the same while a request is in flight.
 
 ## Embeds
 
-Separe cada parte por `;`, mesmo quando estiver em outra linha:
+Separate each part with `;`, even when it appears on a separate line:
 
 ```text
 $reply[$embed[
@@ -169,22 +171,22 @@ $reply[$embed[
 ]]
 ```
 
-Limites: título 256, descrição 4096, rodapé 2048, até 25 campos, nome de
-campo 256, valor de campo 1024 e total textual de 6000 caracteres. `$reply`
-textual aceita até 2000 caracteres. Mensagens enviadas pelo adaptador Yuzuha
-desativam pings.
+Limits: 256 characters for the title, 4096 for the description, 2048 for the
+footer, up to 25 fields, 256 characters per field name, 1024 per field value,
+and 6000 characters of text in total. A text `$reply` accepts up to 2000
+characters. Messages sent through the Yuzuha adapter have pings disabled.
 
-## Estado e casos
+## State and cases
 
 ```text
 $setGuildVar[boasVindas;Olá!]
 $reply[$getGuildVar[boasVindas;Bem-vindo!]]
 ```
 
-`Var` usa o escopo global do store, `GuildVar` usa o servidor e `UserVar` usa
-o autor. Nomes são locais ao escopo. Para incrementos concorrentes, use uma
-transação JS com `ctx.store.update`: uma sequência get + set de script não é
-uma única transação.
+`Var` uses the store's global scope, `GuildVar` is scoped to the server, and
+`UserVar` is scoped to the command author. Names are local to their scope.
+For concurrent increments, use a JS transaction with `ctx.store.update`:
+a get followed by a set in a script is not a single transaction.
 
 ```text
 $let[caso;$case[1]]
@@ -192,67 +194,67 @@ $onlyIf[$get[caso];Caso não encontrado.]
 $reply[Motivo: $prop[$get[caso];reason]]
 ```
 
-As funções compostas leem e escrevem na mesma transação do store:
+Composite functions read and write in the same store transaction:
 
-| Função | Efeito e retorno |
+| Function | Effect and return value |
 |---|---|
-| `$incrementVar[nome;delta?]` | Soma um delta finito (padrão `1`) e retorna o novo número |
-| `$pushVar[nome;valor]` | Acrescenta um item JSON ao array e retorna o array novo |
-| `$pullVar[nome;valor]` | Remove todas as ocorrências do valor e retorna o array novo |
-| `$setVarPath[nome;caminho;novo]` | Atualiza caminho em objeto persistente e retorna o valor completo |
-| `$caseList[página?;tamanho?]` | Página 1-based dos casos do servidor; tamanho padrão 10, máximo 100 |
-| `$caseCount` | Quantidade de casos do servidor atual |
+| `$incrementVar[nome;delta?]` | Adds a finite delta (default `1`) and returns the new number |
+| `$pushVar[nome;valor]` | Appends a JSON item and returns the new array |
+| `$pullVar[nome;valor]` | Removes all occurrences of the value and returns the new array |
+| `$setVarPath[nome;caminho;novo]` | Updates a path in a persistent object and returns the full value |
+| `$caseList[página?;tamanho?]` | 1-based page of server cases; default page size 10, maximum 100 |
+| `$caseCount` | Number of cases in the current server |
 
-`Var`, `GuildVar` e `UserVar` têm as mesmas variantes. `increment` aceita uma
-string numérica armazenada; `push` cria o array quando a chave não existe e
-falha se o valor atual não for array. `set*Path` cria objetos e arrays
-intermediários, aceita caminho vazio para substituir o valor inteiro e faz
-tudo na mesma transação do store.
+`Var`, `GuildVar`, and `UserVar` offer the same variants. `increment` accepts
+a stored numeric string. `push` creates an array if the key does not exist
+and fails if the current value is not an array. `set*Path` creates
+intermediate objects and arrays, accepts an empty path to replace the entire
+value, and does everything in the same store transaction.
 
-## Objetos, arrays e JSON
+## Objects, arrays, and JSON
 
-| Função | Uso |
+| Function | Use |
 |---|---|
-| `$object[chave;valor;...]` | Monta um objeto; exige número par de argumentos |
-| `$jsonEncode[valor]` / `$jsonDecode[texto]` | Serializa e decodifica JSON |
-| `$jsonGet[valor;caminho;padrão?]` | Lê caminho com pontos e índices, como `a.0.b` |
-| `$jsonSet[valor;caminho;novo]` | Retorna cópia alterada, sem mutar o original |
-| `$jsonDelete[valor;caminho]` | Cópia sem o caminho; remove índice de array |
-| `$jsonMerge[valor;...]` | Mescla objetos em profundidade; o último vence |
-| `$jsonKeys[valor]` | Chaves de objeto ou índices de array |
-| `$jsonValues[valor]` / `$jsonEntries[valor]` | Valores próprios ou pares `[chave, valor]` |
-| `$hasProp[valor;chave]` | Verifica propriedade própria |
-| `$array[valor;...]` | Monta um array |
-| `$arrayPush[array;valor;...]` | Retorna novo array com os itens adicionados |
-| `$arrayGet[array;índice;padrão?]` | Item por índice, ou padrão se ausente |
-| `$arrayLength`, `$arraySlice`, `$arrayIncludes`, `$arrayIndexOf` | Consulta e fatia |
-| `$arrayJoin[array;separador]` | Converte itens para texto e junta |
-| `$arraySort[array;direção]` | Ordena cópia do array em `asc` ou `desc` |
-| `$arrayReverse`, `$arrayUnique` | Inverte e deduplica sem mutar |
-| `$arrayConcat[array;...]`, `$arrayFlat[array;profundidade?]` | Concatena arrays ou achata até 64 níveis |
-| `$arrayChunk[array;tamanho]` | Divide em grupos, mantendo o último grupo incompleto |
-| `$arrayMap[array;expressão]`, `$arrayFilter[array;expressão]` | Transforma ou filtra até 1000 itens |
-| `$arraySome[array;expressão]`, `$arrayEvery[array;expressão]` | Predicados com curto-circuito; vazio retorna `false`/`true` |
-| `$arrayFind[array;expressão]` | Primeiro item correspondente, ou `null` |
-| `$arrayReduce[array;inicial;expressão]` | Redução com `$loopAccumulator` |
-| `$arraySortBy[array;chave;direção?]` | Chave calculada uma vez por item; `asc`/`desc` preservam empates |
-| `$range[início;fim;passo?]` | Sequência inclusiva; máximo 1000 itens |
-| `$paginate[array;página;tamanho]` | Página 1-based |
+| `$object[chave;valor;...]` | Builds an object; requires an even number of arguments |
+| `$jsonEncode[valor]` / `$jsonDecode[texto]` | Encodes and decodes JSON |
+| `$jsonGet[valor;caminho;padrão?]` | Reads a dot-separated path with optional indices, such as `a.0.b` |
+| `$jsonSet[valor;caminho;novo]` | Returns a modified copy without changing the original |
+| `$jsonDelete[valor;caminho]` | Returns a copy without the value at the path; removes an array element at its index |
+| `$jsonMerge[valor;...]` | Deep-merges objects; the last one wins |
+| `$jsonKeys[valor]` | Object keys or array indices |
+| `$jsonValues[valor]` / `$jsonEntries[valor]` | Own property values or `[chave, valor]` pairs |
+| `$hasProp[valor;chave]` | Checks for an own property |
+| `$array[valor;...]` | Builds an array |
+| `$arrayPush[array;valor;...]` | Returns a new array with the items appended |
+| `$arrayGet[array;índice;padrão?]` | Item at the given index, or the default if missing |
+| `$arrayLength`, `$arraySlice`, `$arrayIncludes`, `$arrayIndexOf` | Inspects and slices arrays |
+| `$arrayJoin[array;separador]` | Converts items to strings and joins them |
+| `$arraySort[array;direção]` | Sorts a copy of the array in `asc` or `desc` order |
+| `$arrayReverse`, `$arrayUnique` | Reverses and deduplicates without mutating the array |
+| `$arrayConcat[array;...]`, `$arrayFlat[array;profundidade?]` | Concatenates arrays or flattens up to 64 levels |
+| `$arrayChunk[array;tamanho]` | Splits an array into groups, keeping a partial final group |
+| `$arrayMap[array;expressão]`, `$arrayFilter[array;expressão]` | Transforms or filters up to 1000 items |
+| `$arraySome[array;expressão]`, `$arrayEvery[array;expressão]` | Short-circuiting predicates; an empty array returns `false`/`true`, respectively |
+| `$arrayFind[array;expressão]` | First matching item, or `null` |
+| `$arrayReduce[array;inicial;expressão]` | Reduces an array with `$loopAccumulator` |
+| `$arraySortBy[array;chave;direção?]` | Computes the sort key once per item; `asc`/`desc` preserve the order of tied items |
+| `$range[início;fim;passo?]` | Inclusive sequence; maximum 1000 items |
+| `$paginate[array;página;tamanho]` | 1-based page |
 
-Em `$array`, `$object`, `$push*`, `$pull*` e `$set*Path`, escalares textuais
-exatos viram número, booleano ou `null`: `1` deixa de ser texto, `true` vira
-booleano. Fora dessas estruturas, a interpolação continua textual. Caminhos
-inválidos e JSON malformado geram erro com código estável. `$jsonSet` preserva
-o texto recebido; use `$set*Path` quando o valor precisar da conversão de
-escalares.
+In `$array`, `$object`, `$push*`, `$pull*`, and `$set*Path`, text that
+exactly matches a scalar literal becomes a number, boolean, or `null`:
+`1` becomes a number and `true` becomes a boolean. Outside these functions,
+interpolation still produces text. Invalid paths and malformed JSON raise
+errors with stable codes. `$jsonSet` preserves input text; use `$set*Path`
+when the value needs scalar conversion.
 
-Caminhos acessam apenas propriedades próprias. Chaves como `__proto__` são
-dados comuns em `$object`, `$jsonSet` e `$jsonMerge`, sem alterar protótipos.
-Escritas por caminho em arrays aceitam índices de **0 a 9999**; a restrição
-também vale para `$setVarPath`, `$setGuildVarPath` e `$setUserVarPath`.
+Paths access only own properties. Keys such as `__proto__` are ordinary data
+in `$object`, `$jsonSet`, and `$jsonMerge`; they do not modify prototypes.
+Writing to arrays by path accepts indices from **0 to 9999**. This restriction
+also applies to `$setVarPath`, `$setGuildVarPath`, and `$setUserVarPath`.
 
-Callbacks recebem `$loopValue` e `$loopIndex`, sem converter strings em
-código:
+Callbacks receive `$loopValue` and `$loopIndex` without converting strings
+to code:
 
 ```text
 $arrayMap[$range[1;3];$math[$loopValue;*;2]]
@@ -260,31 +262,32 @@ $arrayFilter[$range[1;5];$loopValue>2]
 $arrayReduce[$range[1;4];0;$math[$loopAccumulator;+;$loopValue]]
 ```
 
-Os resultados são `[2,4,6]`, `[3,4,5]` e `10`. Cada expressão é reavaliada
-por item. Os callbacks compartilham limites de chamadas, profundidade, saída e
-tempo com o resto do script; variáveis de loops externos são restauradas mesmo
-em erro. `$arraySortBy` exige chaves todas numéricas finitas ou todas textuais,
-para uma ordenação consistente. `$loopValue` preserva `null`, `false` e `0`;
-`$arrayReduce` exige valor inicial e o devolve quando o array é vazio.
+The results are `[2,4,6]`, `[3,4,5]`, and `10`. Each expression is evaluated
+again for each item. Callbacks share the script's call, depth, output, and time
+limits. Outer loop variables are restored even if an error occurs.
+`$arraySortBy` requires the keys to be either all finite numbers or all strings
+for consistent ordering. `$loopValue` preserves `null`, `false`, and `0`.
+`$arrayReduce` requires an initial value and returns it when the array is empty.
 
-## Texto, números e datas
+## Text, numbers, and dates
 
-| Função | Uso |
+| Function | Use |
 |---|---|
-| `$split[texto;separador]` | Divide o texto; separador vazio retorna caracteres |
-| `$sliceText[texto;início;fim?]` | Fatia por caracteres Unicode, fim exclusivo |
-| `$includes`, `$startsWith`, `$endsWith` | Busca e prefixo/sufixo |
-| `$padStart[texto;tamanho;preenchimento?]`, `$padEnd[...]` | Alinha texto |
-| `$repeatText[texto;vezes]`, `$truncate[texto;limite;sufixo?]` | Repetição e corte |
-| `$escapeMarkdown[texto]` | Escapa caracteres especiais de Markdown |
-| `$mention[id;tipo]` | Gera menção de usuário, cargo ou canal |
-| `$round[valor;casas?]`, `$floor`, `$ceil`, `$abs`, `$clamp` | Arredondamento e intervalo |
-| `$fixed[valor;casas?]`, `$formatNumber[valor;local?]` | Texto numérico localizado |
-| `$date[timestamp?;formato;local?]` | Formata em `iso`, `date`, `time`, `datetime` ou `relative` |
-| `$relativeTime[timestamp;local?]`, `$parseDate[texto]` | Distância até agora e parse |
+| `$split[texto;separador]` | Splits text; an empty separator returns individual characters |
+| `$sliceText[texto;início;fim?]` | Slices by Unicode character, with an exclusive end index |
+| `$includes`, `$startsWith`, `$endsWith` | Tests for a substring, prefix, or suffix |
+| `$padStart[texto;tamanho;preenchimento?]`, `$padEnd[...]` | Pads text for alignment |
+| `$repeatText[texto;vezes]`, `$truncate[texto;limite;sufixo?]` | Repeats and truncates text |
+| `$escapeMarkdown[texto]` | Escapes special Markdown characters |
+| `$mention[id;tipo]` | Generates a user, role, or channel mention |
+| `$round[valor;casas?]`, `$floor`, `$ceil`, `$abs`, `$clamp` | Rounds numbers, takes the absolute value, and clamps to a range |
+| `$fixed[valor;casas?]`, `$formatNumber[valor;local?]` | Formats numbers as localized text |
+| `$date[timestamp?;formato;local?]` | Formats a date as `iso`, `date`, `time`, `datetime`, or `relative` |
+| `$relativeTime[timestamp;local?]`, `$parseDate[texto]` | Formats time relative to now and parses dates |
 
-Locais usam `Intl` e caem em `pt-BR` quando omitidos. `$parseDate` aceita o
-formato entendido por `Date.parse`; timestamps saem sempre em milissegundos.
+Locales use `Intl` and default to `pt-BR` when omitted. `$parseDate` accepts
+the formats recognized by `Date.parse`. Timestamps are always returned in
+milliseconds.
 
 ## Loops
 
@@ -292,113 +295,115 @@ formato entendido por `Date.parse`; timestamps saem sempre em milissegundos.
 $forEach[$array[a;b;c];$loopValue]
 ```
 
-| Função | Comportamento |
+| Function | Behavior |
 |---|---|
-| `$repeat[vezes;corpo;...]` | Repete o corpo e concatena os resultados |
-| `$forEach[array;corpo;...]` | Executa o corpo para cada item |
-| `$loopIndex` / `$loopValue` | Índice e item da iteração atual; vazio fora de loops |
-| `$loopAccumulator` | Acumulador da redução atual; vazio fora de reduções |
+| `$repeat[vezes;corpo;...]` | Repeats the body and concatenates the results |
+| `$forEach[array;corpo;...]` | Runs the body for each item |
+| `$loopIndex` / `$loopValue` | Index and item for the current iteration; empty outside loops |
+| `$loopAccumulator` | Accumulator for the current reduction; empty outside reductions |
 
-O corpo pode ocupar vários argumentos e é **reavaliado** em cada iteração,
-então `$let` e `$increment` funcionam como acumuladores. O máximo é 1000
-iterações. Variáveis de loop anteriores são restauradas ao fim, inclusive em
-erro. O tamanho da saída é conferido durante a construção do resultado, antes
-de executar a próxima iteração.
+The body can span multiple arguments and is **re-evaluated** on each iteration,
+so `$let` and `$increment` can act as accumulators. The maximum is 1000
+iterations. Previous loop variables are restored at the end, even if an error
+occurs. Output size is checked while building the result, before the next
+iteration runs.
 
-## Agendamentos
+## Scheduling
 
 ```text
 $schedule[10m;lembrete;tomar água]
 $scheduleEvery[1h;status;]
 ```
 
-| Função | Resultado |
+| Function | Result |
 |---|---|
-| `$schedule[duração;comando;entrada?]` | ID do agendamento único |
-| `$scheduleEvery[duração;comando;entrada?]` | ID do agendamento repetido |
-| `$schedules` | Agendamentos do servidor atual |
-| `$unschedule[id]` | `true` se removeu, `false` se não existia |
+| `$schedule[duração;comando;entrada?]` | ID of the one-time schedule |
+| `$scheduleEvery[duração;comando;entrada?]` | ID of the recurring schedule |
+| `$schedules` | Schedules for the current server |
+| `$unschedule[id]` | `true` if removed, `false` if it did not exist |
 
-O comando executa como se o autor original tivesse enviado a mensagem, no
-mesmo canal. Tarefas ficam no store e sobrevivem a reinícios. Falhas são
-reagendadas por padrão após 30 segundos, até cinco tentativas. O scheduler
-reivindica cada tarefa atomicamente e libera tarefas órfãs após cinco minutos.
-`$schedule` exige um scheduler configurado; use `scheduler: false` para
-desligar.
+The command runs as if the original author had sent the message in the same
+channel. Tasks are persisted in the store and survive restarts. By default,
+failed tasks are rescheduled after 30 seconds, for up to five attempts. The
+scheduler claims each task atomically and releases orphaned tasks after five
+minutes. `$schedule` requires a configured scheduler; use `scheduler: false`
+to disable it.
 
-`$schedule` e `$scheduleEvery` aceitam um quarto argumento de retry:
+`$schedule` and `$scheduleEvery` take a fourth argument for retry settings:
 `$object[maxAttempts;3;retryDelayMs;10000;retryBackoff;2]`.
-`$pauseSchedule[id]`, `$editSchedule[id;opções]` e
-`$resumeSchedule[id;duração?]` alteram apenas tarefas do mesmo autor e
-servidor; `$unschedule` segue a mesma regra. `editSchedule` aceita `command`,
-`input`, `due` (timestamp em ms), `interval` (ms ou null para remover
-repetição) e os três campos de retry. Tarefas em execução não podem ser
-alteradas. `$schedules` inclui `paused`, autor e a política atual.
+`$pauseSchedule[id]`, `$editSchedule[id;opções]`, and
+`$resumeSchedule[id;duração?]` can change only tasks belonging to the same
+author and server; `$unschedule` follows the same rule. `editSchedule` accepts
+`command`, `input`, `due` (timestamp in ms), `interval` (ms or null to stop
+recurrence), and the three retry fields. Running tasks cannot be changed.
+`$schedules` includes `paused`, the author, and the current retry policy.
 
-## Mensagens, membros e ferramentas de servidor
+## Messages, members, and server tools
 
-| Função | Comportamento |
+| Function | Behavior |
 |---|---|
-| `$dm[usuário;conteúdo]` | Mensagem direta, retorna ID |
-| `$forward[destino;origem;mensagem]` | Encaminha e retorna novo ID |
-| `$messages[canal;limite?;before?;after?;around?]` | Histórico; use somente um cursor |
-| `$searchMessages[texto;canal?;limite?;cursor?;autor?]` | Página com `indexing`, `messages`, `total` e `cursor` |
-| `$searchMessagesAdvanced[opções]` | Busca com filtros do SDK e texto opcional, com a mesma página de retorno |
-| `$pinnedMessagesPage[canal?;limite?;before?]` | Página em ordem de fixação com `messages`, `pinnedAt`, `hasMore` e `nextBefore` |
-| `$reactionUsersPage[mensagem;emoji;limite?;após?;canal?]` | IDs de usuários em `users`, `hasMore` e `nextAfter`; limite padrão 100 |
-| `$searchMembers[nome;limite?;offset?]` | Página com membros, total, hasMore e indexing |
-| `$nickname[usuário;apelido;motivo]` | Permissões/hierarquia compartilhadas com `ctx.members`; vazio remove |
-| `$editGuild[opções]` | Nome, icon, banner, systemChannelID, afkChannelID e afkTimeout |
-| `$editThread[thread;opções]` | Nome, archived, locked, autoArchiveDuration, slowmode, tags e reason |
-| `$joinThread[thread]`, `$leaveThread[thread]` | Entrada/saída do bot |
-| `$threadMember[thread;usuário?]` | Membro individual com flags, timestamp e estado de mute; usuário padrão é o autor |
-| `$searchThreads[canal;nome?;limite?;offset?]` | Até 25 itens, com indexação e paginação |
-| `$invites`, `$vanity`, `$setVanity[código]` | Convites e vanity; código vazio remove |
-| `$cloneEmoji[id]`, `$cloneSticker[id]` | Clona expressão para o servidor atual |
-| `$fileBase64[base64;nome;descrição?]` | Descritor de anexo para envio múltiplo |
-| `$sendFileBase64[canal;base64;nome;conteúdo?]` | Envia bytes decodificados |
-| `$sendAttachments[canal;array;conteúdo?]` | Até 10 anexos URL/base64 na mesma mensagem |
+| `$dm[usuário;conteúdo]` | Sends a direct message and returns its ID |
+| `$forward[destino;origem;mensagem]` | Forwards a message and returns the new ID |
+| `$messages[canal;limite?;before?;after?;around?]` | Message history; use only one cursor |
+| `$searchMessages[texto;canal?;limite?;cursor?;autor?]` | Page with `indexing`, `messages`, `total`, and `cursor` |
+| `$searchMessagesAdvanced[opções]` | Searches with SDK filters and optional text, returning the same page format |
+| `$pinnedMessagesPage[canal?;limite?;before?]` | Page ordered by pin time with `messages`, `pinnedAt`, `hasMore`, and `nextBefore` |
+| `$reactionUsersPage[mensagem;emoji;limite?;após?;canal?]` | User IDs in `users`, plus `hasMore` and `nextAfter`; default limit 100 |
+| `$searchMembers[nome;limite?;offset?]` | Page with members, total, hasMore, and indexing |
+| `$nickname[usuário;apelido;motivo]` | Uses the same permission and hierarchy checks as `ctx.members`; an empty nickname removes it |
+| `$editGuild[opções]` | Name, icon, banner, systemChannelID, afkChannelID, and afkTimeout |
+| `$editThread[thread;opções]` | Name, archived, locked, autoArchiveDuration, slowmode, tags, and reason |
+| `$joinThread[thread]`, `$leaveThread[thread]` | Makes the bot join or leave the thread |
+| `$threadMember[thread;usuário?]` | A single member with flags, a timestamp, and mute status; defaults to the command author |
+| `$searchThreads[canal;nome?;limite?;offset?]` | Up to 25 items, with indexing and pagination |
+| `$invites`, `$vanity`, `$setVanity[código]` | Invites and vanity invite codes; an empty code removes the vanity code |
+| `$cloneEmoji[id]`, `$cloneSticker[id]` | Clones an expression into the current server |
+| `$fileBase64[base64;nome;descrição?]` | Attachment descriptor for sending multiple attachments |
+| `$sendFileBase64[canal;base64;nome;conteúdo?]` | Sends decoded bytes |
+| `$sendAttachments[canal;array;conteúdo?]` | Up to 10 URL or base64 attachments in one message |
 
-Opções de edição são objetos tipados, por exemplo
-`$editThread[123;$object[locked;true;slowmode;5]]`. Gestão de servidor,
-convites e vanity exige `ManageGuild`, edição de thread exige `ManageChannels`
-e clonagem exige `ManageExpressions`, para autor e bot. Uma busca ainda em
-indexação deve ser tentada novamente pelo chamador. O cursor de mensagens é o
-array da página anterior.
+Edit options are typed objects, for example
+`$editThread[123;$object[locked;true;slowmode;5]]`. Both the command author and
+the bot need `ManageGuild` to manage the server, invites, and vanity codes,
+`ManageChannels` to edit threads, and `ManageExpressions` to clone expressions.
+If a search is still indexing, the caller should retry it. The message search
+cursor is the array from the previous page.
 
-`searchMessagesAdvanced` recebe um objeto com os filtros `content`, `contents`,
+`searchMessagesAdvanced` takes an object with the filters `content`, `contents`,
 `exactPhrases`, `channelID`, `channelIDs`, `excludeChannelIDs`, `authorID`,
 `authorIDs`, `excludeAuthorIDs`, `authorType`, `excludeAuthorType`, `mentions`,
 `excludeMentions`, `mentionEveryone`, `pinned`, `includeNsfw`, `has`,
-`excludeHas`, `minID`, `maxID`, `sortBy`, `sortOrder`, `limit`, `page` e
-`cursor`. O servidor vem do contexto; em DM, a busca sem canal explícito usa o
-canal atual. `page` começa em zero e não combina com `cursor`; `authorID` e
-`authorIDs` também são exclusivos. `minID`/`maxID` delimitam IDs de mensagens,
-permitindo recortes temporais sem converter os IDs para números imprecisos.
+`excludeHas`, `minID`, `maxID`, `sortBy`, `sortOrder`, `limit`, `page`, and
+`cursor`. The server comes from the context. In a DM, a search without an
+explicit channel uses the current channel. `page` starts at zero and cannot
+be combined with `cursor`; `authorID` and `authorIDs` are also mutually
+exclusive. `minID`/`maxID` bound message IDs, so you can restrict the time
+range without converting IDs to numbers that may lose precision.
 
 ```text
 $searchMessagesAdvanced[$object[pinned;true;authorType;$array[bot];has;$array[image];limit;10]]
 ```
 
-Limites: até 100 resultados por página, 100 IDs por filtro, 20 textos/tipos
-por filtro, 10 partes no cursor e 32 KiB nas opções codificadas em UTF-8.
-Conteúdo, frases e partes do cursor têm até 2000 caracteres; outros textos,
-até 100. IDs são textos numéricos de até 20 dígitos; `sortOrder` aceita `asc`
-ou `desc`.
+Limits: up to 100 results per page, 100 IDs per filter, 20 strings or types
+per filter, 10 cursor parts, and 32 KiB for the UTF-8-encoded options. Content,
+phrases, and cursor parts can each have up to 2000 characters; other strings
+can have up to 100. IDs are numeric strings of at most 20 digits.
+`sortOrder` accepts `asc` or `desc`.
 
-`pinnedMessagesPage` usa limite padrão 50, entre 1 e 100. `before` é um
-timestamp ISO com fuso, obtido de `nextBefore` na página anterior. A ordem
-segue a data da fixação, que pode diferir da criação da mensagem. `pinnedAt`
-corresponde às mensagens na mesma ordem e `nextBefore` é null quando `hasMore`
-é false. `pinnedMessages` mantém seu retorno anterior de array.
+`pinnedMessagesPage` uses a default limit of 50 and allows limits from 1 to 100.
+`before` is an ISO timestamp with a time zone, taken from `nextBefore` on the
+previous page. Messages are ordered by when they were pinned, which may differ
+from when they were created. `pinnedAt` corresponds to the messages in the same
+order, and `nextBefore` is null when `hasMore` is false. `pinnedMessages` still
+returns an array.
 
-`reactionUsersPage` preserva `hasMore` e `nextAfter` do SDK, incluindo a
-normalização de respostas antigas em array. O cursor `após` é um ID de usuário,
-o limite deve estar entre 1 e 100 e `reactionUsers` mantém o retorno de array.
+`reactionUsersPage` preserves `hasMore` and `nextAfter` from the SDK and
+normalizes legacy array responses. The `após` cursor is a user ID, the limit
+must be between 1 and 100, and `reactionUsers` still returns an array.
 
-`threadMember` usa o autor do contexto quando você omite o usuário. O retorno
-inclui `threadID`, `userID`, `joinedTimestamp`, `flags`, `muted`, `muteEndTime`
-e `muteWindow`; campos desconhecidos do SDK continuam null.
+`threadMember` uses the author from the context if you omit the user. The
+result includes `threadID`, `userID`, `joinedTimestamp`, `flags`, `muted`,
+`muteEndTime`, and `muteWindow`; fields unknown to the SDK remain null.
 
 ```text
 $sendAttachments[$channelID;$array[
@@ -407,58 +412,60 @@ $sendAttachments[$channelID;$array[
 ];Arquivos]
 ```
 
-Bytes decodificados têm limite total de 10 MB; o orçamento de saída do
-runtime também limita descritores e base64 antes do envio.
+Decoded bytes are limited to 10 MB in total. The runtime's output budget also
+limits attachment descriptors and base64 data before sending.
 
-## TTL, voz e histórico de tarefas
+## TTL, voice, and task history
 
 ```text
 $setGuildVar[evento;aberto;60000]
 $reply[Prazo restante: $ttlGuildVar[evento] ms]
 ```
 
-`$expireGuildVar[evento;null]` remove o prazo; zero expira imediatamente. As
-variantes `Var` e `UserVar` seguem as mesmas regras. `$dataTransaction` recebe
-um array de até 100 operações JSON para ler, escrever, apagar, incrementar e
-alterar/consultar TTL em vários escopos atomicamente. Uma operação inválida ou
-uma saída acima do orçamento desfaz tudo; veja [STORAGE.md](../STORAGE.md).
-Não há execução de scripts assíncronos dentro de transações do store.
+`$expireGuildVar[evento;null]` removes the expiration; zero expires the value
+immediately. The `Var` and `UserVar` variants follow the same rules.
+`$dataTransaction` takes an array of up to 100 JSON operations to read, write,
+delete, increment, and set or read TTLs atomically across multiple scopes.
+An invalid operation or output that exceeds the budget rolls back the entire
+transaction; see [STORAGE.md](../STORAGE.md). Asynchronous scripts do not run
+inside store transactions.
 
-`$modMoveMember[usuário;canal;motivo]`, `$modMuteMember[usuário;true;motivo]`
-e `$modDeafenMember[usuário;false;motivo]` compartilham guards e casos com
-JS/TS. As versões sem `mod` mantêm autorização e omitem o caso; destino vazio
-em `moveMember` desconecta. `$try` não captura guards ou falhas parciais.
+`$modMoveMember[usuário;canal;motivo]`, `$modMuteMember[usuário;true;motivo]`,
+and `$modDeafenMember[usuário;false;motivo]` use the same guards and case
+handling as JS/TS. The versions without `mod` keep the authorization checks
+but do not create a case; an empty destination in `moveMember` disconnects
+the member. `$try` does not catch guard failures or partial failures.
 
-Listagens `$activeThreads`/`$archivedThreads`, canais de link, avisos, perfis
-e contagens ao vivo estão na [referência gerada](FUNCTIONS.md). Contagens
-aguardam o gateway e aceitam timeout; os testes simulam os eventos sem
-conectar.
+The [generated reference](FUNCTIONS.md) covers listing threads with
+`$activeThreads`/`$archivedThreads`, as well as link channels, notices,
+profiles, and live counts. Live counts wait for the gateway and accept a
+timeout; tests simulate the events without connecting.
 
-`$scheduleHistory` e `$failedSchedules` consultam execuções do autor e do
-servidor; `$retrySchedule[idDaExecução;duração?]` cria uma nova tarefa para
-falha operacional. Guards e moderação aplicada ou parcialmente concluída
-impedem reexecução.
+`$scheduleHistory` and `$failedSchedules` look up runs for the current author
+and server. `$retrySchedule[idDaExecução;duração?]` creates a new task for an
+operational failure. Guard failures and completed or partially completed
+moderation actions prevent a retry.
 
-## Conjuntos e formatação
+## Sets and formatting
 
-| Função | Retorno e limites |
+| Function | Return value and limits |
 |---|---|
-| `$arrayUnion[array;outroArray]` | Array com a união, sem duplicados |
-| `$arrayIntersection[array;outroArray]` | Itens únicos do primeiro array também presentes no segundo |
-| `$arrayDifference[array;outroArray]` | Itens únicos do primeiro array ausentes do segundo |
-| `$formatBytes[bytes;casas?;base?]` | Texto com unidade; casas 0–6 (padrão 2), base 1024 ou 1000 |
-| `$percent[parte;total;casas?]` | Texto com `%`; casas 0–6 (padrão 2), total positivo |
-| `$toBase[inteiroDecimal;base]` | Texto na base 2–36, com letras minúsculas |
-| `$fromBase[texto;base]` | Texto decimal exato a partir da base 2–36 |
+| `$arrayUnion[array;outroArray]` | Array containing the union, with no duplicates |
+| `$arrayIntersection[array;outroArray]` | Unique items from the first array that also appear in the second |
+| `$arrayDifference[array;outroArray]` | Unique items from the first array that do not appear in the second |
+| `$formatBytes[bytes;casas?;base?]` | String with a unit; 0–6 decimal places (default 2), base 1024 or 1000 |
+| `$percent[parte;total;casas?]` | String with `%`; 0–6 decimal places (default 2), positive total |
+| `$toBase[inteiroDecimal;base]` | String in base 2–36, using lowercase letters |
+| `$fromBase[texto;base]` | Exact decimal string converted from base 2–36 |
 
-As três operações de conjuntos aceitam dois arrays com até **1000 itens
-somados**. Usam igualdade profunda, preservam a primeira ocorrência e não
-alteram os arrays recebidos. A união percorre primeiro o array da esquerda e
-depois o da direita; interseção e diferença preservam a ordem do primeiro
-array. A ordem das chaves não diferencia objetos de mesmo conteúdo; número `1`
-e texto `"1"` são distintos. `null` permanece `null`, propriedades como
-`__proto__` continuam dados comuns e zeros `0`/`-0` são distintos quando
-chegam preservados pelo valor de entrada.
+All three set operations accept two arrays with up to **1000 items combined**.
+They use deep equality, keep the first occurrence, and do not modify the input
+arrays. Union processes the left array first, then the right. Intersection and
+difference preserve the order of the first array. Key order does not
+distinguish objects with the same contents; the number `1` and the string
+`"1"` are distinct. `null` remains `null`, properties such as `__proto__`
+remain ordinary data, and `0`/`-0` are distinct when the input preserves the
+difference.
 
 ```text
 $arrayUnion[$array[1;2;2;null];$array[2;3;null]]
@@ -466,16 +473,16 @@ $arrayIntersection[$array[1;2;2;null];$array[2;3;null]]
 $arrayDifference[$array[1;2;2;null];$array[2;3;null]]
 ```
 
-Os resultados tipados são `[1,2,null,3]`, `[2,null]` e `[1]`. Use arrays de
-valores tipados, como `$array` ou `$jsonDecode`, em vez de passar JSON como
-texto direto. Para objetos, a comparação também inclui os valores aninhados:
+The typed results are `[1,2,null,3]`, `[2,null]`, and `[1]`. Pass arrays of
+typed values, for example from `$array` or `$jsonDecode`, rather than raw JSON
+text. For objects, the comparison also includes nested values:
 
 ```text
 $arrayIntersection[$jsonDecode[[{"a":1,"b":[2]}]];$jsonDecode[[{"b":[2],"a":1}]]]
 ```
 
-O resultado é um array com o objeto do primeiro argumento. Nenhuma
-comparação executa texto como código nem consulta propriedades herdadas.
+The result is an array containing the object from the first argument.
+Comparisons never execute text as code or read inherited properties.
 
 ```text
 $formatBytes[1536]
@@ -483,16 +490,16 @@ $formatBytes[1000000;0;1000]
 $percent[1;3]
 ```
 
-Os resultados são os textos `1.5 KiB`, `1 MB` e `33.33%`. Bytes precisam ser
-inteiros não negativos no intervalo seguro de JavaScript. Base 1024 usa
-unidades IEC (`KiB`, `MiB`, etc.); base 1000 usa SI (`kB`, `MB`, etc.). Zeros
-decimais finais são removidos em bytes; percentuais mantêm exatamente a
-quantidade de casas solicitada. As duas funções usam ponto decimal e não
-recebem locale. Parte e total devem ser finitos, total deve ser maior que zero
-e o percentual resultante precisa ser finito. Percentuais negativos e acima de
-100 são aceitos.
+The results are the strings `1.5 KiB`, `1 MB`, and `33.33%`. Byte counts
+must be non-negative integers in JavaScript's safe integer range. Base 1024
+uses IEC units (`KiB`, `MiB`, etc.); base 1000 uses SI units (`kB`, `MB`, etc.).
+Byte formatting drops trailing decimal zeros; percentages keep exactly the
+requested number of decimal places. Both functions use a decimal point and
+do not accept a locale. The part and total must be finite, the total must be
+greater than zero, and the resulting percentage must be finite. Negative
+percentages and percentages above 100 are allowed.
 
-Conversões de bases não passam por ponto flutuante para inteiros grandes:
+Base conversions do not use floating-point arithmetic for large integers:
 
 ```text
 $toBase[255;16]
@@ -501,24 +508,24 @@ $fromBase[$toBase[90071992547409931234567890;36];36]
 $jsonEncode[$fromBase[ff;16]]
 ```
 
-Os resultados são `ff`, `255`, `90071992547409931234567890` e `"255"`; todos
-são **strings**, inclusive o retorno decimal de `$fromBase`. O último exemplo
-deixa o tipo explícito pela serialização JSON.
+The results are `ff`, `255`, `90071992547409931234567890`, and `"255"`. All
+are **strings**, including the decimal result from `$fromBase`. The last
+example uses JSON serialization to make the type explicit.
 
-`$toBase` aceita um número inteiro seguro ou texto decimal opcionalmente
-negativo, com até **1024 dígitos de entrada**, sem espaços, prefixos ou notação
-exponencial. Por exemplo, `$toBase[$jsonDecode[42];2]` aceita o número tipado
-`42`, enquanto `$toBase[$jsonDecode[9007199254740993];16]` recusa o número já
-fora do intervalo seguro. Para preservar todos os dígitos, passe texto decimal
-diretamente ou obtenha uma string por `$jsonDecode["9007199254740993"]`.
+`$toBase` accepts a safe integer or a decimal string with an optional minus
+sign and up to **1024 input digits**, with no spaces, prefixes, or exponential
+notation. For example, `$toBase[$jsonDecode[42];2]` accepts the typed number
+`42`, while `$toBase[$jsonDecode[9007199254740993];16]` rejects the number
+because it is already outside the safe range. To preserve every digit, pass
+the decimal text directly or get a string with `$jsonDecode["9007199254740993"]`.
 
-`$fromBase` exige texto com até **1024 dígitos de entrada** e aceita letras
-maiúsculas/minúsculas e sinal negativo. Cada caractere deve pertencer à base
-informada; prefixos não recebem interpretação especial. A conversão exata pode
-produzir mais de 1024 dígitos na saída, mas continua sujeita ao orçamento de
-saída do runtime. Uma saída longa de `$toBase` pode ultrapassar o limite de
-entrada de `$fromBase` ao ser encadeada. Zero negativo é normalizado para
-`"0"`.
+`$fromBase` requires a string with up to **1024 input digits** and accepts
+uppercase and lowercase letters and a minus sign. Each digit must be valid
+in the specified base; prefixes are not interpreted specially. Exact
+conversion can produce more than 1024 output digits, but the result is still
+subject to the runtime's output budget. A long result from `$toBase` may
+exceed the input limit when passed to `$fromBase`. Negative zero is normalized
+to `"0"`.
 
 ## HTTP
 
@@ -527,30 +534,30 @@ $let[resposta;$httpJson[GET;https://api.exemplo.com/itens]]
 $reply[Total: $arrayLength[$prop[$get[resposta];itens]]]
 ```
 
-`$http[método;url;corpo?;cabeçalhos?]` retorna o corpo como texto.
-`$httpJson` decodifica JSON, define `Content-Type: application/json` quando há
-corpo e retorna `null` para resposta vazia. Cabeçalhos usam `Nome: valor`,
-separados por vírgula ou quebra de linha.
+`$http[método;url;corpo?;cabeçalhos?]` returns the response body as text.
+`$httpJson` decodes JSON, sets `Content-Type: application/json` when the
+request has a body, and returns `null` for an empty response. Headers use the
+form `Nome: valor`, separated by commas or line breaks.
 
-Por padrão, o cliente bloqueia loopback, redes privadas e endereços de
-metadados, inclusive após redirecionamentos, e aplica timeout, limite de bytes
-e uma allowlist opcional de hosts. As opções ficam em
-`new HttpService({ ... })`; veja [API](../API.md). Use `http: false` para
-remover o serviço do contexto.
+By default, the client blocks loopback, private networks, and metadata
+addresses, including after redirects. It also enforces a timeout, a byte
+limit, and an optional host allowlist. Configure these options in
+`new HttpService({ ... })`; see [API](../API.md). Use `http: false` to remove
+the service from the context.
 
-## Diagnóstico e limites
+## Diagnostics and limits
 
-Os scripts são analisados antes de registrar os comandos. Função
-desconhecida, aridade incorreta e delimitadores incompletos são erros com
-arquivo/linha/coluna. O runtime envolve falhas com o local da chamada e mantém
-a causa para o handler. O editor também aponta esses problemas enquanto você
-digita e pode ler metadados de plugins em JSON, conforme
-[EDITOR.md](../EDITOR.md). Cancelamento de HTTP e collectors do contexto
-interrompe a espera e não é capturado por `$try`. O usuário recebe um erro
-genérico nas falhas internas; guards usam suas próprias mensagens. Confira os
-limites e o modelo de confiança em [STORAGE.md](../STORAGE.md).
+Scripts are parsed before commands are registered. Unknown functions, wrong
+argument counts, and incomplete delimiters produce errors with the file, line,
+and column. The runtime wraps failures with the call site and preserves the
+cause for the handler. The editor also flags these issues as you type and can
+read plugin metadata in JSON, as described in [EDITOR.md](../EDITOR.md).
+Canceling HTTP requests or collectors in the context interrupts the wait and
+is not caught by `$try`. Users receive a generic error for internal
+failures; guards use their own messages. See [STORAGE.md](../STORAGE.md) for
+the limits and trust model.
 
-## Valores do SDK
+## SDK values
 
-Veja [Valores do SDK no function mode](SDK-VALUES.md) para URLs da instância,
-bitfields exatos, coleções locais e erros redigidos.
+See [SDK values in function mode](SDK-VALUES.md) for instance URLs, exact
+bitfields, local collections, and redacted errors.
