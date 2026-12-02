@@ -1,14 +1,14 @@
-# Guia principal: bots em JavaScript e TypeScript
+# Main guide: bots in JavaScript and TypeScript
 
-Este é o caminho principal do Yuzuha: comandos e eventos em JS/TS, sem funções
-`$...`. O function mode é opcional, importado de `yuzuha/functions`, e compartilha
-transporte, persistência, guards e moderação com os comandos nativos.
-O client Fluxer.js continua acessível para recursos específicos do SDK.
+This is the primary path in Yuzuha: commands and events in JS/TS, without `$...`
+functions. Function mode is optional, imported from `yuzuha/functions`, and shares
+transport, persistence, guards, and moderation with native commands.
+The Fluxer.js client remains accessible for SDK-specific features.
 
-Os exemplos usam imports públicos de **Yuzuha 0.2.0**. JavaScript usa os mesmos
-imports e objetos; TypeScript acrescenta inferência e validação estática.
+The examples use public imports from **Yuzuha 0.2.0**. JavaScript uses the same
+imports and objects; TypeScript adds inference and static validation.
 
-## Um comando com argumentos inferidos
+## A command with inferred arguments
 
 ```ts
 import { Yuzuha, arg, defineCommand } from 'yuzuha';
@@ -32,36 +32,36 @@ bot.command(defineCommand({
 await bot.login();
 ```
 
-`!somar 10 5` responde `15`; `!somar 10` responde `11`. Em TypeScript, a chave
-passada a `get` também é conferida; você não precisa de `Number(...)` nem de cast.
-Um argumento opcional sem valor padrão inclui `undefined` em seu tipo.
+`!somar 10 5` replies `15`; `!somar 10` replies `11`. In TypeScript, the key
+passed to `get` is also checked; you do not need `Number(...)` or a cast.
+An optional argument without a default value includes `undefined` in its type.
 
-Use schemas de objeto em `defineCommand` ou diretamente em `bot.command`: ambos
-normalizam os argumentos para as definições usadas pelo framework, preservando a
-inferência. O formato anterior `args: [{ name, type, ... }]` permanece válido e
-`ctx.args` mantém a interface de `Map`.
+Use object schemas in `defineCommand` or directly in `bot.command`: both
+normalize arguments into the definitions used by the framework while preserving
+inference. The previous `args: [{ name, type, ... }]` format remains valid, and
+`ctx.args` keeps its `Map` interface.
 
-## Argumentos e validação
+## Arguments and validation
 
-| Builder | Valor entregue ao handler |
+| Builder | Value delivered to the handler |
 |---|---|
 | `arg.string()` / `arg.text()` | `string` |
-| `arg.number()` | `number` finito |
-| `arg.integer()` | `number` inteiro seguro |
+| `arg.number()` | Finite `number` |
+| `arg.integer()` | Safe integer `number` |
 | `arg.boolean()` | `boolean` |
-| `arg.user()` | ID de usuário em `string`, normalizado de ID/menção |
-| `arg.channel()` | ID de canal em `string`, normalizado de `<#id>` ou ID |
-| `arg.role()` | ID de cargo em `string`, normalizado de `<@&id>` ou ID |
-| `arg.member()` | `MemberInfo` resolvido no servidor atual (`NOT_IN_GUILD` em DM) |
-| `arg.url(options?)` | Instância `URL` validada (`http:`/`https:` por padrão, sem credenciais/`javascript:`/`data:`) |
-| `arg.enum(valores)` | União literal `Values[number]` validada de forma case-sensitive |
-| `arg.duration()` | Duração em milissegundos, como `number` |
-| `arg.custom<T>(nome)` | Tipo customizado registrado em `bot.argumentType(nome, ...)` |
+| `arg.user()` | User ID as `string`, normalized from ID/mention |
+| `arg.channel()` | Channel ID as `string`, normalized from `<#id>` or ID |
+| `arg.role()` | Role ID as `string`, normalized from `<@&id>` or ID |
+| `arg.member()` | `MemberInfo` resolved in the current guild (`NOT_IN_GUILD` in DM) |
+| `arg.url(options?)` | Validated `URL` instance (`http:`/`https:` by default, no credentials/`javascript:`/`data:`) |
+| `arg.enum(valores)` | Literal union `Values[number]` validated case-sensitively |
+| `arg.duration()` | Duration in milliseconds, as `number` |
+| `arg.custom<T>(nome)` | Custom type registered via `bot.argumentType(nome, ...)` |
 
-Os builders são imutáveis. `required()`, `optional()` e `default(valor)` definem
-como tratar a ausência. `min(n)` e `max(n)` limitam números; em texto limitam o
-comprimento. `choices([...])` restringe valores e infere uma união literal.
-`validate(predicado, mensagem)` acrescenta uma validação síncrona.
+Builders are immutable. `required()`, `optional()`, and `default(valor)` define
+how absence is handled. `min(n)` and `max(n)` bound numbers; for text, they bound
+length. `choices([...])` restricts values and infers a literal union.
+`validate(predicado, mensagem)` adds synchronous validation.
 
 ```ts
 const modo = arg.text().choices(['resumo', 'completo']).default('resumo');
@@ -69,29 +69,29 @@ const quantidade = arg.integer().min(1).max(100).default(10);
 const motivo = arg.text().min(3).max(500).rest().required();
 ```
 
-Argumentos seguem a ordem das propriedades do schema e são posicionais.
-`rest()` reúne os tokens restantes e deve estar no último argumento. Aspas
-permitem um argumento com espaços. `boolean()` aceita `true/false`, `yes/no`,
-`sim/não/nao` e `1/0`.
+Arguments follow the order of the schema properties and are positional.
+`rest()` gathers the remaining tokens and must be on the last argument. Quotes
+allow an argument with spaces. `boolean()` accepts `true/false`, `yes/no`,
+`sim/não/nao`, and `1/0`.
 
-`user()`, `channel()` e `role()` extraem apenas o snowflake, sem chamadas de
-rede. Para resolver um membro já validado no servidor atual como `MemberInfo`,
-use `arg.member()`: ele exige servidor (`NOT_IN_GUILD` em DM), consulta
-`ctx.resources.users.member` (com fallback para `ctx.transport.member` quando
-`resources` não foi injetado) e converte ausência ou 404 em `GuardError` com
-`INVALID_ARGUMENT`. `arg.url({ protocols? })` exige `http:`/`https:` por padrão
-(ou a lista `protocols` normalizada) e recusa credenciais embutidas,
-`javascript:` e `data:`. `arg.enum(['asc', 'desc'])` infere a união literal com
-comparação case-sensitive e rejeita listas vazias com `ARGUMENT_SCHEMA`.
-Nos comandos legados ou em código que recebe apenas `CommandContext`,
-`ctx.args.require(nome)` exige a presença; `string/number/boolean(nome)`
-verificam o tipo e retornam `undefined` se ausente.
+`user()`, `channel()`, and `role()` only extract the snowflake, without network
+calls. To resolve an already-validated member in the current guild as `MemberInfo`,
+use `arg.member()`: it requires a guild (`NOT_IN_GUILD` in DM), queries
+`ctx.resources.users.member` (falling back to `ctx.transport.member` when
+`resources` was not injected), and converts absence or 404 into a `GuardError` with
+`INVALID_ARGUMENT`. `arg.url({ protocols? })` requires `http:`/`https:` by default
+(or the normalized `protocols` list) and rejects embedded credentials,
+`javascript:`, and `data:`. `arg.enum(['asc', 'desc'])` infers the literal union with
+case-sensitive comparison and rejects empty lists with `ARGUMENT_SCHEMA`.
+In legacy commands or code that receives only `CommandContext`,
+`ctx.args.require(nome)` enforces presence; `string/number/boolean(nome)`
+check the type and return `undefined` if absent.
 
-### Tipos de argumento customizados
+### Custom argument types
 
-Para converter entradas específicas do domínio (itens de loja, códigos, entidades
-persistidas) com inferência estática completa em `args` e `flags`, registre um
-`CustomArgumentType<T>` em `bot.argumentType(nome, definição)` e referencie-o com
+To convert domain-specific inputs (shop items, codes, persisted entities)
+with full static inference in `args` and `flags`, register a
+`CustomArgumentType<T>` via `bot.argumentType(nome, definição)` and reference it with
 `arg.custom<T>(nome)`:
 
 ```ts
@@ -121,13 +121,13 @@ bot.command(defineCommand({
 }));
 ```
 
-`parse(raw, ctx)` pode ser síncrono ou assíncrono. Quando lança `GuardError`, o
-framework anexa `Uso: ...` e trata o resultado como `'guarded'`; outros erros
-propagam intactos para `onError`. Nomes vazios, duplicados ou que colidam com
-tipos nativos — ou o uso de um tipo ainda não registrado no bot — lançam
-`YuzuhaError` com código `'ARGUMENT_TYPE'`.
+`parse(raw, ctx)` may be synchronous or asynchronous. When it throws `GuardError`, the
+framework appends `Uso: ...` and treats the result as `'guarded'`; other errors
+propagate untouched to `onError`. Empty or duplicate names, names that collide with
+built-in types, or referencing a type not yet registered on the bot throw
+`YuzuhaError` with code `'ARGUMENT_TYPE'`.
 
-## Moderação com um serviço compartilhado
+## Moderation with a shared service
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -151,10 +151,10 @@ export default defineCommand({
 });
 ```
 
-`ctx.mod.ban`, `kick`, `timeout` e `unban` usam as verificações de autor, bot e
-hierarquia dos serviços de moderação. O alvo aceita um ID ou objeto com `id`.
-O registro de caso é ativado por padrão e o retorno é um `CaseRecord`.
-Com `{ record: false, reason: '...' }`, o retorno é `undefined`.
+`ctx.mod.ban`, `kick`, `timeout`, and `unban` use the author, bot, and hierarchy
+checks from the moderation services. The target accepts an ID or an object with `id`.
+Case recording is enabled by default and returns a `CaseRecord`.
+With `{ record: false, reason: '...' }`, the return value is `undefined`.
 
 ```ts
 await ctx.mod.timeout(alvoID, { duration: '10m', reason: 'Spam repetido' });
@@ -162,12 +162,12 @@ await ctx.mod.kick(alvoID, { reason: 'Conta abusiva', record: false });
 await ctx.mod.unban(alvoID, { reason: 'Recurso aceito' });
 ```
 
-A ação remota e a persistência do caso não formam uma transação única. Se a ação
-ocorrer e o caso falhar, `PartialModerationError` informa o resultado parcial.
-Não repita a moderação automaticamente. Veja [estado e execução](STORAGE.md).
-O método anterior `ctx.moderate(...)` continua disponível.
+The remote action and case persistence do not form a single transaction. If the action
+succeeds and saving the case fails, `PartialModerationError` reports the partial result.
+Do not retry moderation automatically. See [storage and execution](STORAGE.md).
+The previous `ctx.moderate(...)` method remains available.
 
-## Dados por escopo e atualizações atômicas
+## Scoped data and atomic updates
 
 ```ts
 import { assert, defineCommand } from 'yuzuha';
@@ -186,19 +186,19 @@ export default defineCommand({
 });
 ```
 
-`ctx.data.user` usa o autor; `guild` usa o servidor atual e exige execução em
-servidor; `global` compartilha dados entre comandos daquele store. O escopo de
-usuário não inclui o ID do servidor. Todas oferecem `get(nome, fallback?)`,
-`set(nome, valor)`, `delete(nome)` e `update(nome, updater, fallback?)`.
+`ctx.data.user` scopes to the author; `guild` scopes to the current guild and requires
+guild execution; `global` shares data across commands in that store. The user scope
+does not include the guild ID. All scopes provide `get(nome, fallback?)`,
+`set(nome, valor)`, `delete(nome)`, and `update(nome, updater, fallback?)`.
 
-`update` executa leitura e escrita na mesma atualização do store. Seu callback
-é síncrono: receba e retorne um valor JSON, sem requests ou `await` dentro dele.
-A atomicidade cobre o contrato e a transação do store; não é uma transação com
-a API do Fluxer nem uma promessa de coordenação de vários processos para JSON.
-O valor lido é `JsonValue`, portanto valide seu formato antes de operar. O retorno
-de `update` infere o tipo produzido pelo callback; neste exemplo, `number`.
+`update` performs the read and write in the same store update. Its callback
+is synchronous: receive and return a JSON value, with no requests or `await` inside it.
+Atomicity covers the contract and the store transaction; it is not a transaction with
+the Fluxer API nor a multi-process coordination guarantee for JSON.
+The value read is `JsonValue`, so validate its shape before operating on it. The return
+type of `update` infers the type produced by the callback; in this example, `number`.
 
-## Mensagens no transporte do Yuzuha
+## Messages over the Yuzuha transport
 
 ```ts
 const enviadaID = await ctx.send('Processando…');
@@ -207,23 +207,23 @@ await ctx.react('✅');
 await ctx.delete(enviadaID);
 ```
 
-| Método | Destino padrão e retorno |
+| Method | Default target and return value |
 |---|---|
-| `reply(payload)` | Resposta à mensagem original; retorna ID |
-| `send(payload, channelID?)` | Canal atual; retorna ID |
-| `edit(messageID, payload, channelID?)` | Canal atual; retorna `void` |
-| `delete(messageID, channelID?)` | Canal atual; retorna `void` |
-| `react(emoji, messageID?, channelID?)` | Mensagem original e canal atual; retorna `void` |
+| `reply(payload)` | Reply to the original message; returns ID |
+| `send(payload, channelID?)` | Current channel; returns ID |
+| `edit(messageID, payload, channelID?)` | Current channel; returns `void` |
+| `delete(messageID, channelID?)` | Current channel; returns `void` |
+| `react(emoji, messageID?, channelID?)` | Original message and current channel; returns `void` |
 
-O payload aceita texto ou o objeto do Yuzuha com `content` e `embeds`. Esses
-métodos passam pelo transporte, o que permite usar `MockTransport` nos testes.
-Para anexos e opções completas de envio, use o SDK.
+The payload accepts text or the Yuzuha object with `content` and `embeds`. These
+methods go through the transport, allowing `MockTransport` to be used in tests.
+For attachments and full send options, use the SDK.
 
-## Usar o SDK diretamente
+## Using the SDK directly
 
-`ctx.client` é o client real. `ctx.nativeMessage` é a `Message` original quando
-o evento de entrada fornece uma; pode estar ausente em dispatch manual e testes.
-O objeto normalizado continua em `ctx.message`.
+`ctx.client` is the real client. `ctx.nativeMessage` is the original `Message` when
+the incoming event provides one; it may be absent in manual dispatch and tests.
+The normalized object remains available at `ctx.message`.
 
 ```ts
 const guildID = ctx.requireGuild();
@@ -232,30 +232,30 @@ const membro = await guild.members.resolve(alvoID);
 await ctx.reply(`${membro.displayName}: ${membro.roles.roleIds.length} cargos.`);
 ```
 
-Um `CommandContext` construído manualmente precisa receber `native: { client }`
-para expor o client. Sem isso, `ctx.client` lança `NATIVE_UNAVAILABLE`.
-`bot.handle` com transporte mock pode ser testado usando apenas os serviços do
-Yuzuha. Chamadas diretas ao client exigem mocks ou fixtures próprios.
+A manually constructed `CommandContext` must receive `native: { client }`
+to expose the client. Without it, `ctx.client` throws `NATIVE_UNAVAILABLE`.
+`bot.handle` with a mock transport can be tested using only Yuzuha services.
+Direct calls to the client require your own mocks or fixtures.
 
-`yuzuha/sdk` reexporta os exports públicos da raiz do SDK. Assim, você pode
-importar `Events`, `AttachmentBuilder`, `EmbedBuilder` e os tipos do Fluxer.js.
-A assinatura completa dessas classes vem do SDK fixado em 3.4.0.
+`yuzuha/sdk` re-exports the public root exports of the SDK. This lets you
+import `Events`, `AttachmentBuilder`, `EmbedBuilder`, and the Fluxer.js types.
+The full signature of these classes comes from the SDK pinned at 3.4.0.
 
-Os subpaths do SDK também são espelhados: `yuzuha/sdk/client`, `yuzuha/sdk/errors`,
-`yuzuha/sdk/message`, `yuzuha/sdk/cluster` e `yuzuha/sdk/internal` equivalem aos
-caminhos homônimos de `@fluxerjs/core`. Os pacotes satélites aparecem como
-`yuzuha/sdk/types` (com `yuzuha/sdk/types/routes`), `yuzuha/sdk/rest` (com
+SDK subpaths are also mirrored: `yuzuha/sdk/client`, `yuzuha/sdk/errors`,
+`yuzuha/sdk/message`, `yuzuha/sdk/cluster`, and `yuzuha/sdk/internal` correspond to the
+homonymous paths of `@fluxerjs/core`. Satellite packages appear as
+`yuzuha/sdk/types` (with `yuzuha/sdk/types/routes`), `yuzuha/sdk/rest` (with
 `yuzuha/sdk/rest/request-manager`), `yuzuha/sdk/ws`, `yuzuha/sdk/builders`,
-`yuzuha/sdk/collection` e `yuzuha/sdk/util`. `yuzuha/sdk/voice`,
-`yuzuha/sdk/sharding` e `yuzuha/sdk/sharding-redis` reexportam os pacotes
-opcionais homônimos e só funcionam quando o peer correspondente está instalado.
+`yuzuha/sdk/collection`, and `yuzuha/sdk/util`. `yuzuha/sdk/voice`,
+`yuzuha/sdk/sharding`, and `yuzuha/sdk/sharding-redis` re-export the corresponding
+optional packages and only work when the matching peer dependency is installed.
 
-## Recursos nativos
+## Native resources
 
-As funções `$...` de usuários, cargos, canais, mensagens, coletores, webhooks,
-emojis, stickers, threads e convites usam um conjunto de contratos em `Resources`,
-também disponível em `ctx.resources`. Scripts e comandos nativos compartilham a
-mesma tradução para o SDK.
+The `$...` functions for users, roles, channels, messages, collectors, webhooks,
+emojis, stickers, threads, and invites use a set of contracts in `Resources`,
+also available on `ctx.resources`. Scripts and native commands share the
+same translation layer to the SDK.
 
 ```ts
 const membro = await ctx.resources.users.member(ctx.requireGuild(), alvoID);
@@ -264,85 +264,85 @@ const fixadas = await ctx.resources.messages.pinned(ctx.message.channelID, 10);
 await ctx.reply(`${membro.displayName}: ${canais.length} canais, ${fixadas.length} fixadas.`);
 ```
 
-| Área | Operações principais |
+| Area | Main operations |
 |---|---|
-| `users` | `user`, `member`, `members`, `memberCount`, `guild`, `bans`, `auditLogs`, `setPresence` (`(status, activity?)` ou `PresenceInput`), `searchMembers`, `setNickname`, `editGuild`, `me`, `transferOwnership`, `discoveryStatus`, `applyForDiscovery`, `editDiscoveryApplication`, `withdrawDiscoveryApplication` |
+| `users` | `user`, `member`, `members`, `memberCount`, `guild`, `bans`, `auditLogs`, `setPresence` (`(status, activity?)` or `PresenceInput`), `searchMembers`, `setNickname`, `editGuild`, `me`, `transferOwnership`, `discoveryStatus`, `applyForDiscovery`, `editDiscoveryApplication`, `withdrawDiscoveryApplication` |
 | `roles` | `list`, `resolve`, `has`, `create`, `edit`, `delete`, `add`, `remove`, `move`, `setRoleHoistPositions`, `resetRoleHoistPositions` |
-| `channels` | `list`, `get`, `create`, `edit`, `delete`, `setSlowmode`, `slowmode`, `sendTyping`, `rtcRegions`, `follow`, `followerStats`, `addRecipient`/`removeRecipient` em grupos de DM, `editThreadDefaults`, `setDefaultForumLayout`, `overwrite`, `permissionsFor`, `move`, `setCategory` |
-| `messages` | Histórico com cursores, `pinnedPage`, `reactionUsersPage`, `dm`, `forward`, `crosspost`, `crosspostSource`, `search`/`searchAll` com filtros avançados, `bulkFetch`, `bulkDelete`, `purge`, `bulkDeleteOwn`, `acknowledgePins`, `clearReadState`, `purgeDM`, `deleteAttachment`, `sendTo`, `sendFiles`, `sendBytes`, `sendAttachments` |
-| `collectors` | `awaitMessage`, `awaitReaction` (posicional ou `AwaitReactionInput`), streams `collectMessages`/`collectReactions` (AsyncIterable) com `filter` síncrono |
-| `gateway` | `fetchMembers` (aguardável por chunks), `requestMembers`, `requestGuildCounts`, `requestChannelCounts`, `requestForumUnreads`, `subscribeThreads`, `send` |
+| `channels` | `list`, `get`, `create`, `edit`, `delete`, `setSlowmode`, `slowmode`, `sendTyping`, `rtcRegions`, `follow`, `followerStats`, `addRecipient`/`removeRecipient` in group DMs, `editThreadDefaults`, `setDefaultForumLayout`, `overwrite`, `permissionsFor`, `move`, `setCategory` |
+| `messages` | History with cursors, `pinnedPage`, `reactionUsersPage`, `dm`, `forward`, `crosspost`, `crosspostSource`, `search`/`searchAll` with advanced filters, `bulkFetch`, `bulkDelete`, `purge`, `bulkDeleteOwn`, `acknowledgePins`, `clearReadState`, `purgeDM`, `deleteAttachment`, `sendTo`, `sendFiles`, `sendBytes`, `sendAttachments` |
+| `collectors` | `awaitMessage`, `awaitReaction` (positional or `AwaitReactionInput`), `collectMessages`/`collectReactions` streams (AsyncIterable) with synchronous `filter` |
+| `gateway` | `fetchMembers` (awaitable by chunks), `requestMembers`, `requestGuildCounts`, `requestChannelCounts`, `requestForumUnreads`, `subscribeThreads`, `send` |
 | `instance` | `describe`, `gatewayInfo`, `application`, `oauthApplications`, `emojiMetadata`, `stickerMetadata`, `resolveEmoji`, `emojiSource`, `stickerSource`, `discoveryCategories`, `searchDiscoveryGuilds`, `experiments`, `refreshAttachmentUrls`, `badges`, `channelPostData` |
-| `self` | `fetch`, `guilds`, `leaveGuild` e `deleteMyMessages` com verificação sudo |
+| `self` | `fetch`, `guilds`, `leaveGuild`, and `deleteMyMessages` with sudo verification |
 | `cache` | `stats`, `sweepMessages`, `sweepMembers`, `sweepUsers`, `sweepChannels`, `sweepGuilds`, `cascadeChannel`, `cascadeGuild` |
 | `webhooks` | `fetch`, `list`, `create`, `send`, `edit`, `delete`, `fetchMessage`, `editMessage`, `deleteMessage` |
-| `expressions` | CRUD de emojis/stickers, `createEmojisBulk`, `createStickersBulk`, `cloneEmoji`, `cloneSticker` |
+| `expressions` | Emoji/sticker CRUD, `createEmojisBulk`, `createStickersBulk`, `cloneEmoji`, `cloneSticker` |
 | `threads` | `create`, `archive`, `unarchive`, `forumPost`, `addMember`, `removeMember`, `members`, `member`, `edit`, `join`, `leave`, `setLocked`, `editSelf`, `editDefaults`, `search` |
 | `invites` | `get`, `create`, `delete`, `list`, `vanity`, `setVanity` |
 
-Também há `ctx.deleteCommandMessage()` (degrada `reply` para `send`) e `send`/`reply` aceitam `{ ttlMs }` para mensagens temporárias excluídas pelo timer do bot.
-`ctx.expire(messageID, ttlMs, channelID?)` agenda a exclusão de uma mensagem
-já existente — par agendado de `ctx.delete`, com a mesma validação de `ttlMs`
-(1s–24h, `INVALID_ARGUMENT` síncrono) e o mesmo `deleteLater` injetável do bot.
+There is also `ctx.deleteCommandMessage()` (degrades `reply` to `send`), and `send`/`reply` accept `{ ttlMs }` for temporary messages deleted by the bot timer.
+`ctx.expire(messageID, ttlMs, channelID?)` schedules deletion of an existing
+message — the scheduled counterpart to `ctx.delete`, with the same `ttlMs` validation
+(1s–24h, synchronous `INVALID_ARGUMENT`) and the same injectable `deleteLater` from the bot.
 
-`ctx.purge(count, { of? })` apaga as últimas `count` mensagens do canal
-(1 a 1000; com `of`, só as desse autor) e inclui a mensagem do comando no
-lote, fora da contagem. Devolve `{ deleted, via }` — `deleted` exclui os
-ids de `include`, portanto a mensagem do comando apagada não conta; `via`
-é `'bulk'` ou `'each'` quando a rota em lote falha e a exclusão recai
-mensagem a mensagem. O caminho de recursos é `messages.purge(channelID,
-{ limit, authorID?, include? })` — lista as últimas `limit` mensagens,
-filtra por autor, prefixa os `include` deduplicados ao lote e devolve
-`{ deleted, deletedIDs, via }`: `deletedIDs` traz tudo que foi removido
-(inclusive os `include` apagados) e `deleted` conta só o que veio da
-listagem. `messages.bulkDelete(channelID, ids, { fallback: 'each' })`
-aceita um terceiro parâmetro opcional: com `each`, uma falha da própria
-rota em lote (ex.: 404/405) repete a exclusão por mensagem — falhas por ID
-propagam como antes e a fase por mensagem não é retentada. Em
-`ctx.resources`, `purge` e `bulkDelete` exigem `ManageMessages` de autor
-e bot em canais de servidor. `purge` é opcional em adaptadores `Resources`
-próprios; sem ele, `ctx.purge` lança `NATIVE_UNAVAILABLE`.
+`ctx.purge(count, { of? })` deletes the last `count` messages in the channel
+(1 to 1000; with `of`, only those from that author) and includes the command message in
+the batch without counting it toward the total. It returns `{ deleted, via }` — `deleted` excludes
+the IDs from `include`, so the deleted command message does not count; `via`
+is `'bulk'` or `'each'` when the bulk route fails and deletion falls back
+message by message. The resources path is `messages.purge(channelID,
+{ limit, authorID?, include? })` — it lists the last `limit` messages,
+filters by author, prepends deduplicated `include` IDs to the batch, and returns
+`{ deleted, deletedIDs, via }`: `deletedIDs` contains everything that was removed
+(including deleted `include` IDs), while `deleted` counts only what came from
+the listing. `messages.bulkDelete(channelID, ids, { fallback: 'each' })`
+accepts an optional third parameter: with `each`, a failure of the bulk route
+itself (e.g. 404/405) retries deletion per message — per-ID failures
+propagate as before and the per-message phase is not retried. On
+`ctx.resources`, `purge` and `bulkDelete` require `ManageMessages` from both author
+and bot in guild channels. `purge` is optional on custom `Resources`
+adapters; without it, `ctx.purge` throws `NATIVE_UNAVAILABLE`.
 
-`ctx.mod.canBan`/`canKick`/`canModerate` devolvem `false` para falhas de guarda — permissão, hierarquia, alvo inválido e membro ausente (`MEMBER_NOT_FOUND`); erros reais continuam sendo lançados.
+`ctx.mod.canBan`/`canKick`/`canModerate` return `false` for guard failures — permission, hierarchy, invalid target, and missing member (`MEMBER_NOT_FOUND`); real errors are still thrown.
 
-`purgeDM` em canais de anotações pessoais (tipo 999) só pode ser chamado por
-`bot.resources`, sem wrapper de autorização.
+`purgeDM` in personal note channels (type 999) can only be called through
+`bot.resources`, without an authorization wrapper.
 
-Os retornos são objetos normalizados e serializáveis (`UserInfo`, `MemberInfo`,
-`MessageInfo` etc.), não instâncias do SDK. Isso mantém os mesmos dados nos
-scripts, nos testes e no contexto nativo. Para métodos não cobertos, use
-`ctx.client`; a lista de lacunas está em [FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md).
+Return values are normalized, serializable objects (`UserInfo`, `MemberInfo`,
+`MessageInfo`, etc.), not SDK instances. This keeps the same data across
+scripts, tests, and the native context. For uncovered methods, use
+`ctx.client`; the list of gaps is in [FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md).
 
-`messages.pinnedPage(canal, { limit, before })` mantém a ordem de fixação e retorna
-`messages`, `pinnedAt`, `hasMore` e `nextBefore`. `messages.reactionUsersPage`
-recebe os mesmos argumentos de `reactionUsers` e retorna `users` como IDs,
-`hasMore` e `nextAfter`. Os métodos anteriores continuam retornando arrays.
-`users.auditLogs(guildID, input?)` continua aceitando `limit` numérico (1 a 100,
-padrão 50) e também recebe `{ limit?, userID?, actionType?, before?, after? }`
-(cursores `before` e `after` mutuamente exclusivos), retornando entradas com
-`changes` (`key`, `oldValue?`, `newValue?`) e `options` normalizado em camelCase
+`messages.pinnedPage(canal, { limit, before })` preserves pin order and returns
+`messages`, `pinnedAt`, `hasMore`, and `nextBefore`. `messages.reactionUsersPage`
+takes the same arguments as `reactionUsers` and returns `users` as IDs,
+`hasMore`, and `nextAfter`. The previous methods continue returning arrays.
+`users.auditLogs(guildID, input?)` continues accepting a numeric `limit` (1 to 100,
+default 50) and also accepts `{ limit?, userID?, actionType?, before?, after? }`
+(mutually exclusive `before` and `after` cursors), returning entries with
+`changes` (`key`, `oldValue?`, `newValue?`) and `options` normalized to camelCase
 (`channelID`, `messageID`, `deleteMemberDays`, `membersRemoved`, `roleName`,
-`applicationID` etc.) ou `null`; no contexto, exige `ViewAuditLog` de autor e bot.
-`threads.member(threadID, userID)` retorna um membro individual com flags e
-metadados de mute. Adaptadores próprios que implementam os contratos completos
-devem fornecer esses métodos; `mockResources` continua aceitando substituições parciais.
+`applicationID`, etc.) or `null`; on context, it requires `ViewAuditLog` from both author and bot.
+`threads.member(threadID, userID)` returns an individual member with flags and
+mute metadata. Custom adapters implementing the full contracts
+must provide these methods; `mockResources` continues accepting partial overrides.
 
-Todas as mutações de `ctx.resources.expressions` exigem `ManageExpressions` do
-autor e do bot no servidor do contexto. `webhooks.send` e `webhooks.editMessage`
-aceitam `embeds` (até 10), `files` (`AttachmentSpec | BinaryAttachmentSpec`, até
-10 arquivos e 10 MB), `allowedMentions` (padrão seguro sem menções) e
-`threadID`, permitindo enviar apenas embeds ou anexos sem `content`.
-`webhooks.edit(id, token, input, reason?)` continua aceitando `string` para
-renomear e também recebe `{ name?, avatar?, channelID? }` (`Uint8Array`, data URI
-de imagem, base64 ou `null`); quando `channelID` muda no contexto, `ManageWebhooks`
-é verificado também no canal de destino. `webhooks.fetchMessage(id, token,
-messageID, { threadID? })` devolve `MessageInfo` normalizado com a mesma guarda.
-O acesso direto por `bot.resources` ou
-`ctx.client` mantém a autoridade do código nativo confiável.
+All mutations on `ctx.resources.expressions` require `ManageExpressions` from
+both author and bot in the context's guild. `webhooks.send` and `webhooks.editMessage`
+accept `embeds` (up to 10), `files` (`AttachmentSpec | BinaryAttachmentSpec`, up to
+10 files and 10 MB), `allowedMentions` (safe default with no mentions), and
+`threadID`, allowing you to send embeds or attachments alone without `content`.
+`webhooks.edit(id, token, input, reason?)` continues accepting a `string` to
+rename and also accepts `{ name?, avatar?, channelID? }` (`Uint8Array`, image data URI,
+base64, or `null`); when `channelID` changes on context, `ManageWebhooks`
+is also checked on the destination channel. `webhooks.fetchMessage(id, token,
+messageID, { threadID? })` returns a normalized `MessageInfo` with the same guard.
+Direct access via `bot.resources` or
+`ctx.client` retains the authority of trusted native code.
 
-Um bot real cria `FluxerResources` automaticamente. A opção `resources` permite
-substituir a implementação; sem ela, `ctx.resources` lança `NATIVE_UNAVAILABLE`.
-Os contratos completos são exportados pela raiz do pacote.
+A real bot creates `FluxerResources` automatically. The `resources` option lets
+you replace the implementation; without it, `ctx.resources` throws `NATIVE_UNAVAILABLE`.
+The full contracts are exported from the package root.
 
 ```ts
 const usuarios = await ctx.resources.messages.reactionUsers(ctx.message.channelID, mensagemID, '👍', 100);
@@ -351,116 +351,116 @@ await ctx.resources.channels.move(canalID, 0);
 await ctx.resources.channels.setCategory(canalID, null);
 ```
 
-`reactionUsers` retorna IDs na ordem da API; use o último como cursor `after`.
-`threads.members` retorna `ThreadMemberInfo[]`, com `threadID`, `userID`,
-`joinedTimestamp` e `flags`; seu cursor também é um ID de usuário. Os dois métodos
-aceitam de 1 a 100 itens por chamada. Posições começam em 0. Categorias precisam
-pertencer ao mesmo servidor do canal.
+`reactionUsers` returns IDs in API order; use the last one as the `after` cursor.
+`threads.members` returns `ThreadMemberInfo[]`, with `threadID`, `userID`,
+`joinedTimestamp`, and `flags`; its cursor is also a user ID. Both methods
+accept 1 to 100 items per call. Positions start at 0. Categories must
+belong to the same guild as the channel.
 
-`expressions.createEmoji` e `createSticker` recebem imagem **base64**, conforme
-o SDK. `$createEmoji[nome;url]` faz o download e a conversão com `ctx.http`;
-`$createSticker` recebe base64 diretamente. Edição de sticker suporta nome,
-descrição e motivo; tags são aceitas na criação.
+`expressions.createEmoji` and `createSticker` take a **base64** image, per
+the SDK. `$createEmoji[nome;url]` downloads and converts it using `ctx.http`;
+`$createSticker` takes base64 directly. Sticker editing supports name,
+description, and reason; tags are accepted on creation.
 
-`collectors.collectMessages` e `collectors.collectReactions` retornam um
-`AsyncIterable` que emite cada item coletado até o limite (`timeMs`, `max` ou
-`signal`) ou o cancelamento do comando. `CollectedMessageInfo` inclui todos os
-campos de `IncomingMessage` (`id`, `channelID`, `guildID`, `authorID`,
-`authorName`, `authorBot`, `content`, `mentions` e `raw`). `awaitMessage`,
-`collectMessages`, `collectReactions` e `awaitReaction` (na assinatura posicional,
-com `AwaitReactionOptions` ou com `AwaitReactionInput`) aceitam um predicado
-síncrono `filter`, validado com `COLLECTOR_BOUNDS` e avaliado após os filtros
-embutidos (`userID`, `contains`, `emojis`); se `filter` lançar exceção ou
-retornar valor não booleano, o coletor rejeita imediatamente e remove listeners
-e timers sem vazamentos. Reações exigem `messageID`: o coletor do SDK é por
-mensagem. Iteradores são de uso único; cada chamada cria um novo stream.
+`collectors.collectMessages` and `collectors.collectReactions` return an
+`AsyncIterable` that yields each collected item until the limit (`timeMs`, `max`, or
+`signal`) or command cancellation. `CollectedMessageInfo` includes all
+fields of `IncomingMessage` (`id`, `channelID`, `guildID`, `authorID`,
+`authorName`, `authorBot`, `content`, `mentions`, and `raw`). `awaitMessage`,
+`collectMessages`, `collectReactions`, and `awaitReaction` (in the positional signature,
+with `AwaitReactionOptions`, or with `AwaitReactionInput`) accept a synchronous
+`filter` predicate, validated with `COLLECTOR_BOUNDS` and evaluated after the built-in
+filters (`userID`, `contains`, `emojis`); if `filter` throws an exception or
+returns a non-boolean value, the collector rejects immediately and removes listeners
+and timers without leaks. Reactions require `messageID`: the SDK collector is
+per-message. Iterators are single-use; each call creates a new stream.
 
-`messages.bulkFetch` agrupa pedidos de janela por canal e hidrata as mensagens
-por padrão; `hydrate: false` devolve os payloads brutos da API. `searchAll` é a
-busca global do client com os mesmos filtros e paginação de `search`.
+`messages.bulkFetch` batches window requests per channel and hydrates messages
+by default; `hydrate: false` returns the raw API payloads. `searchAll` is the
+client's global search with the same filters and pagination as `search`.
 
 `gateway.fetchMembers({ guildID, query?, limit?, userIDs?, presences?, nonce?, timeoutMs?, signal? })`
-envia o pedido opcode 8 com `nonce` único por chamada e aguarda todos os chunks
-`guildMembersChunk` daquele `(guildID, nonce)`, devolvendo `{ guildID, members,
-notFound, chunkCount, nonce }` com timeout padrão de `15_000` ms
-(`GATEWAY_TIMEOUT`) e suporte a `AbortSignal` (`ABORTED`; `ctx.resources.gateway`
-combina `ctx.signal` automaticamente). Os demais métodos de `gateway` enviam
-pedidos brutos sem aguardar resposta — os resultados chegam pelos eventos do
-client — e `users.guildCounts` / `users.channelCounts` aguardam contagens ao vivo.
+sends the opcode 8 request with a unique `nonce` per call and awaits all
+`guildMembersChunk` chunks for that `(guildID, nonce)`, returning `{ guildID, members,
+notFound, chunkCount, nonce }` with a default timeout of `15_000` ms
+(`GATEWAY_TIMEOUT`) and `AbortSignal` support (`ABORTED`; `ctx.resources.gateway`
+combines `ctx.signal` automatically). The remaining `gateway` methods send
+raw requests without awaiting a response — results arrive through client
+events — and `users.guildCounts` / `users.channelCounts` await live counts.
 
-Implementações próprias dos contratos `Resources` devem fornecer as áreas
-`gateway`, `instance`, `self` e `cache` além das anteriores; `CollectorsResources`
-ganhou `collectMessages`/`collectReactions` e `MessagesResources` ganhou
-`searchAll`/`bulkFetch`. Para testes que exercitam apenas parte dos recursos,
-use `mockResources`, que aceita implementações parciais por método.
+Custom implementations of the `Resources` contracts must provide the
+`gateway`, `instance`, `self`, and `cache` areas in addition to the previous ones;
+`CollectorsResources` gained `collectMessages`/`collectReactions` and `MessagesResources` gained
+`searchAll`/`bulkFetch`. For tests that exercise only part of the resources,
+use `mockResources`, which accepts partial per-method implementations.
 
-## Consulta e gestão de membros e mensagens
+## Member and message lookup and management
 
-`arg.user().anywhere()` marca um argumento `user` que pode vir em qualquer
-posição: a menção (`<@id>`/`<@!id>`) ou ID de 17–20 dígitos é removida dos
-tokens antes do parse posicional (`purge 2 @user` e `purge @user 2` ligam
-`count=2`/`target=id`), e o resto (`arg.string().rest()`) recebe os tokens
-restantes. Apenas um `anywhere()` por comando e só em `arg.user()`.
+`arg.user().anywhere()` marks a `user` argument that may appear in any
+position: the mention (`<@id>`/`<@!id>`) or 17–20 digit ID is removed from the
+tokens before positional parsing (`purge 2 @user` and `purge @user 2` both bind
+`count=2`/`target=id`), and the rest (`arg.string().rest()`) receives the remaining
+tokens. Only one `anywhere()` per command is allowed, and only on `arg.user()`.
 
-`ctx.members.search(nome, limite?, offset?)` retorna `members`, `total`, `hasMore`
-e `indexing`. `ctx.members.setNickname(usuarioOuObjeto, apelidoOuNull, motivo)`
-compartilha as verificações de `$nickname`: autor e bot precisam de permissão,
-o bot precisa superar o alvo na hierarquia e o dono é protegido. Para alterar
-o próprio apelido, o autor pode usar `ChangeNickname`; `ManageNicknames` também
-serve. O motivo deve ter de 1 a 512 caracteres; apelido vazio ou null remove.
+`ctx.members.search(nome, limite?, offset?)` returns `members`, `total`, `hasMore`,
+and `indexing`. `ctx.members.setNickname(usuarioOuObjeto, apelidoOuNull, motivo)`
+shares the checks of `$nickname`: both author and bot need permission,
+the bot must outrank the target in hierarchy, and the owner is protected. To change
+their own nickname, the author can use `ChangeNickname`; `ManageNicknames` also
+works. The reason must be 1 to 512 characters; an empty or null nickname removes it.
 
-`ctx.members.resolve(query)` resolve um membro a partir de texto livre:
-menção (`<@id>`), ID de snowflake, nome exato ou prefixo, insensível a
-acentuação e caixa (normalização NFD). O resultado é `{ status }` com
-`found` (`id`, `label` apelido > nome de exibição > nome de usuário,
-`mention`, `via`), `ambiguous` (`candidates` com até 5 itens em ordem
-determinística) ou `missing` (`query`). `ctx.members.resolveUser(query,
-{ default? })` resolve por menção/ID para usuários que talvez não sejam
-membros (só `found`/`missing`); com consulta vazia ou ausente,
-`default: 'author'` resolve o autor do contexto — inclusive em DMs, sem
-exigir servidor — e um ID ou menção em `default` serve de substituto.
-`ctx.members.resolveBan(query)` faz o mesmo sobre a
-lista de banidos (o encontrado traz `reason`); `users.resolveBan(guildID,
-query)` é a forma em recursos.
+`ctx.members.resolve(query)` resolves a member from free text:
+mention (`<@id>`), snowflake ID, exact name, or prefix, insensitive to
+accents and case (NFD normalization). The result is `{ status }` with
+`found` (`id`, `label` nickname > display name > username,
+`mention`, `via`), `ambiguous` (`candidates` with up to 5 items in
+deterministic order), or `missing` (`query`). `ctx.members.resolveUser(query,
+{ default? })` resolves by mention/ID for users who may not be
+members (`found`/`missing` only); with an empty or missing query,
+`default: 'author'` resolves the context author — including in DMs, without
+requiring a guild — and an ID or mention in `default` acts as a fallback.
+`ctx.members.resolveBan(query)` does the same over the
+ban list (a `found` result includes `reason`); `users.resolveBan(guildID,
+query)` is the resources form.
 
-`cleanReason(texto, { maxLength? })` remove menções de usuário, cargo e
-canal, colapsa espaços e trunca em 512 caracteres (o limite de motivos) —
-use para compor o motivo a partir do resto do texto do comando.
+`cleanReason(texto, { maxLength? })` strips user, role, and channel mentions,
+collapses whitespace, and truncates to 512 characters (the reason limit) —
+use it to compose the reason from the rest of the command text.
 
-`channels.overwrite(canal, alvo, input, { merge: true })` aplica os bits
-de `input.allow`/`input.deny` como PATCH sobre o overwrite existente:
-bits de allow são removidos de deny (e vice-versa), `input.neutral`
-devolve bits ao estado herdado e qualquer outro bit é preservado. Sem
-`merge` o comportamento é o PUT integral de sempre (`neutral` vira erro).
-`channels.lock(canal, { permission?, targetID?, reason? })` nega a
-permissão (padrão `SendMessages` em texto, `Connect` em voz; alvo padrão
-`@everyone`); `channels.unlock` devolve o bit ao herdado — sem conceder
-allow. Ambos retornam `{ channelID, targetID, permission, locked }` e são
-idempotentes, com a mesma autorização de `overwrite` (`ManageChannels`).
+`channels.overwrite(canal, alvo, input, { merge: true })` applies the bits
+of `input.allow`/`input.deny` as a PATCH over the existing overwrite:
+allow bits are removed from deny (and vice versa), `input.neutral`
+returns bits to the inherited state, and any other bit is preserved. Without
+`merge`, the behavior is the usual full PUT (`neutral` becomes an error).
+`channels.lock(canal, { permission?, targetID?, reason? })` denies the
+permission (default `SendMessages` in text, `Connect` in voice; default target
+`@everyone`); `channels.unlock` returns the bit to inherited — without granting
+allow. Both return `{ channelID, targetID, permission, locked }` and are
+idempotent, with the same authorization as `overwrite` (`ManageChannels`).
 
-`users.bannerURL(userID, guildID?, { size? })` lê o banner pelo endpoint de
-perfil (banner de servidor primeiro quando `guildID` é dado, depois o
-global) — hashes animados (`a_*`) viram `.gif`. `UserProfileInfo` (global e
-de servidor) traz `bannerURL` pronto. Objetos de info (usuário, membro,
-servidor, emoji) já saem com a extensão correta para assets animados.
+`users.bannerURL(userID, guildID?, { size? })` reads the banner through the profile
+endpoint (guild banner first when `guildID` is provided, then the
+global one) — animated hashes (`a_*`) become `.gif`. `UserProfileInfo` (global and
+guild) provides `bannerURL` ready to use. Info objects (user, member,
+guild, emoji) already come out with the right extension for animated assets.
 
-`cdn` (raiz e `ctx.cdn`, sem depender do cliente) monta URLs do CDN:
+`cdn` (root and `ctx.cdn`, without depending on the client) builds CDN URLs:
 `avatar`, `banner`, `guildIcon`, `guildBanner`, `guildSplash`,
-`memberAvatar`, `memberBanner`, `emoji`, `sticker` e `asset(url, { size?,
-format? })` (tamanhos de 16 a 4096 em potências de dois). A base de mídia é
-configurável por `YuzuhaOptions.cdn.mediaBase` (URL https).
+`memberAvatar`, `memberBanner`, `emoji`, `sticker`, and `asset(url, { size?,
+format? })` (power-of-two sizes from 16 to 4096). The media base is
+configurable via `YuzuhaOptions.cdn.mediaBase` (HTTPS URL).
 
-`YuzuhaOptions.emoji` registra um mapa nome → emoji exposto como `bot.emoji`
-e `ctx.emoji` em comandos e eventos com contexto (`ctx.emoji['check']`).
-As entradas são copiadas na construção para um registro sem protótipo
-(`ctx.emoji['constructor']` não resolve membros herdados). O registro é
-vivo: mutações por `bot.emoji` aparecem nos próximos contextos sem recriar
-o bot; um conjunto novo exige novas opções na construção, pois o reload de
-comandos não reconstrói o bot.
+`YuzuhaOptions.emoji` registers a name → emoji map exposed as `bot.emoji`
+and `ctx.emoji` in commands and context events (`ctx.emoji['check']`).
+Entries are copied at construction into a null-prototype registry
+(`ctx.emoji['constructor']` does not resolve inherited members). The registry is
+live: mutations through `bot.emoji` appear in subsequent contexts without recreating
+the bot; a new set requires new options at construction, since command reload
+does not reconstruct the bot.
 
-`resources.users.setNickname` é o port de baixo nível, como acesso direto ao SDK;
-use `ctx.members` para autorização do autor. Os demais ports mantêm a autoridade
-remota do bot e não substituem guards declarativos do comando.
+`resources.users.setNickname` is the low-level port, like direct SDK access;
+use `ctx.members` for author authorization. The other ports keep the bot's remote
+authority and do not replace declarative command guards.
 
 ```ts
 const page = await ctx.resources.messages.search({
@@ -475,13 +475,13 @@ await ctx.resources.messages.sendAttachments(ctx.message.channelID, [
 ]);
 ```
 
-Busca de mensagens retorna `{ indexing, messages, total, cursor }`; encaminhe
-`cursor` para a próxima busca. Apenas um de `before`/`after`/`around` é permitido
-no histórico. `threads.search` retorna indexação e `retryAfter` quando o índice
-não está pronto. Anexos nativos aceitam até 10 arquivos e 10 MB de bytes no total;
-as URLs são transferidas pelo SDK, sujeitas à sua política e aos limites remotos.
+Message search returns `{ indexing, messages, total, cursor }`; pass
+`cursor` to the next search. Only one of `before`/`after`/`around` is allowed
+in history. `threads.search` returns indexing status and `retryAfter` when the index
+is not ready. Native attachments accept up to 10 files and 10 MB of bytes in total;
+URLs are fetched by the SDK, subject to its policy and remote limits.
 
-### Transações entre chaves
+### Cross-key transactions
 
 ```ts
 const contagem = await ctx.data.transaction(tx => {
@@ -492,13 +492,13 @@ const contagem = await ctx.data.transaction(tx => {
 });
 ```
 
-`tx.guild`, `tx.user` e `tx.global` oferecem `get`, `set`, `delete` e `update`
-síncronos. Uma exceção, resultado não clonável, callback assíncrono ou estado
-inválido aborta tudo. Entradas, leituras e retorno são isolados por cópia; guardar
-a referência `tx` não permite usá-la depois. Em DM, global/user funcionam;
-acessar guild aborta a transação. Não aguarde I/O dentro do callback.
+`tx.guild`, `tx.user`, and `tx.global` provide synchronous `get`, `set`, `delete`, and `update`.
+An exception, non-cloneable result, async callback, or invalid state
+aborts everything. Inputs, reads, and return values are isolated by copying; keeping
+the `tx` reference does not allow using it afterward. In DMs, global/user work;
+accessing guild aborts the transaction. Do not await I/O inside the callback.
 
-## Perfis, voz e execução
+## Profiles, voice, and execution
 
 ```ts
 await ctx.mod.move('123', { channelID: '456', reason: 'organizar a sala' });
@@ -510,36 +510,36 @@ const ativas = await ctx.resources.threads.active(ctx.requireGuild());
 const arquivadas = await ctx.resources.threads.archived('456', { type: 'public', limit: 50 });
 ```
 
-As três ações de voz exigem motivo, permissões do autor e do bot e hierarquia.
-`move` aceita `channelID: null` para desconectar e verifica permissões efetivas no
-destino; o adaptador recusa destino fora do servidor ou sem tipo de voz. As regras
-de permissão gerais são conservadoras e também exigem o grant no servidor.
-Use `record: false` para omitir caso, mantendo os guards e o registro de efeito.
-Uma falha ao salvar o caso após a ação gera `PartialModerationError`.
+All three voice actions require a reason, author and bot permissions, and hierarchy.
+`move` accepts `channelID: null` to disconnect and checks effective permissions in
+the destination; the adapter rejects destinations outside the guild or without a voice type.
+General permission rules are conservative and also require the guild-level grant.
+Use `record: false` to omit the case while keeping guards and effect tracking.
+A failure to save the case after the action produces `PartialModerationError`.
 
-Threads arquivadas aceitam `public`, `private` ou `joined`. Limite é 2–100;
-`before` é um timestamp nos dois primeiros tipos e ID no tipo `joined`.
-O retorno inclui `threads`, `members`, `hasMore` e `nextBefore`; contagens ao vivo
-aguardam eventos do gateway com timeout de 5s (configurável de 1 a 60000 ms).
+Archived threads accept `public`, `private`, or `joined`. The limit is 2–100;
+`before` is a timestamp for the first two types and an ID for `joined`.
+The return value includes `threads`, `members`, `hasMore`, and `nextBefore`; live counts
+await gateway events with a 5s timeout (configurable from 1 to 60000 ms).
 
-`channels.create` aceita tipo `GuildLink` com `url` HTTP(S), e `channels.edit`
-aceita `url`, `contentWarningLevel` (0, 1 ou null) e `contentWarningText`.
-Os helpers de script verificam autor/bot e o servidor; ports nativos seguem
-a autoridade do client. `bot.voiceStates` e `ctx.voiceStates` (`VoiceStateTracker`)
-rastreiam em memória os estados de voz dos servidores (`get(guildID, userID)`,
+`channels.create` accepts type `GuildLink` with an HTTP(S) `url`, and `channels.edit`
+accepts `url`, `contentWarningLevel` (0, 1, or null), and `contentWarningText`.
+Script helpers verify author/bot and guild; native ports follow
+client authority. `bot.voiceStates` and `ctx.voiceStates` (`VoiceStateTracker`)
+track guild voice states in memory (`get(guildID, userID)`,
 `guild(guildID)`, `channel(guildID, channelID)`, `userChannel(guildID, userID)`,
-`size`, `clear(guildID?)`), sincronizados automaticamente por `voiceStateUpdate`,
-`voiceStatesSync`, `channelDelete`, `guildDelete` e encerrados em `destroy()`.
-`ctx.voice` delega áudio ao pacote oficial opcional;
-`ctx.music` oferece filas e controles Lavalink; `FluxerLavalinkBridge` publica
-o áudio no Fluxer usando o plugin `yuzuha-audio` no servidor Lavalink.
-Veja instalação, métodos e limites em [MUSIC.md](MUSIC.md).
+`size`, `clear(guildID?)`), automatically synchronized by `voiceStateUpdate`,
+`voiceStatesSync`, `channelDelete`, `guildDelete`, and cleared on `destroy()`.
+`ctx.voice` delegates audio to the official optional package;
+`ctx.music` provides Lavalink queues and controls; `FluxerLavalinkBridge` publishes
+audio to Fluxer using the `yuzuha-audio` plugin on the Lavalink server.
+See installation, methods, and limits in [MUSIC.md](MUSIC.md).
 
-TTL, `userFor` e transações declarativas estão descritos em
-[STORAGE.md](STORAGE.md). Logs opcionais e correlação ficam em
+TTL, `userFor`, and declarative transactions are described in
+[STORAGE.md](STORAGE.md). Optional logs and correlation live in
 [OBSERVABILITY.md](OBSERVABILITY.md).
 
-## Agendamentos
+## Scheduling
 
 ```ts
 const id = await ctx.scheduler.add({
@@ -556,11 +556,11 @@ await ctx.scheduler.cancel(id);
 const tarefas = await ctx.scheduler.list();
 ```
 
-O scheduler é persistente no store, inicia junto com `login` e para em `destroy`.
-Cada tarefa é reivindicada atomicamente antes da execução; o padrão de retry é
-30 segundos e até cinco tentativas. Tarefas repetíveis avançam o vencimento sem
-acumular execuções atrasadas. Use `scheduler: false` para desligar ou injete uma
-instância própria em `scheduler`.
+The scheduler is persisted in the store, starts with `login`, and stops on `destroy`.
+Each task is atomically claimed before execution; the default retry policy is
+30 seconds and up to five attempts. Repeating tasks advance their due time without
+accumulating missed runs. Use `scheduler: false` to disable it or inject a
+custom instance via `scheduler`.
 
 ```ts
 const id = await ctx.scheduler.add({
@@ -573,17 +573,17 @@ await ctx.scheduler.edit(id, { input: 'reunião da equipe', interval: null });
 await ctx.scheduler.resume(id, Date.now() + 120_000);
 ```
 
-`interval: null` remove repetição. Pausar mantém o vencimento; retomar pode
-definir outro e reinicia o contador de tentativas. Alterações em tarefas já
-reivindicadas falham com `SCHEDULE_RUNNING`. `maxAttempts` aceita 1–100,
-`retryDelayMs` aceita 1–604800000 ms e `retryBackoff` aceita 1–10. O atraso
-exponencial é limitado a sete dias. Campos são opcionais e compatíveis com schema 2.
+`interval: null` removes repetition. Pausing preserves the due time; resuming may
+set a new one and resets the attempt counter. Changes to already-claimed tasks
+fail with `SCHEDULE_RUNNING`. `maxAttempts` accepts 1–100,
+`retryDelayMs` accepts 1–604800000 ms, and `retryBackoff` accepts 1–10. Exponential
+backoff is capped at seven days. Fields are optional and compatible with schema 2.
 
-Guards e falhas após moderação aplicada, mesmo com `record: false`, são terminais.
-Falhas operacionais anteriores recebem retry. `ScheduleExecutionError(false)`
-permite sinalizar falhas terminais em callbacks próprios. Tarefas interrompidas
-por queda do processo podem ser recuperadas: use comandos idempotentes; a API
-remota e o store não formam uma transação distribuída.
+Guards and failures after moderation has been applied, even with `record: false`, are terminal.
+Earlier operational failures are retried. `ScheduleExecutionError(false)`
+lets you signal terminal failures in custom callbacks. Tasks interrupted
+by a process crash can be recovered: use idempotent commands; the remote API
+and the store do not form a distributed transaction.
 
 ```ts
 const falhas = await ctx.scheduler.failed();
@@ -591,10 +591,10 @@ const historico = await ctx.scheduler.history();
 if (falhas[0]?.retryable) await ctx.scheduler.retry(falhas[0].id, Date.now() + 60_000);
 ```
 
-O ID de reexecução é o da entrada do histórico. O padrão retém 1000 execuções,
-com snapshot, resultado, instantes e código de erro. Guards e efeitos de moderação
-recusam reexecução manual. Heartbeat mantém a reserva de tarefas longas e falhas de
-manutenção chegam aos hooks; veja os limites em [STORAGE.md](STORAGE.md).
+The retry ID is the history entry ID. By default, 1000 executions are retained,
+with snapshot, result, timestamps, and error code. Guards and moderation effects
+refuse manual retry. Heartbeat keeps the lease on long-running tasks, and maintenance
+failures reach hooks; see limits in [STORAGE.md](STORAGE.md).
 
 ## HTTP
 
@@ -607,9 +607,9 @@ const resposta = await ctx.http.request({
 const dados = JSON.parse(resposta.body) as unknown;
 ```
 
-`ctx.http` é um `HttpService` com timeout de 5s, limite de 1 MB e bloqueio de
-hosts privados/loopback/metadados por padrão. A allowlist, o tempo, o limite e a
-implementação de `fetch` são configuráveis:
+`ctx.http` is an `HttpService` with a 5s timeout, a 1 MB limit, and private/loopback/metadata
+hosts blocked by default. The allowlist, timeout, size limit, and
+`fetch` implementation are configurable:
 
 ```ts
 import { HttpService, Yuzuha } from 'yuzuha';
@@ -623,14 +623,14 @@ const http = new HttpService({
 const bot = new Yuzuha({ prefix: '!', http });
 ```
 
-Redirecionamentos são seguidos manualmente e revalidados contra a mesma política.
-Credenciais `Authorization`, `Proxy-Authorization` e `Cookie` são removidas
-quando o destino muda de origem. Para imagens e outros binários, use
-`ctx.http.requestBytes({ method: 'GET', url })`: o retorno é
-`HttpResponse<Uint8Array>`, com os mesmos controles de rede, tamanho e tempo.
-`http: false` remove o serviço e faz `ctx.http` lançar `NATIVE_UNAVAILABLE`.
+Redirects are followed manually and revalidated against the same policy.
+`Authorization`, `Proxy-Authorization`, and `Cookie` credentials are stripped
+when the destination changes origin. For images and other binaries, use
+`ctx.http.requestBytes({ method: 'GET', url })`: the return value is
+`HttpResponse<Uint8Array>`, with the same network, size, and timeout controls.
+`http: false` disables the service and makes `ctx.http` throw `NATIVE_UNAVAILABLE`.
 
-## Testes offline com recursos simulados
+## Offline testing with mocked resources
 
 ```ts
 import { mockResources } from 'yuzuha/testing';
@@ -645,12 +645,12 @@ const users = {
 const resources = mockResources({ users });
 ```
 
-`mockResources` preenche áreas e métodos não informados com uma implementação que
-lança `NATIVE_UNAVAILABLE` ao ser chamada. Sobrescreva só os métodos exercitados;
-campos privados e o `this` da implementação são preservados. O helper não substitui o SDK real:
-testes de integração ainda precisam de fixtures próprios.
+`mockResources` fills omitted areas and methods with an implementation that
+throws `NATIVE_UNAVAILABLE` when called. Override only the methods exercised;
+private fields and the implementation's `this` binding are preserved. This helper does not replace the real SDK:
+integration tests still need their own fixtures.
 
-## Checks e middleware por comando
+## Per-command checks and middleware
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -669,17 +669,17 @@ export default defineCommand({
 });
 ```
 
-Um check pode ser assíncrono. `false` recusa a execução; uma string recusa com
-aquela mensagem — ambos geram `GuardError` com motivo `CHECK_FAILED`. `true` ou
-`undefined` continuam. Os checks rodam após a preparação (permissões, argumentos e
-cooldown) e antes dos middlewares globais e locais. Cooldowns declarativos e
-`ctx.cooldown(...)` preenchem `GuardError.remainingMs` em milissegundos,
-permitindo tratamento específico em `hooks.onCooldown` e `hooks.onDenied`.
+A check may be asynchronous. `false` denies execution; a string denies with
+that message — both produce a `GuardError` with reason `CHECK_FAILED`. `true` or
+`undefined` continue. Checks run after preparation (permissions, arguments, and
+cooldown) and before global and local middleware. Declarative cooldowns and
+`ctx.cooldown(...)` populate `GuardError.remainingMs` in milliseconds,
+allowing custom handling in `hooks.onCooldown` and `hooks.onDenied`.
 
-### Cooldown com escopos, múltiplos usos e bypass (`CooldownOptions`)
+### Cooldown with scopes, multiple uses, and bypass (`CooldownOptions`)
 
-Além de `string | number` (que preserva a chave padrão por servidor, canal, autor
-e comando), `Command.cooldown` e `ctx.cooldown(opções, mensagem?)` aceitam
+In addition to `string | number` (which preserves the default key per guild, channel, author,
+and command), `Command.cooldown` and `ctx.cooldown(opções, mensagem?)` accept
 `CooldownOptions`:
 
 ```ts
@@ -699,41 +699,41 @@ export default defineCommand({
 });
 ```
 
-- `scope` (`CooldownScope`): omitido usa `[guildID, channelID, authorID, commandName]`;
-  `'user'` isola por autor em todos os canais/servidores; `'channel'` compartilha
-  a janela no canal; `'guild'` compartilha no servidor (com fallback para
-  `channelID` em DM); `'global'` aplica uma única janela global ao comando.
-- `uses`: inteiro positivo (padrão `1`) com o número de execuções permitidas na
-  janela fixa `[start, start + durationMs)`.
-- `bypass(ctx)`: função síncrona ou assíncrona; quando retorna `true`, ignora o
-  cooldown sem consumir uso da janela. Em subcomandos, cada nível da `lineage`
-  avalia seu próprio `scope`, `uses` e `bypass`. Opções inválidas lançam
-  `YuzuhaError` com código `COMMAND_METADATA`.
-`ctx.assert(condição, mensagem)` lança `GuardError` para recusar dentro de um handler. Para estreitar tipos no
-TypeScript, importe `assert` de `yuzuha`, como no exemplo de dados acima;
-`ctx.assert` oferece a mesma recusa em runtime sem estreitamento estático.
+- `scope` (`CooldownScope`): when omitted, uses `[guildID, channelID, authorID, commandName]`;
+  `'user'` isolates by author across all channels/guilds; `'channel'` shares
+  the window within the channel; `'guild'` shares it within the guild (falling back to
+  `channelID` in DMs); `'global'` applies a single global window to the command.
+- `uses`: positive integer (default `1`) specifying the number of executions allowed in
+  the fixed window `[start, start + durationMs)`.
+- `bypass(ctx)`: synchronous or asynchronous function; when it returns `true`, it skips the
+  cooldown without consuming a window use. In subcommands, each level of the `lineage`
+  evaluates its own `scope`, `uses`, and `bypass`. Invalid options throw
+  `YuzuhaError` with code `COMMAND_METADATA`.
+`ctx.assert(condição, mensagem)` throws `GuardError` to deny inside a handler. To narrow types in
+TypeScript, import `assert` from `yuzuha`, as in the data example above;
+`ctx.assert` provides the same runtime denial without static narrowing.
 
-Middleware usa `await next()` para continuar e pode omiti-lo para interromper.
-É executado na ordem de registro, com o retorno passando pela ordem inversa.
-Chamadas repetidas de `next()` são erros. O middleware global de `bot.use` e de
-plugins continua disponível.
+Middleware uses `await next()` to continue and may omit it to stop.
+It runs in registration order, unwinding in reverse order on return.
+Repeated calls to `next()` are errors. Global middleware from `bot.use` and from
+plugins remains available.
 
-## Cancelamento e encerramento
+## Cancellation and shutdown
 
-`ctx.signal` recebe o sinal de encerramento do bot. HTTP e collectors acessados
-pelo contexto combinam esse sinal com um sinal adicional da chamada, encerrando
-esperas e removendo listeners. HTTP retorna `EXECUTION_ABORTED`; timeout continua
-como `HTTP_TIMEOUT`. O runtime verifica cancelamento entre avaliações e `$try`
-não o captura. Use-o também em operações próprias que
-aceitem `AbortSignal` ou verifique-o em trabalho prolongado. O cancelamento é
-cooperativo: não desfaz uma ação de moderação já confirmada nem interrompe toda
-Promise automaticamente. O bot aguarda trabalho rastreado antes de encerrar.
+`ctx.signal` receives the bot's shutdown signal. HTTP and collectors accessed
+through context combine this signal with any additional per-call signal, ending
+waits and removing listeners. HTTP returns `EXECUTION_ABORTED`; timeout remains
+`HTTP_TIMEOUT`. The runtime checks for cancellation between evaluations and `$try`
+does not catch it. Use it in your own operations that
+accept `AbortSignal`, or check it during long-running work. Cancellation is
+cooperative: it does not roll back an already-confirmed moderation action nor automatically
+interrupt every Promise. The bot awaits tracked work before shutting down.
 
-## Eventos tipados e erros assíncronos
+## Typed events and async errors
 
-Para handlers que precisam de serviços do contexto — estado, moderação, recursos
-autorizados, HTTP ou Canvas — sobre qualquer `ClientEventName` do SDK, use
-`bot.contextEvent` (ou `defineContextEvent` em plugins com `contextEvents`):
+For handlers that need context services — state, moderation, authorized resources,
+HTTP, or Canvas — on any SDK `ClientEventName`, use
+`bot.contextEvent` (or `defineContextEvent` in plugins with `contextEvents`):
 
 ```ts
 bot.contextEvent({
@@ -749,17 +749,17 @@ bot.contextEvent({
 });
 ```
 
-`adaptClientEvent` normaliza defensivamente `guildID`, `channelID`, `userID`,
-`userName`, `userBot`, `messageID`, `content`, `oldContent`, `emoji` e `message`
-(quando aplicável) em `ctx.event`, além de expor a tupla original congelada em
-`ctx.eventArgs` e os parâmetros tipados `...args` de `ClientEvents[K]`. `ignoreBots`
-(`true` por padrão) ignora eventos cujo ator foi identificado como bot; `channelID`
-e `actorID` substituem o canal de saída padrão e o principal usado em `ctx.data.user`
-e na autorização de `ctx.resources`. O canal padrão de `ctx.send` e `ctx.canvas`
-vem de `channelID` ou do canal normalizado do evento; eventos sem canal exigem
-passá-lo explicitamente. Consulte [CANVAS.md](CANVAS.md) para instalação, formatos e exemplos.
+`adaptClientEvent` defensively normalizes `guildID`, `channelID`, `userID`,
+`userName`, `userBot`, `messageID`, `content`, `oldContent`, `emoji`, and `message`
+(when applicable) onto `ctx.event`, in addition to exposing the frozen original tuple on
+`ctx.eventArgs` and the typed `...args` parameters of `ClientEvents[K]`. `ignoreBots`
+(`true` by default) skips events whose actor was identified as a bot; `channelID`
+and `actorID` override the default output channel and the principal used in `ctx.data.user`
+and `ctx.resources` authorization. The default channel for `ctx.send` and `ctx.canvas`
+comes from `channelID` or the event's normalized channel; events without a channel require
+passing one explicitly. See [CANVAS.md](CANVAS.md) for installation, formats, and examples.
 
-Com o `bot` criado, registre listeners usando os nomes do SDK:
+With `bot` created, register listeners using SDK event names:
 
 ```ts
 import { defineEvent } from 'yuzuha';
@@ -777,32 +777,32 @@ bot.event(defineEvent({
 }));
 ```
 
-Os parâmetros de cada evento são inferidos do SDK. `Events.Ready`, por exemplo,
-não recebe argumentos. Os handlers recebem os objetos nativos, não um
-`CommandContext`. Para enviar mensagens, use o client ou um serviço seu.
+Each event's parameters are inferred from the SDK. `Events.Ready`, for example,
+takes no arguments. Handlers receive the native objects, not a
+`CommandContext`. To send messages, use the client or your own service.
 
-`bot.on(evento, handler)` e `bot.once(evento, handler)` aceitam funções síncronas
-ou assíncronas. `bot.off(evento, handler)` remove as inscrições daquele callback;
-preserve sua referência para removê-lo depois. Uma definição `defineEvent` pode
-usar `once: true` e ser passada a `bot.event` ou a um plugin.
+`bot.on(evento, handler)` and `bot.once(evento, handler)` accept synchronous
+or asynchronous functions. `bot.off(evento, handler)` removes subscriptions for that callback;
+keep its reference to remove it later. A `defineEvent` definition can
+use `once: true` and be passed to `bot.event` or a plugin.
 
-O framework encaminha exceções e rejeições para `onError`, rastreia handlers em
-execução e remove seus listeners no encerramento. Eventos não têm contexto de
-comando nesse callback de erro. Os handlers podem executar concorrentemente;
-`emit` do client não aguarda suas Promises. Use `bot.signal` em operações de
-listener que aceitem cancelamento.
+The framework forwards exceptions and rejections to `onError`, tracks running
+handlers, and removes their listeners on shutdown. Events do not have a command
+context in that error callback. Handlers may run concurrently;
+the client's `emit` does not await their Promises. Use `bot.signal` in listener
+operations that accept cancellation.
 
-Erros do gateway emitidos em `Events.Error` e `Events.ShardError` também chegam
-a `onError(error)` sem contexto de comando, mesmo sem um listener do consumidor.
-Quando o SDK emite os dois eventos para a mesma falha de shard, o framework a
-reporta uma vez. Sem `onError`, o tratamento padrão escreve o erro em
-`console.error`; `destroy()` aguarda os relatórios pendentes antes de terminar.
+Gateway errors emitted on `Events.Error` and `Events.ShardError` also reach
+`onError(error)` without a command context, even without a consumer listener.
+When the SDK emits both events for the same shard failure, the framework reports it
+once. Without `onError`, the default handler writes the error to
+`console.error`; `destroy()` awaits pending reports before finishing.
 
-Listeners registrados diretamente em `bot.client.on` continuam sob o ciclo de
-vida e tratamento de erros do consumidor. Prefira `bot.on` quando quiser o
-tratamento oferecido pelo Yuzuha.
+Listeners registered directly on `bot.client.on` remain under the consumer's
+lifecycle and error handling. Prefer `bot.on` when you want the handling
+provided by Yuzuha.
 
-## Plugins que agrupam capacidades
+## Plugins that group capabilities
 
 ```ts
 import { defineCommand, defineEvent } from 'yuzuha';
@@ -826,24 +826,24 @@ bot.plugin({
 });
 ```
 
-O mesmo plugin pode incluir `functions` e `middleware`. As funções ficam
-disponíveis para validar scripts de seus comandos. Nome duplicado de plugin,
-conflitos de comandos/funções e eventos inválidos são rejeitados antes de
-registrar as capacidades do plugin.
+The same plugin can include `functions` and `middleware`. Functions become
+available to validate scripts of its commands. Duplicate plugin names,
+command/function conflicts, and invalid events are rejected before
+registering the plugin's capabilities.
 
-O comando nativo e o comando com `code` usam a mesma registry: nomes e aliases
-não podem disputar o mesmo espaço. Comandos com `code` e eventos de script
-exigem um engine instalado: `engine: functions()` nas opções ou `bot.useEngine(...)`.
-Plugins não constituem um sandbox de JS/TS;
-seu código tem as permissões normais do processo Node.
+Native commands and `code` commands share the same registry: names and aliases
+cannot compete for the same space. Commands with `code` and script events
+require an installed engine: `engine: functions()` in options or `bot.useEngine(...)`.
+Plugins do not constitute a JS/TS sandbox;
+their code runs with the normal permissions of the Node process.
 
-A [referência do framework](FRAMEWORK.md) detalha carregamento de diretórios,
-recarga, middleware global e composição com funções de script.
+The [framework reference](FRAMEWORK.md) details directory loading,
+reloading, global middleware, and composition with script functions.
 
-## Subcomandos, flags e ajuda
+## Subcommands, flags, and help
 
-Uma árvore em `subcommands` organiza comandos sem exigir roteamento no handler.
-O grupo abaixo aceita `!config prefixo ?` e o alias `!cfg prefixo ?`:
+A tree in `subcommands` organizes commands without requiring routing in the handler.
+The group below accepts `!config prefixo ?` and the alias `!cfg prefixo ?`:
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -871,18 +871,18 @@ export const config = defineCommand({
 });
 ```
 
-Salvar o prefixo não altera uma configuração estática. Para usar esse dado no
-roteamento, configure a função `prefix` do bot para ler o store.
+Saving the prefix does not change a static configuration. To use that value in
+routing, configure the bot's `prefix` function to read from the store.
 
-Grupos não declaram `args` ou `flags`; cada folha define a entrada que recebe.
-Aliases são únicos entre irmãos, sem distinguir maiúsculas de minúsculas.
-Restrições de servidor (`guildOnly`), dono (`ownerOnly`), servidores de
-desenvolvimento (`devOnly`), permissões de autor/bot, checks, middleware e
-cooldown dos grupos continuam valendo nos filhos. Políticas HTTP só podem restringir
-as políticas ancestrais. O registro e a recarga validam a árvore inteira antes
-de substituir comandos.
+Groups do not declare `args` or `flags`; each leaf defines the input it receives.
+Aliases are unique among siblings, case-insensitively.
+Guild restrictions (`guildOnly`), owner (`ownerOnly`), development guilds
+(`devOnly`), author/bot permissions, checks, middleware, and
+cooldowns on groups continue to apply to children. HTTP policies can only narrow
+ancestor policies. Registration and reloading validate the entire tree before
+replacing commands.
 
-Flags usam os mesmos tipos, escolhas, valores padrão e validadores de `args`:
+Flags use the same types, choices, default values, and validators as `args`:
 
 ```ts
 export const aviso = defineCommand({
@@ -903,36 +903,36 @@ export const aviso = defineCommand({
 });
 ```
 
-- Valores aceitam `--motivo texto`, `--motivo=texto` ou `-m texto`.
-- Aspas agrupam valores com espaços, inclusive `--motivo="spam no chat"`.
-- Uma flag booleana sem valor significa `true`; use `--silencioso=false` para `false`.
-- `--` encerra a leitura de flags; o restante vira entrada posicional.
-- Números negativos continuam válidos como valores numéricos.
-- Flags desconhecidas, repetidas ou sem valor exigido são recusadas antes do handler.
-- Comandos sem declaração de flags preservam sua entrada posicional.
+- Values accept `--motivo texto`, `--motivo=texto`, or `-m texto`.
+- Quotes group values with spaces, including `--motivo="spam no chat"`.
+- A boolean flag without a value means `true`; use `--silencioso=false` for `false`.
+- `--` ends flag parsing; the rest becomes positional input.
+- Negative numbers remain valid as numeric values.
+- Unknown, repeated, or missing-value required flags are rejected before the handler.
+- Commands without flag declarations preserve their positional input.
 
-`bot.help()` mantém o catálogo de comandos visíveis.
-`bot.help('aviso', '!')` e `bot.help('config prefixo', '!')` mostram uso,
-argumentos, flags, escolhas, padrões, exemplos e subcomandos disponíveis; `helpRenderer` em `YuzuhaOptions` permite personalizar essa formatação preservando a filtragem de itens `hidden`.
-Erros de entrada acrescentam o uso esperado. `hidden` omite comandos da ajuda;
-isso não substitui autorização. Os metadados também estão no JSON de
-`yuzuha check`; veja [CLI.md](CLI.md).
+`bot.help()` maintains the catalog of visible commands.
+`bot.help('aviso', '!')` and `bot.help('config prefixo', '!')` show usage,
+arguments, flags, choices, defaults, examples, and available subcommands; `helpRenderer` in `YuzuhaOptions` lets you customize this formatting while preserving filtering of `hidden` items.
+Input errors append the expected usage. `hidden` omits commands from help;
+this does not replace authorization. The metadata is also included in the JSON output of
+`yuzuha check`; see [CLI.md](CLI.md).
 
-## Autorização, lotes e streaming
+## Authorization, batching, and streaming
 
-`ctx.resources.roles`, `channels` e `webhooks` compartilham as verificações de
-permissão do autor e do bot com scripts. O acesso direto por `bot.resources` ou
-`bot.client` continua usando a autoridade do bot. Veja as regras e limitações
-em [PARITY.md](PARITY.md) e as mudanças de ports em
+`ctx.resources.roles`, `channels`, and `webhooks` share author and bot permission
+checks with scripts. Direct access via `bot.resources` or
+`bot.client` continues using the bot's authority. See rules and limitations
+in [PARITY.md](PARITY.md) and port changes in
 [VERSIONING.md](VERSIONING.md).
 
-`bot.scriptEvent` e `plugin.scriptEvents` adicionam eventos de script com contexto
-próprio; eventos nativos continuam recebendo os objetos originais do SDK.
-Cron com fusos e retry/concorrência, HTTP em streaming/multipart e manutenção de
-estado têm guias específicos:
+`bot.scriptEvent` and `plugin.scriptEvents` add script events with their own
+context; native events continue receiving the original SDK objects.
+Cron with timezones and retry/concurrency, streaming/multipart HTTP, and state
+maintenance have dedicated guides:
 
-- [Eventos](EVENTS.md): payloads parciais, principal de autorização e encerramento.
-- [Scheduler](SCHEDULER.md): expressão, timezone, atrasos e claims.
-- [HTTP](HTTP.md): limites, sinais e políticas por comando.
-- [Estado](STORAGE.md): limpeza com cursor, estatísticas e backup/restauração.
-- [CLI](CLI.md): lint, catálogos e cenários JSON sem conexão.
+- [Events](EVENTS.md): partial payloads, authorization principal, and shutdown.
+- [Scheduler](SCHEDULER.md): expressions, timezone, delays, and claims.
+- [HTTP](HTTP.md): limits, signals, and per-command policies.
+- [Storage](STORAGE.md): cursor-based cleanup, statistics, and backup/restore.
+- [CLI](CLI.md): linting, catalogs, and offline JSON scenarios.
