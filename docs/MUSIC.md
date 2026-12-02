@@ -2,20 +2,20 @@
 
 A 0.1.8 inclui o conteúdo de música preparado na 0.1.6: `FluxerVoice` para áudio
 nativo, cliente Lavalink v4, filas e
-`FluxerLavalinkBridge` para transmitir o áudio do Lavalink ao Fluxer. Os imports vivem em `yuzuha/music`.
-As APIs JS/TS também estão disponíveis por funções declarativas, descritas em
-**Function mode** abaixo.
+`FluxerLavalinkBridge`, que transmite o áudio do Lavalink ao Fluxer. Importe de `yuzuha/music`.
+Você também acessa as mesmas APIs JS/TS pelas funções declarativas descritas em
+**Function mode**.
 
 | Integração | Conexão de áudio | Recursos |
 |---|---|---|
 | `FluxerVoice` | Pacote oficial `@fluxerjs/voice`, inclusive LiveKit | Join/leave, WebM/Opus, stop e volume quando suportado pelo driver |
 | `LavalinkNode` + `MusicManager` + `FluxerLavalinkBridge` | Plugin `yuzuha-audio` no Lavalink e pacote oficial de voz no bot | Busca, playlists, edição de filas, loop, pausa, seek, filtros, eventos e recuperação de sessão/áudio |
 
-O plugin fornecido pelo Yuzuha extrai os frames Opus do player e os entrega em
+O plugin do Yuzuha extrai os frames Opus do player e os entrega em
 WebM ao SDK de voz do Fluxer. Pausa, seek, filtros, volume e avanço continuam no
-Lavalink. O fluxo de áudio é contínuo entre faixas; não depende de um evento de
+Lavalink. O fluxo de áudio é contínuo entre faixas e não depende de um evento de
 fim do SDK de voz. A publicação usa a conexão de voz do Fluxer. A instalação no servidor
-está em [bridges/lavalink](../bridges/lavalink/README.md).
+está no [README da ponte Lavalink](../bridges/lavalink/README.md).
 
 ## Áudio nativo do Fluxer
 
@@ -23,9 +23,9 @@ está em [bridges/lavalink](../bridges/lavalink/README.md).
 npm install @fluxerjs/voice@^3.1.0
 ```
 
-A dependência é opcional. O módulo só é importado na primeira chamada a `join`;
-os requisitos nativos do pacote de voz pertencem a ele. Não há download de áudio,
-login ou inicialização de codec ao construir um bot sem voz.
+A dependência é opcional: o módulo só é importado na primeira chamada a `join`,
+e os requisitos nativos pertencem ao pacote de voz. Criar um bot sem voz não
+baixa áudio, faz login nem inicializa codecs.
 
 ```ts
 import { Yuzuha } from 'yuzuha';
@@ -50,29 +50,29 @@ ctx.voice.stop(ctx.requireGuild());
 await ctx.voice.leave(ctx.requireGuild());
 ```
 
-`channelID` deve ser resolvido pelo comando. Um exemplo completo de comandos com
-essa validação está em [native-voice.ts](../examples/native-voice.ts).
-O caminho de áudio é configuração confiável do operador; o driver oficial também
-aceita URLs e streams Node. Não passe uma entrada arbitrária de mensagem como
-caminho de arquivo. Para baixar uma URL informada pelo usuário, aplique a política
-de [HTTP](HTTP.md) e entregue um stream ao driver.
+Resolva `channelID` no comando; [native-voice.ts](../examples/native-voice.ts)
+mostra a validação completa de servidor, canal e permissões.
+Trate o caminho de áudio como configuração confiável do operador — o driver
+oficial também aceita URLs e streams Node — e nunca passe entrada arbitrária de
+mensagem como caminho de arquivo. Para baixar uma URL informada pelo usuário,
+aplique a política de [HTTP](HTTP.md) e entregue um stream ao driver.
 
-O formato de áudio oferecido pelo SDK inspecionado é WebM/Opus; uma URL de página
-do YouTube não é um stream de áudio. Resolução/conversão de fontes pertence à
+O SDK inspecionado oferece áudio em WebM/Opus; uma URL de página
+do YouTube não é um stream de áudio. Resolver e converter fontes cabe à sua
 aplicação. `play()` confirma a preparação do stream, sem esperar a música inteira;
 o SDK 3.1.0 não oferece um evento público de fim para construir uma fila automática
-confiável. Pause, seek e fila automática pertencem à integração Lavalink. Volume
+confiável. Pause, seek e fila automática ficam com a integração Lavalink. O volume
 nativo aceita 0–200 quando a conexão implementa `setVolume`.
 
-`FluxerVoice` encaminha erros posteriores para `voiceError`; falhas durante a
-preparação também rejeitam `play()`. Uma conexão por servidor é mantida. Entre
-em outro canal após `leave`. `close()` aguarda joins pendentes e sai das conexões.
-O SDK continua responsável pelo timeout da conexão de voz.
+`FluxerVoice` encaminha erros posteriores para `voiceError`; falhas na
+preparação também rejeitam `play()`. O serviço mantém uma conexão por servidor:
+chame `leave()` antes de entrar em outro canal. `close()` aguarda joins pendentes
+e sai das conexões. O timeout da conexão de voz continua com o SDK.
 
 ## Lavalink com áudio no Fluxer
 
-No checkout, com JDK 17+ disponível, rode `npm run music:build-plugin`.
-Copie `bridges/lavalink/build/yuzuha-audio-0.1.8.jar` para `plugins/` no Lavalink
+Com JDK 17+ no checkout, rode `npm run music:build-plugin`,
+copie `bridges/lavalink/build/yuzuha-audio-0.1.8.jar` para `plugins/` do Lavalink
 4.2.2 e reinicie o servidor. No bot, instale `@fluxerjs/voice@^3.1.0` e configure:
 
 ```ts
@@ -93,35 +93,36 @@ player.enqueueResult(await music.search('scsearch:termo'));
 await player.play();
 ```
 
-Se derivar `userID` de `client.user.id`, aguarde o ready do client; um ID de bot
-configurado permite preparar a integração antes de `bot.login()`. Os IDs e permissões devem ser validados no
-comando; o exemplo [lavalink.ts](../examples/lavalink.ts) mostra comandos de
-join, play, pause/resume, skip, stop, seek, volume, fila, shuffle e leave.
+Se você derivar `userID` de `client.user.id`, aguarde o ready do client;
+um ID de bot configurado permite preparar a integração antes de `bot.login()`.
+Valide IDs e permissões no comando; o exemplo [lavalink.ts](../examples/lavalink.ts)
+mostra comandos de join, play, pause/resume, skip, stop, seek, volume, fila,
+shuffle e leave.
 
 `FluxerLavalinkBridge({ voice, maxStreams = 128, reconnect? })` mantém uma saída
-por servidor. Reconexão de áudio usa até cinco tentativas, atraso inicial de
-250 ms e teto de 5000 ms; `false` desliga. A quebra de HTTP ou da conexão de voz
-informa `playerError`/`onError`, marca `state.connected = false` e interrompe a
-estimativa de posição. A ponte reconecta a saída sem reenviar a faixa. Uma sessão
-nova do Lavalink reconstrói o player; uma sessão retomada preserva sua reprodução.
-`player.connect(channelID)` permite tentar a saída novamente após corrigir uma
-falha. Troca de canal exige destruir o player e criar outro.
+por servidor. A reconexão de áudio faz até cinco tentativas, com atraso inicial de
+250 ms e teto de 5000 ms; `false` a desliga. Uma falha de HTTP ou da conexão de
+voz dispara `playerError`/`onError`, marca `state.connected = false` e interrompe
+a estimativa de posição. A ponte reconecta a saída sem reenviar a faixa. Uma
+sessão nova do Lavalink reconstrói o player; uma sessão retomada preserva a
+reprodução. Depois de corrigir uma falha, chame `player.connect(channelID)` para
+tentar a saída de novo. Trocar de canal exige destruir o player e criar outro.
 
-`maxStreams` é o limite agregado da ponte, somando seus nodes. Ajuste-o junto
-com os limites de saída de cada `LavalinkNode` e servidor/plugin.
+`maxStreams` limita a ponte inteira, somando seus nodes. Ajuste-o junto
+com os limites de saída de cada `LavalinkNode` e do servidor/plugin.
 
-`size` informa saídas da ponte e `close()` as encerra. A ponte sai apenas dos
-canais que abriu; recusa assumir uma conexão nativa já utilizada por outro
+`size` informa as saídas da ponte e `close()` as encerra. A ponte sai
+apenas dos canais que abriu e recusa assumir uma conexão nativa de outro
 proprietário. `MusicManager.close()` desconecta seus players, mas permite
-reutilizar a ponte em outro gerenciador. A instância `voice` continua sendo do
-chamador; passe-a também a `Yuzuha({ client, music, voice })` para que o bot a
-encerre. O chamador fecha os nodes Lavalink.
+reutilizar a ponte em outro gerenciador. A instância `voice` continua sua;
+passe-a também a `Yuzuha({ client, music, voice })` para que o bot a encerre.
+Os nodes Lavalink também ficam sob sua responsabilidade.
 
 O plugin transmite Opus estéreo a 48 kHz, com frames de 20 ms, sem FFmpeg ou
 transcodificação no caminho plugin/ponte. O SDK 3.1.0 decodifica e publica áudio
-mono no LiveKit. Pausa/ociosidade transmitem silêncio para manter a publicação;
+mono no LiveKit. Pausa e ociosidade transmitem silêncio para manter a publicação;
 `stop()` interrompe a faixa e `destroy()`/leave libera voz e saída HTTP.
-Headers autenticam a saída; proxies precisam permitir streaming sem buffering.
+Headers autenticam a saída; seu proxy precisa permitir streaming sem buffering.
 
 ## Cliente Lavalink v4
 
@@ -141,7 +142,7 @@ const result = await node.loadTracks('scsearch:termo de busca');
 Use o ID do bot configurado ou obtenha `userID` depois do ready do client. A senha é enviada em headers;
 redirecionamentos HTTP são recusados. A URL pode conter um prefixo de proxy,
 como `/audio/`. REST usa `/v4`; a conexão WebSocket usa `/v4/websocket`.
-O `sessionID` do node vem do `ready` Lavalink e difere do `sessionId` de voz.
+O `sessionID` do node vem do `ready` do Lavalink e difere do `sessionId` de voz.
 
 | Método | Resultado |
 |---|---|
@@ -158,9 +159,9 @@ O `sessionID` do node vem do `ready` Lavalink e difere do `sessionId` de voz.
 | `diagnostics` | Contadores de requisições, buscas compartilhadas, cache, operações pendentes e `activeAudioStreams` |
 | `close()` | Cancela rede/reconexão, aguarda requisições e remove listeners; idempotente |
 
-`loadTracks` e consultas de informação funcionam sem uma sessão de player. As
-operações de player exigem `connect()` concluído. As fontes e prefixos de busca
-dependem dos plugins/source managers instalados no servidor Lavalink.
+`loadTracks` e as consultas de informação funcionam sem sessão de player;
+as operações de player exigem `connect()` concluído. As fontes e os prefixos de
+busca dependem dos plugins e source managers instalados no servidor Lavalink.
 
 | Opção | Padrão |
 |---|---|
@@ -181,10 +182,10 @@ compartilham uma requisição em andamento, inclusive com signals diferentes.
 Cada chamada cancela sua própria espera; a última desistência aborta a requisição.
 O limite de bytes do cache se refere ao JSON; o heap tem custo adicional.
 
-Após uma reconexão, observe `ready` e seu booleano `resumed`. Se for `false`, os
-players da sessão anterior foram perdidos no servidor. `MusicManager` os
-reconstrói conforme a seção abaixo. Usando apenas `LavalinkNode`, a aplicação
-controla essa reconstrução. Eventos acumulados pelo Lavalink só são entregues
+Após uma reconexão, observe `ready` e seu booleano `resumed`: `false`
+significa que o servidor perdeu os players da sessão anterior. `MusicManager` os
+reconstrói conforme a seção abaixo; usando apenas `LavalinkNode`, essa
+reconstrução é sua. Eventos acumulados pelo Lavalink só são entregues
 após a confirmação da sessão; o buffer tem limite agregado de `maxResponseBytes`
 e até `maxPendingLoads` eventos. Mutações HTTP não têm retry automático.
 
@@ -199,9 +200,9 @@ O limite padrão é 1000 players e 1000 músicas pendentes por fila.
 `LavalinkNode.penalty` usa `playingPlayers + lavalinkLoad × 100`, mais a
 porcentagem de frames perdidos/nulos sobre 3000 frames por minuto. O Lavalink já
 informa a média por player; não há outra divisão pelo número de players.
-Quando há saída de áudio pelo plugin, os contadores do emissor de voz padrão do
-Lavalink são ignorados, pois a ponte usa outro transporte. CPU e players continuam no
-cálculo. Déficit negativo não penaliza. Estatísticas com mais de 90 segundos deixam de participar
+Quando o plugin envia a saída de áudio, a ponte usa outro transporte e
+os contadores do emissor de voz padrão do Lavalink são ignorados. CPU e players
+continuam no cálculo. Déficit negativo não penaliza. Estatísticas com mais de 90 segundos deixam de participar
 do cálculo. Essa fórmula é uma política do Yuzuha, baseada nos campos publicados
 pelo Lavalink; não é uma medida de latência de áudio.
 
@@ -283,27 +284,27 @@ para o mesmo servidor/canal, respeitar o signal e desfazer joins incompletos
 quando falhar. A fila continua
 na memória do gerenciador e não é reenviada inteira ao node.
 
-`recoveryConcurrency` limita a reconstrução a quatro players simultâneos por
-node por padrão. Ajuste-a se o node tiver um limite HTTP menor. Durante a
-recuperação, controles recebem `MUSIC_RECOVERY_REQUIRED` até sua vez de executar
-encontrar o player recuperado. Uma falha mantém `isRecovering` e é informada por
+`recoveryConcurrency` limita a reconstrução a quatro players simultâneos
+por node. Ajuste-a se o node tiver um limite HTTP menor. Durante a recuperação,
+os controles recebem `MUSIC_RECOVERY_REQUIRED` até que sua execução encontre o
+player recuperado. Uma falha mantém `isRecovering` e é informada por
 `playerError`/`onError`; depois de corrigir a causa, `await player.recover()`
-repete a reconstrução explicitamente. Operações com confirmação incerta precisam
-de consulta ao estado remoto antes desse retry.
+repete a reconstrução explicitamente. Para operações com confirmação incerta,
+consulte o estado remoto antes desse retry.
 
-Backends próprios podem fornecer `subscribeLifecycle`. Quando não fornecem,
-`await manager.recoverNode(backend)` marca e reconstrói seus players, com os
+Um backend próprio pode fornecer `subscribeLifecycle`; sem ele, chame
+`await manager.recoverNode(backend)` para marcar e reconstruir os players com os
 mesmos limites. Não há migração automática entre nodes nem persistência após
 reiniciar o processo; retomada WebSocket, reconstrução de sessão e persistência
 são ciclos diferentes.
 
 ## Contexto, encerramento e testes
 
-Passe `music` e/ou `voice` nas opções do bot. `ctx.music` e `ctx.voice` dão acesso
-nativo aos serviços. A ausência recebe `NATIVE_UNAVAILABLE`. Esses serviços usam
-a autoridade do bot: comandos devem validar servidor, canal e permissões antes
-de chamar a integração. As funções de script abaixo aplicam essas verificações;
-o acesso nativo continua sob responsabilidade do comando.
+Passe `music` e/ou `voice` nas opções do bot e acesse os serviços por
+`ctx.music` e `ctx.voice`; sem eles, a chamada recebe `NATIVE_UNAVAILABLE`. Esses
+serviços usam a autoridade do bot: valide servidor, canal e permissões no comando
+antes de chamar a integração. As funções de script abaixo aplicam essas
+verificações; no acesso nativo, essa validação é sua.
 
 ## Function mode
 
@@ -438,10 +439,10 @@ $musicVolume[50]
 $musicResume
 ```
 
-`bot.destroy()` drena comandos, encerra players/voz e destrói o client, propagando
-falhas de encerramento. Os nodes Lavalink continuam sob responsabilidade do
-chamador: após encerrar o bot, chame `await node.close()`. Stores fornecidos
-conservam sua política anterior de propriedade.
+`bot.destroy()` drena comandos, encerra players e voz e destrói o
+client, propagando falhas de encerramento. Os nodes Lavalink continuam seus:
+depois de encerrar o bot, chame `await node.close()`. Stores fornecidos
+conservam a política anterior de propriedade.
 
 `MockMusicBackend` e `mockTrack` vêm de `yuzuha/testing`. O exemplo abaixo e
 [music-offline.ts](../examples/music-offline.ts) não conectam a nenhum servidor:
