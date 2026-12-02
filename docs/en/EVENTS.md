@@ -47,7 +47,7 @@ concurrently: one handler finishing does not block the event's other handlers.
 | `$eventMessageID` | Message involved, when available |
 | `$eventContent` | Known message content |
 | `$eventOldContent` | Known previous content in `messageUpdate` |
-| `$eventEmoji` | Unicode, or `nome:id` for a custom emoji |
+| `$eventEmoji` | Unicode, or `name:id` for a custom emoji |
 | `$eventData[path?;default?]` | Normalized, redacted payload; dotted path with indexes, e.g. `old.name` or `reactions.0.emoji.name` |
 
 Missing values return `null`, including authors of uncached messages. Text

@@ -175,7 +175,7 @@ TTL is a nonnegative integer in milliseconds. Zero makes the value absent
 immediately. At the exact expiration time, `get` returns the fallback and
 `ttl` returns `-2`. A persistent value has a TTL of `-1`. `expire` returns
 `false` for a missing or expired key and `true` when it changes a live key.
-`expire(nome, null)` removes the expiration. `set` without a TTL replaces
+`expire(name, null)` removes the expiration. `set` without a TTL replaces
 the value with a persistent one. `update` preserves the expiration of a
 live key and recreates an expired key from the fallback without a TTL.
 A transaction uses the same reference time for every operation.
@@ -306,7 +306,7 @@ finalization and recording. The bot does both during `destroy`.
 History in `state.scheduleHistory` records the task snapshot, claim ID,
 start and end times, `success`, `retrying`, or `failed`, the error code,
 and whether a retry is scheduled. `history()` and `failed()` return copies.
-`retry(idDaExecução, due?)` creates a new task from a terminal operational
+`retry(executionID, due?)` creates a new task from a terminal operational
 failure. Guard rejections and completed or partial moderation actions
 cannot be rerun. Retention is limited and is not a permanent audit archive.
 The snapshot includes the original command input, but error codes do not

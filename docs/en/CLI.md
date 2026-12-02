@@ -10,18 +10,18 @@ build the project and run `node dist/cli.js` from the repository root.
 |---|---|
 | `yuzuha`, `yuzuha help`, or `yuzuha --help` | Shows help |
 | `yuzuha --version` | Shows the version from the manifest |
-| `yuzuha init <diretório> [--js \| --ts] [--functions] [--local] [--template nome]` | Creates a project in a new directory; defaults to TS |
+| `yuzuha init <directory> [--js \| --ts] [--functions] [--local] [--template name]` | Creates a project in a new directory; defaults to TS |
 | `yuzuha templates [--json]` | Lists bot template names, descriptions, and commands |
-| `yuzuha check [config ou diretório] [--json]` | Imports and validates without logging in |
-| `yuzuha functions [--json] [--category nome] [--search termo]` | Lists and searches signatures and descriptions |
-| `yuzuha functions --catalog [--config arquivo] [--plugins-only]` | Exports JSON metadata |
-| `yuzuha lint <arquivo ou diretório> [--json] [--catalog arquivo]` | Diagnoses source text without importing modules |
-| `yuzuha test <cenários.json> [--json]` | Checks command and script behavior against expectations using offline mocks |
-| `yuzuha data <stats/cleanup/backup/restore> <store> [opções]` | Maintains and backs up state without loading configuration |
+| `yuzuha check [config or directory] [--json]` | Imports and validates without logging in |
+| `yuzuha functions [--json] [--category name] [--search term]` | Lists and searches signatures and descriptions |
+| `yuzuha functions --catalog [--config file] [--plugins-only]` | Exports JSON metadata |
+| `yuzuha lint <file or directory> [--json] [--catalog file]` | Diagnoses source text without importing modules |
+| `yuzuha test <scenarios.json> [--json]` | Checks command and script behavior against expectations using offline mocks |
+| `yuzuha data <stats/cleanup/backup/restore> <store> [options]` | Maintains and backs up state without loading configuration |
 | `yuzuha doctor [config] [--json]` | Runs offline checks without displaying the token |
 | `yuzuha editor` | Prints the path to the VS Code extension shipped with the package |
-| `yuzuha run [config] [--shards <auto\|N>] [--shards-per-process <N>] [--health-port porta] [--health-host host]` | Loads the environment, configuration, and commands, then connects (or supervises shard processes) |
-| `yuzuha dev [config] [--health-port porta] [--health-host host]` | Runs with command file reloading |
+| `yuzuha run [config] [--shards <auto\|N>] [--shards-per-process <N>] [--health-port port] [--health-host host]` | Loads the environment, configuration, and commands, then connects (or supervises shard processes) |
+| `yuzuha dev [config] [--health-port port] [--health-host host]` | Runs with command file reloading |
 
 Unknown or repeated options, extra arguments, and using `--js --ts` together
 are errors. `--functions` adds a sample command using `yuzuha/functions`;

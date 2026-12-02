@@ -236,7 +236,7 @@ Typed guard errors, transport retries, resolvers, and channel and CDN helpers â€
 - `users.bannerURL(userID, guildID?)` resolves the profile banner (guild first), and `UserProfileInfo` includes `bannerURL`. Animated assets (`a_*`) use `.gif` in all info objects.
 - The new `cdn`/`ctx.cdn` builds CDN URLs without a native client (`avatar`, `banner`, `guildIcon`, `memberBanner`, `emoji`, `sticker`, `asset(url, { size, format })`). `YuzuhaOptions.cdn.mediaBase` sets the base URL.
 - `channels.overwrite` gains `merge: true` to PATCH bits (`allow`/`deny`/`neutral`) without changing unrelated bits. `channels.lock`/`unlock` idempotently lock or unlock the permission for the channel type (`SendMessages`/`Connect`).
-- The new `cleanReason(texto, { maxLength? })` strips mentions and truncates text to the moderation reason length limit.
+- The new `cleanReason(text, { maxLength? })` strips mentions and truncates text to the moderation reason length limit.
 - New exports `formatDuration(ms)` (pt-BR, e.g. `10 minutos`) and `MAX_TIMEOUT_MS` (28 days) alongside `parseDuration`. `CaseRecord.duration` is always in milliseconds.
 
 ## v0.3.0 Â· 04/11/2026

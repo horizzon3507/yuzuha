@@ -43,7 +43,7 @@ decimal text, even inside objects.
 
 ## Local collections
 
-Use an array of up to 1000 `[chave, valor]` pairs in insertion order. Keys
+Use an array of up to 1000 `[key, value]` pairs in insertion order. Keys
 must be strings or safe integers, without duplicates. For operations such as
 map, filter, and sort, use the array combinators: in callbacks, `$loopValue`
 contains the whole pair. For collections with a capacity limit,

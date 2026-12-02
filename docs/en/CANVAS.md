@@ -194,7 +194,7 @@ room for the `+N` counter. Mark an item with `selected` to highlight it.
 Inter 4.1 Regular and Bold are provided unmodified in `assets/canvas/`, alongside
 the SIL OFL 1.1 license and source information. The worker does not rely on fonts
 installed on the system. Custom font families can come from a `Uint8Array`, an
-`asset:nome` reference, or an HTTP/HTTPS URL.
+`asset:name` reference, or an HTTP/HTTPS URL.
 
 Trusted configuration code can load local files and register their bytes with
 the bot:
@@ -260,17 +260,17 @@ $canvasSend[perfil;$object[name;perfil.png]]
 
 | Function | Signature |
 |---|---|
-| `$canvasCreate` | `[id;largura;altura;opções?]` |
-| `$canvasFont` | `[id;família;fonte;opções?]` |
-| `$canvasRect` | `[id;x;y;largura;altura;opções?]` |
-| `$canvasCircle` | `[id;x;y;raio;opções?]` |
-| `$canvasLine` | `[id;x1;y1;x2;y2;opções?]` |
-| `$canvasImage` | `[id;fonte;x;y;largura;altura;opções?]` |
-| `$canvasAvatar` | `[id;fonte;x;y;tamanho;opções?]` |
-| `$canvasText` | `[id;texto;x;y;opções?]` |
-| `$canvasBadges` | `[id;itens;x;y;larguraMáxima;opções?]` |
-| `$canvasProgress` | `[id;x;y;largura;altura;valor;máximo;opções?]` |
-| `$canvasSend` | `[id;opções?]` |
+| `$canvasCreate` | `[id;width;height;options?]` |
+| `$canvasFont` | `[id;family;source;options?]` |
+| `$canvasRect` | `[id;x;y;width;height;options?]` |
+| `$canvasCircle` | `[id;x;y;radius;options?]` |
+| `$canvasLine` | `[id;x1;y1;x2;y2;options?]` |
+| `$canvasImage` | `[id;source;x;y;width;height;options?]` |
+| `$canvasAvatar` | `[id;source;x;y;size;options?]` |
+| `$canvasText` | `[id;text;x;y;options?]` |
+| `$canvasBadges` | `[id;items;x;y;maxWidth;options?]` |
+| `$canvasProgress` | `[id;x;y;width;height;value;max;options?]` |
+| `$canvasSend` | `[id;options?]` |
 | `$canvasDispose` | `[id]` |
 
 Options are objects and arrays created with the existing language functions.

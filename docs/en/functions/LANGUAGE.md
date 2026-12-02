@@ -43,7 +43,7 @@ actions usually return an empty string; `$sendMessage` returns an ID.
 A standalone expression preserves its typed value: a boolean, number, or
 object. Interpolating a value into text converts it to a string. A standalone
 object surrounded by spaces and line breaks also retains its type, so embeds
-can span multiple lines. Read object properties with `$prop[objeto;nome]`:
+can span multiple lines. Read object properties with `$prop[object;name]`:
 putting `.id` after `$get[...]` produces literal text, not a property lookup.
 
 ```text
@@ -69,7 +69,7 @@ $if[$eq[$authorID;123];$reply[Olá, dono!];$reply[Olá!]]
 ```
 
 Only the selected branch runs. `$and` and `$or` also stop as soon as the
-result is known. This version uses `$if[condição;então;senão]`; there are no
+result is known. This version uses `$if[condition;then;else]`; there are no
 `$endif` or `$else` blocks.
 
 ```text
@@ -85,7 +85,7 @@ falsy. Other strings are truthy.
 
 When `$onlyIf`, permission guards, or `$requireGuild` fail, they stop the
 command and send a message to the user. `$stop` ends execution without an
-automatic reply. `$try[operação;fallback]` catches operational failures, but
+automatic reply. `$try[operation;fallback]` catches operational failures, but
 not guard failures, execution limit violations, or partially completed
 moderation actions.
 
@@ -144,9 +144,9 @@ $modBan[$mentioned[1];$messageSlice[1]]
 
 | Function | Result |
 |---|---|
-| `$awaitMessage[segundos;usuario?;canal?]` | Content of the next message, or an empty string on timeout |
-| `$awaitReaction[segundos;emoji?;mensagem?]` | ID of the user who reacted, or an empty string on timeout |
-| `$confirm[segundos;texto?]` | `true` for ✅; `false` for ❌, a timeout, or any other reaction |
+| `$awaitMessage[seconds;user?;channel?]` | Content of the next message, or an empty string on timeout |
+| `$awaitReaction[seconds;emoji?;message?]` | ID of the user who reacted, or an empty string on timeout |
+| `$confirm[seconds;text?]` | `true` for ✅; `false` for ❌, a timeout, or any other reaction |
 
 `$confirm` replies with the question, adds ✅ and ❌ reactions, and accepts
 only the command author's reaction. `$awaitMessage` and `$awaitReaction` use
@@ -198,11 +198,11 @@ Composite functions read and write in the same store transaction:
 
 | Function | Effect and return value |
 |---|---|
-| `$incrementVar[nome;delta?]` | Adds a finite delta (default `1`) and returns the new number |
-| `$pushVar[nome;valor]` | Appends a JSON item and returns the new array |
-| `$pullVar[nome;valor]` | Removes all occurrences of the value and returns the new array |
-| `$setVarPath[nome;caminho;novo]` | Updates a path in a persistent object and returns the full value |
-| `$caseList[página?;tamanho?]` | 1-based page of server cases; default page size 10, maximum 100 |
+| `$incrementVar[name;delta?]` | Adds a finite delta (default `1`) and returns the new number |
+| `$pushVar[name;value]` | Appends a JSON item and returns the new array |
+| `$pullVar[name;value]` | Removes all occurrences of the value and returns the new array |
+| `$setVarPath[name;path;newValue]` | Updates a path in a persistent object and returns the full value |
+| `$caseList[page?;size?]` | 1-based page of server cases; default page size 10, maximum 100 |
 | `$caseCount` | Number of cases in the current server |
 
 `Var`, `GuildVar`, and `UserVar` offer the same variants. `increment` accepts
@@ -215,31 +215,31 @@ value, and does everything in the same store transaction.
 
 | Function | Use |
 |---|---|
-| `$object[chave;valor;...]` | Builds an object; requires an even number of arguments |
-| `$jsonEncode[valor]` / `$jsonDecode[texto]` | Encodes and decodes JSON |
-| `$jsonGet[valor;caminho;padrão?]` | Reads a dot-separated path with optional indices, such as `a.0.b` |
-| `$jsonSet[valor;caminho;novo]` | Returns a modified copy without changing the original |
-| `$jsonDelete[valor;caminho]` | Returns a copy without the value at the path; removes an array element at its index |
-| `$jsonMerge[valor;...]` | Deep-merges objects; the last one wins |
-| `$jsonKeys[valor]` | Object keys or array indices |
-| `$jsonValues[valor]` / `$jsonEntries[valor]` | Own property values or `[chave, valor]` pairs |
-| `$hasProp[valor;chave]` | Checks for an own property |
-| `$array[valor;...]` | Builds an array |
-| `$arrayPush[array;valor;...]` | Returns a new array with the items appended |
-| `$arrayGet[array;índice;padrão?]` | Item at the given index, or the default if missing |
+| `$object[key;value;...]` | Builds an object; requires an even number of arguments |
+| `$jsonEncode[value]` / `$jsonDecode[text]` | Encodes and decodes JSON |
+| `$jsonGet[value;path;default?]` | Reads a dot-separated path with optional indices, such as `a.0.b` |
+| `$jsonSet[value;path;newValue]` | Returns a modified copy without changing the original |
+| `$jsonDelete[value;path]` | Returns a copy without the value at the path; removes an array element at its index |
+| `$jsonMerge[value;...]` | Deep-merges objects; the last one wins |
+| `$jsonKeys[value]` | Object keys or array indices |
+| `$jsonValues[value]` / `$jsonEntries[value]` | Own property values or `[key, value]` pairs |
+| `$hasProp[value;key]` | Checks for an own property |
+| `$array[value;...]` | Builds an array |
+| `$arrayPush[array;value;...]` | Returns a new array with the items appended |
+| `$arrayGet[array;index;default?]` | Item at the given index, or the default if missing |
 | `$arrayLength`, `$arraySlice`, `$arrayIncludes`, `$arrayIndexOf` | Inspects and slices arrays |
-| `$arrayJoin[array;separador]` | Converts items to strings and joins them |
-| `$arraySort[array;direção]` | Sorts a copy of the array in `asc` or `desc` order |
+| `$arrayJoin[array;separator]` | Converts items to strings and joins them |
+| `$arraySort[array;direction]` | Sorts a copy of the array in `asc` or `desc` order |
 | `$arrayReverse`, `$arrayUnique` | Reverses and deduplicates without mutating the array |
-| `$arrayConcat[array;...]`, `$arrayFlat[array;profundidade?]` | Concatenates arrays or flattens up to 64 levels |
-| `$arrayChunk[array;tamanho]` | Splits an array into groups, keeping a partial final group |
-| `$arrayMap[array;expressão]`, `$arrayFilter[array;expressão]` | Transforms or filters up to 1000 items |
-| `$arraySome[array;expressão]`, `$arrayEvery[array;expressão]` | Short-circuiting predicates; an empty array returns `false`/`true`, respectively |
-| `$arrayFind[array;expressão]` | First matching item, or `null` |
-| `$arrayReduce[array;inicial;expressão]` | Reduces an array with `$loopAccumulator` |
-| `$arraySortBy[array;chave;direção?]` | Computes the sort key once per item; `asc`/`desc` preserve the order of tied items |
-| `$range[início;fim;passo?]` | Inclusive sequence; maximum 1000 items |
-| `$paginate[array;página;tamanho]` | 1-based page |
+| `$arrayConcat[array;...]`, `$arrayFlat[array;depth?]` | Concatenates arrays or flattens up to 64 levels |
+| `$arrayChunk[array;size]` | Splits an array into groups, keeping a partial final group |
+| `$arrayMap[array;expression]`, `$arrayFilter[array;expression]` | Transforms or filters up to 1000 items |
+| `$arraySome[array;expression]`, `$arrayEvery[array;expression]` | Short-circuiting predicates; an empty array returns `false`/`true`, respectively |
+| `$arrayFind[array;expression]` | First matching item, or `null` |
+| `$arrayReduce[array;initial;expression]` | Reduces an array with `$loopAccumulator` |
+| `$arraySortBy[array;key;direction?]` | Computes the sort key once per item; `asc`/`desc` preserve the order of tied items |
+| `$range[start;end;step?]` | Inclusive sequence; maximum 1000 items |
+| `$paginate[array;page;size]` | 1-based page |
 
 In `$array`, `$object`, `$push*`, `$pull*`, and `$set*Path`, text that
 exactly matches a scalar literal becomes a number, boolean, or `null`:
@@ -273,17 +273,17 @@ for consistent ordering. `$loopValue` preserves `null`, `false`, and `0`.
 
 | Function | Use |
 |---|---|
-| `$split[texto;separador]` | Splits text; an empty separator returns individual characters |
-| `$sliceText[texto;início;fim?]` | Slices by Unicode character, with an exclusive end index |
+| `$split[text;separator]` | Splits text; an empty separator returns individual characters |
+| `$sliceText[text;start;end?]` | Slices by Unicode character, with an exclusive end index |
 | `$includes`, `$startsWith`, `$endsWith` | Tests for a substring, prefix, or suffix |
-| `$padStart[texto;tamanho;preenchimento?]`, `$padEnd[...]` | Pads text for alignment |
-| `$repeatText[texto;vezes]`, `$truncate[texto;limite;sufixo?]` | Repeats and truncates text |
-| `$escapeMarkdown[texto]` | Escapes special Markdown characters |
-| `$mention[id;tipo]` | Generates a user, role, or channel mention |
-| `$round[valor;casas?]`, `$floor`, `$ceil`, `$abs`, `$clamp` | Rounds numbers, takes the absolute value, and clamps to a range |
-| `$fixed[valor;casas?]`, `$formatNumber[valor;local?]` | Formats numbers as localized text |
+| `$padStart[text;length;padding?]`, `$padEnd[...]` | Pads text for alignment |
+| `$repeatText[text;times]`, `$truncate[text;limit;suffix?]` | Repeats and truncates text |
+| `$escapeMarkdown[text]` | Escapes special Markdown characters |
+| `$mention[id;type]` | Generates a user, role, or channel mention |
+| `$round[value;places?]`, `$floor`, `$ceil`, `$abs`, `$clamp` | Rounds numbers, takes the absolute value, and clamps to a range |
+| `$fixed[value;places?]`, `$formatNumber[value;locale?]` | Formats numbers as localized text |
 | `$date[timestamp?;formato;local?]` | Formats a date as `iso`, `date`, `time`, `datetime`, or `relative` |
-| `$relativeTime[timestamp;local?]`, `$parseDate[texto]` | Formats time relative to now and parses dates |
+| `$relativeTime[timestamp;locale?]`, `$parseDate[text]` | Formats time relative to now and parses dates |
 
 Locales use `Intl` and default to `pt-BR` when omitted. `$parseDate` accepts
 the formats recognized by `Date.parse`. Timestamps are always returned in
@@ -297,8 +297,8 @@ $forEach[$array[a;b;c];$loopValue]
 
 | Function | Behavior |
 |---|---|
-| `$repeat[vezes;corpo;...]` | Repeats the body and concatenates the results |
-| `$forEach[array;corpo;...]` | Runs the body for each item |
+| `$repeat[times;body;...]` | Repeats the body and concatenates the results |
+| `$forEach[array;body;...]` | Runs the body for each item |
 | `$loopIndex` / `$loopValue` | Index and item for the current iteration; empty outside loops |
 | `$loopAccumulator` | Accumulator for the current reduction; empty outside reductions |
 
@@ -317,8 +317,8 @@ $scheduleEvery[1h;status;]
 
 | Function | Result |
 |---|---|
-| `$schedule[duração;comando;entrada?]` | ID of the one-time schedule |
-| `$scheduleEvery[duração;comando;entrada?]` | ID of the recurring schedule |
+| `$schedule[duration;command;input?]` | ID of the one-time schedule |
+| `$scheduleEvery[duration;command;input?]` | ID of the recurring schedule |
 | `$schedules` | Schedules for the current server |
 | `$unschedule[id]` | `true` if removed, `false` if it did not exist |
 
@@ -331,8 +331,8 @@ to disable it.
 
 `$schedule` and `$scheduleEvery` take a fourth argument for retry settings:
 `$object[maxAttempts;3;retryDelayMs;10000;retryBackoff;2]`.
-`$pauseSchedule[id]`, `$editSchedule[id;opções]`, and
-`$resumeSchedule[id;duração?]` can change only tasks belonging to the same
+`$pauseSchedule[id]`, `$editSchedule[id;options]`, and
+`$resumeSchedule[id;duration?]` can change only tasks belonging to the same
 author and server; `$unschedule` follows the same rule. `editSchedule` accepts
 `command`, `input`, `due` (timestamp in ms), `interval` (ms or null to stop
 recurrence), and the three retry fields. Running tasks cannot be changed.
@@ -342,25 +342,25 @@ recurrence), and the three retry fields. Running tasks cannot be changed.
 
 | Function | Behavior |
 |---|---|
-| `$dm[usuário;conteúdo]` | Sends a direct message and returns its ID |
-| `$forward[destino;origem;mensagem]` | Forwards a message and returns the new ID |
-| `$messages[canal;limite?;before?;after?;around?]` | Message history; use only one cursor |
-| `$searchMessages[texto;canal?;limite?;cursor?;autor?]` | Page with `indexing`, `messages`, `total`, and `cursor` |
-| `$searchMessagesAdvanced[opções]` | Searches with SDK filters and optional text, returning the same page format |
-| `$pinnedMessagesPage[canal?;limite?;before?]` | Page ordered by pin time with `messages`, `pinnedAt`, `hasMore`, and `nextBefore` |
-| `$reactionUsersPage[mensagem;emoji;limite?;após?;canal?]` | User IDs in `users`, plus `hasMore` and `nextAfter`; default limit 100 |
-| `$searchMembers[nome;limite?;offset?]` | Page with members, total, hasMore, and indexing |
-| `$nickname[usuário;apelido;motivo]` | Uses the same permission and hierarchy checks as `ctx.members`; an empty nickname removes it |
-| `$editGuild[opções]` | Name, icon, banner, systemChannelID, afkChannelID, and afkTimeout |
-| `$editThread[thread;opções]` | Name, archived, locked, autoArchiveDuration, slowmode, tags, and reason |
+| `$dm[user;content]` | Sends a direct message and returns its ID |
+| `$forward[destination;sourceChannel;message]` | Forwards a message and returns the new ID |
+| `$messages[channel;limit?;before?;after?;around?]` | Message history; use only one cursor |
+| `$searchMessages[text;channel?;limit?;cursor?;author?]` | Page with `indexing`, `messages`, `total`, and `cursor` |
+| `$searchMessagesAdvanced[options]` | Searches with SDK filters and optional text, returning the same page format |
+| `$pinnedMessagesPage[channel?;limit?;before?]` | Page ordered by pin time with `messages`, `pinnedAt`, `hasMore`, and `nextBefore` |
+| `$reactionUsersPage[message;emoji;limit?;after?;channel?]` | User IDs in `users`, plus `hasMore` and `nextAfter`; default limit 100 |
+| `$searchMembers[name;limit?;offset?]` | Page with members, total, hasMore, and indexing |
+| `$nickname[user;nickname;reason]` | Uses the same permission and hierarchy checks as `ctx.members`; an empty nickname removes it |
+| `$editGuild[options]` | Name, icon, banner, systemChannelID, afkChannelID, and afkTimeout |
+| `$editThread[thread;options]` | Name, archived, locked, autoArchiveDuration, slowmode, tags, and reason |
 | `$joinThread[thread]`, `$leaveThread[thread]` | Makes the bot join or leave the thread |
-| `$threadMember[thread;usuário?]` | A single member with flags, a timestamp, and mute status; defaults to the command author |
-| `$searchThreads[canal;nome?;limite?;offset?]` | Up to 25 items, with indexing and pagination |
-| `$invites`, `$vanity`, `$setVanity[código]` | Invites and vanity invite codes; an empty code removes the vanity code |
+| `$threadMember[thread;user?]` | A single member with flags, a timestamp, and mute status; defaults to the command author |
+| `$searchThreads[channel;name?;limit?;offset?]` | Up to 25 items, with indexing and pagination |
+| `$invites`, `$vanity`, `$setVanity[code]` | Invites and vanity invite codes; an empty code removes the vanity code |
 | `$cloneEmoji[id]`, `$cloneSticker[id]` | Clones an expression into the current server |
-| `$fileBase64[base64;nome;descrição?]` | Attachment descriptor for sending multiple attachments |
-| `$sendFileBase64[canal;base64;nome;conteúdo?]` | Sends decoded bytes |
-| `$sendAttachments[canal;array;conteúdo?]` | Up to 10 URL or base64 attachments in one message |
+| `$fileBase64[base64;name;description?]` | Attachment descriptor for sending multiple attachments |
+| `$sendFileBase64[channel;base64;name;content?]` | Sends decoded bytes |
+| `$sendAttachments[channel;array;content?]` | Up to 10 URL or base64 attachments in one message |
 
 Edit options are typed objects, for example
 `$editThread[123;$object[locked;true;slowmode;5]]`. Both the command author and
@@ -398,7 +398,7 @@ order, and `nextBefore` is null when `hasMore` is false. `pinnedMessages` still
 returns an array.
 
 `reactionUsersPage` preserves `hasMore` and `nextAfter` from the SDK and
-normalizes legacy array responses. The `após` cursor is a user ID, the limit
+normalizes legacy array responses. The `after` cursor is a user ID, the limit
 must be between 1 and 100, and `reactionUsers` still returns an array.
 
 `threadMember` uses the author from the context if you omit the user. The
@@ -430,8 +430,8 @@ An invalid operation or output that exceeds the budget rolls back the entire
 transaction; see [STORAGE.md](../STORAGE.md). Asynchronous scripts do not run
 inside store transactions.
 
-`$modMoveMember[usuário;canal;motivo]`, `$modMuteMember[usuário;true;motivo]`,
-and `$modDeafenMember[usuário;false;motivo]` use the same guards and case
+`$modMoveMember[user;channel;reason]`, `$modMuteMember[user;true;reason]`,
+and `$modDeafenMember[user;false;reason]` use the same guards and case
 handling as JS/TS. The versions without `mod` keep the authorization checks
 but do not create a case; an empty destination in `moveMember` disconnects
 the member. `$try` does not catch guard failures or partial failures.
@@ -442,7 +442,7 @@ profiles, and live counts. Live counts wait for the gateway and accept a
 timeout; tests simulate the events without connecting.
 
 `$scheduleHistory` and `$failedSchedules` look up runs for the current author
-and server. `$retrySchedule[idDaExecução;duração?]` creates a new task for an
+and server. `$retrySchedule[execution;duration?]` creates a new task for an
 operational failure. Guard failures and completed or partially completed
 moderation actions prevent a retry.
 
@@ -450,13 +450,13 @@ moderation actions prevent a retry.
 
 | Function | Return value and limits |
 |---|---|
-| `$arrayUnion[array;outroArray]` | Array containing the union, with no duplicates |
-| `$arrayIntersection[array;outroArray]` | Unique items from the first array that also appear in the second |
-| `$arrayDifference[array;outroArray]` | Unique items from the first array that do not appear in the second |
-| `$formatBytes[bytes;casas?;base?]` | String with a unit; 0–6 decimal places (default 2), base 1024 or 1000 |
-| `$percent[parte;total;casas?]` | String with `%`; 0–6 decimal places (default 2), positive total |
-| `$toBase[inteiroDecimal;base]` | String in base 2–36, using lowercase letters |
-| `$fromBase[texto;base]` | Exact decimal string converted from base 2–36 |
+| `$arrayUnion[array;otherArray]` | Array containing the union, with no duplicates |
+| `$arrayIntersection[array;otherArray]` | Unique items from the first array that also appear in the second |
+| `$arrayDifference[array;otherArray]` | Unique items from the first array that do not appear in the second |
+| `$formatBytes[bytes;places?;base?]` | String with a unit; 0–6 decimal places (default 2), base 1024 or 1000 |
+| `$percent[part;total;places?]` | String with `%`; 0–6 decimal places (default 2), positive total |
+| `$toBase[decimalInteger;base]` | String in base 2–36, using lowercase letters |
+| `$fromBase[text;base]` | Exact decimal string converted from base 2–36 |
 
 All three set operations accept two arrays with up to **1000 items combined**.
 They use deep equality, keep the first occurrence, and do not modify the input
@@ -534,10 +534,10 @@ $let[resposta;$httpJson[GET;https://api.exemplo.com/itens]]
 $reply[Total: $arrayLength[$prop[$get[resposta];itens]]]
 ```
 
-`$http[método;url;corpo?;cabeçalhos?]` returns the response body as text.
+`$http[method;url;body?;headers?]` returns the response body as text.
 `$httpJson` decodes JSON, sets `Content-Type: application/json` when the
 request has a body, and returns `null` for an empty response. Headers use the
-form `Nome: valor`, separated by commas or line breaks.
+form `Name: value`, separated by commas or line breaks.
 
 By default, the client blocks loopback, private networks, and metadata
 addresses, including after redirects. It also enforces a timeout, a byte

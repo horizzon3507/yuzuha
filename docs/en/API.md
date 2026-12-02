@@ -350,7 +350,7 @@ using up `limits.timeoutMs`. The deadline uses a monotonic clock; overlapping or
 nested waits subtract shared time only once. Callbacks that run while a wait is
 pending are still subject to deadline checks.
 `fresh(i)` reevaluates the argument for iteration functions; it does not compile
-text returned by that argument. `checkOutput(valor)` checks intermediate output
+text returned by that argument. `checkOutput(value)` checks intermediate output
 and throws `OUTPUT_LIMIT` when needed, even inside `$try`.
 
 Plugins can provide `commands`, `events` (with `defineEvent`),
@@ -410,7 +410,7 @@ Transport errors propagate without automatic retries. Direct resource access
 remains a trusted native operation; prefer the context helper that checks authorization.
 
 `decimal(a, operador, b, casas?)`, `decimalCompare(a, b)`, and
-`decimalRound(valor, casas)`, exported by `yuzuha`, operate on decimal strings
+`decimalRound(value, places)`, exported by `yuzuha`, operate on decimal strings
 of up to 1000 digits. They do not accept exponent notation. They return normalized
 text, except for the comparison, which returns -1, 0, or 1.
 See [data operations](functions/LANGUAGE-EXTENSIONS.md).
@@ -476,7 +476,7 @@ implicitly registered in function mode.
 
 ## Resolvers and reasons
 
-`cleanReason(texto, { maxLength? })` removes mentions and truncates the text
+`cleanReason(text, { maxLength? })` removes mentions and truncates the text
 (512 by default). `cdn`/`ctx.cdn` builds CDN URLs (`avatar`, `banner`,
 `guildIcon`, `memberBanner`, `emoji`, `sticker`, `asset(url, { size,
 format })`); `users.bannerURL(userID, guildID?)` resolves the banner from

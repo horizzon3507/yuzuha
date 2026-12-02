@@ -50,7 +50,7 @@ Each log record has an ISO `timestamp` and an `event`:
 |---|---|
 | `command.start` | `executionID`, `command` |
 | `command.finish` | Same fields, plus `outcome` and `durationMs` |
-| `event.start` | `executionID`, `command` in the form `event:nome` |
+| `event.start` | `executionID`, `command` in the form `event:name` |
 | `event.finish` | Same fields, plus `outcome` and `durationMs` |
 | `error` | `errorCode`, `source`, `trigger?`, `executionID?`, `command?` |
 | `transport.retry` | `attempt`, `delayMs?`, `executionID?` |

@@ -97,7 +97,7 @@ Persistence and state validation failures throw `StoreError` (a subclass of
 `TransportError` (`ROLES_UNAVAILABLE`, `CHANNEL_GUILD`, `VOICE_CHANNEL`,
 `MODERATION_ACTION`, plus `NOT_FOUND` and `API_ERROR` in `MockTransport`).
 
-The default path is `~/.local/share/yuzuha/<nome>/state.json`. An absolute
+The default path is `~/.local/share/yuzuha/<name>/state.json`. An absolute
 `XDG_DATA_HOME` replaces `~/.local/share`; a relative path is ignored. If you
 do not supply a name, the directory is `default`. Changing `name` changes the
 default location; an invalid name fails with `STORE_NAME`.

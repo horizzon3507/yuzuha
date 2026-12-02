@@ -44,7 +44,7 @@ Changes to the configuration, plugins or imported dependencies require
 restarting the process. Reloading invalidates the commands' ESM entry modules;
 transitive modules follow Node's cache. With CommonJS, restart to make sure the
 cache is updated. Commands registered in `setup` or manually are preserved:
-`dev` mode uses `bot.reload(diretório)` and swaps only the commands from that
+`dev` mode uses `bot.reload(directory)` and swaps only the commands from that
 source. TS imports share the same transform registry, which preserves the
 identity of error classes imported by commands and plugins.
 
@@ -192,7 +192,7 @@ const bot = new Yuzuha({
   (e.g. `'en-GB'` → `'en'`), then to `defaultLocale` and finally to
   `DEFAULT_MESSAGES` (`'pt-BR'`).
 - In commands, context events and `onUnknownCommand`, `ctx.locale` reports the
-  resolved locale and `ctx.t(chave, ...args)` formats any catalog entry. When
+  resolved locale and `ctx.t(key, ...args)` formats any catalog entry. When
   `new CommandContext(...)` is instantiated directly in tests without an
   external resolver, it uses `'pt-BR'` and `DEFAULT_MESSAGES` synchronously.
 - Invalid `messages` or `locale` options throw `ConfigError` with code
@@ -310,7 +310,7 @@ metadata. The inheritance and parsing rules and complete examples are in
 |---|---|
 | `ctx.message` | Normalized message; `raw` holds the original SDK message |
 | `ctx.authorID`, `ctx.guildID`, `ctx.input`, `ctx.tokens` | Execution data |
-| `ctx.locale`, `ctx.t(chave, ...args)` | Active locale and typed translator over `MessageCatalog` |
+| `ctx.locale`, `ctx.t(key, ...args)` | Active locale and typed translator over `MessageCatalog` |
 | `ctx.args` | Map of converted declarative arguments |
 | `ctx.flags` | Map of converted declared flags |
 | `ctx.locals` | Per-execution typed object (`YuzuhaLocals`), extensible via declaration merging |
@@ -318,9 +318,9 @@ metadata. The inheritance and parsing rules and complete examples are in
 | `ctx.reply(textoOuPayload)` | Reply without pings through the adapter |
 | `ctx.requireGuild()` | Requires a server and returns its ID |
 | `ctx.isOwner()` | Indicates whether `ctx.authorID` belongs to `YuzuhaOptions.owners` |
-| `ctx.requirePermission(nome, bot?, mensagem?)` | Requires a server permission |
-| `ctx.cooldown(duraçãoOuOpções, mensagem?)` | Execution cooldown with optional scope, multiple uses and `bypass` (`void \| Promise<void>`) |
-| `ctx.moderate(ação, alvo, motivo, opções)` | Moderation shared with scripts |
+| `ctx.requirePermission(name, bot?, message?)` | Requires a server permission |
+| `ctx.cooldown(durationOrOptions, message?)` | Execution cooldown with optional scope, multiple uses and `bypass` (`void \| Promise<void>`) |
+| `ctx.moderate(action, target, reason, options)` | Moderation shared with scripts |
 | `ctx.store`, `ctx.transport` | Persistence and transport operations |
 | `ctx.variable`, `ctx.setVariable` | Scoped JSON variables |
 | `ctx.case(id)` | Looks up a server case; returns `undefined` if missing |
@@ -520,7 +520,7 @@ also inject a `client` created by `Client.fromDiscovery` manually.
 
 Use a token issued by the instance. Endpoints, REST, gateway and cache remain
 the SDK's responsibility, and Yuzuha only connects when you call `login`.
-`destroy(opções?)` removes the listener, refuses new messages, waits for active
+`destroy(options?)` removes the listener, refuses new messages, waits for active
 commands and shuts down the client. An external call waits for the entire
 shutdown; a call made from inside one of the bot's own commands, middleware or
 hooks only requests shutdown and returns, so the handler can finish. A pending

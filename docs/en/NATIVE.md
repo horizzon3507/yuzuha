@@ -56,12 +56,12 @@ inference. The previous `args: [{ name, type, ... }]` format remains valid, and
 | `arg.url(options?)` | Validated `URL` instance (`http:`/`https:` by default, no credentials/`javascript:`/`data:`) |
 | `arg.enum(valores)` | Literal union `Values[number]` validated case-sensitively |
 | `arg.duration()` | Duration in milliseconds, as `number` |
-| `arg.custom<T>(nome)` | Custom type registered via `bot.argumentType(nome, ...)` |
+| `arg.custom<T>(name)` | Custom type registered via `bot.argumentType(name, ...)` |
 
-Builders are immutable. `required()`, `optional()`, and `default(valor)` define
+Builders are immutable. `required()`, `optional()`, and `default(value)` define
 how absence is handled. `min(n)` and `max(n)` bound numbers; for text, they bound
 length. `choices([...])` restricts values and infers a literal union.
-`validate(predicado, mensagem)` adds synchronous validation.
+`validate(predicate, message)` adds synchronous validation.
 
 ```ts
 const modo = arg.text().choices(['resumo', 'completo']).default('resumo');
@@ -84,15 +84,15 @@ use `arg.member()`: it requires a guild (`NOT_IN_GUILD` in DM), queries
 `javascript:`, and `data:`. `arg.enum(['asc', 'desc'])` infers the literal union with
 case-sensitive comparison and rejects empty lists with `ARGUMENT_SCHEMA`.
 In legacy commands or code that receives only `CommandContext`,
-`ctx.args.require(nome)` enforces presence; `string/number/boolean(nome)`
+`ctx.args.require(name)` enforces presence; `string/number/boolean(name)`
 check the type and return `undefined` if absent.
 
 ### Custom argument types
 
 To convert domain-specific inputs (shop items, codes, persisted entities)
 with full static inference in `args` and `flags`, register a
-`CustomArgumentType<T>` via `bot.argumentType(nome, definição)` and reference it with
-`arg.custom<T>(nome)`:
+`CustomArgumentType<T>` via `bot.argumentType(name, definition)` and reference it with
+`arg.custom<T>(name)`:
 
 ```ts
 import { GuardError, Yuzuha, arg, defineCommand } from 'yuzuha';
@@ -188,8 +188,8 @@ export default defineCommand({
 
 `ctx.data.user` scopes to the author; `guild` scopes to the current guild and requires
 guild execution; `global` shares data across commands in that store. The user scope
-does not include the guild ID. All scopes provide `get(nome, fallback?)`,
-`set(nome, valor)`, `delete(nome)`, and `update(nome, updater, fallback?)`.
+does not include the guild ID. All scopes provide `get(name, fallback?)`,
+`set(name, value)`, `delete(name)`, and `update(name, updater, fallback?)`.
 
 `update` performs the read and write in the same store update. Its callback
 is synchronous: receive and return a JSON value, with no requests or `await` inside it.
@@ -313,7 +313,7 @@ Return values are normalized, serializable objects (`UserInfo`, `MemberInfo`,
 scripts, tests, and the native context. For uncovered methods, use
 `ctx.client`; the list of gaps is in [FUNCTION-GAPS.md](functions/FUNCTION-GAPS.md).
 
-`messages.pinnedPage(canal, { limit, before })` preserves pin order and returns
+`messages.pinnedPage(channel, { limit, before })` preserves pin order and returns
 `messages`, `pinnedAt`, `hasMore`, and `nextBefore`. `messages.reactionUsersPage`
 takes the same arguments as `reactionUsers` and returns `users` as IDs,
 `hasMore`, and `nextAfter`. The previous methods continue returning arrays.
@@ -402,8 +402,8 @@ tokens before positional parsing (`purge 2 @user` and `purge @user 2` both bind
 `count=2`/`target=id`), and the rest (`arg.string().rest()`) receives the remaining
 tokens. Only one `anywhere()` per command is allowed, and only on `arg.user()`.
 
-`ctx.members.search(nome, limite?, offset?)` returns `members`, `total`, `hasMore`,
-and `indexing`. `ctx.members.setNickname(usuarioOuObjeto, apelidoOuNull, motivo)`
+`ctx.members.search(query, limit?, offset?)` returns `members`, `total`, `hasMore`,
+and `indexing`. `ctx.members.setNickname(userOrObject, nicknameOrNull, reason)`
 shares the checks of `$nickname`: both author and bot need permission,
 the bot must outrank the target in hierarchy, and the owner is protected. To change
 their own nickname, the author can use `ChangeNickname`; `ManageNicknames` also
@@ -423,16 +423,16 @@ requiring a guild — and an ID or mention in `default` acts as a fallback.
 ban list (a `found` result includes `reason`); `users.resolveBan(guildID,
 query)` is the resources form.
 
-`cleanReason(texto, { maxLength? })` strips user, role, and channel mentions,
+`cleanReason(text, { maxLength? })` strips user, role, and channel mentions,
 collapses whitespace, and truncates to 512 characters (the reason limit) —
 use it to compose the reason from the rest of the command text.
 
-`channels.overwrite(canal, alvo, input, { merge: true })` applies the bits
+`channels.overwrite(channel, target, input, { merge: true })` applies the bits
 of `input.allow`/`input.deny` as a PATCH over the existing overwrite:
 allow bits are removed from deny (and vice versa), `input.neutral`
 returns bits to the inherited state, and any other bit is preserved. Without
 `merge`, the behavior is the usual full PUT (`neutral` becomes an error).
-`channels.lock(canal, { permission?, targetID?, reason? })` denies the
+`channels.lock(channel, { permission?, targetID?, reason? })` denies the
 permission (default `SendMessages` in text, `Connect` in voice; default target
 `@everyone`); `channels.unlock` returns the bit to inherited — without granting
 allow. Both return `{ channelID, targetID, permission, locked }` and are
@@ -679,7 +679,7 @@ allowing custom handling in `hooks.onCooldown` and `hooks.onDenied`.
 ### Cooldown with scopes, multiple uses, and bypass (`CooldownOptions`)
 
 In addition to `string | number` (which preserves the default key per guild, channel, author,
-and command), `Command.cooldown` and `ctx.cooldown(opções, mensagem?)` accept
+and command), `Command.cooldown` and `ctx.cooldown(options, message?)` accept
 `CooldownOptions`:
 
 ```ts
@@ -709,7 +709,7 @@ export default defineCommand({
   cooldown without consuming a window use. In subcommands, each level of the `lineage`
   evaluates its own `scope`, `uses`, and `bypass`. Invalid options throw
   `YuzuhaError` with code `COMMAND_METADATA`.
-`ctx.assert(condição, mensagem)` throws `GuardError` to deny inside a handler. To narrow types in
+`ctx.assert(condition, message)` throws `GuardError` to deny inside a handler. To narrow types in
 TypeScript, import `assert` from `yuzuha`, as in the data example above;
 `ctx.assert` provides the same runtime denial without static narrowing.
 
