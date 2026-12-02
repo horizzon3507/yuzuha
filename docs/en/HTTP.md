@@ -1,30 +1,32 @@
 # HTTP
 
-`ctx.http` oferece requisições textuais, binárias, streaming e multipart. O
-serviço padrão limita respostas a 1.000.000 bytes, impõe prazo total de 5 segundos
-e bloqueia endereços privados, loopback e metadados de rede. Redirects passam
-novamente pela política de hosts; credenciais são removidas ao mudar de origem.
-O sinal do contexto cancela todas essas operações durante o encerramento.
+`ctx.http` supports text, binary, streaming, and multipart requests. The
+default service caps responses at 1,000,000 bytes, imposes a total deadline of
+5 seconds, and blocks private and loopback addresses and network metadata
+endpoints. Each redirect is checked against the host policy, and credentials
+are stripped when the origin changes. The context signal cancels all these
+operations during shutdown.
 
-O bloqueio usa sub-redes IPv4/IPv6 e inclui IPv4 mapeado em IPv6, toda a faixa
-link-local `fe80::/10`, rede compartilhada `100.64.0.0/10`, redes de benchmark,
-multicast e endereços reservados IPv4. Literais IPv6 públicos são aceitos sem
-consulta DNS. `allowPrivate: true` permite rede local explicitamente e mantém
-a lista de hosts permitidos. URLs com usuário ou senha são recusadas; use
-`Authorization` para autenticar.
+Blocking uses IPv4 and IPv6 subnets and covers IPv4-mapped IPv6, the entire
+`fe80::/10` link-local range, the `100.64.0.0/10` shared network, benchmarking
+networks, multicast, and reserved IPv4 addresses. Public IPv6 literals are
+accepted without a DNS lookup. `allowPrivate: true` explicitly allows local
+network access while keeping the host allowlist in effect. URLs with a
+username or password are rejected; use `Authorization` to authenticate.
 
-GET e HEAD não aceitam corpo. Redirects 301/302 convertem POST em GET e
-preservam os demais métodos; 303 converte métodos diferentes de GET/HEAD em
-GET. Quando o corpo é descartado, os cabeçalhos de conteúdo também são
-removidos, incluindo `Content-Type` e `Content-Length`. 307/308 preservam método
-e corpo. Essas regras seguem o [padrão Fetch](https://fetch.spec.whatwg.org/#http-redirect-fetch).
+GET and HEAD do not accept a body. With 301/302 redirects, POST becomes GET
+and all other methods are preserved. A 303 converts any method other than
+GET or HEAD to GET. When the body is dropped, its content headers are also
+removed, including `Content-Type` and `Content-Length`. A 307/308 preserves
+both method and body. These rules follow the [Fetch Standard](https://fetch.spec.whatwg.org/#http-redirect-fetch).
 
-A validação DNS ocorre antes do fetch e em cada redirect; a conexão do fetch
-faz sua própria resolução. Isso não fixa o endereço validado na conexão nem
-elimina DNS rebinding. Para destinos controlados por terceiros, configure
-`allowedHosts` e restrições de saída de rede compatíveis com sua implantação.
+DNS validation runs before the fetch and on every redirect, but the fetch
+connection resolves the name again. Validation does not pin the connection
+to the validated address or prevent DNS rebinding. For destinations
+controlled by third parties, configure `allowedHosts` and network egress
+restrictions appropriate for your deployment.
 
-## Respostas e streaming
+## Responses and streaming
 
 ```ts
 const response = await ctx.http.stream({
@@ -45,17 +47,17 @@ try {
 }
 ```
 
-O retorno contém `status`, `ok`, `headers` e `body`, um
-`ReadableStream<Uint8Array>` que você consome antes mesmo de o servidor terminar
-a resposta. O limite de bytes acumula entre chunks e um `Content-Length`
-excessivo é recusado antes da leitura. O timeout fica ativo até o corpo terminar
-ou ser cancelado, mesmo quando ninguém começa a ler. Cancelar o reader cancela
-o corpo e remove o listener de cancelamento.
+The result contains `status`, `ok`, `headers`, and `body`, a
+`ReadableStream<Uint8Array>` you can consume before the server finishes
+sending the response. The byte limit counts all chunks, and a
+`Content-Length` above the limit is rejected before reading. The timeout
+stays active until the body finishes or is canceled, even if no one starts
+reading. Canceling the reader cancels the body and removes the abort listener.
 
-`request` reúne o corpo e decodifica UTF-8; `requestBytes` reúne bytes sem
-conversão. Ambos retornam os mesmos metadados. Streaming está na API nativa; o
-function mode continua usando respostas limitadas em memória com `$http` e
-`$httpJson`.
+`request` buffers the body and decodes it as UTF-8. `requestBytes` buffers
+the bytes without converting them. Both return the same metadata. Streaming
+is available in the native API; in function mode, `$http` and `$httpJson`
+still buffer responses in memory up to the configured limit.
 
 ## Multipart
 
@@ -76,31 +78,33 @@ const response = await ctx.http.multipart({
 });
 ```
 
-Campos repetidos preservam sua ordem. Valores podem ser texto ou `Uint8Array`;
-arquivos binários usam `file.bin` e `application/octet-stream` quando nome e MIME
-são omitidos. O serviço cria `FormData`; o fetch define `Content-Type` com o
-boundary correto. Cabeçalho `Content-Type` manual é recusado nesse método.
+Repeated fields retain their order. Values can be text or `Uint8Array`.
+Binary files default to `file.bin` and `application/octet-stream` when the
+name and MIME type are omitted. The service creates `FormData`, and fetch
+sets `Content-Type` with the correct boundary. This method rejects a manually
+set `Content-Type` header.
 
-São permitidas de 1 a 100 partes. O nome tem de 1 a 128 caracteres, o arquivo
-de 1 a 255 e o MIME até 127, com validação de formato e sem quebras de linha nos
-metadados. `maxRequestBytes`, padrão 10.000.000, limita a soma de nomes e
-metadados em UTF-8 com os valores textuais ou bytes binários decodificados. O
-overhead de boundary e cabeçalhos gerados pelo FormData fica fora dessa soma.
-Payloads e partes inválidas são recusados antes de iniciar o fetch. GET e HEAD
-não aceitam multipart.
+Requests can contain 1 to 100 parts. The field name must be 1 to 128 characters,
+the filename 1 to 255 characters, and the MIME type at most 127 characters.
+Formats are validated, and metadata cannot contain line breaks.
+`maxRequestBytes`, which defaults to 10,000,000, limits the combined size of
+UTF-8 names and metadata, plus text values or decoded binary bytes. The
+boundary and headers generated by FormData do not count toward this limit.
+Invalid payloads and parts are rejected before fetch starts. GET and HEAD
+do not accept multipart requests.
 
-Em scripts, cada parte tem `value` textual ou `base64` canônico, sem espaços ou
-quebras de linha, nunca ambos:
+In scripts, each part has either a text `value` or canonical `base64` without
+spaces or line breaks, never both:
 
 ```text
 $httpMultipart[POST;https://api.example.com/upload;$array[$object[name;file;base64;AP8=;filename;data.bin]]]
 ```
 
-A função retorna o corpo textual da resposta e compartilha os mesmos limites e
-cancelamento da API nativa. Valores recebidos permanecem dados; não são
-reinterpretados como código.
+The function returns the response body as text and shares the native API's
+limits and cancellation behavior. Values received remain data; they are not
+reinterpreted as code.
 
-## Políticas por comando
+## Per-command policies
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -122,47 +126,49 @@ export default defineCommand({
 });
 ```
 
-`command.http` restringe o serviço antes de vinculá-lo ao sinal do contexto.
-`service.withPolicy(policy)` permite aplicar a mesma regra em código nativo.
-Os hosts da política são intersectados com a lista do serviço pai e uma
-interseção vazia é recusada; hosts são exatos, sem wildcard, protocolo ou
-caminho. Você pode reduzir os limites — valores maiores preservam o limite do
-pai — mas uma política não habilita rede privada, substitui o fetch nem remove
-o cancelamento.
+`command.http` restricts the service before binding it to the context signal.
+`service.withPolicy(policy)` applies the same rule in native code. The
+policy's hosts are intersected with the parent service's list, and an empty
+intersection is rejected. Hostnames must match exactly: no wildcards,
+protocols, or paths. You can lower the limits; larger values leave the
+parent limits in place. A policy cannot enable private network access,
+replace fetch, or remove cancellation.
 
-Por exemplo, um serviço limitado a `a.example.com` e `b.example.com`, restringido
-por um comando a `b.example.com` e `c.example.com`, permite apenas
-`b.example.com`. Essa interseção também vale para cada redirect. `withSignal`
-combina os sinais existentes, inclusive após `withPolicy`; um sinal por
-requisição também não substitui o sinal do contexto.
+For example, if the service allows `a.example.com` and `b.example.com` and a
+command restricts it to `b.example.com` and `c.example.com`, only
+`b.example.com` is allowed. This intersection applies to each redirect too.
+`withSignal` combines existing signals, including after `withPolicy`.
+A per-request signal cannot override the context signal either.
 
-Os erros incluem `HTTP_HOST`, `HTTP_PRIVATE`, `HTTP_TIMEOUT`,
-`HTTP_BODY_TOO_LARGE`, `HTTP_REQUEST_TOO_LARGE`, `HTTP_MULTIPART` e
-`HTTP_POLICY`. Cancelamento externo produz `EXECUTION_ABORTED` e não pode ser
-capturado por `$try`.
+Errors include `HTTP_HOST`, `HTTP_PRIVATE`, `HTTP_TIMEOUT`,
+`HTTP_BODY_TOO_LARGE`, `HTTP_REQUEST_TOO_LARGE`, `HTTP_MULTIPART`, and
+`HTTP_POLICY`. External cancellation produces `EXECUTION_ABORTED`, which
+`$try` cannot catch.
 
-Veja o [guia nativo](NATIVE.md) e a [referência de funções](functions/FUNCTIONS.md).
+See the [native guide](NATIVE.md) and the [function reference](functions/FUNCTIONS.md).
 
-## Streaming em scripts
+## Streaming in scripts
 
 ```text
 $httpStream[GET;https://api.yuzuha.example/export;$reply[Trecho $httpChunkIndex: $httpChunk]]
 ```
 
-`httpStream` reavalia o terceiro argumento para cada trecho UTF-8 decodificado.
-Corpo e cabeçalhos opcionais ocupam os argumentos quatro e cinco. O retorno
-concatena as expressões concluídas do callback, sujeito ao limite de saída;
-`reply` envia cada resposta e retorna vazio. O consumidor lê o próximo trecho
-somente depois do callback, sem carregar a resposta inteira na memória.
+`httpStream` reevaluates the third argument for each decoded UTF-8 chunk.
+The optional body and headers are the fourth and fifth arguments. The
+return value concatenates the results of completed callback evaluations,
+subject to the output limit. `reply` sends each response and returns an
+empty value. The consumer reads the next chunk only after the callback
+finishes, without loading the whole response into memory.
 
-`httpChunkIndex` começa em zero e `httpChunk` fornece texto literal. A
-decodificação preserva caracteres divididos entre chunks; um trecho pode conter
-várias linhas ou parte de uma, mas o stream não monta mensagens SSE, linhas ou
-objetos NDJSON sozinho. Para esses formatos, escreva um parser incremental no
-modo nativo.
+`httpChunkIndex` starts at zero, and `httpChunk` supplies literal text.
+Decoding preserves characters split across chunks. A chunk can contain
+multiple lines or part of a line, but the stream does not assemble SSE
+messages, lines, or NDJSON objects on its own. For those formats, write an
+incremental parser in native mode.
 
-Até 1000 chunks de bytes são aceitos, além dos limites de resposta, tempo e
-hosts da política HTTP do comando. Texto e retorno seguem o limite de saída do
-runtime. `break` encerra o stream, `continue` pula o restante do callback e ambos
-atravessam `try`. Streams aninhados restauram o contexto anterior. Cancelamento,
-guards e limites propagam; o reader é cancelado e liberado em qualquer saída.
+The stream accepts up to 1000 byte chunks, in addition to the response size,
+time, and host limits in the command's HTTP policy. Text and return values
+are subject to the runtime's output limit. `break` ends the stream, and
+`continue` skips the rest of the callback. Both propagate through `try`.
+Nested streams restore the previous context. Cancellation, guards, and
+limits propagate; the reader is canceled and released on every exit.
