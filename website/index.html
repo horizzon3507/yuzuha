@@ -17,6 +17,7 @@
     try {
       const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
       if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') document.documentElement.dataset.theme = yuzuhaTheme;
+      else document.documentElement.removeAttribute('data-theme');
     } catch {}
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -36,10 +37,9 @@
         <a href="#comecar">Começar</a>
         <a href="#cli">CLI</a>
         <a href="docs/">Documentação</a>
-        <a href="docs/en/" hreflang="en">English</a>
+        <a href="docs/en/" hreflang="en" data-language-choice="en">English</a>
       </nav>
       <div class="header-actions">
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">Tema</button>
         <button class="header-action" type="button" data-copy="npm install yuzuha@{{VERSION}}" data-adopt>Adotar</button>
       </div>
     </div>
@@ -260,7 +260,20 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p>© {{YEAR}} horyworks — v{{VERSION}} (<a href="{{COMMIT_URL}}">{{COMMIT_SHA}}</a>)</p>
-      <div>
+      <div class="footer-controls">
+        <a class="language-switch" href="docs/en/" hreflang="en" data-language-choice="en" aria-label="Read the documentation in English">EN</a>
+        <details class="theme-menu" data-theme-menu>
+          <summary aria-label="Selecionar tema" title="Selecionar tema">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+          </summary>
+          <div class="theme-options" role="menu" aria-label="Selecionar tema">
+            <button type="button" role="menuitemradio" data-theme-choice="system">Sistema</button>
+            <button type="button" role="menuitemradio" data-theme-choice="dark">Escuro</button>
+            <button type="button" role="menuitemradio" data-theme-choice="light">Claro</button>
+          </div>
+        </details>
+      </div>
+      <div class="footer-links">
         <a href="https://github.com/horizzon3507/yuzuha">GitHub</a>
         <a href="https://www.npmjs.com/package/yuzuha">npm</a>
         <a href="https://github.com/horizzon3507/yuzuha/blob/main/LICENSE">Apache 2.0</a>

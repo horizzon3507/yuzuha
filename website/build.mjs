@@ -369,7 +369,10 @@ const uiText = {
     nav: ['Começar', 'Funções', 'Recursos', 'Changelog'],
     adopt: 'Adotar',
     theme: 'Tema',
-    themeLabel: 'Alternar tema',
+    themeLabel: 'Selecionar tema',
+    themeSystem: 'Sistema',
+    themeDark: 'Escuro',
+    themeLight: 'Claro',
     copied: 'Copiado',
     sidebar: 'Navegação da documentação',
     sidebarTitle: 'Documentação',
@@ -386,7 +389,10 @@ const uiText = {
     nav: ['Get started', 'Functions', 'Resources', 'Changelog'],
     adopt: 'Adopt',
     theme: 'Theme',
-    themeLabel: 'Toggle theme',
+    themeLabel: 'Select theme',
+    themeSystem: 'System',
+    themeDark: 'Dark',
+    themeLight: 'Light',
     copied: 'Copied',
     sidebar: 'Documentation navigation',
     sidebarTitle: 'Documentation',
@@ -431,6 +437,19 @@ function counterpartOutputPath(outputPath, lang) {
   return lang === 'en'
     ? outputPath.replace(/^docs\/en\//, 'docs/')
     : outputPath.replace(/^docs\//, 'docs/en/');
+}
+
+function themeControlMarkup(text) {
+  return `<details class="theme-menu" data-theme-menu>
+  <summary aria-label="${escapeHtml(text.themeLabel)}" title="${escapeHtml(text.themeLabel)}">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+  </summary>
+  <div class="theme-options" role="menu" aria-label="${escapeHtml(text.themeLabel)}">
+    <button type="button" role="menuitemradio" data-theme-choice="system">${escapeHtml(text.themeSystem)}</button>
+    <button type="button" role="menuitemradio" data-theme-choice="dark">${escapeHtml(text.themeDark)}</button>
+    <button type="button" role="menuitemradio" data-theme-choice="light">${escapeHtml(text.themeLight)}</button>
+  </div>
+</details>`;
 }
 
 function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pages, lang, categoryOrder, categoryLabels }) {
@@ -483,7 +502,7 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
   const languageHref = relativeUrl(outputPath, counterpartOutputPath(outputPath, lang));
 
   return `<!doctype html>
-<html lang="${text.htmlLang}">
+<html lang="${text.htmlLang}" data-page-lang="${lang}" data-language-counterpart="${escapeHtml(languageHref)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -496,8 +515,16 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     try {
-      const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
-      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') document.documentElement.dataset.theme = yuzuhaTheme;
+      const root = document.documentElement;
+      const storedTheme = localStorage.getItem('yuzuha-theme');
+      if (storedTheme === 'light' || storedTheme === 'dark') root.dataset.theme = storedTheme;
+      else root.removeAttribute('data-theme');
+      const storedLanguage = localStorage.getItem('yuzuha-language');
+      const systemLanguage = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+      const wantedLanguage = storedLanguage === 'pt' || storedLanguage === 'en' ? storedLanguage : systemLanguage;
+      if (wantedLanguage !== root.dataset.pageLang && root.dataset.languageCounterpart) {
+        location.replace(new URL(root.dataset.languageCounterpart, location.href).href);
+      }
     } catch {}
   </script>
   <link rel="stylesheet" href="${prefix}styles.css">
@@ -518,8 +545,6 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
         <a href="${prefix}${docsPrefix}changelog.html">${text.nav[3]}</a>
       </nav>
       <div class="header-actions">
-        <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-full-navigation aria-label="${text.languageLabel}">${text.language}</a>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="${text.themeLabel}">${text.theme}</button>
         <button class="header-action" type="button" data-copy="npm install yuzuha@${version}" data-copied-label="${text.copied}" data-adopt>${text.adopt}</button>
       </div>
     </div>
@@ -541,7 +566,11 @@ ${body}
   <footer class="site-footer">
     <div class="shell footer-inner">
       <p>© ${year} horyworks — v${version} (<a href="${commitUrl}">${sha}</a>)</p>
-      <div>
+      <div class="footer-controls">
+        <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-language-choice="${lang === 'en' ? 'pt' : 'en'}" data-full-navigation aria-label="${text.languageLabel}">${text.language}</a>
+        ${themeControlMarkup(text)}
+      </div>
+      <div class="footer-links">
         <a href="https://github.com/horizzon3507/yuzuha">GitHub</a>
         <a href="https://www.npmjs.com/package/yuzuha">npm</a>
         <a href="https://github.com/horizzon3507/yuzuha/blob/main/LICENSE">Apache 2.0</a>

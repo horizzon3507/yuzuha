@@ -1,26 +1,61 @@
-const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+const themeMedia = window.matchMedia('(prefers-color-scheme: light)');
 
-function preferredTheme() {
-  const explicit = document.documentElement.getAttribute('data-theme');
-  if (explicit === 'light' || explicit === 'dark') return explicit;
-  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+function storedThemeChoice() {
+  try {
+    const value = window.localStorage.getItem('yuzuha-theme');
+    if (value === 'system' || value === 'dark' || value === 'light') return value;
+  } catch {}
+  return 'system';
 }
 
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
+function effectiveTheme(choice = storedThemeChoice()) {
+  if (choice === 'light' || choice === 'dark') return choice;
+  return themeMedia.matches ? 'light' : 'dark';
+}
+
+function applyTheme(choice = storedThemeChoice()) {
+  const effective = effectiveTheme(choice);
+  if (choice === 'light' || choice === 'dark') document.documentElement.setAttribute('data-theme', choice);
+  else document.documentElement.removeAttribute('data-theme');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f4ed' : '#14120b');
-  for (const button of document.querySelectorAll('[data-theme-toggle]')) {
-    button.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+  if (meta) meta.setAttribute('content', effective === 'light' ? '#f7f4ed' : '#14120b');
+  for (const option of document.querySelectorAll('[data-theme-choice]')) {
+    option.setAttribute('aria-checked', option.getAttribute('data-theme-choice') === choice ? 'true' : 'false');
   }
 }
 
-for (const button of themeButtons) {
-  button.setAttribute('aria-pressed', preferredTheme() === 'light' ? 'true' : 'false');
-  button.addEventListener('click', () => {
-    const next = preferredTheme() === 'light' ? 'dark' : 'light';
-    try { window.localStorage.setItem('yuzuha-theme', next); } catch {}
-    applyTheme(next);
+for (const option of document.querySelectorAll('[data-theme-choice]')) {
+  option.addEventListener('click', () => {
+    const choice = option.getAttribute('data-theme-choice') || 'system';
+    try { window.localStorage.setItem('yuzuha-theme', choice); } catch {}
+    applyTheme(choice);
+    const menu = option.closest('[data-theme-menu]');
+    if (menu) menu.removeAttribute('open');
+  });
+}
+
+applyTheme();
+
+if (typeof themeMedia.addEventListener === 'function') {
+  themeMedia.addEventListener('change', () => {
+    if (storedThemeChoice() === 'system') applyTheme('system');
+  });
+}
+
+document.addEventListener('click', (event) => {
+  for (const menu of document.querySelectorAll('[data-theme-menu][open]')) {
+    if (!menu.contains(event.target)) menu.removeAttribute('open');
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  for (const menu of document.querySelectorAll('[data-theme-menu][open]')) menu.removeAttribute('open');
+});
+
+for (const link of document.querySelectorAll('[data-language-choice]')) {
+  link.addEventListener('click', () => {
+    try { window.localStorage.setItem('yuzuha-language', link.getAttribute('data-language-choice') || ''); } catch {}
   });
 }
 
