@@ -28,6 +28,16 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --header-bg: rgba(20, 18, 11, 0.88);
   --shadow-soft: 0 24px 64px rgba(0, 0, 0, 0.28);
+  --hero-filter: var(--hero-filter);
+  --hero-shade: linear-gradient(180deg, rgba(20, 18, 11, 0.14), rgba(20, 18, 11, 0.46)), radial-gradient(circle at 50% 45%, transparent 0 34%, rgba(20, 18, 11, 0.3) 78%);
+  --terminal-bg: rgba(16, 15, 10, 0.94);
+  --terminal-bar: rgba(25, 23, 16, 0.96);
+  --terminal-dot: rgba(237, 236, 236, 0.18);
+  --terminal-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+  --runtime-bg: rgba(27, 25, 19, 0.94);
+  --runtime-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+  --syntax-string: #b9c89e;
+  --syntax-function: #aebfc8;
   --shell: 1180px;
 }
 
@@ -57,6 +67,16 @@
     --success: #3f7d4b;
     --header-bg: rgba(247, 244, 237, 0.88);
     --shadow-soft: 0 24px 64px rgba(54, 43, 27, 0.14);
+    --hero-filter: saturate(0.88) brightness(0.96);
+    --hero-shade: linear-gradient(180deg, rgba(247, 244, 237, 0.06), rgba(247, 244, 237, 0.34)), radial-gradient(circle at 50% 45%, transparent 0 34%, rgba(247, 244, 237, 0.24) 78%);
+    --terminal-bg: rgba(231, 224, 209, 0.96);
+    --terminal-bar: rgba(222, 215, 200, 0.96);
+    --terminal-dot: rgba(29, 27, 21, 0.18);
+    --terminal-shadow: 0 24px 64px rgba(54, 43, 27, 0.16);
+    --runtime-bg: rgba(255, 253, 248, 0.94);
+    --runtime-shadow: 0 14px 34px rgba(54, 43, 27, 0.14);
+    --syntax-string: #3f6f42;
+    --syntax-function: #426d7d;
   }
 }
 
@@ -85,6 +105,16 @@
   --success: #3f7d4b;
   --header-bg: rgba(247, 244, 237, 0.88);
   --shadow-soft: 0 24px 64px rgba(54, 43, 27, 0.14);
+  --hero-filter: saturate(0.88) brightness(0.96);
+  --hero-shade: linear-gradient(180deg, rgba(247, 244, 237, 0.06), rgba(247, 244, 237, 0.34)), radial-gradient(circle at 50% 45%, transparent 0 34%, rgba(247, 244, 237, 0.24) 78%);
+  --terminal-bg: rgba(231, 224, 209, 0.96);
+  --terminal-bar: rgba(222, 215, 200, 0.96);
+  --terminal-dot: rgba(29, 27, 21, 0.18);
+  --terminal-shadow: 0 24px 64px rgba(54, 43, 27, 0.16);
+  --runtime-bg: rgba(255, 253, 248, 0.94);
+  --runtime-shadow: 0 14px 34px rgba(54, 43, 27, 0.14);
+  --syntax-string: #3f6f42;
+  --syntax-function: #426d7d;
 }
 
 * {
@@ -404,16 +434,14 @@ h3 {
   background-image: url('assets/landscape.svg');
   background-size: cover;
   background-position: center;
-  filter: saturate(0.82) brightness(0.72);
+  filter: var(--hero-filter);
 }
 
 .hero-landscape::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(20, 18, 11, 0.14), rgba(20, 18, 11, 0.46)),
-    radial-gradient(circle at 50% 45%, transparent 0 34%, rgba(20, 18, 11, 0.3) 78%);
+  background: var(--hero-shade);
 }
 
 .terminal-card {
@@ -422,9 +450,9 @@ h3 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: rgba(16, 15, 10, 0.94);
+  background: var(--terminal-bg);
   color: var(--code-text);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--line-soft);
+  box-shadow: var(--terminal-shadow), 0 0 0 1px var(--line-soft);
 }
 
 .terminal-bar {
@@ -434,14 +462,14 @@ h3 {
   min-height: 42px;
   padding: 0 14px;
   border-bottom: 1px solid var(--line-soft);
-  background: rgba(25, 23, 16, 0.96);
+  background: var(--terminal-bar);
 }
 
 .terminal-bar span {
   width: 9px;
   height: 9px;
   border-radius: 999px;
-  background: rgba(237, 236, 236, 0.18);
+  background: var(--terminal-dot);
 }
 
 .terminal-bar span:first-child {
@@ -477,11 +505,11 @@ pre {
 }
 
 .code-string {
-  color: #b9c89e;
+  color: var(--syntax-string);
 }
 
 .code-function {
-  color: #aebfc8;
+  color: var(--syntax-function);
 }
 
 .code-muted {
@@ -505,8 +533,8 @@ pre {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: rgba(27, 25, 19, 0.94);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+  background: var(--runtime-bg);
+  box-shadow: var(--runtime-shadow);
 }
 
 .runtime-note p {
@@ -1082,7 +1110,7 @@ button.header-action {
 .docs-content a {
   color: var(--accent-soft);
   text-decoration: underline;
-  text-decoration-color: rgba(212, 163, 115, 0.32);
+  text-decoration-color: var(--accent-line);
   text-underline-offset: 3px;
 }
 

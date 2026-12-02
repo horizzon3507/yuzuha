@@ -1,32 +1,32 @@
-# Matriz automática de paridade
+# Automated parity matrix
 
-Esta matriz é gerada de declarações instaladas e de `scripts/parity/*.jsonl`. Execute `npm run docs:generate` para atualizá-la; não edite o resultado à mão.
+This matrix is generated from installed declarations and `scripts/parity/*.jsonl`. Run `npm run docs:generate` to update it; do not edit the result by hand.
 
-## Contrato semântico do function mode
+## Function-mode semantic contract
 
-Paridade significa que toda operação segura do SDK pode ser alcançada por scripts, com exclusões justificadas. A cobertura não é inferida por nomes usados no código nativo. Cada ID inclui pacote, export e membro ou evento.
+Parity means every safe SDK operation can be reached by scripts, with documented exclusions. Coverage is not inferred from names used in native code. Each ID includes package, export and member or event.
 
-- **function**: operação alcançada pelas funções listadas.
-- **equivalent**: comportamento equivalente por composição de funções existentes, descrito na justificativa.
-- **excluded**: fora da linguagem por segurança ou por não representar operação; categoria e motivo visíveis.
-- **pending**: operação segura reservada à área indicada; permitida durante desenvolvimento, não no gate de release.
+- **function**: operation reached by the listed functions.
+- **equivalent**: equivalent behavior through composition of existing functions, described in the justification.
+- **excluded**: outside the language for safety or because it does not represent an operation; category and reason are visible.
+- **pending**: safe operation reserved for the indicated area; allowed during development, not in the release gate.
 
 **Function-mode safe coverage: 100.00%** (957/957). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
 
-Inventário: todos os exports (inclusive tipos), membros próprios não privados de classes, construtores e eventos dos contratos exportados *Events. Membros herdados aparecem no export de origem. Enums/constantes de runtime precisam de classificação operacional; interfaces e aliases são data-only. APIs novas exigem revisão explícita.
+Inventory: all exports (including types), non-private own class members, constructors and events of exported *Events contracts. Inherited members appear in the originating export. Runtime enums/constants require operational classification; interfaces and aliases are data-only. New APIs require explicit review.
 
 Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @fluxerjs/sharding, @fluxerjs/sharding-redis, @fluxerjs/rest, @fluxerjs/ws, @fluxerjs/collection, @fluxerjs/util.
 
-| Status | Itens |
+| Status | Items |
 |---|---:|
 | function | 427 |
 | equivalent | 530 |
 | excluded | 917 |
 | pending | 0 |
 
-## Pendências por área
+## Pending items by area
 
-| Área | Itens pending |
+| Area | Pending items |
 |---|---:|
 | pure | 0 |
 | resources | 0 |
@@ -36,7 +36,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 ## pure
 
-| ID | Tipo | Status | Funções / exclusão | Justificativa |
+| ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
 | `@fluxerjs/builders#APIAttachmentPayload` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/builders#AttachmentBuilderOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
@@ -750,7 +750,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 ## resources
 
-| ID | Tipo | Status | Funções / exclusão | Justificativa |
+| ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
 | `@fluxerjs/core#CacheController` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
 | `@fluxerjs/core#CacheController.cascadeChannel` | method | function | $cascadeCache | Cascata no cache local por ID; exige dono do bot. |
@@ -1088,7 +1088,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 ## entities
 
-| ID | Tipo | Status | Funções / exclusão | Justificativa |
+| ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
 | `@fluxerjs/builders#AttachmentBuilder` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
 | `@fluxerjs/builders#AttachmentBuilder.attachment` | property | equivalent | $fileBase64, $sendAttachments | Anexo declarativo carrega bytes, nome e descrição; envio faz upload pelo adaptador. |
@@ -1785,7 +1785,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 ## events
 
-| ID | Tipo | Status | Funções / exclusão | Justificativa |
+| ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
 | `@fluxerjs/core#ClientEvents` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/core#ClientEvents:channelCreate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
@@ -1860,7 +1860,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 ## voice
 
-| ID | Tipo | Status | Funções / exclusão | Justificativa |
+| ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
 | `@fluxerjs/voice#buildLiveKitUrlForRtcSdk` | function | excluded | internal | Construção interna de endpoint LiveKit pertence ao adaptador de voz nativo. |
 | `@fluxerjs/voice#defaultVoiceScheme` | function | excluded | internal | Configuração de esquema de voz é selecionada pela infraestrutura nativa, sem operação de script. |

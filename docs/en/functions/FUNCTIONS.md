@@ -1,13 +1,13 @@
-# Referência das funções
+# Function reference
 
-O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **471 funções**. Execute `npm run docs:generate` para atualizá-la.
+Function mode is optional and is imported from `yuzuha/functions`.
+This reference is generated from the executable registry and covers **471 functions**. Run `npm run docs:generate` to update it.
 
-Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
+Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
 ## cache
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$cacheStats` | Retorna estatísticas, limites e configuração de cascata do cache local; somente donos do bot. |  |
 | `$cascadeCache[channel\|guild;id]` | Limpa dependências do ID no cache local sem apagar entidades no Fluxer; somente donos do bot. |  |
@@ -16,7 +16,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## canvas
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$canvasAvatar[id;fonte;x;y;tamanho;opções?]` | Desenha uma imagem quadrada com recorte circular e borda opcional. |  |
 | `$canvasBadges[id;itens;x;y;larguraMáxima;opções?]` | Compõe badges medidos e reserva espaço para o contador +N. |  |
@@ -33,7 +33,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## channels
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$addRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
 | `$announcementFollowerStats[canal]` | Consulta estatísticas de seguidores de um canal de anúncios visível. |  |
@@ -66,7 +66,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## collectors
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$awaitMessage[segundos;usuario?;canal?]` | Aguarda mensagem e retorna o conteúdo ou vazio em timeout. |  |
 | `$awaitReaction[segundos;emoji?;mensagem?]` | Aguarda reação e retorna o userID ou vazio em timeout. |  |
@@ -76,7 +76,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## context
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$arg[nome]` | Argumento declarativo convertido. |  |
 | `$authorID` | ID do autor. |  |
@@ -95,7 +95,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## embeds
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$addEmbed[lista;embed]` | Retorna nova lista de embeds com o embed no final, respeitando o limite de 10. |  |
 | `$addField[embed;nome;valor;inline?]` | Retorna cópia do embed com um campo adicionado ao final. |  |
@@ -121,7 +121,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## events
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$eventChannelID` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
 | `$eventContent` | Consulta o campo do evento; requer contexto de evento e preserva ausências como null. |  |
@@ -137,7 +137,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## expressions
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$cloneEmoji[idOrigem]` | Clona expressão de outro servidor para o atual; exige ManageExpressions. |  |
 | `$cloneSticker[idOrigem]` | Clona expressão de outro servidor para o atual; exige ManageExpressions. |  |
@@ -156,7 +156,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## flow
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$get[nome]` | Recupera variável local preservando seu tipo. |  |
 | `$if[condição;então;senão?]` | Avalia somente o ramo escolhido. |  |
@@ -167,7 +167,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## gateway
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$clusterInfo[id?]` | Retorna total e até 100 runtimes com ID e status, ou filtra por ID; somente donos do bot. |  |
 | `$fetchGatewayMembers[opções?]` | Busca membros do servidor atual com ManageGuild de autor e bot; até 100 por query/limit ou userIDs, presences e timeoutMs de até 30000. |  |
@@ -190,7 +190,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## guards
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$cooldown[duração;erro?]` | Cooldown por autor/canal/servidor/comando; erro aceita {remaining}. |  |
 | `$onlyBotPerms[permissão;erro?]` | Exige permissão do bot no servidor. | `$requireBotPermission` |
@@ -201,7 +201,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## instance
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$applicationInfo` | Retorna a aplicação autenticada sem clientSecret; somente donos do bot. |  |
 | `$botReadiness` | Retorna ready, readyAt e uptimeMs; datas em milissegundos, ausentes antes de conectar. |  |
@@ -220,7 +220,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## invites
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$createInvite[canal;maxUsos?;duracao?]` | Cria um convite; duração como 1h, 0 nunca expira. |  |
 | `$deleteInvite[codigo]` | Apaga um convite por código ou URL. |  |
@@ -232,7 +232,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## language
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$abs[valor]` | Valor absoluto. |  |
 | `$array[valor;...]` | Monta um array com os valores informados. |  |
@@ -330,7 +330,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## messages
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$acknowledgePins` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
 | `$attachment[url;nome?]` | Monta especificação de anexo sem enviar. |  |
@@ -374,7 +374,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## moderation
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$ban[usuário;motivo;diasDeHistórico?]` | Modera com guards e hierarquia, sem criar caso. |  |
 | `$deafenMember[usuário;ativar;motivo]` | Modera voz com permissões e hierarquia. |  |
@@ -393,7 +393,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## music
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$musicClear` | Controla o player; exige mesmo canal de voz ou MoveMembers. |  |
 | `$musicFilters[json?]` | Consulta ou substitui filtros padrão via JSON estrito (até 5000 caracteres); exige mesmo canal ou MoveMembers. |  |
@@ -414,7 +414,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## network
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$http[método;url;corpo?;cabeçalhos?]` | Executa requisição HTTP com timeout e limite de resposta; retorna o corpo. |  |
 | `$httpChunk` | Trecho UTF-8 atual de httpStream; vazio fora do callback. |  |
@@ -425,7 +425,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## roles
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$addRole[usuário;cargo]` | Adiciona cargo ao usuário. |  |
 | `$createRole[nome;cor?;permissões?]` | Cria cargo; cor #RRGGBB ou número; permissões separadas por vírgula. |  |
@@ -444,7 +444,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## schedule
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$editSchedule[id;opções]` | Edita seu agendamento, cron/fuso, política e retry; interval ou cron null remove a repetição correspondente. |  |
 | `$failedSchedules` | Lista suas execuções agendadas encerradas com falha. |  |
@@ -460,7 +460,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## sdk
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$cdnURL[tipo;id?;idDoMembroOuHashOuTamanho?;hashOuTamanhoOuFormato?;tamanhoOuFormato?;formato?]` | Usa a instância atual, sem rede. Tipos: media/static (só a base); defaultAvatar (ID/índice); avatar/displayAvatar/banner (ID;hash?;tamanho?;formato?); memberAvatar/memberBanner (servidor;usuário;hash?;tamanho?;formato?); guildIcon/guildBanner/guildSplash (servidor;hash?;tamanho?); emoji/sticker (ID;tamanho?;animado?). Hash ausente retorna null ou o avatar padrão para displayAvatar. |  |
 | `$flags[família;operação;máscara?;outra?]` | Famílias: bits, permissions, message, user, publicUser, systemChannel, threadMember, memberProfile, attachment, embedMedia, gatewayIdentify, guildOperations. Operações: table, resolve, add, remove, equals, has, any, missing, names, serialize. Máscaras até 128 bits: nome, decimal ou lista (128 valores, 4 níveis); máscaras retornam texto decimal. Em permissions, Administrator implica todas nas consultas. |  |
@@ -476,7 +476,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## storage
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$case[número]` | Consulta caso do servidor atual. |  |
 | `$dataTransaction[operações]` | Executa atomicamente 1–100 operações JSON get/set/delete/increment/expire/ttl entre escopos; retorna resultados na ordem. |  |
@@ -499,7 +499,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## threads
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$activeThreads` | Lista threads ativas do servidor e suas associações. |  |
 | `$addThreadMember[thread;usuário]` | Adiciona ou remove um membro da thread. |  |
@@ -522,7 +522,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## users
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$applyForDiscovery[opções]` | Envia candidatura à descoberta; description, primaryCategoryId, keywords e primaryLanguage. Exige ManageGuild de autor e bot. |  |
 | `$auditLogs[limite?]` | Logs de auditoria do servidor atual; padrão 50, máximo 100. |  |
@@ -563,7 +563,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## values
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$and[a;b;...]` | E lógico com avaliação curta. |  |
 | `$eq[a;b]` | Compara igualdade textual. |  |
@@ -583,7 +583,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## voice
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$botVoiceChannel` | Retorna o canal da conexão do bot ou texto vazio. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers. |  |
@@ -599,7 +599,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 ## webhooks
 
-| Função | Descrição | Aliases |
+| Function | Description | Aliases |
 |---|---|---|
 | `$createWebhook[canal;nome]` | Cria webhook no canal e retorna suas informações. |  |
 | `$deleteWebhook[id;token?]` | Apaga webhook do servidor atual com ManageWebhooks; token não contorna autorização. |  |
