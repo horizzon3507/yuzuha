@@ -101,9 +101,9 @@ test('hello usa o nome ou o padrão', async t => {
 ```
 
 O teste envia mensagens pelo mesmo dispatch do bot, com transporte simulado e
-store em memória. Assim, parsing, valor padrão e resposta são exercitados sem
-login. O import termina em `.js` para conservar o contrato ESM do projeto
-TypeScript. Sempre destrua a fixture para drenar recursos e tarefas pendentes.
+store em memória, e exercita parsing, valor padrão e resposta sem login. O
+import termina em `.js` para conservar o contrato ESM do projeto TypeScript.
+Sempre destrua a fixture para drenar recursos e tarefas pendentes.
 
 ## Validar antes de conectar
 
@@ -117,9 +117,9 @@ npm test
 
 Cada comando tem uma função: `check` importa e valida os comandos sem login,
 `typecheck` confere os tipos e `test` executa o teste offline. Um import pode
-executar código de inicialização próprio, por isso configurações e plugins são
-código de confiança. Essas verificações não comprovam o token nem as permissões
-remotas.
+executar código de inicialização próprio, portanto trate configurações e
+plugins como código de confiança. Essas verificações não comprovam o token nem
+as permissões remotas.
 
 ## Executar no Fluxer
 

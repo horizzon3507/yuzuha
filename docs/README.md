@@ -4,9 +4,8 @@ Esta documentação cobre a Yuzuha 0.9.0, em JavaScript ESM e TypeScript, para
 Node >=22.13. O pacote usa `@fluxerjs/core` 3.3.0.
 
 JS/TS é o caminho principal da biblioteca. Function mode (`$...`) é opcional e
-fica em `yuzuha/functions`. O guia inicial explica tanto a instalação pelo npm
-quanto o uso de uma cópia local. Os exemplos de testes e validação não se
-conectam ao Fluxer.
+fica em `yuzuha/functions`. O guia inicial cobre a instalação pelo npm e o uso
+de uma cópia local. Os exemplos de testes e validação não se conectam ao Fluxer.
 
 ## Escolha por onde começar
 
@@ -63,8 +62,8 @@ conectam ao Fluxer.
 | [Changelog](../CHANGELOG.md) | Histórico por versão |
 
 Os exemplos usam imports públicos de `yuzuha`, `yuzuha/functions`, `yuzuha/sdk` e
-`yuzuha/testing`. Caminhos em `src/` aparecem para explicar a implementação e
-não são subpaths novos do pacote.
+`yuzuha/testing`. Caminhos em `src/` explicam a implementação e não são
+subpaths novos do pacote.
 
 Consulte também os guias de [loops, regex e decimais](functions/LANGUAGE-EXTENSIONS.md),
 [transformação de imagens e streams de anexos](IMAGES.md) e
