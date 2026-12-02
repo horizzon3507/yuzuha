@@ -1,35 +1,35 @@
-# O projeto Yuzuha
+# The Yuzuha project
 
-Yuzuha é uma biblioteca independente para criar bots do Fluxer em JavaScript e
-TypeScript. Ela usa o client do Fluxer.js e acrescenta comandos, contexto,
-serviços, persistência e ferramentas de teste. A licença é Apache 2.0.
+Yuzuha is an independent library for building Fluxer bots in JavaScript and
+TypeScript. It uses the Fluxer.js client and adds commands, context, services,
+persistence, and testing tools. It is licensed under Apache 2.0.
 
-## Como a documentação está organizada
+## How the documentation is organized
 
-- **Yuzuha:** instalação, comandos nativos, recursos, música, testes e ferramentas.
-- **Funções:** linguagem opcional de scripts, eventos e referência individual dos builtins.
-- **Projeto:** arquitetura, contribuição, organização do repositório, cobertura, versões e evidências.
+- **Yuzuha:** installation, native commands, resources, music, testing, and tooling.
+- **Functions:** the optional scripting language, events, and reference pages for individual builtins.
+- **Project:** architecture, contributing, repository organization, coverage, versioning, and validation evidence.
 
-## O que é compatibilidade
+## What compatibility means
 
-Reexportar o SDK completo não significa que cada método tenha uma função `$...`.
-A [matriz de compatibilidade](PARITY.md) separa acesso nativo, wrappers de script
-e limitações conhecidas. Os sete entrypoints públicos fazem parte do contrato;
-deep imports da organização interna não têm a mesma garantia.
+Re-exporting the full SDK does not mean every method has a `$...` function.
+The [compatibility matrix](PARITY.md) distinguishes native access, script wrappers,
+and known limitations. The seven public entry points are part of the contract;
+deep imports into internal modules do not carry the same guarantee.
 
-## Como contribuir
+## How to contribute
 
-Prepare a biblioteca com a [organização do repositório](REPOSITORY.md) e mude
-código com o [guia de contribuição](../../CONTRIBUTING.md).
-As camadas e o fluxo de execução estão em [arquitetura](ARCHITECTURE.md).
-O [plano](PLAN.md) registra decisões e critérios de aceite.
+Set up the library with the [repository guide](REPOSITORY.md) and follow the
+[contribution guide](../../CONTRIBUTING.md) when changing code.
+The [architecture guide](ARCHITECTURE.md) describes the layers and execution flow.
+The [plan](PLAN.md) records decisions and acceptance criteria.
 
-## Como avaliar uma entrega
+## How to evaluate a release
 
-Consulte [validação](VALIDATION.md) para os checks executados e seus limites.
-[Benchmarks](BENCHMARKS.md) descrevem a máquina, o runtime, as cargas e as
-referências usadas. Testes com mocks não comprovam integração ao vivo.
+See [validation](VALIDATION.md) for the checks run and their limitations.
+[Benchmarks](BENCHMARKS.md) describes the machine, runtime, workloads, and
+baselines used. Tests with mocks do not verify live integration.
 
-O [changelog](CHANGELOG.md) registra o histórico e a
-[política de versões](VERSIONING.md) define SemVer simples para a biblioteca.
-Preparar uma versão local não publica o pacote, uma tag ou uma release.
+The [changelog](CHANGELOG.md) records the project history, and the
+[versioning policy](VERSIONING.md) defines plain SemVer for the library.
+Preparing a version locally does not publish the package, a tag, or a release.

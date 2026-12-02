@@ -1,392 +1,394 @@
-# Validação local
+# Local validation
 
-## Preparação da 0.1.9 (29/10/2026)
+## Preparing 0.1.9 (29/10/2026)
 
-Linux x64, Node **26.11.1**, npm **12.2.1**. Manifest e lockfile alinhados em
-**0.1.9**; SDK **3.3.0** e schema **2** preservados.
+Linux x64, Node **26.11.1**, npm **12.2.1**. The manifest and lockfile agree on
+**0.1.9**; SDK **3.3.0** and schema **2** are unchanged.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run docs:generate` | PASS: catálogo, referência e autocomplete atualizados para **322 funções** |
-| `npm run check` | PASS: **626 testes**, tipos, arquitetura de **189 módulos**, build, editor e links de **40 arquivos Markdown** |
-| `npm run smoke:package` | PASS: tarball instalado; imports sem Canvas; Canvas real sem Sharp; Sharp real sem Canvas; consumidores JS/TS, CLI, editor e 14 pares de templates |
-| `npm run examples:canvas` | PASS: nove PNGs offline em JS, TS e function mode para perfil, boas-vindas e ranking; inspeção visual sem cortes |
-| Rede e gateway | PASS: HTTP de assets validado com fetch mockado; sem login ou ações reais no Fluxer |
+| `npm run docs:generate` | PASS: catalog, reference, and autocomplete updated to **322 functions** |
+| `npm run check` | PASS: **626 tests**, types, architecture across **189 modules**, build, editor, and links in **40 Markdown files** |
+| `npm run smoke:package` | PASS: tarball installed; imports without Canvas; real Canvas without Sharp; real Sharp without Canvas; JS/TS consumers, CLI, editor, and 14 template pairs |
+| `npm run examples:canvas` | PASS: nine offline PNGs in JS, TS, and function mode for profiles, welcomes, and rankings; visual inspection showed no clipping |
+| Network and gateway | PASS: HTTP asset requests validated with mock fetch; no login or real actions on Fluxer |
 
-O smoke também decodifica a imagem criada no tarball instalado e verifica a
-falha `CANVAS_DEPENDENCY` quando o peer está ausente.
+The smoke test also decodes the image created with the installed tarball and
+checks for the `CANVAS_DEPENDENCY` error when the peer is missing.
 
-## Preparação da 0.1.8 (28/10/2026)
+## Preparing 0.1.8 (28/10/2026)
 
-Linux x64, Node **26.11.1**, npm **12.2.1**. Biblioteca, CLI e extensão incluída
-alinhadas em **0.1.8**; SDK **3.3.0**, schema **2** e sete entrypoints.
+Linux x64, Node **26.11.1**, npm **12.2.1**. The library, CLI, and bundled
+extension agree on **0.1.8**; SDK **3.3.0**, schema **2**, and seven entry points.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: **613 testes**, tipos, arquitetura de **181 módulos**, build, editor, **310 funções** e links de **39 arquivos Markdown** |
-| `npm run smoke:package` | PASS: tarball instalado, consumidores JS/TS, paridade de exports do SDK, CLI 0.1.8, catálogo do editor, 14 pares de base/linguagem e function mode |
-| Histórico em commits | PASS: 17 snapshots intermediários verificados isoladamente com typecheck e build antes dos metadados da release |
-| Migração | Novos métodos de recursos customizados, autorização de expressões e restrições HTTP documentados em [VERSIONING.md](VERSIONING.md) |
+| `npm run check` | PASS: **613 tests**, types, architecture across **181 modules**, build, editor, **310 functions**, and links in **39 Markdown files** |
+| `npm run smoke:package` | PASS: tarball installed, JS/TS consumers, SDK export parity, CLI 0.1.8, editor catalog, 14 template/language pairs, and function mode |
+| Commit history | PASS: typecheck and build verified independently at each of 17 intermediate snapshots before release metadata was added |
+| Migration | New custom resource methods, expression authorization, and HTTP restrictions documented in [VERSIONING.md](VERSIONING.md) |
 
-Esta seção registra a validação anterior à publicação. Os testes usaram mocks
-e stores temporários, sem login nem ações reais no Fluxer. As medições de
-cooldowns são locais e não comprovam aceleração geral; veja
-[Benchmarks](BENCHMARKS.md). A revisão anterior em Node 22/26 fica preservada
-abaixo, com as versões e os fatos originais.
+This section records prepublication validation. Tests used mocks and temporary
+stores, with no login or real actions on Fluxer. Cooldown measurements are local
+and do not establish a general speedup; see [Benchmarks](BENCHMARKS.md). The
+earlier review on Node 22/26 is retained below with its original versions and facts.
 
-## Revisão local após a 0.1.7 (28/10/2026)
+## Local review after 0.1.7 (28/10/2026)
 
-Linux x64, npm **12.2.1**, Node **26.11.1** e **22.22.3**. O pacote continua
-em 0.1.7, com o SDK fixado em 3.3.0 e o schema de estado preservado.
+Linux x64, npm **12.2.1**, Node **26.11.1** and **22.22.3**. The package remains
+at 0.1.7, with the SDK pinned to 3.3.0 and the state schema unchanged.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm ci` | PASS: lockfile instalado, auditoria sem vulnerabilidades reportadas |
-| `npm run check` em Node 26 e Node 22 | PASS em ambos: **613 testes**, tipos, arquitetura de **181 módulos**, build, editor, **310 funções** e links locais |
-| `npm run smoke:package` em Node 26 e Node 22 | PASS em ambos: pacote instalado, consumidores JS/TS, SDK, CLI, editor, 14 templates e function mode |
-| Paridade de recursos | PASS: páginas de fixadas/reações, filtros avançados e membro individual de thread preservam metadados; testes com SDK e REST simulados |
-| Autorização | PASS: todas as mutações de expressões exigem autor/bot e servidor do contexto; download de emoji é recusado antes do HTTP quando falta permissão |
-| Runtime e persistência | PASS: erros protegidos atravessam JSON e `$try`, atualizações validam saída antes de persistir, prazo monotônico e intervalos de espera sem crédito duplicado |
-| HTTP e anexos | PASS: IPv6 e redes especiais, redirects, cópia de buffers reutilizados, cancelamento pendente, metadados estáveis e readers liberados |
-| Cooldowns | PASS: expiração, capacidade, renovação e deduplicação; resultados comparativos e limites da medição em [BENCHMARKS.md](BENCHMARKS.md) |
+| `npm ci` | PASS: dependencies installed from the lockfile; audit reported no vulnerabilities |
+| `npm run check` on Node 26 and Node 22 | PASS on both: **613 tests**, types, architecture across **181 modules**, build, editor, **310 functions**, and local links |
+| `npm run smoke:package` on Node 26 and Node 22 | PASS on both: package installed, JS/TS consumers, SDK, CLI, editor, 14 templates, and function mode |
+| Resource parity | PASS: paginated pins/reactions, advanced filters, and individual thread member lookups preserve metadata; tests use simulated SDK and REST |
+| Authorization | PASS: all expression mutations require author and bot authorization in the context's server; emoji downloads are denied before any HTTP request if permission is missing |
+| Runtime and persistence | PASS: protected errors propagate through JSON and `$try`, updates validate output before persistence, and monotonic deadlines and wait intervals avoid double credit |
+| HTTP and attachments | PASS: IPv6 and special-use networks, redirects, copying reused buffers, pending cancellation, stable metadata, and reader cleanup |
+| Cooldowns | PASS: expiry, capacity, renewal, and deduplication; comparative results and measurement limits in [BENCHMARKS.md](BENCHMARKS.md) |
 
-Os testes usaram mocks, fontes sintéticas e stores temporários, sem login ou
-ações reais de bot. A validação DNS anterior à conexão não elimina DNS
-rebinding; o contrato e as restrições estão em [HTTP](HTTP.md).
-Essas mudanças não publicam pacote, release, tag ou bot.
+Tests used mocks, synthetic sources, and temporary stores, with no login or real
+bot actions. Preconnection DNS validation does not prevent DNS rebinding; see
+[HTTP](HTTP.md) for the contract and restrictions.
+These changes do not publish a package, release, tag, or bot.
 
-## Preparação final da 0.1.7 — 24/10/2026
+## Final preparation for 0.1.7 — 24/10/2026
 
-Biblioteca e CLI na raiz, instaladas com `npm ci` e `package-lock.json`.
-Verificação em Linux x64, Node **26.11.1** e **22.22.3**, npm **12.2.1**.
+The library and CLI are at the repository root and were installed using `npm ci`
+and `package-lock.json`. Verified on Linux x64, Node **26.11.1** and **22.22.3**,
+and npm **12.2.1**.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` em Node 26 e Node 22 | PASS em ambos: **542 testes**, tipos, arquitetura de **174 módulos**, build, editor, **306 funções** e links de **38 arquivos Markdown** |
-| `npm run smoke:package` em Node 26 e Node 22 | PASS em ambos: tarball instalado, sete entrypoints, paridade do SDK, consumidores e scaffolds JS/TS, CLI, regex e imagens com/sem Sharp |
-| Gateway | PASS: seis regressões sem login, cobrindo Error/ShardError, emissão pareada, hooks com rejeição, listeners externos, encerramento reentrante e limpeza de login tardio |
-| Streaming de scripts | PASS: fonte cujo `cancel()` nunca termina não impede a propagação de guards nem a restauração do contexto |
-| Parser | PASS: AST, escapes, offsets e erros preservados em **20.000 casos determinísticos**; nove amostras alternadas antes/depois em [BENCHMARKS.md](BENCHMARKS.md) |
-| Distribuição | PASS: workers de regex/imagens, tipos, fontes e guias incluídos; apps, workspaces, dependências web e metadados exclusivos do site ausentes |
+| `npm run check` on Node 26 and Node 22 | PASS on both: **542 tests**, types, architecture across **174 modules**, build, editor, **306 functions**, and links in **38 Markdown files** |
+| `npm run smoke:package` on Node 26 and Node 22 | PASS on both: tarball installed, seven entry points, SDK parity, JS/TS consumers and scaffolds, CLI, regex, and images with/without Sharp |
+| Gateway | PASS: six regression tests without login, covering Error/ShardError, paired emissions, rejecting hooks, external listeners, reentrant shutdown, and cleanup after late login |
+| Script streaming | PASS: a source whose `cancel()` never completes does not stop guards from propagating or the context from being restored |
+| Parser | PASS: AST, escapes, offsets, and errors preserved across **20.000 deterministic cases**; nine alternating before/after samples in [BENCHMARKS.md](BENCHMARKS.md) |
+| Distribution | PASS: regex/image workers, types, source files, and guides included; apps, workspaces, web dependencies, and site-only metadata excluded |
 
-Os trechos longos melhoraram no microbenchmark do parser; os casos curtos e
-densos ficaram próximos, e a medição não demonstra aceleração do despacho
-completo. O site anterior está preservado na branch local
-`archive/site-0.1.7-20261024`. Esta preparação não criou tag, push, publicação
-npm ou release remota. Os testes usaram mocks, stores temporários e imagens
-sintéticas, sem conexão ao Fluxer.
+Long inputs improved in the parser microbenchmark; short, dense cases were
+comparable, and the measurement does not demonstrate faster end-to-end dispatch.
+The previous site is retained on the local branch `archive/site-0.1.7-20261024`.
+This preparation did not create a tag, push changes, publish to npm, or create a
+remote release. Tests used mocks, temporary stores, and synthetic images with
+no connection to Fluxer.
 
-## Lacunas implementadas na 0.1.7 — registro de 23/10/2026
+## Gaps addressed in 0.1.7 — 23/10/2026 record
 
-Verificação em **23/10/2026**, Linux x64, Node **26.11.1**, npm **12.2.1** e
-Bun **1.4.2**. Esta rodada amplia a preparação inicial da 0.1.7 descrita abaixo.
+Verified on **23/10/2026** on Linux x64, Node **26.11.1**, npm **12.2.1**, and
+Bun **1.4.2**. This round builds on the initial 0.1.7 preparation described below.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: **532 testes da biblioteca**, **68 dos docs**, tipos, arquitetura de **174 módulos**, build, editor e catálogo |
-| Referência web anterior | PASS: **556 páginas**, **306 funções**; 18 inclusões na v0.1.7 com versão na página e no dropdown |
-| Linguagem | PASS: loops, comparador estável, decimais BigInt e regex com prazo/worker/cancelamento |
-| Consultas | PASS: memória/JSON/SQLite, prefixo, cursor, ordem Unicode, TTL, snapshots, rollback e uso do índice SQLite |
-| Tarefas | PASS: prioridades, teto compartilhado em conexões e **processos Node independentes**, recuperação de leases |
-| Streams | PASS: HTTP incremental em scripts, UTF-8 dividido, backpressure, erros protegidos, limite e cancelamento; entrada de anexos limitada |
-| Imagens | PASS: imagens sintéticas reais, resize/rotação/tons de cinza, limites e processos canceláveis |
-| Node 22.22.3 | PASS: **35 testes focados** das novidades, usando o binário Node 22 diretamente; inclui filhos de imagem/regex e processos do scheduler |
-| SDK | PASS: configuração nativa de shards e client injetado sem login; componentes ausentes conferidos nos exports |
-| `npm run smoke:package` | PASS: CLI instalada, regex, JS/TS, SDK, scaffolds e módulo de imagens com e sem Sharp |
-| `npm pack --workspace yuzuha --dry-run` | PASS: **0.1.7**, **960 arquivos**, workers de regex/imagens incluídos e apps excluídos |
-| Interface atualizada | PASS: httpStream exibe versão no corpo e menu; uso sem caixa; animação de altura de 220 ms ao fechar/abrir sem mudança de URL |
+| `npm run check` | PASS: **532 library tests**, **68 docs tests**, types, architecture across **174 modules**, build, editor, and catalog |
+| Previous web reference | PASS: **556 pages**, **306 functions**; 18 additions in v0.1.7 with the version shown on the page and in the dropdown |
+| Language | PASS: loops, stable comparator, BigInt decimals, and regex with deadline, worker, and cancellation |
+| Queries | PASS: memory/JSON/SQLite, prefix, cursor, Unicode ordering, TTL, snapshots, rollback, and SQLite index use |
+| Tasks | PASS: priorities, shared cap across connections and **independent Node processes**, and lease recovery |
+| Streams | PASS: incremental HTTP in scripts, split UTF-8, backpressure, protected errors, limits, and cancellation; bounded attachment input |
+| Images | PASS: real synthetic images, resizing/rotation/grayscale, limits, and cancellable processes |
+| Node 22.22.3 | PASS: **35 targeted tests** for new features using the Node 22 binary directly, including image/regex child processes and scheduler processes |
+| SDK | PASS: native shard configuration and injected client without login; exports checked for missing components |
+| `npm run smoke:package` | PASS: installed CLI, regex, JS/TS, SDK, scaffolds, and image module with and without Sharp |
+| `npm pack --workspace yuzuha --dry-run` | PASS: **0.1.7**, **960 files**, regex/image workers included and apps excluded |
+| Updated interface | PASS: httpStream shows its version in the body and menu; usage without a box; 220 ms height animation when opening and closing, with no URL change |
 
-O índice SQLite é derivado e reconstruído na primeira consulta após escrita;
-as escritas ainda serializam o estado integral. Anexos recebidos por stream
-são acumulados antes do upload exigido pelo SDK. Componentes interativos e
-comandos de aplicação continuam sem contrato equivalente verificado.
-[Lacunas de funções](functions/FUNCTION-GAPS.md) e [Integrações](INTEGRATIONS.md)
-registram essas limitações. Não houve publicação ou ações reais de bot.
+The SQLite index is derived and rebuilt on the first query after a write;
+writes still serialize the entire state. Streamed attachments are buffered
+before the upload required by the SDK. Interactive components and application
+commands still lack a verified equivalent contract.
+[Function gaps](functions/FUNCTION-GAPS.md) and [Integrations](INTEGRATIONS.md)
+record these limitations. No publication or real bot actions took place.
 
-## Monorepo e documentação web — rodada anterior
+## Monorepo and web documentation — earlier round
 
-Verificação local em **23/10/2026**, Linux x64, Node **26.11.1**, npm **12.2.1**
-e Bun **1.4.2**. O pacote permanece em 0.1.7; os apps são privados.
+Verified locally on **23/10/2026** on Linux x64, Node **26.11.1**, npm **12.2.1**,
+and Bun **1.4.2**. The package remains at 0.1.7; the apps are private.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `bun install --frozen-lockfile` | PASS: lockfile único e dependências isoladas, sem alterações |
-| `npm run check` | PASS: **497 testes da biblioteca**, **46 testes dos docs**, tipos, arquitetura, build, editor e catálogo |
-| Docs do gerador anterior | PASS: **518 páginas**, áreas Yuzuha/Funções/Projeto, **288 referências individuais** em **20 categorias**, validação de build e links |
-| Exemplos | PASS: tutoriais nativos, contador concorrente e scripts com resultado esperado em fixtures; exemplos de moderação/rede compilados sem ações |
-| `npm run smoke:package` | PASS: consumidores JS/TS, SDK, CLI, editor, música sobre mocks e scaffolds instalados do tarball |
-| Worker da landing | PASS: build React e `wrangler deploy --dry-run`, assets estáticos e nenhum binding |
-| Interface | PASS: navegação por teclado, cópia e exemplos alternáveis; landing inspecionada entre 320 e 1280 px; docs em temas claro e escuro |
-| Acento | PASS: `#EACB1A`; texto escuro no amarelo a **9,30:1**, links claros em variante escura a **6,79:1** |
+| `bun install --frozen-lockfile` | PASS: single lockfile and isolated dependencies, no changes |
+| `npm run check` | PASS: **497 library tests**, **46 docs tests**, types, architecture, build, editor, and catalog |
+| Docs from the previous generator | PASS: **518 pages**, Yuzuha/Functions/Project sections, **288 individual references** in **20 categories**, build and link validation |
+| Examples | PASS: native tutorials, concurrent counter, and scripts with expected results in fixtures; moderation/network examples compiled without taking actions |
+| `npm run smoke:package` | PASS: JS/TS consumers, SDK, CLI, editor, music using mocks, and scaffolds installed from the tarball |
+| Landing page Worker | PASS: React build and `wrangler deploy --dry-run`, static assets, and no bindings |
+| Interface | PASS: keyboard navigation, copying, and switchable examples; landing page inspected between 320 and 1280 px; docs in light and dark themes |
+| Accent color | PASS: `#EACB1A`; dark text on yellow at **9,30:1**, light links in the dark variant at **6,79:1** |
 
-Esse registro corresponde à organização anterior, com landing e documentação
-web. O site e os relatórios de interface ficaram na branch local
-`archive/site-0.1.7-20261024`. A biblioteca voltou à raiz com guias Markdown;
-as medições de interface acima são históricas. O ensaio do Worker não publicou
-o site; nenhum bot fez login e nenhum pacote, tag ou release foi criado.
+This record covers the previous layout with a landing page and web documentation.
+The site and interface reports are retained on the local branch
+`archive/site-0.1.7-20261024`. The library moved back to the root with Markdown
+guides; the interface measurements above are historical. The Worker dry run
+did not publish the site. No bot logged in, and no package, tag, or release was created.
 
-## Atualização 0.1.7
+## 0.1.7 update
 
-Preparação local em **23/10/2026**, Linux x64, Node **26.11.1** e npm **12.2.1**.
-A distribuição inclui o conteúdo preparado na 0.1.6 e acrescenta busca na CLI.
+Prepared locally on **23/10/2026** on Linux x64, Node **26.11.1**, and npm **12.2.1**.
+The distribution ships the changes prepared in 0.1.6 and adds CLI search.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: tipos, arquitetura, **497 testes**, build, editor, 288 funções e links |
-| Busca de funções | PASS: nome, alias, descrição, caixa, `$`, espaços, categoria, JSON, catálogo, plugins, entradas inválidas e resultados vazios |
-| `npm run smoke:package` | PASS: busca pela CLI instalada do tarball, consumidores JS/TS, SDK, música sobre mocks e scaffolds offline |
-| `npm pack --dry-run` | PASS: versão 0.1.7, CLI, música, fontes do plugin, extensão e documentação incluídas |
+| `npm run check` | PASS: types, architecture, **497 tests**, build, editor, 288 functions, and links |
+| Function search | PASS: name, alias, description, case, `$`, spaces, category, JSON, catalog, plugins, invalid inputs, and empty results |
+| `npm run smoke:package` | PASS: search in the CLI installed from the tarball, JS/TS consumers, SDK, music using mocks, and offline scaffolds |
+| `npm pack --dry-run` | PASS: version 0.1.7, CLI, music, plugin source, extension, and documentation included |
 
-Os testes não fizeram login nem ações reais no Fluxer. As integrações de áudio
-e as comparações de performance descritas na 0.1.6 abaixo são evidências
-históricas, não repetidas nesta preparação. Nenhum pacote, tag ou release foi
-publicado.
+Tests did not log in or take real actions on Fluxer. The audio integrations
+and performance comparisons described for 0.1.6 below are historical evidence
+and were not repeated for this release. No package, tag, or release was published.
 
-## Atualização 0.1.6
+## 0.1.6 update
 
-Preparação local em **22/10/2026**, Linux x64, Node **26.11.1**, npm **12.2.1** e
-`@fluxerjs/core` **3.3.0**. A referência de performance vem do commit `556e76d`
-(0.1.5), recompilado em diretório temporário para a suíte adicional.
+Prepared locally on **22/10/2026** on Linux x64, Node **26.11.1**, npm **12.2.1**,
+and `@fluxerjs/core` **3.3.0**. The performance baseline is commit `556e76d`
+(0.1.5), rebuilt in a temporary directory for the additional suite.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: tipos, arquitetura de 164 módulos, **494 testes**, build, editor, catálogo e links |
-| `npm run smoke:package` | PASS: instalação isolada, consumidores JS/TS, CLI, SDK e scaffolds |
-| Compatibilidade de runtime | PASS: `npm run check` e `npm run smoke:package` completos em Node **22.22.3** e **26.11.1**, com 494 testes por runtime |
-| Dispatch e runtime | PASS: prefixos alterados, TTL em fila, deduplicação limitada, AST editável, ordem, limites e guards |
-| Comparação estrutural | PASS: 20000 entradas de tokenização e 10000 ASTs/diagnósticos equivalentes à 0.1.5; mais 10000 casos de flags e 10000 argumentos contra a primeira implementação 0.1.6, com geração determinística |
-| Moderação | PASS: autor, bot, hierarquia, persistência de casos e falha parcial na suíte existente |
-| Música | PASS: isolamento, carga, edição/páginas, loop, posição, controles limitados, eventos antigos/duplicados e falhas antes da confirmação da fila |
-| Recuperação | PASS: sessão retomada sem reiniciar, reconstrução limitada de sessões perdidas, renovação de voz, transições interrompidas, respostas atrasadas e encerramento durante recuperação |
-| Lavalink v4 | PASS: headers, REST validado, decode, ready/resume, buffer limitado, TTL/LRU/bytes, buscas compartilhadas com cancelamento independente e timeout com fetch/socket simulados |
-| Voz Fluxer | PASS: driver injetado, join compartilhado, playback, volume, disconnect, late join, publicação cancelada e encerramento reentrante |
-| Ponte de áudio | PASS: plugin Lavalink 4.2.2 real, Opus/WebM a 48 kHz, decoder oficial 3.1.0, pausa, volume, filtros, seek, avanço de fila e reinício do servidor em Node 22/26; publicação LiveKit simulada |
-| Limites da ponte | PASS: autenticação, saídas duplicadas/capacidade, timeout/cancelamento de HTTP, reconexão limitada, uma inscrição por node, 16 servidores e liberação de recursos |
-| Pacote instalado | PASS: sexto entrypoint `yuzuha/music`, tipos da ponte/stream, fontes do plugin, recuperação sobre mocks e construção sem dependência opcional de voz |
-| Compatibilidade | PASS: SDK 3.3.0, schema 2, 288 funções e exports anteriores preservados |
+| `npm run check` | PASS: types, architecture across 164 modules, **494 tests**, build, editor, catalog, and links |
+| `npm run smoke:package` | PASS: isolated installation, JS/TS consumers, CLI, SDK, and scaffolds |
+| Runtime compatibility | PASS: full `npm run check` and `npm run smoke:package` on Node **22.22.3** and **26.11.1**, with 494 tests per runtime |
+| Dispatch and runtime | PASS: changed prefixes, queued TTL, bounded deduplication, editable AST, ordering, limits, and guards |
+| Structural comparison | PASS: 20000 tokenization inputs and 10000 ASTs/diagnostics equivalent to 0.1.5; another 10000 flag cases and 10000 arguments against the first 0.1.6 implementation, generated deterministically |
+| Moderation | PASS: author, bot, hierarchy, case persistence, and partial failure in the existing suite |
+| Music | PASS: isolation, load, editing/pagination, loop, position, bounded controls, stale/duplicate events, and failures before queue commit |
+| Recovery | PASS: session resumption without restarting, bounded reconstruction of lost sessions, voice renewal, interrupted transitions, delayed responses, and shutdown during recovery |
+| Lavalink v4 | PASS: headers, REST validation, decoding, ready/resume, bounded buffer, TTL/LRU/bytes, shared searches with independent cancellation, and timeout with simulated fetch/socket |
+| Fluxer voice | PASS: injected driver, shared join, playback, volume, disconnect, late join, cancelled publishing, and reentrant shutdown |
+| Audio bridge | PASS: real Lavalink 4.2.2 plugin, Opus/WebM at 48 kHz, official decoder 3.1.0, pause, volume, filters, seek, queue advancement, and server restart on Node 22/26; simulated LiveKit publishing |
+| Bridge limits | PASS: authentication, duplicate outputs/capacity, HTTP timeout/cancellation, bounded reconnection, one subscription per node, 16 servers, and resource cleanup |
+| Installed package | PASS: sixth entry point `yuzuha/music`, bridge/stream types, plugin source, recovery using mocks, and construction without the optional voice dependency |
+| Compatibility | PASS: SDK 3.3.0, schema 2, 288 functions, and previous exports preserved |
 
-Os relatórios em [Benchmarks](BENCHMARKS.md) registram duas rodadas iniciais,
-uma reexecução do build refinado e uma suíte adicional, contra a referência 0.1.5.
-Nessa reexecução, dispatch nativo sequencial ficou em **3,03×**, scripts em
-**1,73×**, e avaliação em **1,37×**. Transações variaram de −7,2% a +4,9% nas
-três rodadas, com −6,1% no build refinado, sem ganho geral comprovado.
-Entradas simples longas, registro de catálogo e leitura pontual têm cargas
-específicas documentadas; não são estimativas de latência em produção.
+The [Benchmarks](BENCHMARKS.md) reports record two initial rounds, a rerun of
+the refined build, and an additional suite against the 0.1.5 baseline.
+In that rerun, sequential native dispatch reached **3,03×**, script dispatch
+**1,73×**, and evaluation **1,37×**. Transactions ranged from −7,2% to +4,9%
+across the three rounds, with −6,1% in the refined build and no proven overall
+gain. Long simple inputs, catalog registration, and targeted reads have
+documented workloads; they are not estimates of production latency.
 
-O refinamento foi comparado também à primeira implementação local da 0.1.6:
-paginação de 25/5000 faixas ficou em **217–224×**, parsing isolado de flags em
-**1,47–1,56×** e lotes de 32 buscas com signals em **6,09–6,34×**. As buscas
-compartilharam uma requisição simulada por lote em vez de 32. O dispatch com flags
-variou de −4,6% a +41,7%, sem ganho estável demonstrado. A reexecução com a ponte
-manteve **224×** na página da fila e **6,12×** no lote de buscas. Configurações,
-hashes e amostras estão nos quatro relatórios de refinamento em [BENCHMARKS.md](BENCHMARKS.md).
+The refined build was also compared with the first local implementation of
+0.1.6: pagination of 25/5000 tracks reached **217–224×**, isolated flag parsing
+**1,47–1,56×**, and batches of 32 searches with signals **6,09–6,34×**. The
+searches shared one simulated request per batch instead of 32. Dispatch with
+flags varied from −4,6% to +41,7%, with no demonstrated stable gain. The rerun
+with the bridge retained **224×** for the queue page and **6,12×** for the
+search batch. Configurations, hashes, and samples are in the four refinement
+reports in [BENCHMARKS.md](BENCHMARKS.md).
 
-Os testes principais usaram `MockTransport`, `MockMusicBackend`,
-drivers/fetch/sockets simulados e stores temporários. A integração adicional
-subiu um Lavalink 4.2.2 temporário com o plugin `yuzuha-audio`, WAV sintético
-e decoder real do SDK. Os trechos pausados e com volume zero tiveram RMS 0; a
-recuperação voltou a produzir áudio. Relatórios de
-[Node 22](../../bridges/lavalink/results/node22.json) e
-[Node 26](../../bridges/lavalink/results/node26.json) incluem medidas,
-verificações e hashes do servidor, plugin e módulos executados.
+The main tests used `MockTransport`, `MockMusicBackend`, simulated
+drivers/fetch/sockets, and temporary stores. The additional integration ran
+a temporary Lavalink 4.2.2 instance with the `yuzuha-audio` plugin, synthetic
+WAV audio, and the real SDK decoder. Paused and zero-volume segments had RMS 0;
+recovery restored audio output. The [Node 22](../../bridges/lavalink/results/node22.json)
+and [Node 26](../../bridges/lavalink/results/node26.json) reports include
+measurements, checks, and hashes for the server, plugin, and modules run.
 
-Somente a publicação LiveKit foi simulada: não houve login nem áudio em uma
-sala real. O pacote e o plugin ficaram preparados localmente, sem publicação
-npm, tag ou release remota. Instalação e limites estão em [Música](MUSIC.md).
-As evidências da 0.1.5 e anteriores permanecem históricas.
+Only LiveKit publishing was simulated: there was no login and no audio in a
+real room. The package and plugin were prepared locally without npm
+publication, a tag, or a remote release. See [Music](MUSIC.md) for installation
+and limits. Evidence from 0.1.5 and earlier is historical.
 
-## Atualização 0.1.5
+## 0.1.5 update
 
-Executada em **22/10/2026**, Linux, Node **26.11.1**, npm **12.2.1** e
-`@fluxerjs/core` **3.3.0**. A validação funcional usa mocks e stores isolados,
-sem conexão de bot ao Fluxer. A distribuição pública foi conferida separadamente.
+Verified on **22/10/2026** on Linux, Node **26.11.1**, npm **12.2.1**, and
+`@fluxerjs/core` **3.3.0**. Functional validation uses mocks and isolated
+stores, without connecting a bot to Fluxer. Public distribution was checked separately.
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: tipos, arquitetura, **411 testes**, build, editor, referência e links |
-| `npm run smoke:package` | PASS: tarball instalado, consumidores JS/TS, CLI, SDK e scaffolds |
-| Comandos | PASS: aliases aninhados, flags inferidas, aspas, negativos, `--`, erros e ajuda |
-| Herança | PASS: servidor, permissões de autor/bot, checks, middleware, cooldown e políticas HTTP |
-| Registro e recarga | PASS: snapshots, ciclos/profundidade, conflitos, rollback e preservação de comandos manuais |
-| Plugins | PASS: scripts em subcomandos usam builtins e funções do plugin |
-| Fixture de testes | PASS: isolamento, mensagens/erros/resultados, TTL, cooldown, scheduler/retry e encerramento |
-| Scaffold | PASS: dependência npm por padrão; modo local JS/TS e function mode passam instalação, testes e check |
-| Consumidor TypeScript | PASS: flags e argumentos inferidos, tipos do helper e imports públicos |
-| Catálogo | PASS: 288 funções; JSON dos comandos compartilha uso e metadados com a ajuda |
-| Matriz local | PASS: `check` e `smoke:package` em Node **22.23.4**, **24.22.1** e **26.11.1** |
-| GitHub Actions | PASS: matriz Node 22, 24 e 26 no commit da release |
+| `npm run check` | PASS: types, architecture, **411 tests**, build, editor, reference, and links |
+| `npm run smoke:package` | PASS: tarball installed, JS/TS consumers, CLI, SDK, and scaffolds |
+| Commands | PASS: nested aliases, inferred flags, quotes, negative values, `--`, errors, and help |
+| Inheritance | PASS: server, author/bot permissions, checks, middleware, cooldowns, and HTTP policies |
+| Registration and reload | PASS: snapshots, cycles/depth, conflicts, rollback, and preservation of manual commands |
+| Plugins | PASS: scripts in subcommands use builtins and plugin functions |
+| Test fixture | PASS: isolation, messages/errors/results, TTL, cooldowns, scheduler/retry, and shutdown |
+| Scaffold | PASS: npm dependency by default; local JS/TS and function mode pass installation, tests, and check |
+| TypeScript consumer | PASS: inferred flags and arguments, helper types, and public imports |
+| Catalog | PASS: 288 functions; command JSON shares usage and metadata with help |
+| Local matrix | PASS: `check` and `smoke:package` on Node **22.23.4**, **24.22.1**, and **26.11.1** |
+| GitHub Actions | PASS: Node 22, 24, and 26 matrix on the release commit |
 
-O smoke conferiu o range npm do scaffold padrão e instalou os exemplos com
-`--local`, usando o pacote em teste. Após a publicação, scaffolds padrão JS/TS
-também foram instalados pelo npm e passaram testes, check e typecheck TS.
-HTTP nos testes usa fetch simulado; moderação usa `MockTransport`; stores de
-teste são isolados. O relógio controlável não altera timers globais, timeout de
-rede ou relógios de schedulers fornecidos pelo consumidor. Não foi executada
-validação ao vivo no Fluxer.
+The smoke test checked the npm version range in the default scaffold and
+installed the examples with `--local` using the package under test. After
+publication, default JS/TS scaffolds were also installed via npm and passed
+tests, check, and TS typecheck. HTTP tests use simulated fetch, moderation uses
+`MockTransport`, and test stores are isolated. The controllable clock does not
+affect global timers, network timeouts, or clocks in consumer-supplied schedulers.
+No live validation on Fluxer was performed.
 
-### Publicação confirmada da 0.1.5
+### Confirmed publication of 0.1.5
 
-Em **22/10/2026**, a autenticação por passkey confirmou a publicação de
-[`yuzuha@0.1.5` no npm](https://www.npmjs.com/package/yuzuha/v/0.1.5), com
-`latest` apontando para `0.1.5`. O tarball público tem **615092 bytes** e SHA-512
-igual ao artefato local validado:
+On **22/10/2026**, passkey authentication confirmed publication of
+[`yuzuha@0.1.5` on npm](https://www.npmjs.com/package/yuzuha/v/0.1.5), with
+`latest` pointing to `0.1.5`. The public tarball is **615092 bytes**, with a
+SHA-512 hash matching the validated local artifact:
 
 ```text
 sha512-Fa34WB61mBBTPIDM1+OiunlA5cfIk/E8+mOwVHMxX8FCu37kKcSjljlRk5Rk2jLgYH64Gef2pOXUWLMeUtzMbw==
 ```
 
-A [release do GitHub](https://github.com/horizzon3507/yuzuha/releases/tag/v0.1.5)
-inclui tarball, VSIX e checksums. A tag `v0.1.5` aponta para
-`b1da0d32c77055591be6240ad0dc8b321aa08819`; os
-[testes remotos desse commit](https://github.com/horizzon3507/yuzuha/actions/runs/39795420825)
-e os da tag passaram nas três versões de Node.
+The [GitHub release](https://github.com/horizzon3507/yuzuha/releases/tag/v0.1.5)
+includes the tarball, VSIX, and checksums. Tag `v0.1.5` points to
+`b1da0d32c77055591be6240ad0dc8b321aa08819`. The
+[remote tests for that commit](https://github.com/horizzon3507/yuzuha/actions/runs/39795420825)
+and for the tag passed on all three Node versions.
 
-Uma pasta temporária instalou a versão exata pelo registro e verificou a CLI,
-os cinco entrypoints, 288 funções, paridade dos exports do SDK e execução de
-subcomando com flag tipada sobre mocks. Scaffolds JS e TS gerados sem `--local`
-instalaram `yuzuha@0.1.5` pelo npm e passaram `npm test`, `check` e typecheck
-TS. O comprovante local está em `artifacts/release-0.1.5-public-receipt.json`.
+The exact version was installed from the registry in a temporary directory to
+check the CLI, five entry points, 288 functions, SDK export parity, and
+execution of a subcommand with a typed flag using mocks. JS and TS scaffolds
+generated without `--local` installed `yuzuha@0.1.5` via npm and passed
+`npm test`, `check`, and TS typecheck. The local receipt is in
+`artifacts/release-0.1.5-public-receipt.json`.
 
-As seções seguintes preservam o registro histórico da 0.1.4, com suas
-medições e a publicação anterior; esses resultados não são medições da 0.1.5.
+The following sections retain the historical 0.1.4 record, including its
+measurements and earlier publication. These results are not measurements of 0.1.5.
 
-## Registro anterior: 0.1.4
+## Earlier record: 0.1.4
 
-Evidência da versão **0.1.4**, executada em **22/10/2026**, sem login ou ações
-no Fluxer real. Ambiente: Linux, Node **26.11.1**, npm **12.2.1** e
-`@fluxerjs/core` **3.3.0**, fixado no lockfile.
+Evidence for version **0.1.4**, collected on **22/10/2026** without logging in
+or taking actions on the real Fluxer service. Environment: Linux, Node
+**26.11.1**, npm **12.2.1**, and `@fluxerjs/core` **3.3.0**, pinned in the lockfile.
 
-## Verificações
+## Checks
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `npm run check` | PASS: tipos, arquitetura, testes, build, editor, referência e documentação |
-| Testes de comportamento | PASS: **386 testes**, nenhuma falha, cancelamento ou skip |
-| Dependências entre camadas | PASS: **147 módulos**; domínio, ports, serviços e functions isolados |
-| Referência e documentação | PASS: **288 funções**, 28 arquivos Markdown e links locais |
-| Manifest, lockfile e changelog | PASS: versão `0.1.4`, título Hory `v0.1.4` |
-| `npm run smoke:package` | PASS: tarball instalado em consumidor externo e scaffolds JS/TS |
-| Consumidor TypeScript | PASS: tipos novos de eventos, cron, HTTP, manutenção e lotes do SDK |
-| CLI no pacote instalado | PASS: lint JSON, catálogos, plugins, cenários e manutenção de estado |
-| Executável instalado | PASS: `npm exec --offline -- yuzuha --version` retorna `0.1.4` |
-| `npm publish --dry-run --json` | PASS: prepack e conteúdo, sem avisos de normalização; apenas autenticação ausente |
-| Scaffold `--functions` | PASS: 4 comandos, typecheck e execução offline de `!eco` |
-| Paridade de exports do SDK | PASS: mesmas chaves públicas de `yuzuha/sdk` e `@fluxerjs/core` |
-| CLI compilada | PASS: `--version` retorna `0.1.4`; config de exemplo valida 6 comandos |
-| Exemplos nativo e de script | PASS: resposta `Membro banido. Caso #1.`, com transporte simulado |
-| `npm run package:editor` | PASS: VSIX local 0.1.4 com catálogo de 288 funções |
+| `npm run check` | PASS: types, architecture, tests, build, editor, reference, and documentation |
+| Behavior tests | PASS: **386 tests**, no failures, cancellations, or skips |
+| Interlayer dependencies | PASS: **147 modules**; domain, ports, services, and functions isolated |
+| Reference and documentation | PASS: **288 functions**, 28 Markdown files, and local links |
+| Manifest, lockfile, and changelog | PASS: version `0.1.4`, Hory heading `v0.1.4` |
+| `npm run smoke:package` | PASS: tarball installed in an external consumer and JS/TS scaffolds |
+| TypeScript consumer | PASS: new types for events, cron, HTTP, maintenance, and SDK batches |
+| CLI in the installed package | PASS: JSON lint, catalogs, plugins, scenarios, and state maintenance |
+| Installed executable | PASS: `npm exec --offline -- yuzuha --version` returns `0.1.4` |
+| `npm publish --dry-run --json` | PASS: prepack and contents, no normalization warnings; only authentication was missing |
+| `--functions` scaffold | PASS: 4 commands, typecheck, and offline execution of `!eco` |
+| SDK export parity | PASS: the same public keys in `yuzuha/sdk` and `@fluxerjs/core` |
+| Built CLI | PASS: `--version` returns `0.1.4`; example config validates 6 commands |
+| Native and script examples | PASS: reply `Membro banido. Caso #1.`, using simulated transport |
+| `npm run package:editor` | PASS: local VSIX 0.1.4 with a catalog of 288 functions |
 
-## Cobertura da 0.1.4
+## 0.1.4 coverage
 
-- 19 funções novas, com catálogo e referência gerados do registro executável:
-  conjuntos de arrays, bytes, percentuais, bases exatas, eventos, cron, multipart,
-  pré-carga de mensagens e criação de emojis em lote.
-- Autor/bot, servidor, hierarquia, permissões locais, cargos protegidos,
-  overwrites e token de webhook nos recursos de contexto. Mutações delegam IDs
-  já autorizados; getters e recursos herdados continuam disponíveis. O SDK
-  fixado não expõe `managed`; a limitação do adaptador está em [PARITY.md](PARITY.md).
-- Seis eventos com payloads reais do SDK, contextos imutáveis, mensagens
-  parciais, identidade e servidor preservados mesmo sem objetos em cache.
-  Autor realmente ausente recusa dados de usuário implícitos e autorização
-  antes de consultar membros. Guards e falhas parciais escapam de `$try`.
-- Eventos verificam `once`, filtro de bots, plugin com staging/rollback,
-  texto de usuário sem reinterpretação, reply real, saída explícita, erros,
-  cancelamento, remoção de listeners e destroy interno/externo.
-- Cron verifica sintaxe, limites, calendários impossíveis, fusos IANA, DST,
-  DOM/DOW, atraso, edição, jitter determinístico e concorrência. Claims,
-  heartbeat, recuperação e finalização continuam protegidos; uma ocorrência
-  futura inalcançável termina sem repetir o handler bem-sucedido.
-- Streaming entrega bytes antes do fim e mantém timeout sem consumidor ou
-  durante leitura. Testes verificam limite acumulado/content-length,
-  cancelamento, listeners, redirect, credenciais, corpo tardio e descarte
-  também em Location inválido ou excesso de redirects.
-- Multipart preserva bytes, campos repetidos e boundary; rejeita métodos sem
-  corpo, metadados inválidos, payload excessivo e base64 não canônico antes do
-  fetch. Políticas só restringem hosts/limites e preservam sinais encadeados.
-- TTL/transações mantêm isolamento, rollback, retornos copiados e recusa de
-  callbacks assíncronos. Arrays esparsos e valores fora de JSON são rejeitados
-  antes de persistir ou restaurar em memória, JSON e SQLite.
-- Estatísticas, limpeza com cursor, backup versionado, restauração simulada e
-  aplicada, merge, conflitos e claims. SQLite somente leitura não inicializa
-  nem modifica o banco; os testes reabrem os stores após aplicar mudanças.
-- CLI lint não importa módulos; catálogos de plugins são JSON declarativo.
-  Cenários têm schema versionado e executam apenas scripts sobre mocks, com
-  HTTP e scheduler desabilitados. Configs JS/TS só são importadas quando o
-  comando correspondente exige explicitamente código confiável.
-- Consumidor instalado exercita as APIs novas, cenários/lint, catálogo de
-  plugin com roundtrip, backup/limpeza/preview e tipos públicos, além dos
-  scaffolds anteriores e da igualdade de exports do SDK.
+- 19 new functions, with the catalog and reference generated from the executable
+  registry: array set operations, bytes, percentages, exact bases, events, cron,
+  multipart, message preloading, and batch emoji creation.
+- Author/bot, server, hierarchy, local permissions, protected roles, overwrites,
+  and webhook tokens in context resources. Mutating operations pass through
+  already authorized IDs; getters and inherited resources remain available.
+  The pinned SDK does not expose `managed`; see [PARITY.md](PARITY.md) for the adapter limitation.
+- Six events with real SDK payloads, immutable contexts, partial messages,
+  and identity and server information preserved even without cached objects.
+  If the author is absent, implicit user data and authorization are rejected
+  before any member lookup. Guards and partial failures propagate through `$try`.
+- Event tests cover `once`, bot filtering, plugin staging and rollback, user text
+  without reinterpretation, actual replies, explicit output, errors,
+  cancellation, listener removal, and internal/external destroy.
+- Cron tests cover syntax, limits, impossible calendars, IANA time zones, DST,
+  DOM/DOW, delays, edits, deterministic jitter, and concurrency. Claims,
+  heartbeats, recovery, and finalization remain protected. If the next
+  occurrence is unreachable, the task ends without rerunning the successful handler.
+- Streaming delivers bytes before completion and enforces the timeout with
+  no consumer or during reads. Tests cover cumulative and content-length
+  limits, cancellation, listeners, redirects, credentials, late bodies, and
+  disposal even when Location is invalid or the redirect limit is exceeded.
+- Multipart preserves bytes, repeated fields, and the boundary. It rejects
+  methods without a body, invalid metadata, oversized payloads, and noncanonical
+  base64 before fetch. Policies only tighten host restrictions and limits and
+  preserve chained signals.
+- TTL and transactions retain isolation, rollback, and copied return values,
+  and reject asynchronous callbacks. Sparse arrays and non-JSON values are
+  rejected before persistence or restoration in memory, JSON, and SQLite.
+- Statistics, cursor-based cleanup, versioned backups, simulated and applied
+  restores, merges, conflicts, and claims. Read-only SQLite does not initialize
+  or change the database; tests reopen stores after applying changes.
+- CLI lint does not import modules. Plugin catalogs are declarative JSON.
+  Scenarios use a versioned schema and run scripts only against mocks, with
+  HTTP and the scheduler disabled. JS/TS configs are imported only when the
+  corresponding command explicitly requires trusted code.
+- The installed consumer exercises new APIs, scenarios/lint, the plugin catalog
+  round trip, backup/cleanup/preview, and public types, along with previous
+  scaffolds and SDK export parity.
 
-## Regressões preservadas
+## Regression coverage retained
 
-A suíte inclui moderação e casos com falha parcial, voz, nickname, paginação,
-threads, perfis e contagens, TTL na fronteira exata, transações concorrentes,
-reabertura JSON/SQLite, histórico/retry de tarefas e isolamento por autor/guild.
-Também inclui parser e limites, dados de usuário inertes, caminhos/propriedades
-próprias, diagnósticos UTF-16 e o host simulado da extensão VS Code.
+The suite covers moderation and cases with partial failure, voice, nicknames,
+pagination, threads, profiles and counts, TTL at the exact expiry boundary,
+concurrent transactions, JSON/SQLite reopening, task history/retry, and
+author/guild isolation. It also covers the parser and limits, inert user data,
+paths and own properties, UTF-16 diagnostics, and the simulated VS Code
+extension host.
 
-A raiz nativa continua sem exports de parser/runtime e não carrega o function
-mode; comandos com `code` e eventos de script exigem `engine: functions()` de
-`yuzuha/functions`. Reload, fechamento, store injetado e identidade das classes
-públicas em configs/comandos TS continuam cobertos.
+The native root entry point still does not export the parser or runtime or
+load function mode. Commands with `code` and script events require
+`engine: functions()` from `yuzuha/functions`. Reload, shutdown, injected
+stores, and the identity of public classes in TS configs and commands remain covered.
 
-## Limites da evidência
+## Limits of the evidence
 
-Os testes usaram `MockTransport`, clientes sem conexão, stores temporários e
-fetch simulado. A matriz remota de CI e uma sessão gráfica real do VS Code não
-foram executadas. Exportar todo o SDK não equivale a cobrir cada método com
-scripts. Esta evidência registra a verificação local anterior à publicação; ela
-não comprova a presença do pacote no registro. A publicação exige autorização e
-verificação separadas. Nenhum bot foi conectado ao Fluxer nesta validação.
+Tests used `MockTransport`, unconnected clients, temporary stores, and
+simulated fetch. Neither the remote CI matrix nor a real graphical VS Code
+session was run. Exporting the entire SDK is not the same as covering every
+method in scripts. This evidence records local prepublication checks; it does
+not show that the package is in the registry. Publication requires separate
+authorization and verification. No bot connected to Fluxer during validation.
 
-## Medições de desempenho
+## Performance measurements
 
-As referências da 0.1.3 foram executadas novamente a partir do tarball anterior,
-com o mesmo runner, SDK e **Node 26.11.1** da 0.1.4. Os relatórios anteriores
-usavam Node 26.8.2; seus números não foram usados para atribuir ganhos à biblioteca.
-Os processos foram sequenciais, sem builds, instalações ou suítes de testes
-em paralelo. CPU: AMD Ryzen 5 5625U, Linux x64, GC explícito.
+The 0.1.3 baselines were rerun from the previous tarball with the same runner,
+SDK, and **Node 26.11.1** as 0.1.4. Earlier reports used Node 26.8.2; those
+numbers were not used to attribute gains to the library. Processes ran
+sequentially, with no concurrent builds, installs, or test suites.
+CPU: AMD Ryzen 5 5625U, Linux x64, explicit GC.
 
-Relatórios brutos locais:
+Raw local reports:
 
-- `artifacts/benchmark-0.1.3-reference-0.1.4.json` e `artifacts/benchmark-0.1.4.json`.
-- `artifacts/benchmark-0.1.3-reference-0.1.4-long.json` e `artifacts/benchmark-0.1.4-long.json`.
+- `artifacts/benchmark-0.1.3-reference-0.1.4.json` and `artifacts/benchmark-0.1.4.json`.
+- `artifacts/benchmark-0.1.3-reference-0.1.4-long.json` and `artifacts/benchmark-0.1.4-long.json`.
 
-A série ampliada usa 10000 operações/amostra, 7 amostras, concorrência 16,
-1000 comandos, payload de 4096 caracteres e 20 rodadas adicionais de memória,
-totalizando 200000 despachos nessa etapa.
+The extended series uses 10000 operations per sample, 7 samples, concurrency of
+16, 1000 commands, a payload of 4096 characters, and 20 additional memory rounds
+for a total of 200000 dispatches in that phase.
 
-| Cenário | 0.1.3 ops/s | 0.1.4 ops/s | Variação |
+| Scenario | 0.1.3 ops/s | 0.1.4 ops/s | Change |
 |---|---:|---:|---:|
-| Dispatch nativo | 82510 | 90771 | +10,0% |
-| Dispatch nativo concorrente | 83843 | 85378 | +1,8% |
-| Dispatch de scripts | 68609 | 71261 | +3,9% |
-| Dispatch de scripts concorrente | 69490 | 74571 | +7,3% |
-| Compilação | 549430 | 565770 | +3,0% |
-| Avaliação | 32734 | 33129 | +1,2% |
-| Transações concorrentes | 141527 | 138773 | -1,9% |
-| Catálogo grande | 86613 | 88190 | +1,8% |
-| Payload maior | 576592 | 617030 | +7,0% |
+| Native dispatch | 82510 | 90771 | +10,0% |
+| Concurrent native dispatch | 83843 | 85378 | +1,8% |
+| Script dispatch | 68609 | 71261 | +3,9% |
+| Concurrent script dispatch | 69490 | 74571 | +7,3% |
+| Compilation | 549430 | 565770 | +3,0% |
+| Evaluation | 32734 | 33129 | +1,2% |
+| Concurrent transactions | 141527 | 138773 | -1,9% |
+| Large catalog | 86613 | 88190 | +1,8% |
+| Larger payload | 576592 | 617030 | +7,0% |
 
-Transações removem cópias e adaptadores redundantes, mas essa carga não
-mostrou ganho de throughput. A série padrão curta variou mais, com quedas de
-cerca de 22–25% em dois cenários de dispatch; ela permanece nos arquivos
-brutos. Não há alegação de melhoria universal nem limiar de desempenho
-aprovado.
+Transactions eliminate redundant copies and adapters, but this workload did
+not show a throughput gain. The short default series varied more, with drops
+of about 22–25% in two dispatch scenarios; it remains in the raw reports.
+These results do not establish a universal improvement or a passing
+performance threshold.
 
-A série ampliada terminou com variação de heap de **55240 bytes** após GC e
-RSS menor, o que não comprova ausência de vazamentos. Os resultados são
-exploratórios desta máquina e não medem latência real do Fluxer. Metodologia e
-opções estão em [Benchmarks](BENCHMARKS.md).
+The extended series ended with a heap change of **55240 bytes** after GC and
+lower RSS, which does not rule out leaks. These exploratory results are
+specific to this machine and do not measure real Fluxer latency. See
+[Benchmarks](BENCHMARKS.md) for the methodology and options.
 
-## Publicação confirmada no npm
+## Confirmed npm publication
 
-Em **22/10/2026**, `yuzuha@0.1.4` foi publicado no
-[npm](https://www.npmjs.com/package/yuzuha/v/0.1.4), com `latest` apontando para
-`0.1.4`. Após o processamento do registro, foram conferidos a versão pública,
-a tag e o download do tarball: **591282 bytes**, com SHA-512 igual ao artefato
-local validado. O comprovante local está em `artifacts/publish-0.1.4.json`.
+On **22/10/2026**, `yuzuha@0.1.4` was published to
+[npm](https://www.npmjs.com/package/yuzuha/v/0.1.4), with `latest` pointing to
+`0.1.4`. After the registry processed the publication, the public version,
+tag, and tarball download were verified: **591282 bytes**, with a SHA-512
+hash matching the validated local artifact. The local receipt is in `artifacts/publish-0.1.4.json`.
 
-Uma pasta temporária instalou `yuzuha@0.1.4` pelo registro público e confirmou a
-CLI `0.1.4`, os cinco entrypoints, 288 funções, exports do SDK, cron, backup e
-resposta de comando com transporte simulado. Nenhum bot foi conectado ao Fluxer.
+A temporary directory installed `yuzuha@0.1.4` from the public registry and
+verified CLI `0.1.4`, five entry points, 288 functions, SDK exports, cron,
+backup, and a command reply using simulated transport. No bot connected to Fluxer.
