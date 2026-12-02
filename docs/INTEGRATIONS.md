@@ -1,8 +1,8 @@
 # Integrações e suporte da plataforma
 
 Auditoria de 23/10/2026 sobre os exports e declarações instalados de
-`@fluxerjs/core 3.3.0` e `@fluxerjs/builders 3.0.0`. Recursos de outros pacotes e
-versões não se tornam contratos do Yuzuha por aparecerem numa página do SDK.
+`@fluxerjs/core 3.3.0` e `@fluxerjs/builders 3.0.0`. Recursos de outros pacotes
+ou versões não viram contratos do Yuzuha só por aparecerem numa página do SDK.
 
 ## Servidor e anexos
 
@@ -26,9 +26,9 @@ webhooks em vez de handlers de comandos de aplicação.
 
 Assim, `$button`, `$select`, `$modal` e comandos de aplicação não são funções
 executáveis do Yuzuha. Não há endpoint, payload ou evento equivalente verificado
-nessa dependência que justifique implementar esses nomes. O Yuzuha oferece
-`awaitMessage`, `awaitReaction` e `confirm` para conversas com limite de tempo;
-eles mantêm seus próprios contratos e não simulam componentes clicáveis.
+nessa dependência que justifique esses nomes. Para conversas com limite de
+tempo, use `awaitMessage`, `awaitReaction` e `confirm`, que têm contratos
+próprios e não simulam componentes clicáveis.
 
 Fonte: [guia oficial de padrões do SDK](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/from-discordjs.mdx).
 A ausência de exports foi conferida no pacote fixado, e não inferida apenas pela
@@ -81,7 +81,8 @@ automaticamente quando necessário e notifica `notifyReady()` após conectar.
 
 Não execute callbacks serializados ou `broadcastEval` com dados não confiáveis de
 usuários ou scripts. Para estado compartilhado entre shards, prefira um store
-transacional com `Lock` e `RateLimiter` distribuídos; veja [SCHEDULER.md](SCHEDULER.md).
+transacional com `Lock` e `RateLimiter` distribuídos; veja o [guia do
+Scheduler](SCHEDULER.md).
 
 Fonte: [guia oficial de sharding](https://github.com/fluxerjs/core/blob/main/apps/docs/content/guides/sharding.mdx).
 A conexão real de shards precisa de validação num servidor autorizado; os testes
@@ -89,7 +90,8 @@ da biblioteca conferem roteamento snowflake, liderança, IPC mockado e client se
 
 ### Cluster multi-bot no mesmo processo (`YuzuhaCluster`)
 
-Enquanto sharding divide **um mesmo token** em fatias de servidores, `YuzuhaCluster`
+Enquanto o sharding divide **um mesmo token** em fatias de servidores,
+`YuzuhaCluster`
 e `YuzuhaClusterEvents` supervisionam **múltiplos bots independentes** (tokens
 distintos ou instâncias Fluxer separadas via `discovery`) no mesmo processo sobre
 `ClientCluster`:
@@ -120,4 +122,5 @@ await cluster.addAll([
 Cada entrada mantém seu próprio `Client`, `Yuzuha`, registro de comandos e `Store`
 isolados. Tokens nunca ficam retidos nas entradas nem na receita interna: `restart(id, { token })`
 exige o novo token explicitamente, destrói o bot e o client anteriores sem vazar
-listeners e reconstrói o runtime com a mesma configuração não sensível. Veja [API.md](API.md).
+listeners e reconstrói o runtime com a mesma configuração não sensível. Veja a
+[referência da API](API.md).

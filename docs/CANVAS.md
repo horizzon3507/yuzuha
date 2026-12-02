@@ -5,8 +5,8 @@
 e os demais exports do pacote — rodando em processo para código confiável.
 `yuzuha/canvas/card` mantém o builder de cartões com texto, imagens, formas,
 badges e barras, renderizado em processo filho. Use Canvas para montar uma
-imagem nova; use [`yuzuha/images`](IMAGES.md) quando já tiver uma imagem e
-quiser transformá-la com Sharp.
+imagem nova; quando já tiver uma imagem e quiser transformá-la com Sharp, use
+[`yuzuha/images`](IMAGES.md).
 
 ## Instalação
 
@@ -52,7 +52,8 @@ URLs `http(s)` são baixadas via `HttpService` — com guarda de rede privada,
 limite de bytes e cancelamento — e inspecionadas como PNG, JPEG ou WebP
 estáticos antes do decode. As opções aceitam `http`, `signal` e `timeoutMs`.
 `registerFonts(dir)` registra cada `.ttf`, `.otf`, `.woff` e `.woff2` do
-diretório via `GlobalFonts` e retorna a contagem; diretório ausente retorna 0.
+diretório via `GlobalFonts` e retorna a contagem — 0 quando o diretório não
+existe.
 
 No contexto de comando ou evento, `ctx.canvas.send(canvas)` codifica e envia um
 canvas napi como anexo, com as mesmas opções `name`, `channelID`, `content`,
@@ -102,9 +103,8 @@ canal. O método aceita também `content`, `description`, `format`, `quality`,
 `matte` e `timeoutMs`. A mensagem só é enviada depois de a renderização
 terminar e o sinal ser verificado novamente.
 
-Eventos JavaScript/TypeScript com contexto usam `bot.contextEvent`. O callback
-recebe um `EventContext`; eventos como `guildMemberAdd` não precisam fornecer
-uma mensagem:
+Use `bot.contextEvent` para eventos com contexto. O callback recebe um
+`EventContext`; eventos como `guildMemberAdd` não exigem mensagem:
 
 ```ts
 bot.contextEvent({
@@ -138,8 +138,8 @@ await writeFile('./perfil.png', image.data);
 
 Para buscar fontes ou imagens remotas no uso independente, passe `http` e,
 opcionalmente, `signal`, `assets`, `fonts` e `timeoutMs` nas opções de
-`createCard`. Sem `http`, fontes remotas são recusadas. Não são aceitos
-caminhos, `file:` ou data URLs.
+`createCard`. Sem `http`, as fontes remotas são recusadas; caminhos, `file:` e
+data URLs não são aceitos.
 
 ## Builder
 
@@ -184,9 +184,10 @@ Unicode, incluindo acentos e sequências combinadas. Uma fonte própria adiciona
 os glifos que contém; não há promessa de cobertura universal de idiomas ou
 emojis.
 
-Badges preservam a ordem, medem os rótulos, respeitam `maxWidth` e reservam
-espaço para `+N`. Um item pode indicar destaque com `selected`. Progresso exige
-`max > 0`; valores abaixo de zero ou acima do máximo são limitados aos extremos.
+Os badges preservam a ordem, medem os rótulos, respeitam `maxWidth` e
+reservam espaço para o contador `+N`; marque um item com `selected` para
+destacá-lo. `progress` exige `max > 0` e limita valores fora da faixa aos
+extremos.
 
 ## Fontes e assets
 
@@ -217,15 +218,15 @@ const bot = new Yuzuha({
 
 Scripts podem usar `asset:avatar`, mas não recebem caminhos, bytes, base64,
 objetos Skia nem acesso ao filesystem. Assets e fontes remotos passam por
-`ctx.http.requestBytes`, portanto respeitam hosts permitidos, redirects,
-status HTTP, cancelamento e limites de bytes do serviço existente. O padrão HTTP
-é 1 MB. Para permitir respostas maiores, configure `new HttpService({
-maxBytes: 10_000_000 })` no bot; Canvas não aumenta o limite por conta própria.
-Um mesmo URL é baixado uma vez por renderização. Não há cache entre cenas.
+`ctx.http.requestBytes` e respeitam os hosts permitidos, redirects, status HTTP,
+cancelamento e limites de bytes do serviço. O padrão HTTP é 1 MB; para respostas
+maiores, configure `new HttpService({ maxBytes: 10_000_000 })` no bot — o Canvas
+não aumenta o limite. Cada URL é baixado uma vez por renderização, sem cache
+entre cenas.
 
-Uma família própria desconhecida gera `CANVAS_INPUT`. Se uma fonte tiver apenas
-arquivo regular, o peso 700 reutiliza esse arquivo. O limite conta até oito
-arquivos próprios por cena.
+Uma família própria desconhecida gera `CANVAS_INPUT`. Se a fonte tiver só
+o arquivo regular, o peso 700 o reutiliza. O limite é de oito arquivos próprios
+por cena.
 
 ## Formatos e snapshots
 
@@ -243,9 +244,9 @@ afetam renderizações futuras.
 ## Function mode
 
 O function mode oferece 12 funções da categoria `canvas`, levando o catálogo a
-322 funções na 0.1.9. Elas retornam texto vazio, inclusive `$canvasSend`, para impedir
-uma resposta automática além do anexo. IDs são únicos por execução, aceitam de 1
-a 64 letras, números, `_` ou `-`, e podem ser reutilizados depois de
+322 funções na 0.1.9. Todas retornam texto vazio, inclusive `$canvasSend`, para
+impedir uma resposta automática além do anexo. Os IDs são únicos por execução,
+aceitam de 1 a 64 letras, números, `_` ou `-` e podem ser reutilizados depois de
 `$canvasDispose`. Enviar não descarta o builder; cada tentativa é explícita.
 
 ```text
@@ -311,9 +312,9 @@ um teto de RSS da memória nativa.
 - `EXECUTION_LIMIT`: quota, concorrência, prazo ou tamanho excedidos.
 - `EXECUTION_ABORTED`: contexto cancelado.
 
-`$try` pode capturar falhas normais de opções, assets e estado para permitir
-fallback explícito. Guards, limites e cancelamento continuam atravessando
-`$try`. Renderizações e envios não são repetidos automaticamente.
+Use `$try` para capturar falhas normais de opções, assets e estado e aplicar
+um fallback explícito. Guards, limites e cancelamento atravessam `$try`;
+renderizações e envios nunca são repetidos automaticamente.
 
 ## Exemplos offline
 
@@ -324,6 +325,6 @@ boas-vindas em evento sem mensagem e ranking com dez nomes e barras:
 npm run examples:canvas
 ```
 
-Os fontes JS/TS, scripts e PNGs exportados ficam em
+Os fontes JS/TS, os scripts e os PNGs exportados ficam em
 [`examples/canvas`](../examples/canvas). Os exemplos chamam o renderer real e
 não fazem login nem tráfego de rede.
