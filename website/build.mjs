@@ -567,7 +567,7 @@ ${body}
     <div class="shell footer-inner">
       <p>© ${year} horyworks — v${version} (<a href="${commitUrl}">${sha}</a>)</p>
       <div class="footer-controls">
-        <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-language-choice="${lang === 'en' ? 'pt' : 'en'}" data-full-navigation aria-label="${text.languageLabel}">${text.language}</a>
+        <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-language-choice="${lang === 'en' ? 'pt' : 'en'}" aria-label="${text.languageLabel}">${text.language}</a>
         ${themeControlMarkup(text)}
       </div>
       <div class="footer-links">

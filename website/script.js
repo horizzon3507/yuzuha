@@ -24,16 +24,6 @@ function applyTheme(choice = storedThemeChoice()) {
   }
 }
 
-for (const option of document.querySelectorAll('[data-theme-choice]')) {
-  option.addEventListener('click', () => {
-    const choice = option.getAttribute('data-theme-choice') || 'system';
-    try { window.localStorage.setItem('yuzuha-theme', choice); } catch {}
-    applyTheme(choice);
-    const menu = option.closest('[data-theme-menu]');
-    if (menu) menu.removeAttribute('open');
-  });
-}
-
 applyTheme();
 
 if (typeof themeMedia.addEventListener === 'function') {
@@ -41,6 +31,75 @@ if (typeof themeMedia.addEventListener === 'function') {
     if (storedThemeChoice() === 'system') applyTheme('system');
   });
 }
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+
+  const themeOption = target.closest('[data-theme-choice]');
+  if (themeOption) {
+    const choice = themeOption.getAttribute('data-theme-choice') || 'system';
+    try { window.localStorage.setItem('yuzuha-theme', choice); } catch {}
+    applyTheme(choice);
+    const menu = themeOption.closest('[data-theme-menu]');
+    if (menu) menu.removeAttribute('open');
+  }
+
+  const languageLink = target.closest('[data-language-choice]');
+  if (languageLink) {
+    try { window.localStorage.setItem('yuzuha-language', languageLink.getAttribute('data-language-choice') || ''); } catch {}
+  }
+
+  const installOption = target.closest('[data-install-command]');
+  if (installOption) {
+    const panel = installOption.closest('.install-panel');
+    const command = installOption.getAttribute('data-install-command') || '';
+    if (panel && command) {
+      for (const item of panel.querySelectorAll('[data-install-command]')) {
+        item.classList.toggle('active', item === installOption);
+        item.setAttribute('aria-selected', item === installOption ? 'true' : 'false');
+      }
+
+      const code = panel.querySelector('.command-copy code');
+      const copy = panel.querySelector('.copy-button');
+      if (code) code.textContent = command;
+      if (copy) copy.setAttribute('data-copy', command);
+      for (const adopt of document.querySelectorAll('[data-adopt]')) adopt.setAttribute('data-copy', command);
+    }
+  }
+
+  const copyButton = target.closest('[data-copy]');
+  if (copyButton) {
+    const originalLabel = copyButton.dataset.originalLabel || copyButton.textContent;
+    copyButton.dataset.originalLabel = originalLabel;
+    const text = copyButton.getAttribute('data-copy') || '';
+
+    void (async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = copyButton.getAttribute('data-copied-label') || 'Copiado';
+        copyButton.classList.add('copied');
+      } catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.append(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        copyButton.textContent = copyButton.getAttribute('data-copied-label') || 'Copiado';
+        copyButton.classList.add('copied');
+      }
+
+      window.setTimeout(() => {
+        copyButton.textContent = originalLabel;
+        copyButton.classList.remove('copied');
+      }, 1600);
+    })();
+  }
+});
 
 document.addEventListener('click', (event) => {
   for (const menu of document.querySelectorAll('[data-theme-menu][open]')) {
@@ -53,77 +112,19 @@ document.addEventListener('keydown', (event) => {
   for (const menu of document.querySelectorAll('[data-theme-menu][open]')) menu.removeAttribute('open');
 });
 
-for (const link of document.querySelectorAll('[data-language-choice]')) {
-  link.addEventListener('click', () => {
-    try { window.localStorage.setItem('yuzuha-language', link.getAttribute('data-language-choice') || ''); } catch {}
-  });
-}
-
 const activeSidebarLink = document.querySelector('.docs-sidebar a[aria-current="page"]');
-const docsSidebar = document.querySelector('.docs-sidebar');
+const initialDocsSidebar = document.querySelector('.docs-sidebar');
 
-if (activeSidebarLink && docsSidebar) {
+if (activeSidebarLink && initialDocsSidebar) {
   const linkTop = activeSidebarLink.getBoundingClientRect().top;
-  const sidebarTop = docsSidebar.getBoundingClientRect().top;
-  docsSidebar.scrollTop += linkTop - sidebarTop - 24;
+  const sidebarTop = initialDocsSidebar.getBoundingClientRect().top;
+  initialDocsSidebar.scrollTop += linkTop - sidebarTop - 24;
 }
 
 const docsNavigation = document.querySelector('.docs-sidebar details');
 
 if (docsNavigation && window.matchMedia('(max-width: 900px)').matches) {
   docsNavigation.removeAttribute('open');
-}
-
-for (const option of document.querySelectorAll('[data-install-command]')) {
-  option.addEventListener('click', () => {
-    const panel = option.closest('.install-panel');
-    const command = option.getAttribute('data-install-command') || '';
-    if (!panel || !command) return;
-
-    for (const item of panel.querySelectorAll('[data-install-command]')) {
-      item.classList.toggle('active', item === option);
-      item.setAttribute('aria-selected', item === option ? 'true' : 'false');
-    }
-
-    const code = panel.querySelector('.command-copy code');
-    const copy = panel.querySelector('.copy-button');
-    if (code) code.textContent = command;
-    if (copy) copy.setAttribute('data-copy', command);
-    for (const adopt of document.querySelectorAll('[data-adopt]')) adopt.setAttribute('data-copy', command);
-  });
-}
-
-const copyButtons = document.querySelectorAll('[data-copy]');
-
-for (const button of copyButtons) {
-  const originalLabel = button.textContent;
-
-  button.addEventListener('click', async () => {
-    const text = button.getAttribute('data-copy') || '';
-
-    try {
-      await navigator.clipboard.writeText(text);
-      button.textContent = button.getAttribute('data-copied-label') || 'Copiado';
-      button.classList.add('copied');
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.append(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      textarea.remove();
-      button.textContent = button.getAttribute('data-copied-label') || 'Copiado';
-      button.classList.add('copied');
-    }
-
-    window.setTimeout(() => {
-      button.textContent = originalLabel;
-      button.classList.remove('copied');
-    }, 1600);
-  });
 }
 
 function normalizeDocsPath(pathname) {
@@ -135,13 +136,49 @@ function sameDocsPath(left, right) {
   return normalizeDocsPath(left) === normalizeDocsPath(right);
 }
 
+function logicalDocsPath(pathname) {
+  return normalizeDocsPath(pathname).replace(/(^|\/)docs\/en\//, '$1docs/');
+}
+
+function languageForDocsPath(pathname) {
+  return /(^|\/)docs\/en\//.test(normalizeDocsPath(pathname)) ? 'en' : 'pt';
+}
+
 if (document.body.classList.contains('docs-page')) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   const layout = document.querySelector('.docs-layout');
-  const sidebar = document.querySelector('.docs-sidebar');
+  const getSidebar = () => document.querySelector('.docs-sidebar');
+
+  const categoryKey = (category) => {
+    const overview = category.querySelector('.sidebar-category-overview[href]');
+    if (overview) return logicalDocsPath(new URL(overview.getAttribute('href'), window.location.href).pathname);
+    return category.querySelector('summary')?.textContent.trim() || '';
+  };
+
+  const captureSidebarState = () => {
+    const sidebar = getSidebar();
+    if (!sidebar) return null;
+    return {
+      scrollTop: sidebar.scrollTop,
+      rootOpen: sidebar.querySelector(':scope > details')?.open !== false,
+      categories: new Set([...sidebar.querySelectorAll('.sidebar-function-category[open]')].map(categoryKey)),
+    };
+  };
+
+  const restoreSidebarState = (state) => {
+    const sidebar = getSidebar();
+    if (!sidebar || !state) return;
+    const rootDetails = sidebar.querySelector(':scope > details');
+    if (rootDetails) rootDetails.open = state.rootOpen;
+    for (const category of sidebar.querySelectorAll('.sidebar-function-category')) {
+      category.open = state.categories.has(categoryKey(category));
+    }
+    sidebar.scrollTop = state.scrollTop;
+  };
 
   const markActiveLink = (pathname) => {
+    const sidebar = getSidebar();
     if (!sidebar) return;
     for (const link of sidebar.querySelectorAll('a[aria-current="page"]')) {
       link.removeAttribute('aria-current');
@@ -156,8 +193,20 @@ if (document.body.classList.contains('docs-page')) {
     if (category) category.open = true;
   };
 
+  const replaceIfPresent = (selector, nextDocument) => {
+    const current = document.querySelector(selector);
+    const next = nextDocument.querySelector(selector);
+    if (current && next) current.replaceWith(document.importNode(next, true));
+  };
+
   const swapDocsPage = async (url, { push = true } = {}) => {
     try {
+      const currentLanguage = document.documentElement.getAttribute('data-page-lang') || languageForDocsPath(window.location.pathname);
+      const nextLanguage = languageForDocsPath(url.pathname);
+      const languageSwitch = nextLanguage !== currentLanguage;
+      const windowScroll = { x: window.scrollX, y: window.scrollY };
+      const sidebarState = languageSwitch ? captureSidebarState() : null;
+
       const response = await fetch(url.pathname + url.search, { credentials: 'same-origin' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const html = await response.text();
@@ -167,6 +216,17 @@ if (document.body.classList.contains('docs-page')) {
       const article = document.querySelector('.docs-content');
       if (!nextArticle || !article || !layout) throw new Error('docs page incomplete');
 
+      if (languageSwitch) {
+        replaceIfPresent('.skip-link', nextDocument);
+        replaceIfPresent('.site-header', nextDocument);
+        replaceIfPresent('.docs-sidebar', nextDocument);
+        replaceIfPresent('.site-footer', nextDocument);
+        document.documentElement.setAttribute('lang', nextDocument.documentElement.getAttribute('lang') || nextLanguage);
+        document.documentElement.setAttribute('data-page-lang', nextLanguage);
+        const counterpart = nextDocument.documentElement.getAttribute('data-language-counterpart');
+        if (counterpart) document.documentElement.setAttribute('data-language-counterpart', counterpart);
+      }
+
       article.replaceWith(document.importNode(nextArticle, true));
       const currentToc = document.querySelector('.docs-toc');
       if (currentToc) currentToc.remove();
@@ -174,10 +234,20 @@ if (document.body.classList.contains('docs-page')) {
       layout.classList.toggle('has-toc', Boolean(nextToc));
 
       document.title = nextDocument.title;
-      markActiveLink(url.pathname);
-      if (push) history.pushState({ docsPath: url.pathname }, '', url.pathname + url.search + url.hash);
+      if (languageSwitch) restoreSidebarState(sidebarState);
 
-      if (url.hash) {
+      if (push) {
+        const state = { docsPath: url.pathname };
+        if (languageSwitch) history.replaceState(state, '', url.pathname + url.search + url.hash);
+        else history.pushState(state, '', url.pathname + url.search + url.hash);
+      }
+
+      markActiveLink(url.pathname);
+      applyTheme();
+
+      if (languageSwitch) {
+        window.scrollTo(windowScroll.x, windowScroll.y);
+      } else if (url.hash) {
         const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
         if (target) target.scrollIntoView();
         else window.scrollTo(0, 0);
