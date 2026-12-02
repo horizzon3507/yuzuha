@@ -1,230 +1,230 @@
-# Arquitetura
+# Architecture
 
-O Yuzuha roda dentro do processo do bot. O núcleo coordena
-mensagens e serviços; o function mode é um adaptador opcional carregado sob
-demanda. Não há servidor HTTP próprio nem serviço remoto do Yuzuha.
+Yuzuha runs inside the bot process. The core coordinates
+messages and services; function mode is an optional adapter loaded on
+demand. There is no standalone HTTP server or remote Yuzuha service.
 
-## Mapa dos módulos
+## Module map
 
-A biblioteca vive na raiz do repositório. Os caminhos abaixo são relativos
-a essa raiz; os guias ficam em `docs/` e a saída compilada em `dist/`.
+The library lives at the repository root. The paths below are relative
+to that root; guides live in `docs/` and compiled output in `dist/`.
 
 ```text
 src/
-  domain/                  Tipos e regras de valores, mensagens, moderação e estado
-  ports/                   Contratos Store, Transport, RateLimiter, Lock, recursos nativos e acesso ao SDK
-    resources/             Contratos por área: usuários, cargos, canais, mensagens...
-  services/                Autorização, moderação, casos, variáveis, scheduler, HTTP e música
-  commands/                Definição, builders, argumentos tipados e contexto
-  functions/               Function mode: AST, parser, registro, avaliação e limites
-    runtime/               Evaluator, parser, registry, limites, valores e regex
-    builtins/              Funções por categoria
-  canvas/                  Fachada do builder de cartões (yuzuha/canvas/card)
-  framework/               Bot, eventos, registro, carga, roteamento, limites e middleware
+  domain/                  Types and rules for values, messages, moderation, and state
+  ports/                   Store, Transport, RateLimiter, Lock, native resources, and SDK access contracts
+    resources/             Contracts by area: users, roles, channels, messages...
+  services/                Authorization, moderation, cases, variables, scheduler, HTTP, and music
+  commands/                Definitions, builders, typed arguments, and context
+  functions/               Function mode: AST, parser, registry, evaluation, and limits
+    runtime/               Evaluator, parser, registry, limits, values, and regex
+    builtins/              Functions by category
+  canvas/                  Card builder facade (yuzuha/canvas/card)
+  framework/               Bot, events, registry, loading, routing, limits, and middleware
   infrastructure/
-    fluxer/                Mensagens, payloads, transporte e recursos do SDK real
-    storage/               Estado, fila, caminhos, memória, JSON e SQLite
-    lavalink/              REST/WebSocket v4, limites, cache e validação de protocolo
-    canvas/                Renderer em processo filho e loader do peer @napi-rs/canvas
-  cli/                     Argumentos, config, scaffold, execução e watcher
-  shared/                  Classes de erro
-  index.ts                 API pública nativa (yuzuha)
-  functions.ts             API pública do function mode (yuzuha/functions)
-  canvas.ts                Fachada napi-compatível do peer (yuzuha/canvas)
-  sdk.ts                   Reexportação do SDK (yuzuha/sdk)
-  testing.ts               Transporte, mensagens e recursos de teste (yuzuha/testing)
-  tooling.ts               Auxiliares de editor, diagnósticos e catálogos (yuzuha/tooling)
-  music.ts                 Lavalink, filas e ponte para voz nativa (yuzuha/music)
-  tooling/                 Análise textual para editores, sem execução de funções
+    fluxer/                Messages, payloads, transport, and real SDK resources
+    storage/               State, queue, paths, memory, JSON, and SQLite
+    lavalink/              REST/WebSocket v4, limits, cache, and protocol validation
+    canvas/                Child-process renderer and @napi-rs/canvas peer loader
+  cli/                     Arguments, config, scaffold, execution, and watcher
+  shared/                  Error classes
+  index.ts                 Public native API (yuzuha)
+  functions.ts             Public function mode API (yuzuha/functions)
+  canvas.ts                napi-compatible peer facade (yuzuha/canvas)
+  sdk.ts                   SDK re-export (yuzuha/sdk)
+  testing.ts               Test transport, messages, and resources (yuzuha/testing)
+  tooling.ts               Editor helpers, diagnostics, and catalogs (yuzuha/tooling)
+  music.ts                 Lavalink, queues, and native voice bridge (yuzuha/music)
+  tooling/                 Textual analysis for editors, without function execution
 ```
 
-Você importa pelos exports públicos do pacote; a raiz nativa não
-exporta parser nem runtime. O framework depende da linguagem apenas pelo port
-`ScriptEngine` (`src/ports/script-engine.ts`), satisfeito por `Runtime` e
-instalado via `engine: functions()` ou `bot.useEngine(...)` — a inversão impede
-que `src/index.ts` carregue o function mode ou o peer de canvas.
+You import through the package's public exports; the native root does not
+export the parser or runtime. The framework depends on the language only through the
+`ScriptEngine` port (`src/ports/script-engine.ts`), satisfied by `Runtime` and
+installed via `engine: functions()` or `bot.useEngine(...)` — this inversion prevents
+`src/index.ts` from loading function mode or the canvas peer.
 
-## Responsabilidades e dependências
+## Responsibilities and dependencies
 
-| Área | Responsabilidade | Não deve concentrar |
+| Area | Responsibility | Must not concentrate |
 |---|---|---|
-| `domain` | Dados e regras puras, permissões e conversões | Rede, filesystem, CLI |
-| `ports` | Interfaces exigidas pelos serviços | Implementações de SDK ou disco |
-| `services` | Autorização, ação de moderação e persistência de casos | Parser, watcher ou detalhes de Fluxer.js |
-| `commands` | Descrição, conversão de argumentos e fachada de contexto | Transações ou hierarquia implementadas novamente |
-| `functions` | Compilar e executar a linguagem | Instanciar client ou escolher store |
-| `framework` | Compor runtime, registro, despacho e ciclo de vida | Implementar operações REST |
-| `infrastructure` | Traduzir contratos para SDK e disco | Escolher comandos do produto |
-| `cli` | Configuração, geração e processo de desenvolvimento | Duplicar regras de moderação |
+| `domain` | Pure data and rules, permissions, and conversions | Networking, filesystem, CLI |
+| `ports` | Interfaces required by services | SDK or disk implementations |
+| `services` | Authorization, moderation actions, and case persistence | Parser, watcher, or Fluxer.js details |
+| `commands` | Description, argument conversion, and context facade | Reimplemented transactions or hierarchy |
+| `functions` | Compiling and executing the language | Instantiating a client or choosing a store |
+| `framework` | Composing runtime, registry, dispatch, and lifecycle | Implementing REST operations |
+| `infrastructure` | Translating contracts to the SDK and disk | Choosing product commands |
+| `cli` | Configuration, scaffolding, and development process | Duplicating moderation rules |
 
-`AuthorizationService` consulta membros e verifica permissões e hierarquia.
-`ModerationService` valida a ação, chama o transporte e pede o registro do caso.
-`CaseService` numera e consulta casos. `VariableService` resolve os escopos e
-usa o store. `CommandContext` expõe essas operações com a API conhecida por
-comandos nativos e funções de script.
-`NativeModeration` e `ScopedData` oferecem `ctx.mod` e `ctx.data` sobre esses
-mesmos serviços; não duplicam autorização nem persistência. O contrato
-`NativeAccess` usa tipos do SDK para expor client e mensagem original ao contexto.
+`AuthorizationService` queries members and verifies permissions and hierarchy.
+`ModerationService` validates the action, calls the transport, and requests case recording.
+`CaseService` numbers and queries cases. `VariableService` resolves scopes and
+uses the store. `CommandContext` exposes these operations through the API shared by
+native commands and script functions.
+`NativeModeration` and `ScopedData` provide `ctx.mod` and `ctx.data` on top of those
+same services; they do not duplicate authorization or persistence. The
+`NativeAccess` contract uses SDK types to expose the client and original message to the context.
 
-`Resources` separa as operações nativas usadas por scripts e comandos. Os
-contratos ficam em `ports/resources/`, a implementação Fluxer em
-`infrastructure/fluxer/resources/` e os serviços transversais (scheduler e HTTP)
-em `services/`. `FluxerResources` compõe as áreas e é injetado em
-`CommandContext.resources` por meio de `bindAuthorizedResources`. Esse serviço
-verifica autor/bot, servidor, permissões locais e hierarquia nas mutações de
-cargos, canais e webhooks. O acesso explícito a `bot.resources` preserva o port
-direto. `mockResources` substitui fatias nos testes; os guards continuam ativos.
+`Resources` separates the native operations used by scripts and commands. The
+contracts live in `ports/resources/`, the Fluxer implementation in
+`infrastructure/fluxer/resources/`, and cross-cutting services (scheduler and HTTP)
+in `services/`. `FluxerResources` composes the areas and is injected into
+`CommandContext.resources` via `bindAuthorizedResources`. That service
+checks author/bot, guild, local permissions, and hierarchy on mutations of
+roles, channels, and webhooks. Explicit access to `bot.resources` preserves the direct
+port. `mockResources` replaces slices in tests; guards remain active.
 
-`StateMaintenance` opera estatísticas, limpeza de TTL, backups e restauração
-sobre `Store`, sem duplicar regras em cada backend. A restauração valida o
-snapshot e o resultado antes de confirmar a transação. Cron é uma regra pura em
-`domain/cron.ts`; o scheduler coordena claims, heartbeat, workers e políticas de
-retry. `HttpService.withPolicy` restringe a política do serviço pai antes de
-vincular o sinal do contexto.
+`StateMaintenance` handles statistics, TTL cleanup, backups, and restoration
+over `Store`, without duplicating rules across each backend. Restoration validates the
+snapshot and result before committing the transaction. Cron is a pure rule in
+`domain/cron.ts`; the scheduler coordinates claims, heartbeat, workers, and retry
+policies. `HttpService.withPolicy` narrows the parent service's policy before
+binding the context signal.
 
-`MusicManager` e `MusicPlayer` coordenam filas e controles sobre `MusicBackend`.
-O gerenciador distribui carga e limita a recuperação por node; o player serializa
-controles, correlaciona eventos e confirma alterações de fila apenas na sessão
-que iniciou o pedido. `LavalinkNode` traduz esse port para REST, eventos e ciclo
-de sessão v4. Compartilhamento de buscas usa uma espera cancelável por chamada e
-uma requisição por identificador em andamento. `FluxerVoice` implementa
-`NativeVoice` usando o SDK opcional, carregado apenas ao entrar em voz.
-`MusicAudioOutput` separa publicação de áudio das credenciais de voz do protocolo
-Lavalink. `FluxerLavalinkBridge` implementa esse port, ligando um `MusicAudioStream`
-incremental ao SDK de voz. O plugin Java em `bridges/lavalink/` extrai Opus pela
-API pública do servidor; o núcleo TypeScript não depende de classes Java. O núcleo
-recebe essas capacidades por injeção; importar `yuzuha` não carrega o cliente de
-música, `ws` por essa integração ou o pacote de voz. Consulte [MUSIC.md](MUSIC.md).
+`MusicManager` and `MusicPlayer` coordinate queues and controls over `MusicBackend`.
+The manager distributes load and bounds recovery per node; the player serializes
+controls, correlates events, and confirms queue changes only on the session
+that initiated the request. `LavalinkNode` translates this port to v4 REST, events, and
+session lifecycle. Search sharing uses a per-call cancellable wait and
+a single in-flight request per identifier. `FluxerVoice` implements
+`NativeVoice` using the optional SDK, loaded only when joining voice.
+`MusicAudioOutput` separates audio publishing from the voice credentials of the
+Lavalink protocol. `FluxerLavalinkBridge` implements that port, wiring an incremental
+`MusicAudioStream` to the voice SDK. The Java plugin in `bridges/lavalink/` extracts Opus through
+the server's public API; the TypeScript core does not depend on Java classes. The core
+receives these capabilities by injection; importing `yuzuha` does not load the music
+client, `ws` via this integration, or the voice package. See [MUSIC.md](MUSIC.md).
 
 ```mermaid
 flowchart LR
   CLI[CLI] --> F[Framework]
-  F --> C[Comandos e contexto]
+  F --> C[Commands and context]
   F --> R[Scripting]
   R --> C
-  C --> S[Serviços]
-  C --> RS[Recursos]
+  C --> S[Services]
+  C --> RS[Resources]
   S --> P[Ports]
   RS --> P
-  S --> D[Domínio]
+  S --> D[Domain]
   P --> D
-  F --> I[Adaptadores concretos]
+  F --> I[Concrete adapters]
   I --> P
   I --> SDK[Fluxer.js]
-  I --> FS[JSON ou SQLite]
+  I --> FS[JSON or SQLite]
 ```
 
-As setas representam dependências de código. Em execução, os serviços chamam
-objetos fornecidos por `Store`, `Transport`, `RateLimiter` e `Lock`; por isso os testes usam
-`MockTransport`, `MemoryStore`, `MemoryRateLimiter` e `MemoryLock` (ou implementações assíncronas injetadas via `rateLimiter` e `lock`) sem substituir regras do núcleo.
+The arrows represent code dependencies. At runtime, services call
+objects provided by `Store`, `Transport`, `RateLimiter`, and `Lock`; that is why tests use
+`MockTransport`, `MemoryStore`, `MemoryRateLimiter`, and `MemoryLock` (or async implementations injected via `rateLimiter` and `lock`) without replacing core rules.
 
-`npm run check:architecture` verifica imports e reexports locais, inclusive
-caminhos que passam pelos arquivos de compatibilidade. Ele restringe domínio,
-ports, serviços e functions às camadas permitidas e exige que só `canvas.ts` carregue o loader do peer. Ele não verifica a correção do
-comportamento nem o conteúdo de dependências externas; isso depende dos testes.
+`npm run check:architecture` checks local imports and re-exports, including
+paths that pass through compatibility facades. It restricts domain,
+ports, services, and functions to their allowed layers and requires that only `canvas.ts` loads the peer loader. It does not verify behavioral
+correctness or the contents of external dependencies; that relies on tests.
 
-## Percurso de uma mensagem
+## Message lifecycle
 
-1. `FluxerTransport` normaliza a mensagem recebida pelo listener do SDK.
-2. O bot descarta mensagens de bots, resolve prefixo e nome e deduplica o ID.
-3. O registro entrega o comando já validado e, quando houver, a AST compilada.
-4. O contexto prepara servidor, permissões, argumentos e cooldown.
-5. Checks validam condições adicionais; middlewares globais e locais recebem `ctx` e `next`.
-6. O comando executa `run(ctx)` ou a AST por meio do avaliador.
-7. Scripts e JS/TS chamam os mesmos serviços para moderação e estado.
-8. O framework responde a guards/erros e chama os hooks de resultado.
+1. `FluxerTransport` normalizes the message received by the SDK listener.
+2. The bot discards bot messages, resolves the prefix and command name, and deduplicates the ID.
+3. The registry returns the already-validated command and, when present, the compiled AST.
+4. The context prepares guild, permissions, arguments, and cooldown.
+5. Checks validate additional conditions; global and local middlewares receive `ctx` and `next`.
+6. The command executes `run(ctx)` or the AST through the evaluator.
+7. Scripts and JS/TS call the same services for moderation and state.
+8. The framework handles guards/errors and invokes result hooks.
 
-Bots, prefixos alheios e comandos ausentes retornam `ignored`. Um guard recusado
-retorna `guarded`; falhas operacionais retornam `error`; uma execução concluída retorna
-`success`. Esses resultados não excluem efeito parcial:
-uma API pode confirmar uma ação antes de o disco falhar.
+Bots, foreign prefixes, and missing commands return `ignored`. A rejected guard
+returns `guarded`; operational failures return `error`; a completed execution returns
+`success`. These outcomes do not rule out partial effects:
+an API may confirm an action before disk persistence fails.
 
-## Percurso de um evento de script
+## Script event lifecycle
 
-`scriptEvent` valida e compila a definição antes de instalar um listener em
-`NativeEvents`. `adaptScriptEvent` converte qualquer payload seguro do SDK em
-metadados explícitos; `EventContext` preserva ausências como `null` e só oferece
-helpers de mensagem quando há uma mensagem completa. A autorização usa o usuário
-do evento ou `actorID` configurado, sem assumir a autoridade do bot. A execução
-recebe sinal, correlação e o mesmo runtime de comandos; shutdown aguarda os
-handlers rastreados. O contrato está em [EVENTS.md](EVENTS.md).
+`scriptEvent` validates and compiles the definition before installing a listener on
+`NativeEvents`. `adaptScriptEvent` converts any safe SDK payload into
+explicit metadata; `EventContext` preserves absences as `null` and only offers
+message helpers when a full message is present. Authorization uses the event
+user or a configured `actorID`, without assuming bot authority. Execution
+receives a signal, correlation, and the same command runtime; shutdown waits for
+tracked handlers. The contract is in [EVENTS.md](EVENTS.md).
 
-## Compilação e avaliação
+## Compilation and evaluation
 
-O parser gera uma AST com offsets e origem. O registro verifica se cada função
-existe e aceita a quantidade de argumentos. O avaliador mantém orçamento e
-memoiza argumentos por chamada. As funções escolhem quais argumentos avaliar,
-permitindo `$if`, `$and`, `$or` e `$try` sem executar ramos descartados.
+The parser produces an AST with offsets and source locations. The registry verifies that each function
+exists and accepts the given argument count. The evaluator enforces budgets and
+memoizes arguments per call. Functions choose which arguments to evaluate,
+allowing `$if`, `$and`, `$or`, and `$try` to skip discarded branches.
 
-As funções são agrupadas em `context`, `flow`, `guards`, `values`, `messages`,
+Functions are grouped into `context`, `flow`, `guards`, `values`, `messages`,
 `embeds`, `moderation`, `storage`, `users`, `roles`, `channels`, `collectors`,
-`webhooks`, `expressions`, `threads`, `invites`, `language`, `schedule` e
-`network` e `events`. Metadados de uso, aridade e descrição alimentam
-a CLI e a [referência gerada](functions/FUNCTIONS.md), evitando assinaturas duplicadas.
+`webhooks`, `expressions`, `threads`, `invites`, `language`, `schedule`,
+`network`, and `events`. Usage, arity, and description metadata feed
+the CLI and the [generated reference](functions/FUNCTIONS.md), avoiding duplicated signatures.
 
-## Registro e recarga
+## Registration and reloading
 
-Cada operação monta um conjunto candidato e só troca o registro depois de
-carregar e validar todos os comandos. Colisões de nomes e aliases invalidam
-a operação inteira. Imports JS/TS podem produzir efeitos por conta própria:
-a troca atômica protege o registro, mas não desfaz efeitos externos do módulo.
+Each operation builds a candidate set and only swaps the registry after
+loading and validating all commands. Name and alias collisions invalidate
+the entire operation. JS/TS imports can produce side effects on their own:
+the atomic swap protects the registry, but does not undo external module effects.
 
-- `command` registra um comando manual.
-- `load(dir)` substitui todo o conjunto de comandos carregados.
-- `load(dir, false)` acrescenta um diretório.
-- `reload(dir)` troca somente os comandos originados desse diretório.
+- `command` registers a manual command.
+- `load(dir)` replaces the entire set of loaded commands.
+- `load(dir, false)` appends a directory.
+- `reload(dir)` replaces only the commands originating from that directory.
 
-O registro mantém a origem por diretório resolvido. O watcher usa `reload` para
-preservar comandos de `setup` e de outras pastas. Ao compilar o primeiro comando
-com `code`, o framework registra os builtins; bots nativos ficam sem parser
-e não registram os 336 builtins de script.
-Plugins preparam funções em um runtime candidato antes de compilar seus comandos,
-validam eventos nativos e compilam `scriptEvents` antes de aplicar o lote aos
-registros ativos. Comandos com `code` e eventos de script ativam os builtins
-antes da compilação; funções do próprio plugin já estão no runtime candidato.
+The registry tracks provenance by resolved directory. The watcher uses `reload` to
+preserve commands from `setup` and other directories. When compiling the first command
+with `code`, the framework registers the builtins; native bots stay without a parser
+and do not register the 336 script builtins.
+Plugins prepare functions in a candidate runtime before compiling their commands,
+validate native events, and compile `scriptEvents` before applying the batch to
+active registries. Commands with `code` and script events activate the builtins
+before compilation; the plugin's own functions are already in the candidate runtime.
 
-## Persistência e encerramento
+## Persistence and shutdown
 
-Stores validam o estado resultante e clonam o retorno do callback antes de
-confirmar uma transação. Falha nessa preparação não grava dados. JSON usa fila
-por instância e substituição de arquivo; SQLite usa transações entre conexões.
+Stores validate the resulting state and clone the callback return value before
+committing a transaction. Failure during this preparation writes no data. JSON uses a
+per-instance queue and file replacement; SQLite uses transactions across connections.
 
-`destroy` retira os listeners próprios, impede novos despachos, aborta os sinais
-cooperativos de comandos/eventos, espera os handlers ativos,
-encerra o client e fecha o store e o `MemoryRateLimiter` criados pelo próprio bot.
-Stores, `rateLimiter` e `lock` injetados continuam pertencendo ao chamador. A CLI também encerra o store da config.
-Chamadas externas repetidas aguardam a mesma operação. Uma chamada feita de dentro
-do próprio comando, middleware ou hook apenas pede a parada e retorna,
-para que o handler termine sem esperar por si mesmo. O login pendente
-recebe cancelamento.
+`destroy` removes its own listeners, stops new dispatches, aborts the cooperative
+signals of commands/events, waits for active handlers,
+shuts down the client, and closes the store and `MemoryRateLimiter` created by the bot itself.
+Injected stores, `rateLimiter`, and `lock` remain owned by the caller. The CLI also closes the config's store.
+Repeated external calls await the same operation. A call made from inside
+a command, middleware, or hook only requests shutdown and returns,
+so the handler can finish without waiting on itself. Any pending login
+is cancelled.
 
-`NativeEvents` associa callbacks tipados do SDK às inscrições do framework.
-`on/once/off` e `defineEvent` compartilham esse registro. Handlers assíncronos são
-rastreados para drenagem e suas falhas seguem para `onError`; callbacks instalados
-diretamente no client permanecem sob responsabilidade do consumidor.
+`NativeEvents` binds typed SDK callbacks to framework subscriptions.
+`on/once/off` and `defineEvent` share this registry. Async handlers are
+tracked for draining and their failures are routed to `onError`; callbacks installed
+directly on the client remain the consumer's responsibility.
 
-Leia [STORAGE.md](STORAGE.md) para estado, falhas parciais e prazo cooperativo;
-[SCHEDULER.md](SCHEDULER.md) para cron e concorrência e [HTTP.md](HTTP.md) para
-streaming, multipart e políticas por comando. O runtime não isola plugins JS/TS em outro processo.
+Read [STORAGE.md](STORAGE.md) for state, partial failures, and cooperative timeouts;
+[SCHEDULER.md](SCHEDULER.md) for cron and concurrency; and [HTTP.md](HTTP.md) for
+streaming, multipart, and per-command policies. The runtime does not isolate JS/TS plugins in a separate process.
 
-## Onde implementar uma mudança
+## Where to implement a change
 
-| Mudança | Ponto de partida |
+| Change | Starting point |
 |---|---|
-| Nova função de script | `src/functions/builtins/` e referência gerada |
-| Alterar semântica da linguagem | Parser/avaliador e testes de runtime |
-| Regra de moderação ou autorização | `src/services/` e regras puras em `domain/` |
-| Converter argumento | `src/commands/arguments.ts` |
-| Schema e inferência de argumentos | `src/commands/builders.ts` e `typed-arguments.ts` |
-| Eventos nativos e ciclo de vida | `src/framework/events.ts` e `bot.ts` |
-| Eventos de script | `src/framework/script-events.ts`, `commands/event-context.ts` e `domain/events.ts` |
-| Manutenção e restauração de estado | `src/services/state-maintenance.ts` |
-| Novo mecanismo de persistência | Implementar `Store` em `infrastructure/storage/` |
-| Novo recurso nativo | Contrato em `ports/resources/`, implementação em `infrastructure/fluxer/resources/` |
-| Agendamento ou HTTP | `src/services/scheduler.ts` e `src/services/http.ts` |
-| Detalhe do SDK | `src/infrastructure/fluxer/` |
-| Recarga, aliases ou despacho | `src/framework/` |
-| Nova opção de terminal | `src/cli/arguments.ts` e ação correspondente |
+| New script function | `src/functions/builtins/` and generated reference |
+| Change language semantics | Parser/evaluator and runtime tests |
+| Moderation or authorization rule | `src/services/` and pure rules in `domain/` |
+| Argument conversion | `src/commands/arguments.ts` |
+| Argument schema and inference | `src/commands/builders.ts` and `typed-arguments.ts` |
+| Native events and lifecycle | `src/framework/events.ts` and `bot.ts` |
+| Script events | `src/framework/script-events.ts`, `commands/event-context.ts`, and `domain/events.ts` |
+| State maintenance and restoration | `src/services/state-maintenance.ts` |
+| New persistence backend | Implement `Store` in `infrastructure/storage/` |
+| New native resource | Contract in `ports/resources/`, implementation in `infrastructure/fluxer/resources/` |
+| Scheduling or HTTP | `src/services/scheduler.ts` and `src/services/http.ts` |
+| SDK detail | `src/infrastructure/fluxer/` |
+| Reloading, aliases, or dispatch | `src/framework/` |
+| New CLI option | `src/cli/arguments.ts` and the corresponding action |
 
-Documente a API pública em [API.md](API.md), acrescente um teste do
-comportamento afetado e execute as [verificações](TESTING.md).
+Document the public API in [API.md](API.md), add a test for the
+affected behavior, and run the [checks](TESTING.md).
