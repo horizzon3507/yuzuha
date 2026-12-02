@@ -1,3 +1,12 @@
+const activeSidebarLink = document.querySelector('.docs-sidebar a[aria-current="page"]');
+const docsSidebar = document.querySelector('.docs-sidebar');
+
+if (activeSidebarLink && docsSidebar) {
+  const linkTop = activeSidebarLink.getBoundingClientRect().top;
+  const sidebarTop = docsSidebar.getBoundingClientRect().top;
+  docsSidebar.scrollTop += linkTop - sidebarTop - 24;
+}
+
 const docsNavigation = document.querySelector('.docs-sidebar details');
 
 if (docsNavigation && window.matchMedia('(max-width: 900px)').matches) {

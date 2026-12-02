@@ -341,11 +341,52 @@ const docGroups = [
 const functionDocGroup = ['Funções', []];
 docGroups.splice(3, 0, functionDocGroup);
 
+
+function stripHtml(value) {
+  return value.replace(/<[^>]+>/g, '');
+}
+
+function extractToc(body) {
+  const headings = [...body.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]
+    .map(([, level, id, content]) => ({ level, id, text: stripHtml(content).trim() }))
+    .filter((heading) => heading.text);
+  if (headings.length < 2) return '';
+  const links = headings.map((heading) => `<a class="toc-level-${heading.level}" href="#${heading.id}">${heading.text}</a>`).join('');
+  return `<aside class="docs-toc" aria-label="Nesta página"><h2>Nesta página</h2><nav>${links}</nav></aside>`;
+}
+
 function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pages }) {
   const depth = outputPath.split('/').length - 1;
   const prefix = '../'.repeat(depth);
   const navLink = (fragment) => `${prefix}index.html${fragment}`;
   const sidebar = docGroups.map(([group, files]) => {
+    if (group === 'Funções') {
+      const groups = files
+        .filter((file) => pages.has(file))
+        .map((file) => {
+          const category = file.replace('function-category:', '');
+          const page = pages.get(file);
+          const categoryHref = relativeUrl(outputPath, page.outputPath);
+          const categoryActive = page.outputPath === outputPath;
+          const inCategory = outputPath.startsWith(`${posix.dirname(page.outputPath)}/`) || categoryActive;
+          const fns = functionsByCategory.get(category) ?? [];
+          const functionLinks = fns.map((fn) => {
+            const fnOutput = functionOutputPath(category, fn.name);
+            const active = fnOutput === outputPath;
+            return `<a href="${relativeUrl(outputPath, fnOutput)}"${active ? ' aria-current="page"' : ''}>$${escapeHtml(fn.name)}</a>`;
+          }).join('');
+          return `<details class="sidebar-function-category"${inCategory ? ' open' : ''}>
+  <summary>${escapeHtml(page.title)}</summary>
+  <div>
+    <a class="sidebar-category-overview" href="${categoryHref}"${categoryActive ? ' aria-current="page"' : ''}>Visão geral</a>
+    ${functionLinks}
+  </div>
+</details>`;
+        })
+        .join('');
+      return `<section><h2>${group}</h2><div class="sidebar-function-groups">${groups}</div></section>`;
+    }
+
     const links = files
       .filter((file) => pages.has(file))
       .map((file) => {
@@ -358,6 +399,7 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
       .join('');
     return `<section><h2>${group}</h2><div>${links}</div></section>`;
   }).join('');
+  const toc = extractToc(body);
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -392,7 +434,7 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
     </div>
   </header>
   <main id="conteudo" class="docs-main shell">
-    <div class="docs-layout">
+    <div class="docs-layout${toc ? ' has-toc' : ''}">
       <aside class="docs-sidebar" aria-label="Navegação da documentação">
         <details open>
           <summary>Documentação</summary>
@@ -402,6 +444,7 @@ function pageShell({ title, body, outputPath, version, sha, commitUrl, year, pag
       <article class="docs-content">
 ${body}
       </article>
+      ${toc}
     </div>
   </main>
   <footer class="site-footer">

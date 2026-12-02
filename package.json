@@ -1,6 +1,6 @@
 {
   "name": "yuzuha",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Fluxer bots with simple scripts and typed JavaScript/TypeScript.",
   "type": "module",
   "license": "Apache-2.0",
