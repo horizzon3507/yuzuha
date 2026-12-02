@@ -19,23 +19,7 @@ const FILE_FETCH_TIMEOUT_MS = 30_000;
 const MAX_TOTAL_BYTES = 10_000_000;
 
 function webhookFromToken(client: Client, webhookID: string, token: string): Webhook {
-  return new Webhook(client, {
-    id: webhookID,
-    guild_id: '',
-    channel_id: '',
-    name: 'Webhook',
-    avatar: null,
-    token,
-    user: {
-      id: client.user?.id ?? webhookID,
-      username: 'webhook',
-      discriminator: '0',
-      global_name: null,
-      avatar: null,
-      avatar_color: null,
-      flags: 0,
-    },
-  } as never);
+  return Webhook.fromToken(client, webhookID, token);
 }
 
 function toWebhookInfo(webhook: Webhook): WebhookInfo {
