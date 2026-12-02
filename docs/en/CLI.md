@@ -1,57 +1,57 @@
-# Referência da CLI
+# CLI reference
 
-A CLI acompanha a biblioteca. Depois de instalar o pacote em um bot,
-use `npx yuzuha` ou os scripts do scaffold. Na árvore da biblioteca, compile
-e execute `node dist/cli.js` na raiz do repositório.
+The CLI ships with the library. After installing the package in a bot project,
+use `npx yuzuha` or the scripts from the scaffold. In the library checkout,
+build the project and run `node dist/cli.js` from the repository root.
 
-## Comandos
+## Commands
 
-| Comando | Comportamento |
+| Command | Behavior |
 |---|---|
-| `yuzuha`, `yuzuha help` ou `yuzuha --help` | Mostra ajuda |
-| `yuzuha --version` | Mostra a versão do manifest |
-| `yuzuha init <diretório> [--js \| --ts] [--functions] [--local] [--template nome]` | Cria um projeto em pasta nova; TS por padrão |
-| `yuzuha templates [--json]` | Lista nomes, descrições e comandos das bases |
-| `yuzuha check [config ou diretório] [--json]` | Importa e valida sem login |
-| `yuzuha functions [--json] [--category nome] [--search termo]` | Lista e busca assinaturas e descrições |
-| `yuzuha functions --catalog [--config arquivo] [--plugins-only]` | Exporta metadados JSON |
-| `yuzuha lint <arquivo ou diretório> [--json] [--catalog arquivo]` | Diagnóstico de texto sem imports |
-| `yuzuha test <cenários.json> [--json]` | Compara comandos/scripts em mocks offline |
-| `yuzuha data <stats/cleanup/backup/restore> <store> [opções]` | Manutenção e backup sem config |
-| `yuzuha doctor [config] [--json]` | Diagnóstico offline, sem exibir token |
-| `yuzuha editor` | Caminho da extensão VS Code incluída no pacote |
-| `yuzuha run [config] [--shards <auto\|N>] [--shards-per-process <N>] [--health-port porta] [--health-host host]` | Carrega ambiente, config e comandos e conecta (ou supervisiona processos de shards) |
-| `yuzuha dev [config] [--health-port porta] [--health-host host]` | Executa com recarga dos arquivos de comando |
+| `yuzuha`, `yuzuha help`, or `yuzuha --help` | Shows help |
+| `yuzuha --version` | Shows the version from the manifest |
+| `yuzuha init <diretório> [--js \| --ts] [--functions] [--local] [--template nome]` | Creates a project in a new directory; defaults to TS |
+| `yuzuha templates [--json]` | Lists bot template names, descriptions, and commands |
+| `yuzuha check [config ou diretório] [--json]` | Imports and validates without logging in |
+| `yuzuha functions [--json] [--category nome] [--search termo]` | Lists and searches signatures and descriptions |
+| `yuzuha functions --catalog [--config arquivo] [--plugins-only]` | Exports JSON metadata |
+| `yuzuha lint <arquivo ou diretório> [--json] [--catalog arquivo]` | Diagnoses source text without importing modules |
+| `yuzuha test <cenários.json> [--json]` | Checks command and script behavior against expectations using offline mocks |
+| `yuzuha data <stats/cleanup/backup/restore> <store> [opções]` | Maintains and backs up state without loading configuration |
+| `yuzuha doctor [config] [--json]` | Runs offline checks without displaying the token |
+| `yuzuha editor` | Prints the path to the VS Code extension shipped with the package |
+| `yuzuha run [config] [--shards <auto\|N>] [--shards-per-process <N>] [--health-port porta] [--health-host host]` | Loads the environment, configuration, and commands, then connects (or supervises shard processes) |
+| `yuzuha dev [config] [--health-port porta] [--health-host host]` | Runs with command file reloading |
 
-Opções desconhecidas ou repetidas, argumentos extras e `--js --ts` juntos
-são erros. `--functions` acrescenta um comando de exemplo em `yuzuha/functions`;
-os demais comandos do scaffold são nativos. `init` não instala dependências
-automaticamente.
+Unknown or repeated options, extra arguments, and using `--js --ts` together
+are errors. `--functions` adds a sample command using `yuzuha/functions`;
+the other scaffolded commands are native. `init` does not install dependencies
+automatically.
 
-## Descoberta da config
+## Configuration discovery
 
-Sem caminho explícito, a ordem é `yuzuha.config.ts`, `yuzuha.config.js`,
-`yuzuha.config.mjs`, `src/index.ts`, `src/index.js` e `src/index.mjs`, no
-diretório atual. Outros nomes precisam ser informados:
+If you do not supply a path, the CLI looks in the current directory in this
+order: `yuzuha.config.ts`, `yuzuha.config.js`, `yuzuha.config.mjs`,
+`src/index.ts`, `src/index.js`, and `src/index.mjs`. Specify any other name explicitly:
 
 ```sh
 yuzuha check ./config/bot.ts
 yuzuha run ./config/bot.ts
 ```
 
-O export default pode ser um objeto de configuração ou uma instância criada por
-`bootstrap()`. Em `yuzuha.config`, o campo `commands` é resolvido a partir da
-pasta da config; em `src/index`, `./commands` aponta para a pasta `commands` na
-raiz do projeto. `setup(bot)` roda antes de carregar o diretório e pode
-registrar plugins, eventos e funções usados por function mode e comandos
-manuais. Os comandos da pasta entram no conjunto de `setup`; colisões recusam a
-carga.
+The default export can be a configuration object or an instance created by
+`bootstrap()`. In `yuzuha.config`, `commands` is resolved relative to the
+configuration directory. In `src/index`, `./commands` points to the `commands`
+directory at the project root. `setup(bot)` runs before the directory is loaded
+and can register plugins, events, and functions used by function mode and
+manually registered commands. Commands from the directory are added to those
+registered in `setup`; collisions cause the load to fail.
 
-`run` e `dev` leem o `.env` da pasta da config; em `src/index`, leem o `.env`
-da raiz do projeto. Variáveis já definidas no processo têm prioridade. `check`
-não carrega `.env` automaticamente.
+`run` and `dev` read `.env` from the configuration directory. When using
+`src/index`, they read `.env` from the project root. Variables already set in
+the process take precedence. `check` does not load `.env` automatically.
 
-## Execução com múltiplos shards
+## Running multiple shards
 
 ```sh
 yuzuha run --shards 4
@@ -59,34 +59,34 @@ yuzuha run ./config/bot.ts --shards 8 --shards-per-process 2
 yuzuha run --shards auto
 ```
 
-`--shards` aceita `auto` ou um inteiro entre `1` e `4096`; `--shards-per-process`
-aceita um inteiro entre `1` e `4096` e exige `--shards`. `dev` permanece restrito
-a processo único.
+`--shards` accepts `auto` or an integer from `1` to `4096`. `--shards-per-process`
+accepts an integer from `1` to `4096` and requires `--shards`. `dev` still
+runs in a single process only.
 
-Com `--shards` no processo principal, a CLI carrega o `.env` da pasta da config
-— ou da raiz do projeto em `src/index` —, valida `FLUXER_BOT_TOKEN`, importa dinamicamente o peer opcional
-`@fluxerjs/sharding` (falha com `SHARDING_UNAVAILABLE` se ausente) e inicia o
-`ShardingManager` apontando para o próprio binário da CLI
-(`yuzuha run <config>`), inclusive quando a config descoberta é `src/index` com
-`bootstrap()`. Em `--shards auto`, a contagem de servidores vem de
-`GET /users/@me/guilds` via REST antes do spawn. `SIGINT` e `SIGTERM` são
-repassados para `manager.destroy()`, que aguarda o encerramento limpo de todos
-os processos filhos.
+With `--shards`, the main CLI process loads `.env` from the configuration
+directory (or the project root for `src/index`), validates `FLUXER_BOT_TOKEN`,
+dynamically imports the optional peer dependency `@fluxerjs/sharding` (failing
+with `SHARDING_UNAVAILABLE` if it is missing), and starts `ShardingManager` using
+the CLI's own executable (`yuzuha run <config>`). This also works when discovery
+finds `src/index` with `bootstrap()`. With `--shards auto`, the CLI gets the
+server count through the REST endpoint `GET /users/@me/guilds` before spawning.
+`SIGINT` and `SIGTERM` are forwarded to `manager.destroy()`, which waits for all
+child processes to shut down cleanly.
 
-Nos processos filhos gerados pelo `ShardingManager`, `yuzuha run` detecta
-as variáveis `FLUXER_SHARD_*` e o canal IPC, anexa
-`attachShardClientUtil(bot.client)` antes de `bot.login()`, inicia o `Scheduler`
-e a limpeza de variáveis apenas no shard líder por padrão (veja
-[Integrações](INTEGRATIONS.md)) e chama `notifyReady()` quando a conexão conclui.
+In child processes spawned by `ShardingManager`, `yuzuha run` detects the
+`FLUXER_SHARD_*` variables and the IPC channel, calls
+`attachShardClientUtil(bot.client)` before `bot.login()`, starts `Scheduler` and
+variable cleanup only on the leader shard by default (see
+[Integrations](INTEGRATIONS.md)), and calls `notifyReady()` once connected.
 
-## Validação e JSON
+## Validation and JSON output
 
 ```sh
 yuzuha check ./yuzuha.config.ts --json
 yuzuha check ./commands --json
 ```
 
-Sucesso produz um objeto na saída padrão:
+On success, the command writes an object to stdout:
 
 ```json
 {
@@ -106,15 +106,16 @@ Sucesso produz um objeto na saída padrão:
 }
 ```
 
-`aliases` e `description` aparecem quando definidos pelo comando. O exemplo
-acima ilustra o formato, não o número de comandos da config incluída no repo.
-`args` e `flags` expõem nome, tipo, obrigatoriedade, aliases, descrição, escolhas,
-valor padrão e limites definidos. Validadores e outros callbacks são omitidos.
-`subcommands` usa o mesmo formato recursivamente; `usage` contém o caminho
-completo. O prefixo vem da configuração estática; para uma função de prefixo,
-o catálogo usa `!` sem executar a função.
+`aliases` and `description` appear when the command defines them. The example
+above shows the format, not how many commands the repository's configuration
+contains. `args` and `flags` expose the name, type, whether the value is
+required, aliases, description, choices, default value, and any limits.
+Validators and other callbacks are omitted. `subcommands` uses the same format
+recursively; `usage` contains the full path. The prefix comes from static
+configuration. If the prefix is a function, the catalog uses `!` without
+running that function.
 
-Em caso de falha, o código de saída é `1` e o erro vai para stderr:
+On failure, the exit code is `1` and the error goes to stderr:
 
 ```json
 {
@@ -124,41 +125,41 @@ Em caso de falha, o código de saída é `1` e o erro vai para stderr:
 }
 ```
 
-O campo `message` traz o diagnóstico e pode incluir linha, coluna e
-trecho do script. Não analise sua redação; use `valid` e `code`.
-Logs emitidos pela config, por plugins ou por comandos durante o import são
-responsabilidade desses módulos e podem se misturar à saída.
+The `message` field contains the diagnostic and may include a line, column, and
+script excerpt. Do not parse its wording; use `valid` and `code`. The
+configuration, plugins, and commands are responsible for any logs they emit
+during import, and those logs may be mixed into the output.
 
-Ao validar só uma pasta, o bot usa apenas funções internas. Se seus scripts
-dependem de funções de plugin, valide a config que registra esse plugin.
+When validating only a directory, the bot uses built-in functions only. If your
+scripts depend on plugin functions, validate the configuration that registers the plugin.
 
-`check` verifica nomes/aliases, definições, permissões e scripts. Não executa
-os comandos, não faz typecheck TS e não comprova token ou permissões remotas.
-Config e módulos importados são código confiável e podem executar efeitos.
+`check` validates names and aliases, definitions, permissions, and scripts. It
+does not run commands, type-check TS, or verify the token or remote permissions.
+The configuration and imported modules are trusted code and may have side effects.
 
-## Diagnóstico offline (`doctor`)
+## Offline diagnostics (`doctor`)
 
 ```sh
 yuzuha doctor
 yuzuha doctor ./yuzuha.config.ts --json
 ```
 
-`doctor` executa verificações locais (`offline: true`) sem conectar ao gateway
-nem expor segredos:
+`doctor` runs local checks (`offline: true`) without connecting to the gateway
+or exposing secrets:
 
-- `node` e `sdk`: conferem Node `>= 22.13.0` e `@fluxerjs/core` fixado em `3.4.0`.
-- `token`: verifica presença em `FLUXER_BOT_TOKEN` ou `.env` ao lado da config,
-  sem exibir o valor nem poluir `process.env`.
-- `config`: importa e valida a config e os comandos (incluindo o código de
-  `YuzuhaError` em caso de falha, como `DISCOVERY_OPTIONS` ou `CACHE_SWEEPER_OPTIONS`).
-- `client`: inspeciona `discovery` (alertando com `warn` em HTTP não-loopback
-  sem TLS e ocultando credenciais/query da URL), `clientOptions` (`shardCount`,
-  `shardIds`, `cache`, `ignoredEvents`) e `cacheSweepers` ativos (alertando se
-  `cache.messages: false` coexistir com `cacheSweepers.messages`).
-- `permissions` e `storage`: validam nomes de permissões declaradas nos comandos
-  e permissões de leitura/escrita no caminho do store.
+- `node` and `sdk`: Check for Node `>= 22.13.0` and `@fluxerjs/core` pinned to `3.4.0`.
+- `token`: Checks for a token in `FLUXER_BOT_TOKEN` or in `.env` alongside the
+  configuration, without displaying its value or modifying `process.env`.
+- `config`: Imports and validates the configuration and commands. Reports the
+  `YuzuhaError` code on failure, such as `DISCOVERY_OPTIONS` or `CACHE_SWEEPER_OPTIONS`.
+- `client`: Inspects `discovery` (reports `warn` for HTTP without TLS on a
+  non-loopback address and hides URL credentials and query strings),
+  `clientOptions` (`shardCount`, `shardIds`, `cache`, `ignoredEvents`), and active
+  `cacheSweepers` (warns if `cache.messages: false` coexists with `cacheSweepers.messages`).
+- `permissions` and `storage`: Validate permission names declared by commands
+  and read/write access to the store path.
 
-## Consultar funções
+## Finding functions
 
 ```sh
 yuzuha functions --category moderation
@@ -168,79 +169,80 @@ yuzuha functions --search reply --category messages
 yuzuha functions --search '$nickname' --json
 ```
 
-Categorias internas: `context`, `flow`, `guards`, `values`, `messages`, `embeds`,
-`moderation` e `storage`. O filtro é exato; uma categoria inexistente produz
-erro e lista as disponíveis.
+Built-in categories: `context`, `flow`, `guards`, `values`, `messages`, `embeds`,
+`moderation`, and `storage`. The filter requires an exact match. An unknown
+category produces an error and lists the available categories.
 
-`--search <termo>` procura trechos nos nomes, aliases e descrições, ignorando
-maiúsculas e minúsculas. Espaços nas extremidades e um `$` inicial são removidos;
-a comparação preserva acentos e não faz busca aproximada. Use aspas simples ao
-passar `$` pelo shell. A ordem do catálogo é mantida. O filtro combina com
-`--category`, `--json`, `--catalog` e as opções de plugins, respeitando suas
-restrições.
+`--search <termo>` looks for a case-insensitive substring in names, aliases,
+and descriptions. It trims surrounding whitespace and removes an initial `$`.
+The comparison preserves accents and does not use fuzzy matching. Use single
+quotes when passing `$` through the shell. Results retain catalog order. The
+filter can be combined with `--category`, `--json`, `--catalog`, and the plugin
+options, subject to their restrictions.
 
-Sem resultados, o modo textual mostra `Nenhuma função encontrada.`; `--json`
-retorna `[]` e `--catalog` retorna `{ "version": 1, "functions": [] }`, sempre
-com código de saída `0`. `--search` ausente, vazio ou repetido produz erro
-`USAGE`. Categoria desconhecida continua produzindo `CATEGORY`, mesmo quando a
-busca não encontra funções.
+When nothing matches, text mode shows `Nenhuma função encontrada.`; `--json`
+returns `[]` and `--catalog` returns `{ "version": 1, "functions": [] }`.
+All three return exit code `0`. A missing or empty value for `--search`, or a
+repeated flag, produces `USAGE`. An unknown category still produces `CATEGORY`,
+even when the search finds no functions.
 
-A listagem usa o registro interno, sem carregar config ou plugins. Em JSON,
-cada função inclui `name`, `aliases` quando presentes, `category`, `description`,
-`usage`, `minArgs` e `maxArgs`. A função executável não é serializada.
+The listing uses the built-in registry without loading configuration or
+plugins. In JSON, each function includes `name`, `aliases` when present,
+`category`, `description`, `usage`, `minArgs`, and `maxArgs`. The executable
+function is not serialized.
 
-## Modo de desenvolvimento
+## Development mode
 
-O watcher observa arquivos `.js`, `.mjs`, `.cjs`, `.ts` e `.mts` de comandos
-recursivamente, ignorando declarações `.d.ts`. Eventos próximos são agrupados
-antes de recarregar. Recargas são serializadas.
+The watcher recursively watches `.js`, `.mjs`, `.cjs`, `.ts`, and `.mts`
+command files, ignoring `.d.ts` declarations. Events close together are batched
+before reloading. Reloads run one at a time.
 
-Uma carga inválida é recusada e a versão anterior continua ativa.
-Uma carga válida substitui somente os comandos daquela pasta; comandos manuais
-e de `setup` permanecem registrados.
+An invalid load is rejected and the previous version stays active.
+A valid load replaces only the commands from that directory. Manually
+registered commands and those registered in `setup` stay in place.
 
-Config, ambiente e plugins não são recarregados. Alterações em dependências
-importadas também podem exigir reinício, pois não há invalidação geral do cache
-ESM. Evite efeitos de inicialização em módulos reimportados.
+Configuration, environment variables, and plugins are not reloaded. Changes
+to imported dependencies may also require a restart because the ESM cache is
+not cleared globally. Avoid initialization side effects in reimported modules.
 
-`SIGINT` e `SIGTERM` fecham o watcher, aguardam comandos em execução (com limite
-padrão de `10_000` ms na CLI, ou `timeoutMs` configurado em `runBot`), encerram o
-client, fecham o servidor HTTP de healthcheck (quando ativo) e fecham o store da
-config. `unhandledRejection` e `uncaughtException`
-reportam a falha via `onError`/`logger`, definem `process.exitCode = 1`,
-iniciam o mesmo encerramento limitado e removem os listeners instalados. O
-encerramento usa o contrato de propriedade descrito em
-[Armazenamento](STORAGE.md).
+On `SIGINT` or `SIGTERM`, the CLI closes the watcher, waits for running commands
+(with a default limit of `10_000` ms in the CLI, or `timeoutMs` configured in
+`runBot`), shuts down the client, closes the HTTP health check server if active,
+and closes the store from the configuration. `unhandledRejection` and
+`uncaughtException` report the failure via `onError`/`logger`, set
+`process.exitCode = 1`, start the same time-limited shutdown, and remove the
+listeners the CLI installed. Shutdown follows the ownership contract described
+in [Storage](STORAGE.md).
 
-Quando `--health-port <porta>` (`1..65535`) é informado em `yuzuha run` ou
-`yuzuha dev` (com `--health-host <host>` opcional, padrão `127.0.0.1`), a CLI
-inicia `startHealthServer` antes do login expondo `/health` e `/healthz` (`200`
-quando `ok`, `503` durante `starting` ou `closed`). Se `bot.options.metrics`
-implementar `render()` (como `createPrometheusMetrics()`), a rota `GET /metrics`
-também é publicada automaticamente na mesma porta. Veja
-[OBSERVABILITY.md](OBSERVABILITY.md).
+When you pass `--health-port <porta>` (`1..65535`) to `yuzuha run` or
+`yuzuha dev` (with optional `--health-host <host>`, default `127.0.0.1`),
+the CLI starts `startHealthServer` before login, exposing `/health` and
+`/healthz` (`200` when `ok`, `503` during `starting` or `closed`).
+If `bot.options.metrics` implements `render()` (as `createPrometheusMetrics()`
+does), the `GET /metrics` route is also exposed automatically on the same port.
+See [OBSERVABILITY.md](OBSERVABILITY.md).
 
-## Gerar JavaScript ou TypeScript
+## Scaffolding a JavaScript or TypeScript project
 
 ```sh
 yuzuha init ./meu-bot-js --js
 yuzuha init ./meu-bot-ts --ts
 ```
 
-A pasta deve ser nova. O scaffold inclui três comandos, `src/index`,
-`.env.example`, `.gitignore`, scripts de execução e `test/hello.test.js` ou `.ts` com `npm test`.
-TS inclui `tsconfig.json`, dependências de tipos e `tsx` para os testes;
-o JS roda como ESM diretamente no Node.
+The directory must be new. The scaffold includes three commands, `src/index`,
+`.env.example`, `.gitignore`, run scripts, and `test/hello.test.js` or `.ts`
+with `npm test`. TS includes `tsconfig.json`, type dependencies, and `tsx` for
+tests. JS runs directly in Node as ESM.
 
-Por padrão, a dependência usa `^0.2.0` do npm. A opção `--local` troca essa
-dependência por `file:` apontando para a instalação que gerou o scaffold.
-Use `--local` para desenvolver a biblioteca; compartilhe projetos com a
-dependência npm. Instale as dependências antes de executar `npm test`. Veja o
-[guia de início rápido](QUICKSTART.md).
+By default, the dependency uses `^0.2.0` from npm. The `--local` option replaces
+it with a `file:` dependency pointing to the installation that generated the
+scaffold. Use `--local` when developing the library; share projects with the
+npm dependency. Install dependencies before running `npm test`. See the
+[quickstart guide](QUICKSTART.md).
 
-## Bases de bots
+## Bot templates
 
-Na árvore compilada, liste as opções e gere uma pasta nova:
+From a built checkout, list the options and scaffold a new directory:
 
 ```sh
 node dist/cli.js templates
@@ -248,70 +250,70 @@ node dist/cli.js templates --json
 node dist/cli.js init ../bot-comunidade --template community --ts --local
 ```
 
-Bases: `simple`, `multifunctional`, `moderation`, `community`, `economy`,
-`entertainment` e `utility`. Cada uma aceita `--js`, `--ts`, `--functions`
-e `--local`. A multifuncional reúne todos os conjuntos: 24 arquivos de comandos,
-com subcomandos de regras, sugestões, enquetes e notas. As bases incluem embeds,
-README com exemplos e testes offline próprios.
+Templates: `simple`, `multifunctional`, `moderation`, `community`, `economy`,
+`entertainment`, and `utility`. Each accepts `--js`, `--ts`, `--functions`, and
+`--local`. The multifunctional template combines all sets: 24 command files,
+with subcommands for rules, suggestions, polls, and notes. The templates include
+embeds, a README with examples, and their own offline tests.
 
-`templates` não importa configuração nem conecta. Em JSON, retorna uma lista
-com `name`, `description` e `commands` (caminhos dos comandos raiz).
-Sem `--template`, `init` mantém o scaffold original com `ping`, `hello` e `ban`.
-As opções novas dependem desta árvore compilada até a próxima publicação.
-Consulte comandos, limites e permissões em [Bases de bots](BOT-BASES.md).
+`templates` does not import configuration or connect. Its JSON output is a
+list with `name`, `description`, and `commands` (paths of top-level commands).
+Without `--template`, `init` keeps the original scaffold with `ping`, `hello`,
+and `ban`. Until the next release, the new options require this built checkout.
+See [Bot templates](BOT-BASES.md) for commands, limits, and permissions.
 
-## Lint sem imports
+## Linting without imports
 
 ```sh
 yuzuha lint ./commands --json
 yuzuha lint ./scripts/boas-vindas.yz --catalog ./tooling/plugins.json
 ```
 
-`lint` analisa somente texto: arquivos `.yz`/`.yuzuha` e strings estáticas de
-JS/TS, MJS/CJS, MTS/CTS e JSX/TSX. Nunca importa os alvos, configs ou catálogos.
-Compartilha diagnósticos com o editor: sintaxe, função desconhecida, aridade e
-limite de fonte. Não é um typechecker JS/TS. Templates dinâmicos seguem a
-limitação lexical descrita em [Editor e diagnóstico local](EDITOR.md).
+`lint` analyzes text only: `.yz`/`.yuzuha` files and static strings in JS/TS,
+MJS/CJS, MTS/CTS, and JSX/TSX. It never imports targets, configurations, or
+catalogs. It shares the editor's diagnostics for syntax, unknown functions,
+arity, and source length. It does not type-check JS/TS. Dynamic template
+literals have the lexical limitation described in [Editor and local diagnostics](EDITOR.md).
 
-`--catalog caminho` pode aparecer até 16 vezes para acrescentar metadados de
-plugins. Duplicações de nomes/aliases, inclusive com builtins, são recusadas.
-Diretórios são percorridos sem seguir symlinks; `node_modules`, `.git`, `dist`,
-`coverage`, `artifacts` e declarações `.d.ts`/`.d.mts`/`.d.cts` são ignorados.
-Limites: 1000 arquivos, 2 MB por arquivo, 20 MB totais, 32 níveis de diretório e
-10000 diagnósticos. Cada diretório aceita até 10000 entradas.
+`--catalog caminho` can appear up to 16 times to add plugin metadata. Duplicate
+names or aliases, including collisions with built-ins, are rejected.
+Directory traversal does not follow symlinks and ignores `node_modules`,
+`.git`, `dist`, `coverage`, `artifacts`, and `.d.ts`/`.d.mts`/`.d.cts`
+declarations. Limits: 1000 files, 2 MB per file, 20 MB total, 32 directory
+levels, and 10000 diagnostics. Each directory can contain up to 10000 entries.
 
-Em JSON, retorna `{ valid, offline: true, files, diagnostics }`; cada diagnóstico
-inclui `file`, `code`, `message`, offsets e `range` com linha/coluna 1-based.
-Diagnósticos resultam em código de saída `1` e relatório em stdout; erros de
-entrada/catálogo usam stderr. Nenhuma função do catálogo é executada.
+JSON output is `{ valid, offline: true, files, diagnostics }`. Each diagnostic
+includes `file`, `code`, `message`, offsets, and `range` with 1-based line and
+column numbers. Diagnostics produce exit code `1` and a report on stdout.
+Input and catalog errors go to stderr. No catalog functions are executed.
 
-## Exportar catálogos
+## Exporting catalogs
 
 ```sh
 yuzuha functions --catalog > funcoes-completas.json
 yuzuha functions --catalog --config ./yuzuha.config.ts --plugins-only > tooling/plugins.json
 ```
 
-`--catalog` produz `{ version: 1, functions: [...] }`. Sem config, contém apenas
-builtins. `--config` precisa ser explícito e importa config/setup de confiança,
-sem ler `.env`, carregar o diretório de comandos ou fazer login; a config não é
-procurada automaticamente nessa operação. Funções não são executadas para gerar
-metadados, mas o código de inicialização da config/plugin roda normalmente.
-`--category` filtra antes da exportação.
+`--catalog` produces `{ version: 1, functions: [...] }`. Without configuration,
+it includes only built-ins. `--config` must be explicit and imports trusted
+configuration and setup without reading `.env`, loading the command directory,
+or logging in. This operation does not discover configuration automatically.
+Functions are not executed to generate metadata, but configuration and plugin
+initialization code runs as usual. `--category` filters before export.
 
-`--plugins-only` exige `--catalog` e `--config` e remove funções internas pelo
-nome canônico, preservando funções personalizadas de qualquer categoria. Use
-essa opção ao fornecer o catálogo como complemento para o editor ou `lint`,
-que já conhecem as funções internas. `execute` nunca é exportado. Os campos
-precisam respeitar o contrato de catálogo do editor.
+`--plugins-only` requires `--catalog` and `--config`. It removes built-in functions
+by canonical name while keeping custom functions from any category. Use it
+when supplying the catalog as an add-on to the editor or `lint`, which already
+know the built-ins. `execute` is never exported. Fields must meet the editor's
+catalog contract.
 
-## Cenários de comandos offline
+## Offline command scenarios
 
 ```sh
 yuzuha test ./test/cenarios.json --json
 ```
 
-O arquivo é JSON com `version: 1` e `scenarios`. Exemplo completo:
+The file is JSON with `version: 1` and `scenarios`. Full example:
 
 ```json
 {
@@ -333,42 +335,43 @@ O arquivo é JSON com `version: 1` e `scenarios`. Exemplo completo:
 }
 ```
 
-Cada cenário cria `MockTransport`, `MemoryStore` e recursos simulados novos;
-mensagens do mesmo cenário compartilham estado. HTTP e scheduler ficam
-desativados; recursos não configurados falham localmente. Não há imports,
-`eval`, login, armazenamento persistente ou ações reais a partir desse JSON.
-Scripts usam somente o interpretador limitado do Yuzuha.
+Each scenario creates a fresh `MockTransport`, `MemoryStore`, and mock
+resources. Messages in the same scenario share state. HTTP and the scheduler
+are disabled; unconfigured resources fail locally. This JSON cannot trigger
+imports, `eval`, login, persistent storage, or real actions. Scripts use only
+Yuzuha's restricted interpreter.
 
-Campos opcionais do cenário: `prefix` (padrão `!`) e `members`. Cada comando
-aceita `name`, `code`, `aliases`, `permissions`, `botPermissions` e `guildOnly`.
-Membros declaram `guildID`, `id`, `permissions` por nome e `rank`; `owner` é
-`false` quando omitido e `topRoleID` é opcional. As entradas substituem membros
-do mock: por padrão, servidor `100` tem autor `1` dono, bot `999` administrador
-com rank 90 e alvo `2` com rank 1. Configure o autor explicitamente ao testar
-negação de permissão.
+Optional scenario fields: `prefix` (default `!`) and `members`. Each command
+accepts `name`, `code`, `aliases`, `permissions`, `botPermissions`, and `guildOnly`.
+Members specify `guildID`, `id`, `permissions` by name, and `rank`. `owner`
+defaults to `false` and `topRoleID` is optional. Entries replace mock members:
+by default, server `100` has author `1` as owner, bot `999` as an administrator
+with rank 90, and target `2` with rank 1. Configure the author explicitly when
+testing permission denial.
 
-Mensagens aceitam `content`, `authorID`, `channelID`, `guildID` e `mentions`.
-Os padrões são autor `1`, canal `200` e servidor `100`; `guildID: null` simula DM.
-`expect.outcome` é obrigatório: `success`, `guarded`, `error` ou `ignored`.
-`responses`, `errorCodes` e `actions` são opcionais; quando presentes, precisam
-corresponder exatamente aos arrays observados nessa mensagem. `responses`
-contém conteúdo textual de envios/replies em ordem; não confere embeds/anexos.
-`actions` contém pares `{ action, targetID }` de moderação. `errorCodes` registra
-os códigos recebidos por `onError`: guards não entram nesse hook e erros de
-função podem aparecer encapsulados como `FUNCTION_ERROR`.
+Messages accept `content`, `authorID`, `channelID`, `guildID`, and `mentions`.
+The defaults are author `1`, channel `200`, and server `100`; `guildID: null`
+simulates a DM. `expect.outcome` is required: `success`, `guarded`, `error`, or
+`ignored`. `responses`, `errorCodes`, and `actions` are optional. If specified,
+they must match the arrays observed for that message exactly. `responses`
+contains the text content of sends and replies in order; it does not check
+embeds or attachments. `actions` contains `{ action, targetID }` pairs for
+moderation. `errorCodes` records codes received by `onError`: guards do not
+reach this hook, and function errors may be wrapped as `FUNCTION_ERROR`.
 
-Limites por arquivo: 5 MB, 100 cenários com nomes distintos, 50 comandos e 100
-mensagens por cenário, 1000 mensagens totais e 100 membros por cenário.
-Cada script/mensagem tem no máximo 100000 caracteres; o runtime usa prazo
-cooperativo de 1 s, 10000 chamadas e saída de 100000 caracteres por execução.
-Campos desconhecidos, `run` e código JS embutido são recusados.
+Limits per file: 5 MB, 100 uniquely named scenarios, 50 commands and 100
+messages per scenario, 1000 messages total, and 100 members per scenario.
+Each script or message has at most 100000 characters. The runtime uses a
+cooperative 1 s deadline, 10000 calls, and 100000 output characters per execution.
+Unknown fields, `run`, and embedded JS code are rejected.
 
-O relatório JSON inclui `valid`, `offline` e resultados por cenário/mensagem,
-com valores observados e nomes dos campos divergentes em `mismatches`. Uma
-expectativa divergente resulta em saída `1` e não interrompe as outras
-mensagens. Falhas de schema/compilação usam o diagnóstico da CLI em stderr.
+The JSON report includes `valid`, `offline`, and results by scenario and
+message, with observed values and the names of mismatched fields in
+`mismatches`. A failed expectation results in exit code `1` but does not stop
+other messages from running. Schema and compilation failures use the CLI's
+diagnostic output on stderr.
 
-## Manutenção de estado pela CLI
+## Maintaining state from the CLI
 
 ```sh
 yuzuha data stats ./state.sqlite --json
@@ -378,15 +381,16 @@ yuzuha data restore ./state.sqlite --file ./backup.json --policy merge --json
 yuzuha data restore ./state.sqlite --file ./backup.json --policy merge --apply
 ```
 
-O caminho do store deve existir e terminar em `.json`, `.sqlite` ou `.db`.
-Esses comandos não importam config. As saídas são JSON, inclusive sem `--json`.
-`stats` lê estatísticas; `cleanup` confirma um lote limitado de remoções e aceita
-`--cursor` com a chave devolvida no lote anterior. `backup` escreve o envelope em
-stdout ou cria o arquivo de `--file` com modo `0600`, recusando sobrescrevê-lo.
+The store path must exist and end in `.json`, `.sqlite`, or `.db`. These
+commands do not import configuration. Output is JSON even without `--json`.
+`stats` reads statistics. `cleanup` commits a bounded batch of deletions and
+accepts `--cursor` with the key returned by the previous batch. `backup` writes
+the envelope to stdout or creates the file specified by `--file` with mode
+`0600`. It refuses to overwrite an existing file.
 
-`restore` exige `--file` e simula por padrão; somente `--apply` confirma a
-restauração. `--policy` aceita `replace` (padrão) ou `merge`. Backups de entrada
-são limitados a 50 MB. SQLite usa conexão somente leitura para estatísticas,
-backup e simulação; essas operações não inicializam tabelas nem gravam estado.
-Pare e aguarde os processos escritores antes de restaurar. Validação, conflitos,
-claims ativas e regras de merge estão em [Armazenamento](STORAGE.md).
+`restore` requires `--file` and defaults to a dry run; only `--apply` commits
+the restore. `--policy` accepts `replace` (default) or `merge`. Input backups
+are limited to 50 MB. SQLite uses a read-only connection for statistics,
+backups, and dry runs; these operations do not initialize tables or write
+state. Stop writer processes and wait for them to exit before restoring.
+See [Storage](STORAGE.md) for validation, conflicts, active claims, and merge rules.
