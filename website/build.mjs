@@ -722,12 +722,12 @@ const replacements = new Map([
   ['{{YEAR}}', year],
 ]);
 
-let html = await readFile(join(root, 'index.html'), 'utf8');
-for (const [token, value] of replacements) html = html.replaceAll(token, value);
-
-if (html.includes('{{')) throw new Error('Placeholder sem substituição no HTML do website.');
-
-await writeFile(join(dist, 'index.html'), html);
+for (const [source, outputPath] of [['index.html', 'index.html'], ['index-en.html', 'en/index.html']]) {
+  let html = await readFile(join(root, source), 'utf8');
+  for (const [token, value] of replacements) html = html.replaceAll(token, value);
+  if (html.includes('{{')) throw new Error(`Placeholder sem substituição em ${source}.`);
+  await writeOutput(outputPath, html);
+}
 for (const file of ['styles.css', 'script.js', 'CNAME', '.nojekyll']) {
   await cp(join(root, file), join(dist, file));
 }

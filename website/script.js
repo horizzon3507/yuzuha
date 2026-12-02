@@ -144,6 +144,53 @@ function languageForDocsPath(pathname) {
   return /(^|\/)docs\/en\//.test(normalizeDocsPath(pathname)) ? 'en' : 'pt';
 }
 
+if (!document.body.classList.contains('docs-page') && document.documentElement.hasAttribute('data-page-lang')) {
+  document.addEventListener('click', async (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target?.closest('[data-language-choice][href]');
+    if (!link) return;
+
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    event.preventDefault();
+
+    const scroll = { x: window.scrollX, y: window.scrollY };
+    const hash = window.location.hash;
+    const activeInstallCommand = document.querySelector('[data-install-command].active')?.getAttribute('data-install-command');
+
+    try {
+      const response = await fetch(url.pathname + url.search, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const html = await response.text();
+      const nextDocument = new DOMParser().parseFromString(html, 'text/html');
+
+      for (const selector of ['.skip-link', '.site-header', 'main', '.site-footer']) {
+        const current = document.querySelector(selector);
+        const next = nextDocument.querySelector(selector);
+        if (!current || !next) throw new Error('landing page incomplete');
+        current.replaceWith(document.importNode(next, true));
+      }
+
+      document.title = nextDocument.title;
+      document.documentElement.setAttribute('lang', nextDocument.documentElement.getAttribute('lang') || 'en');
+      document.documentElement.setAttribute('data-page-lang', nextDocument.documentElement.getAttribute('data-page-lang') || 'en');
+      const counterpart = nextDocument.documentElement.getAttribute('data-language-counterpart');
+      if (counterpart) document.documentElement.setAttribute('data-language-counterpart', counterpart);
+      history.replaceState({ landingLanguage: document.documentElement.getAttribute('data-page-lang') }, '', url.pathname + url.search + hash);
+      applyTheme();
+
+      if (activeInstallCommand) {
+        const option = [...document.querySelectorAll('[data-install-command]')].find((item) => item.getAttribute('data-install-command') === activeInstallCommand);
+        if (option && !option.classList.contains('active')) option.click();
+      }
+      window.scrollTo(scroll.x, scroll.y);
+    } catch {
+      window.location.href = url.href;
+    }
+  });
+}
+
 if (document.body.classList.contains('docs-page')) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 

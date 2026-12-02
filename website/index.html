@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-page-lang="pt" data-language-counterpart="en/">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,9 +15,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script>
     try {
+      const root = document.documentElement;
       const yuzuhaTheme = localStorage.getItem('yuzuha-theme');
-      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') document.documentElement.dataset.theme = yuzuhaTheme;
-      else document.documentElement.removeAttribute('data-theme');
+      if (yuzuhaTheme === 'light' || yuzuhaTheme === 'dark') root.dataset.theme = yuzuhaTheme;
+      else root.removeAttribute('data-theme');
+      const storedLanguage = localStorage.getItem('yuzuha-language');
+      const systemLanguage = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+      const wantedLanguage = storedLanguage === 'pt' || storedLanguage === 'en' ? storedLanguage : systemLanguage;
+      if (wantedLanguage !== root.dataset.pageLang && root.dataset.languageCounterpart) {
+        location.replace(new URL(root.dataset.languageCounterpart, location.href).href);
+      }
     } catch {}
   </script>
   <link rel="stylesheet" href="styles.css">
@@ -260,7 +267,7 @@
     <div class="shell footer-inner">
       <p>© {{YEAR}} horyworks — v{{VERSION}} (<a href="{{COMMIT_URL}}">{{COMMIT_SHA}}</a>)</p>
       <div class="footer-controls">
-        <a class="language-switch" href="docs/en/" hreflang="en" data-language-choice="en" aria-label="Read the documentation in English">EN</a>
+        <a class="language-switch" href="en/" hreflang="en" data-language-choice="en" aria-label="Read this page in English">EN</a>
         <details class="theme-menu" data-theme-menu>
           <summary aria-label="Selecionar tema" title="Selecionar tema">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
