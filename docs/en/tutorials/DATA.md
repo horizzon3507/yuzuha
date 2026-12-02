@@ -1,25 +1,26 @@
-# Dados por servidor: contador com incrementos atômicos
+# Per-server data: a counter with atomic increments
 
-Implemente um contador por servidor e escolha entre `get`, `set`, `update` e
-transações sem perder incrementos. O estado usa o store configurado no bot, sem
-exigir que o handler abra arquivos ou acesse SQLite diretamente.
+Implement a per-server counter and choose between `get`, `set`, `update`,
+and transactions without losing increments. State lives in the store
+configured for the bot, so the handler does not need to open files or access
+SQLite directly.
 
-## Escolher o escopo
+## Choose the scope
 
-| Acesso | Compartilhamento |
+| Access | Scope |
 |---|---|
-| `ctx.data.guild` | Mesmo servidor |
-| `ctx.data.user` | Autor atual |
-| `ctx.data.global` | Todo o store do bot |
-| `ctx.data.userFor(id)` | Usuário escolhido explicitamente, em contexto de servidor |
+| `ctx.data.guild` | Current server |
+| `ctx.data.user` | Current author |
+| `ctx.data.global` | The bot's entire store |
+| `ctx.data.userFor(id)` | An explicitly selected user in a server context |
 
-Use `guildOnly: true` em comandos que dependem do servidor. Uma chave chamada
-`contador` em `guild` não é a mesma chave em `user` ou `global`.
+Use `guildOnly: true` for commands that require a server. A key named
+`contador` in `guild` is distinct from the same key in `user` or `global`.
 
-Os valores persistidos são JSON: objetos, arrays, strings, números finitos,
-booleanos e `null`. Funções e recursos de processo não são valores persistíveis.
+Persisted values are JSON: objects, arrays, strings, finite numbers, booleans,
+and `null`. Functions and process resources cannot be persisted.
 
-## Incrementar com uma operação atômica
+## Increment with an atomic operation
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -39,32 +40,34 @@ export default defineCommand({
 });
 ```
 
-Partindo de uma chave ausente, `!contar` responde `Contagem: 1`. Duas execuções
-concorrentes a partir de zero geram `Contagem: 1` e `Contagem: 2`, sem perder
-incrementos.
+When the key is missing, `!contar` replies with `Contagem: 1`. Two concurrent
+invocations starting from zero produce `Contagem: 1` and `Contagem: 2` without
+losing an increment.
 
-O `0` é o fallback quando a chave não existe. O callback recebe o valor atual,
-retorna o próximo e precisa ser síncrono. O store serializa a atualização e
-confirma o estado validado. Se o callback lançar, a alteração não é confirmada.
+`0` is the fallback when the key does not exist. The callback takes the current
+value, returns the next value, and must be synchronous. The store serializes
+the update and commits the validated state. If the callback throws, the change
+is not committed.
 
-Ler com `get`, somar e gravar com `set` pode perder incrementos quando dois
-comandos leem o mesmo número. O `update` mantém leitura e escrita na mesma
-transação. Não faça HTTP, replies ou moderação dentro do callback de estado:
-efeitos externos não são desfeitos por rollback.
+Reading with `get`, adding to the value, and writing with `set` can lose
+increments when two commands read the same number. `update` keeps the read and
+write in the same transaction. Do not make HTTP requests, send replies, or
+perform moderation inside the state callback: a rollback cannot undo external
+effects.
 
-## Ler e escrever configurações
+## Read and write settings
 
 ```ts
 await ctx.data.guild.set('boasVindas', { canal: '123', habilitado: true });
 const configuracao = await ctx.data.guild.get('boasVindas', null);
 ```
 
-O fallback de `get` não escreve uma chave. Leituras devolvem cópias isoladas,
-portanto alterar um objeto recebido não confirma uma nova configuração. Use
-`set` ou `update` para persistir. Valide o formato de dados antigos antes de
-usá-los em uma operação.
+The `get` fallback does not write a key. Reads return independent copies, so
+mutating a returned object does not save a new setting. Use `set` or `update`
+to persist changes. Validate the shape of old data before using it in an
+operation.
 
-## Expirar dados temporários
+## Set expiration for temporary data
 
 ```ts
 await ctx.data.user.set('rascunho', { texto: 'Ainda em edição' }, { ttlMs: 60_000 });
@@ -72,29 +75,29 @@ const restante = await ctx.data.user.ttl('rascunho');
 await ctx.data.user.expire('rascunho', null);
 ```
 
-`ttlMs` é um intervalo em milissegundos, e `ttl` consulta o tempo restante.
-O `expire(..., null)` remove a expiração e torna a chave persistente.
+`ttlMs` is a duration in milliseconds, and `ttl` returns the time remaining.
+`expire(..., null)` clears the expiration and makes the key persistent.
 
-Um `set` sem TTL também grava sem prazo. O `update` conserva o prazo de um valor
-ainda vivo, e a leitura de um valor expirado usa o fallback. Consulte os
-[valores especiais retornados por `ttl`](../STORAGE.md) antes de tratar o
-resultado.
+A `set` without a TTL also writes a value that does not expire. `update`
+preserves the expiration of a value that is still live, and reading an
+expired value uses the fallback. See the
+[special values returned by `ttl`](../STORAGE.md) before handling the result.
 
-## Escolher o backend
+## Choose a backend
 
-Memória é útil para testes e dados descartáveis. JSON usa substituição atômica
-de arquivo. SQLite usa WAL e transações para processos concorrentes.
+An in-memory store is useful for tests and disposable data. JSON uses atomic
+file replacement. SQLite uses WAL and transactions for concurrent processes.
 
-Os caminhos padrão seguem XDG. Um nome de bot diferente separa o estado
-padrão. Trocar de backend não migra dados automaticamente.
+Default paths follow XDG. Using a different bot name gives it separate
+default state. Switching backends does not migrate data automatically.
 
-## Encerrar stores compartilhados
+## Close shared stores
 
-Stores fornecidos ao bot continuam pertencendo ao chamador. Aguarde
-`bot.destroy()` antes de fechar um store compartilhado. A CLI fecha os stores
-da configuração durante seu próprio ciclo de vida.
+The caller retains ownership of stores supplied to the bot. Await
+`bot.destroy()` before closing a shared store. The CLI closes the stores
+from its configuration as part of its own lifecycle.
 
-Para transações entre chaves, backup, restauração e falhas parciais, consulte o
-[guia de estado e persistência](../STORAGE.md). Para scripts, veja as
-[transações declarativas](../functions/LANGUAGE.md) e a assinatura de
-[`$dataTransaction` no catálogo de funções](../functions/FUNCTIONS.md).
+For transactions across keys, backup, restore, and partial failures, see the
+[guide to state and persistence](../STORAGE.md). For scripts, see
+[declarative transactions](../functions/LANGUAGE.md) and the
+[`$dataTransaction` signature in the function catalog](../functions/FUNCTIONS.md).

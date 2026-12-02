@@ -1,13 +1,13 @@
-# Primeiro comando: crie e teste `!hello`
+# First command: create and test `!hello`
 
-Crie um comando em TypeScript, valide sua entrada e teste a resposta sem
-conectar ao Fluxer. O mesmo handler funciona em JavaScript ESM: use arquivos
-`.js` e omita o typecheck do projeto consumidor.
+Create a TypeScript command, validate its input, and test the reply without
+connecting to Fluxer. The same handler works in JavaScript ESM: use `.js`
+files and skip type checking in the consuming project.
 
-## Preparar o projeto
+## Set up the project
 
-Quando a versão desejada estiver disponível no npm, gere um projeto em uma
-pasta nova:
+When the version you want is available on npm, scaffold a project in a new
+directory:
 
 ```sh
 npx yuzuha init meu-bot --ts
@@ -15,20 +15,20 @@ cd meu-bot
 npm install
 ```
 
-O scaffold inclui `src/index.ts`, `.env.example`, comandos e um teste
-offline. Para testar uma cópia local da biblioteca, compile a biblioteca e execute
-na raiz dela:
+The scaffold includes `src/index.ts`, `.env.example`, commands, and an offline
+test. To test a local copy of the library, build it and run the following
+from its root directory:
 
 ```sh
 node dist/cli.js init ../meu-bot --ts --local
 ```
 
-A opção `--local` vincula o caminho local; o scaffold padrão usa uma versão npm.
-O [guia de instalação](../QUICKSTART.md) detalha as duas opções.
+The `--local` option links to the local path; the default scaffold uses an
+npm version. The [installation guide](../QUICKSTART.md) covers both options.
 
-## Declarar o comando
+## Define the command
 
-Salve como `commands/hello.ts`:
+Save this as `commands/hello.ts`:
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -44,23 +44,24 @@ export default defineCommand({
 });
 ```
 
-O `defineCommand` preserva a inferência do schema, portanto `nome` é uma string
-no handler. O campo `name`, e não o nome do arquivo, define o nome do comando.
+`defineCommand` preserves type inference from the schema, so `nome` is a string
+in the handler. The `name` field, not the filename, sets the command name.
 
-Confira as duas respostas:
+Check both replies:
 
-| Entrada | Resposta |
+| Input | Reply |
 |---|---|
 | `!hello Ana` | `Olá, Ana!` |
 | `!hello` | `Olá, mundo!` |
 
-`arg.text()` lê um argumento. Para receber uma frase sem exigir aspas, use
-`arg.text().rest()`. Para recusar uma entrada ausente, use `.required()` em vez
-de `.default(...)`. Flags e argumentos posicionais têm schemas separados.
+`arg.text()` reads one argument. To accept a phrase without requiring quotes,
+use `arg.text().rest()`. To reject missing input, use `.required()` instead of
+`.default(...)`. Flags and positional arguments have separate schemas.
 
-## Carregar o comando pela configuração
+## Load the command from the configuration
 
-O scaffold já configura o diretório de comandos. A forma mínima é:
+The scaffold already configures the commands directory. This is the minimal
+configuration:
 
 ```ts
 import { bootstrap } from 'yuzuha';
@@ -74,16 +75,15 @@ export default bootstrap({
 });
 ```
 
-Em `src/index`, `./commands` aponta para a pasta `commands` na raiz do projeto,
-não para `src/commands`. Cada
-arquivo exporta um comando default ou um array de comandos. Arquivos de
-declaração `.d.ts`, diretórios ocultos e links simbólicos não são percorridos.
-Colisões de nomes ou aliases recusam a carga completa antes de trocar o
-catálogo.
+In `src/index`, `./commands` points to the `commands` directory at the project
+root, not `src/commands`. Each file default-exports a command or an array of
+commands. The loader skips `.d.ts` declaration files, hidden directories, and
+symbolic links. If names or aliases collide, the entire load is rejected
+before the command catalog is replaced.
 
-## Escrever o teste offline
+## Write the offline test
 
-Crie `test/hello.test.ts`:
+Create `test/hello.test.ts`:
 
 ```ts
 import test from 'node:test';
@@ -103,14 +103,15 @@ test('hello usa o nome ou o padrão', async t => {
 });
 ```
 
-O teste envia mensagens pelo mesmo dispatch do bot, com transporte simulado e
-store em memória, e exercita parsing, valor padrão e resposta sem login. O
-import termina em `.js` para conservar o contrato ESM do projeto TypeScript.
-Sempre destrua a fixture para drenar recursos e tarefas pendentes.
+The test sends messages through the bot's normal dispatch path using a mock
+transport and an in-memory store. It exercises parsing, the default value,
+and replies without logging in. The import ends in `.js` to preserve the
+TypeScript project's ESM contract. Always destroy the fixture to release
+resources and drain pending tasks.
 
-## Validar antes de conectar
+## Validate before connecting
 
-Execute as verificações do projeto:
+Run the project checks:
 
 ```sh
 npm run check
@@ -118,20 +119,22 @@ npm run typecheck
 npm test
 ```
 
-Cada comando tem uma função: `check` importa e valida os comandos sem login,
-`typecheck` confere os tipos e `test` executa o teste offline. Um import pode
-executar código de inicialização próprio, portanto trate configurações e
-plugins como código de confiança. Essas verificações não comprovam o token nem
-as permissões remotas.
+Each command has a different purpose: `check` imports and validates commands
+without logging in, `typecheck` checks types, and `test` runs the offline test.
+An import can run its own initialization code, so treat configurations and
+plugins as trusted code. These checks do not verify the token or remote
+permissions.
 
-## Executar no Fluxer
+## Run on Fluxer
 
-Copie `.env.example` para `.env`, preencha `FLUXER_BOT_TOKEN` localmente e rode
-`npm run dev`. O processo carrega o ambiente ao lado da configuração e conecta.
+Copy `.env.example` to `.env`, set `FLUXER_BOT_TOKEN` locally, and run
+`npm run dev`. The process loads the environment file alongside the
+configuration and connects.
 
-Ao editar arquivos de comando, uma recarga inválida mantém a versão anterior.
-Mudanças na configuração ou nas dependências importadas podem exigir reinício.
+If a command fails to reload after an edit, the previous version stays
+active. Changes to the configuration or imported dependencies may require
+a restart.
 
-Continue com os guias de [argumentos, flags e subcomandos](../NATIVE.md),
-[testes de comandos com fixtures](TESTING.md) e
-[diagnóstico pela CLI](../CLI.md).
+Continue with the guides to [arguments, flags, and subcommands](../NATIVE.md),
+[testing commands with fixtures](TESTING.md), and
+[troubleshooting with the CLI](../CLI.md).

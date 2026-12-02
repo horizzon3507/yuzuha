@@ -1,19 +1,19 @@
-# Guia inicial: primeiro bot em JavaScript ou TypeScript
+# Quickstart: your first bot in JavaScript or TypeScript
 
-Gere um projeto, defina um comando, valide-o sem conectar e execute o bot no
-Fluxer. O pacote é ESM e exige `"type": "module"` no `package.json` do projeto
-consumidor. O scaffold já configura essa opção.
+Scaffold a project, define a command, validate it offline, and run the bot on
+Fluxer. The package is ESM and requires `"type": "module"` in the consuming
+project's `package.json`. The scaffold sets this option for you.
 
-## Instalar e gerar o projeto
+## Install and scaffold the project
 
-Use Node >=22.13 e npm. Em um projeto ESM existente, instale a versão desta
-documentação:
+Use Node >=22.13 and npm. In an existing ESM project, install the version covered
+by this documentation:
 
 ```sh
 npm install yuzuha@0.9.0
 ```
 
-Para gerar um bot em uma pasta nova, execute:
+To scaffold a bot in a new directory, run:
 
 ```sh
 npx yuzuha@0.9.0 init ./meu-bot --ts
@@ -24,14 +24,14 @@ npm run typecheck
 npm test
 ```
 
-O `init` declara a versão npm da Yuzuha, para que você possa
-compartilhar o projeto e instalá-lo em outra máquina. Use `--js` para
-JavaScript e omita `npm run typecheck`, pois o scaffold JS não inclui esse
-script. A opção `--functions` acrescenta um comando de exemplo de function mode.
+The `init` command declares the npm version of Yuzuha so you can share the
+project and install it on another machine. Use `--js` for JavaScript and skip
+`npm run typecheck`, since the JS scaffold does not include that script.
+The `--functions` option adds a sample command in function mode.
 
-## Usar uma cópia local da biblioteca
+## Use a local copy of the library
 
-Compile a biblioteca e gere um diretório novo:
+Build the library and scaffold a new directory:
 
 ```sh
 cd ~/Projects/yuzuha
@@ -44,18 +44,18 @@ npm run check
 npm run typecheck
 ```
 
-O modo TS é o padrão. As opções `--js` e `--functions` também valem para o
-scaffold local. Em JavaScript, config e comandos usam `.js`, e não há script
-`typecheck`.
+TS is the default. The `--js` and `--functions` options also work with the local
+scaffold. In JavaScript, the configuration and commands use `.js`, and there
+is no `typecheck` script.
 
-A instalação gerada usa `file:` apontando para a cópia local da Yuzuha e exige
-que esse caminho continue existindo. Para adicionar a biblioteca a um projeto ESM
-já existente, compile a Yuzuha e execute
-`npm install /caminho/absoluto/yuzuha` no consumidor.
+The generated installation uses a `file:` dependency that points to your local
+copy of Yuzuha. That path must remain available. To add the library to an
+existing ESM project, build Yuzuha and run
+`npm install /caminho/absoluto/yuzuha` in the consuming project.
 
-## Escolher uma base
+## Choose a template
 
-Na árvore local compilada, liste as bases e escolha com `--template`:
+From the built local checkout, list the templates and choose one with `--template`:
 
 ```sh
 node dist/cli.js templates
@@ -63,13 +63,14 @@ node dist/cli.js init ../bot-comunidade --template community --ts --local
 node dist/cli.js init ../bot-multifuncional --template multifunctional --js --local
 ```
 
-São sete bases: simple, multifunctional, moderation, community, economy,
-entertainment e utility. Todas incluem testes offline e aceitam `--functions`.
-A multifuncional reúne 24 comandos raiz e subcomandos. Veja exemplos, limites,
-embeds e permissões em [BOT-BASES.md](BOT-BASES.md).
-Sem `--template`, a estrutura original abaixo continua igual.
+There are seven templates: simple, multifunctional, moderation, community,
+economy, entertainment, and utility. All include offline tests and support
+`--functions`. The multifunctional template includes 24 root commands and
+subcommands. See [BOT-BASES.md](BOT-BASES.md) for examples, limits, embeds, and
+permissions.
+Without `--template`, the scaffold uses the default structure shown below.
 
-## Conhecer a estrutura gerada
+## Explore the generated structure
 
 ```text
 meu-bot/
@@ -88,13 +89,14 @@ meu-bot/
   README.md
 ```
 
-Com `--functions`, o scaffold também cria `commands/eco.ts`. Em JavaScript, a
-configuração e os comandos terminam em `.js`, e `tsconfig.json` não é criado.
-O nome do diretório define o nome do bot e seu diretório de dados por padrão.
+With `--functions`, the scaffold also creates `commands/eco.ts`. In JavaScript,
+the configuration and command files end in `.js`, and the scaffold does not
+create `tsconfig.json`.
+By default, the directory name determines the bot's name and data directory.
 
-## Configurar o bot
+## Configure the bot
 
-O scaffold cria `src/index.ts` com `bootstrap()`:
+The scaffold creates `src/index.ts` with `bootstrap()`:
 
 ```ts
 import { bootstrap } from 'yuzuha';
@@ -112,18 +114,18 @@ export default bootstrap({
 });
 ```
 
-Use o nível raiz para client e infraestrutura (`clientOptions`, `client`,
-`discovery`, `transport`, `store`). Use `config` para o comportamento do bot
-(`owners`, `prefix`, `commands`, caches, concorrência e hooks). Campos repetidos
-no nível raiz prevalecem sobre `config`. Em `src/index`, `./commands` aponta
-para a pasta `commands` na raiz do projeto; em `yuzuha.config`, o caminho
-continua relativo ao próprio arquivo.
+Use top-level options for the client and infrastructure (`clientOptions`,
+`client`, `discovery`, `transport`, `store`). Use `config` for bot behavior
+(`owners`, `prefix`, `commands`, caches, concurrency, and hooks). Top-level
+values take precedence over duplicate fields in `config`. In `src/index`,
+`./commands` points to the `commands` directory at the project root. In
+`yuzuha.config`, the path is still relative to the file itself.
 
-`bootstrap()` prepara o bot, executa `setup(bot)` e carrega os comandos no
-primeiro login. Ele não instala function mode por padrão; para scripts, passe
-`engine: functions()` em `config`. A CLI entende esse export diretamente; um
-`yuzuha.config.ts` com `defineConfig()` continua compatível. Para executar sem
-a CLI, faça login explicitamente:
+`bootstrap()` prepares the bot, runs `setup(bot)`, and loads commands on
+the first login. It does not install function mode by default. To use scripts,
+pass `engine: functions()` in `config`. The CLI understands this export directly;
+a `yuzuha.config.ts` file using `defineConfig()` still works. To run the bot
+without the CLI, log in explicitly:
 
 ```ts
 const bot = await bootstrap({
@@ -132,9 +134,9 @@ const bot = await bootstrap({
 await bot.login();
 ```
 
-## Criar um comando nativo JS/TS
+## Create a native JS/TS command
 
-Crie `commands/somar.ts` ou `commands/somar.js`:
+Create `commands/somar.ts` or `commands/somar.js`:
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -154,21 +156,21 @@ export default defineCommand({
 });
 ```
 
-Use `!somar 10 20`. A Yuzuha converte os argumentos antes de `run`, e os
-schemas inferem os tipos recebidos pelo handler.
+Run `!somar 10 20`. Yuzuha converts the arguments before calling `run`, and the
+schemas infer the types the handler receives.
 
-Exporte um comando default ou um array de comandos em cada arquivo. O
-carregador percorre as pastas recursivamente e ignora arquivos ocultos,
-`node_modules` e declarações `.d.ts`.
+Each file should default-export a command or an array of commands. The loader
+walks directories recursively and skips hidden files, `node_modules`, and
+`.d.ts` declarations.
 
-Para criar um comando com argumento opcional e testar suas duas respostas, siga
-o [tutorial do comando `!hello`](tutorials/FIRST-COMMAND.md). O
-[guia nativo JS/TS](NATIVE.md) cobre argumentos, moderação, persistência e
-eventos.
+To create a command with an optional argument and test both replies, follow the
+[`!hello` command tutorial](tutorials/FIRST-COMMAND.md). The
+[native JS/TS guide](NATIVE.md) covers arguments, moderation, persistence, and
+events.
 
-## Adicionar function mode opcional
+## Add optional function mode support
 
-Para usar a sintaxe curta, importe `script` de `yuzuha/functions`:
+To use the shorthand syntax, import `script` from `yuzuha/functions`:
 
 ```ts
 import { script } from 'yuzuha/functions';
@@ -181,52 +183,51 @@ export default script({
 });
 ```
 
-Comandos com `code` exigem um engine de function mode: passe
-`engine: functions()` de `yuzuha/functions` nas opções do bot. Um comando executável aceita
-exatamente um entre `code` e `run`. Grupos também podem declarar somente
+Commands with `code` require a function mode engine: pass
+`engine: functions()` from `yuzuha/functions` in the bot options. An executable
+command accepts exactly one of `code` and `run`. Groups may declare only
 `subcommands`.
 
-Consulte a [sintaxe do function mode](functions/LANGUAGE.md), o
-[tutorial do primeiro script](tutorials/FUNCTION-MODE.md) e os
-[grupos e subcomandos nativos](NATIVE.md).
+See the [function mode syntax](functions/LANGUAGE.md),
+[first script tutorial](tutorials/FUNCTION-MODE.md), and
+[native groups and subcommands](NATIVE.md).
 
-## Validar sem conectar
+## Validate without connecting
 
 ```sh
 npm run check
 npm run typecheck
 ```
 
-Execute `npm run typecheck` apenas no scaffold TS. O `check` valida nomes,
-aliases, guards declarativos e scripts sem se conectar e sem carregar `.env`
-automaticamente. A configuração e os comandos são importados, portanto seu
-código de inicialização é executado. Um `setup` que acessa a rede continua
-acessando por conta própria.
+Run `npm run typecheck` only in the TS scaffold. The `check` script validates
+names, aliases, declarative guards, and scripts without connecting or
+automatically loading `.env`. It imports the configuration and commands, so
+their initialization code runs. A `setup` function that makes network requests
+will still make them.
 
-Para testar respostas sem token, use o
-[tutorial de testes com fixtures offline](tutorials/TESTING.md).
+To test replies without a token, follow the
+[offline fixture testing tutorial](tutorials/TESTING.md).
 
-## Conectar ao Fluxer
+## Connect to Fluxer
 
-Copie o arquivo de ambiente:
+Copy the environment file:
 
 ```sh
 cp .env.example .env
 ```
 
-Preencha `FLUXER_BOT_TOKEN` no `.env` e execute `npm run dev`.
+Set `FLUXER_BOT_TOKEN` in `.env` and run `npm run dev`.
 
-`run` e `dev` leem o `.env` junto da configuração. Variáveis já definidas no
-processo têm prioridade, e o token não é salvo no store. `npm start` inicia o
-bot sem watcher.
+`run` and `dev` read the `.env` file alongside the configuration. Variables
+already set in the process take precedence, and the token is not saved in the
+store. `npm start` starts the bot without a watcher.
 
-O modo `dev` recarrega arquivos de comandos. Se uma nova versão for inválida,
-os comandos anteriores permanecem ativos. Comandos registrados por `setup`
-também são preservados. Mudanças na configuração, nos plugins e nas
-dependências importadas podem exigir reinício, pois o watcher não recarrega
-todo o grafo de módulos.
+`dev` mode reloads command files. If a new version is invalid, the previous
+commands stay active. Commands registered by `setup` are also preserved.
+Changes to the configuration, plugins, or imported dependencies may require
+a restart, because the watcher does not reload the entire module graph.
 
-## Usar a biblioteca diretamente
+## Use the library directly
 
 ```js
 import { defineCommand, Yuzuha } from 'yuzuha';
@@ -243,7 +244,8 @@ process.once('SIGTERM', () => { void bot.destroy(); });
 await bot.login();
 ```
 
-Nesse modo, você gerencia o ambiente e o encerramento. `bot.login()` lê
-`FLUXER_BOT_TOKEN` do processo e não lê `.env` sozinho. Se fornecer um store,
-feche-o depois de `destroy`. Consulte a [referência da API](API.md) e o
-[guia de persistência e propriedade dos stores](STORAGE.md).
+In this mode, you manage the environment and shutdown. `bot.login()` reads
+`FLUXER_BOT_TOKEN` from the process environment and does not load `.env`
+by itself. If you provide a store, close it after `destroy`. See the
+[API reference](API.md) and the
+[guide to persistence and store ownership](STORAGE.md).

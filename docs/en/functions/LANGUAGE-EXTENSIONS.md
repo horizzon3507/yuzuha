@@ -1,13 +1,14 @@
-# Loops e operações de dados
+# Loops and data operations
 
-Recursos acrescentados na 0.1.7. Todos rodam no mesmo runtime, contexto e
-orçamento do comando e não executam JavaScript contido nos dados.
+These features were added in 0.1.7. They share the command's runtime, context,
+and execution budget and do not execute JavaScript found in data.
 
-## While e controle de loops
+## While loops and loop control
 
-`$while[condição;corpo;...]` reavalia a condição antes de cada iteração, até
-1000 iterações, além dos limites de chamadas, saída, profundidade e prazo.
-`$loopIndex` começa em zero e já está disponível na condição.
+`$while[condição;corpo;...]` reevaluates the condition before each iteration.
+In addition to the limits on calls, output, depth, and execution time, it has
+a limit of 1000 iterations. `$loopIndex` starts at zero and is available in
+the condition.
 
 ```text
 $let[n;0]
@@ -18,67 +19,71 @@ $while[$ne[$get[n];4];
 ]
 ```
 
-O comando responde nos passos 1, 3 e 4. `$break` encerra o loop mais próximo;
-`$continue` pula para a próxima iteração. Ambos funcionam em `$repeat` e
-`$forEach` e atravessam `$try`. Callbacks de arrays e condições de while não
-aceitam esses sinais: chamadas ali são recusadas. O estado do loop externo é
-restaurado mesmo em erro, cancelamento ou moderação parcial.
+The command replies on steps 1, 3, and 4. `$break` exits the innermost loop;
+`$continue` skips to the next iteration. Both work in `$repeat` and `$forEach`
+and propagate through `$try`. Calls to either are rejected inside array
+callbacks and while conditions. The outer loop's state is restored even on
+error, cancellation, or partial moderation failure.
 
-O retorno concatena os argumentos do corpo que terminaram normalmente; um
-argumento interrompido não devolve texto parcial. Efeitos já concluídos, como
-respostas enviadas, continuam aplicados.
+The return value concatenates the results of body arguments that completed
+normally. An interrupted argument does not return partial text. Completed side
+effects, such as replies already sent, are not undone.
 
-## Comparadores de arrays
+## Array comparators
 
-`$arraySortWith[array;comparador]` avalia a expressão com `$sortLeft` e
-`$sortRight`. O resultado deve ser um número finito: negativo coloca o item da
-esquerda antes, zero preserva a ordem e positivo coloca o da direita antes.
+`$arraySortWith[array;comparador]` evaluates the expression with `$sortLeft`
+and `$sortRight`. The result must be a finite number: a negative value puts
+the left item first, zero preserves their order, and a positive value puts
+the right item first.
 
 ```text
 $reply[$jsonEncode[$arraySortWith[$array[3;1;2];$math[$sortLeft;-;$sortRight]]]]
 ```
 
-Resposta: `[1,2,3]`. A ordenação é estável, não altera o array original e
-aceita até 1000 itens e 10000 comparações. O orçamento de chamadas do runtime
-também se aplica: comparadores complexos podem esgotá-lo antes desse teto.
-Comparadores aninhados restauram os operandos. Guards e falhas parciais
-atravessam `$try`.
+Reply: `[1,2,3]`. The sort is stable, does not mutate the original array,
+and supports up to 1000 items and 10000 comparisons. The runtime call budget
+also applies: complex comparators can exhaust it before reaching that limit.
+Nested comparators restore their operands. Guard rejections and partial
+failures propagate through `$try`.
 
-## Regex com limites
+## Regex limits
 
-- `$regexTest[texto;padrão;flags?;timeoutMs?]` retorna booleano.
-- `$regexMatch[texto;padrão;flags?;timeoutMs?]` retorna correspondências com
-  `value`, `index`, `captures` e `groups`. Capturas ausentes são null.
-- `$regexReplace[texto;padrão;substituição;flags?;timeoutMs?]` retorna texto.
+- `$regexTest[texto;padrão;flags?;timeoutMs?]` returns a boolean.
+- `$regexMatch[texto;padrão;flags?;timeoutMs?]` returns matches with
+  `value`, `index`, `captures`, and `groups`. Missing captures are null.
+- `$regexReplace[texto;padrão;substituição;flags?;timeoutMs?]` returns text.
 
 ```text
 $reply[$regexReplace[Yuzuha 17;Yuzuha (.+);Versão $1;;2000]]
 ```
 
-Resposta: `Versão 17`. A substituição aceita referências de captura do RegExp
-do JavaScript, incluindo `$1`, `$<nome>`, `$&` e `$$`. Esses dados não viram
-funções Yuzuha. Escape os delimitadores do script presentes no padrão: `\[` e
-`\]` representam os colchetes de uma classe regex.
+Reply: `Versão 17`. The replacement supports JavaScript RegExp capture
+references, including `$1`, `$<nome>`, `$&`, and `$$`. These values are not
+interpreted as Yuzuha functions. Escape script delimiters in the pattern:
+`\[` and `\]` represent the brackets of a regex character class.
 
-Flags: `g`, `i`, `m`, `s` e `u`, sem repetição. Sem `g`, match e replace usam
-só a primeira correspondência. Índices são offsets UTF-16; correspondências
-vazias com `u` avançam por ponto de código.
+Flags: `g`, `i`, `m`, `s`, and `u`, without duplicates. Without `g`, match and
+replace use only the first match. Indices are UTF-16 offsets. With `u`, matching
+advances by one code point after an empty match.
 
-Cada operação roda em um worker, com até quatro simultâneos. O prazo padrão é
-500 ms, incluindo inicialização, configurável entre 10 e 2000 ms. O worker
-encerra ao terminar, cancelar ou exceder o prazo. Backtracking pesado não
-prende a thread do bot; o worker não executa JavaScript fornecido pelo script.
+Each operation runs in a worker, with up to four workers running at once.
+The default timeout is 500 ms, including startup, and can be set from 10 to
+2000 ms. The worker exits when the operation finishes, is canceled, or exceeds
+the timeout. Heavy backtracking does not block the bot's thread; the worker
+does not execute JavaScript supplied by the script.
 
-Limites: texto de 100000 caracteres, padrão de 512, substituição de 1000,
-1000 correspondências e saída de 100000 caracteres. O runtime pode impor
-limites menores. `$try` não captura prazo, cancelamento nem excesso de saída.
-Padrões e flags inválidos são erros operacionais tratáveis.
+Limits: 100000 characters of input text, 512 characters in the pattern, 1000
+characters in the replacement, 1000 matches, and 100000 characters of output.
+The runtime may impose lower limits. `$try` does not catch timeouts,
+cancellations, or output limit violations. Invalid patterns and flags are
+operational errors that can be caught.
 
-## Decimais exatos
+## Exact decimals
 
-`$decimal[a;operador;b;casas?]` aceita `+`, `-`, `*`, `/` e `%`. Os valores
-são strings decimais com ponto e sem expoente, com até 1000 dígitos. O cálculo
-usa BigInt, sujeito a esse orçamento, sem converter operandos para Number.
+`$decimal[a;operador;b;casas?]` accepts `+`, `-`, `*`, `/`, and `%`. Values are
+decimal strings that use a period as the decimal separator, without an exponent
+and with up to 1000 digits. The calculation uses BigInt within that budget,
+without converting operands to Number.
 
 ```text
 $reply[$decimal[0.1;+;0.2]]
@@ -86,22 +91,22 @@ $reply[$decimal[9007199254740993;+;1]]
 $reply[$decimal[2;/;3;2]]
 ```
 
-Respostas: `0.3`, `9007199254740994` e `0.67`. A divisão usa 18 casas por
-padrão; quando você informa casas, o resultado é arredondado e empates se
-afastam de zero. Zeros finais e zero negativo são normalizados. O resultado
-respeita o limite de 1000 dígitos; divisão por zero é recusada.
+Replies: `0.3`, `9007199254740994`, and `0.67`. Division uses 18 decimal places
+by default. When you specify a number of places, the result is rounded, with
+ties rounded away from zero. Trailing zeros and negative zero are normalized.
+The result respects the 1000-digit limit; division by zero is rejected.
 
-`$decimalCompare[a;b]` retorna -1, 0 ou 1. `$decimalRound[valor;casas]`
-arredonda com a mesma regra. JS/TS exporta `decimal`, `decimalCompare` e
-`decimalRound` de `yuzuha`, com contratos equivalentes.
+`$decimalCompare[a;b]` returns -1, 0, or 1. `$decimalRound[valor;casas]` rounds
+using the same rule. The JS/TS API exports `decimal`, `decimalCompare`, and
+`decimalRound` from `yuzuha` with equivalent contracts.
 
-## Recursos do servidor
+## Server resources
 
-`$guildFeatures` copia o array de features do servidor atual. `$leaveGuild`
-pede a saída do bot, somente quando o autor é dono do servidor. Os
-equivalentes JS/TS são `ctx.guildFeatures()` e `ctx.leaveGuild()`.
+`$guildFeatures` copies the current server's feature array. `$leaveGuild`
+requests that the bot leave the server, but only if the author owns it.
+The JS/TS equivalents are `ctx.guildFeatures()` and `ctx.leaveGuild()`.
 
-Ambos recusam DMs e um bot dono não pode sair. Recursos customizados podem
-omitir as capacidades novas sem quebrar contratos anteriores; os auxiliares
-retornam `NATIVE_UNAVAILABLE` quando a capacidade não é fornecida. Falhas de
-rede são propagadas sem repetição automática.
+Both reject DMs, and a bot that owns the server cannot leave. Custom resources
+can omit the new capabilities without breaking existing contracts; the helpers
+return `NATIVE_UNAVAILABLE` if the capability is not provided. Network failures
+propagate without an automatic retry.

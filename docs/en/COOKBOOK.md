@@ -1,10 +1,10 @@
-# Receitas
+# Cookbook
 
-Cada comando funciona como export default de um arquivo em `commands/`.
-Salve em `.js` ou `.ts` e use `defineCommand` para inferência. As receitas
-usam o caminho nativo; quando usam `code`, indicam function mode.
+Each command works as the default export of a file in `commands/`.
+Save it as `.js` or `.ts` and use `defineCommand` for type inference. The
+recipes use the native API. A recipe that uses `code` runs in function mode.
 
-## Ban com caso
+## Ban a member and record a case
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -22,15 +22,16 @@ export default defineCommand({
 });
 ```
 
-Uso: `!ban @membro spam no chat`. O serviço exige motivo, permissões do autor
-e do bot, verifica hierarquia e protege dono, autor e bot. O histórico é preservado
-por padrão. `deleteMessageDays` remove de 0 a 7 dias.
+Usage: `!ban @membro spam no chat`. The service requires a reason and checks
+the author's and bot's permissions and the role hierarchy. It protects the
+owner, the author, and the bot. Message history is preserved by default.
+`deleteMessageDays` deletes 0 to 7 days of messages.
 
-`ctx.mod.kick`, `timeout` e `unban` têm as mesmas verificações. Não há confirmação
-interativa implícita. Uma falha posterior ao ban não autoriza repeti-lo;
-veja [falhas parciais](STORAGE.md).
+`ctx.mod.kick`, `timeout`, and `unban` perform the same checks. There is no
+built-in interactive confirmation. If something fails after the ban succeeds,
+do not repeat the ban; see [partial failures](STORAGE.md).
 
-## Ban em function mode
+## Ban a member in function mode
 
 ```ts
 import { script } from 'yuzuha/functions';
@@ -44,10 +45,10 @@ export default script({
 });
 ```
 
-O registro do comando ativa o runtime. O terceiro argumento opcional de
-`$modBan` remove de 0 a 7 dias; `$ban` não registra caso.
+Registering the command enables the runtime. The optional third argument to
+`$modBan` deletes 0 to 7 days of messages; `$ban` does not record a case.
 
-## Timeout com duração e motivo
+## Time out a member with a duration and reason
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -66,11 +67,12 @@ export default defineCommand({
 });
 ```
 
-Uso: `!silenciar @membro 10m flood`. O argumento `tempo` permanece texto para a
-função interpretar `10m`. O máximo é 28 dias; administradores não podem receber
-timeout. Em JS/TS, `ctx.moderate` recebe `duration` em milissegundos.
+Usage: `!silenciar @membro 10m flood`. The `tempo` argument stays a string so
+the function can interpret `10m`. The maximum duration is 28 days;
+administrators cannot be timed out. In JS/TS, `ctx.moderate` takes `duration`
+in milliseconds.
 
-## Ajuda e cooldown
+## Help and cooldowns
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -84,11 +86,11 @@ export default defineCommand({
 });
 ```
 
-A ajuda omite comandos com `hidden: true`. O cooldown é por autor, canal,
-servidor e comando. `$reply` tem limite de 2000 caracteres; se o catálogo do
-bot for grande, pagine a ajuda com um comando nativo.
+Help omits commands with `hidden: true`. The cooldown is scoped by author,
+channel, server, and command. `$reply` has a 2000-character limit. If your bot
+has many commands, use a native command to paginate the help output.
 
-## Embed de perfil
+## Profile embed
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -107,10 +109,10 @@ export default defineCommand({
 });
 ```
 
-Separe as partes do embed, que são objetos tipados, com `;` entre si.
-Quebrar linha não separa argumentos. O adaptador desativa menções nas respostas.
+Use `;` to separate the embed parts, which are typed objects.
+Line breaks do not separate arguments. The adapter disables mentions in replies.
 
-## Configuração por servidor
+## Per-server configuration
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -134,10 +136,10 @@ export default [
 ];
 ```
 
-Essa receita armazena e consulta a mensagem; não instala um listener de entrada
-de membros. O dado recebido nunca é recompilado como script.
+This recipe stores and retrieves the message. It does not install a listener
+for new members. Incoming data is never recompiled as a script.
 
-## Incremento atômico em JS/TS
+## Atomic increments in JS/TS
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -158,10 +160,10 @@ export default defineCommand({
 });
 ```
 
-Uma sequência `$getGuildVar` + `$setGuildVar` não é um incremento atômico.
-Use um único callback síncrono de `update` para operações concorrentes.
+A `$getGuildVar` + `$setGuildVar` sequence is not an atomic increment.
+Use a single synchronous `update` callback for concurrent operations.
 
-## Consultar um caso
+## Look up a case
 
 ```ts
 import { defineCommand } from 'yuzuha';
@@ -182,10 +184,11 @@ export default defineCommand({
 });
 ```
 
-A consulta não aplica permissões de leitura automaticamente. Esta receita restringe
-o comando a quem tem `BanMembers`. Revise a visibilidade dos motivos no seu bot.
+The lookup does not enforce read permissions automatically. This recipe
+restricts the command to users with `BanMembers`. Review who can see the
+reasons in your bot.
 
-## Consultar reações sem acessar o SDK diretamente
+## Look up reactions without calling the SDK directly
 
 ```ts
 import { arg, defineCommand } from 'yuzuha';
@@ -202,11 +205,11 @@ export default defineCommand({
 });
 ```
 
-O retorno contém IDs na ordem da API. Para obter a próxima página, passe o
-último ID no quinto argumento de `reactionUsers`. Em script, a operação é
+The result contains IDs in API order. To get the next page, pass the last ID
+as the fifth argument to `reactionUsers`. In a script, the operation is
 `$reactionUsers[mensagem;👍;100;após?;canal?]`.
 
-## Transformar dados em function mode
+## Transform data in function mode
 
 ```text
 $let[pares;$arrayFilter[$range[1;10];$eq[$math[$loopValue;%;2];0]]]
@@ -215,13 +218,13 @@ $let[soma;$arrayReduce[$get[quadrados];0;$math[$loopAccumulator;+;$loopValue]]]
 $reply[Soma dos quadrados pares: $get[soma]]
 ```
 
-O resultado é `220`. O runtime avalia as expressões para cada item com o
-mesmo orçamento do script. Dados recebidos em `$loopValue` continuam sendo dados,
-inclusive quando contêm nomes de funções.
+The result is `220`. The runtime evaluates the expressions for each item
+using the same script budget. Data received in `$loopValue` remains data,
+even when it contains function names.
 
-## Instalar uma função JS própria
+## Install a custom JS function
 
-Em `yuzuha.config.ts` ou `yuzuha.config.js`:
+In `yuzuha.config.ts` or `yuzuha.config.js`:
 
 ```ts
 import { defineConfig } from 'yuzuha';
@@ -248,11 +251,11 @@ export default defineConfig({
 });
 ```
 
-Um comando pode usar `$reply[$saudar[$username]]`. Valide pela config para que
-o plugin seja instalado antes da compilação do comando. A CLI `functions` lista
-apenas as funções internas.
+A command can use `$reply[$saudar[$username]]`. Validate using the configuration
+file so the plugin is installed before the command is compiled. The CLI
+`functions` command lists only built-in functions.
 
-## Cronometrar comandos com middleware
+## Time commands with middleware
 
 ```ts
 bot.use(async (ctx, next) => {
@@ -265,6 +268,7 @@ bot.use(async (ctx, next) => {
 });
 ```
 
-O trecho assume um bot existente. O middleware roda após argumentos e guards
-declarativos. Chame e aguarde `next()` no máximo uma vez. O `finally` registra
-o tempo mesmo se o comando falhar; os hooks do bot ainda recebem o erro.
+This example assumes you already have a bot. Middleware runs after argument
+processing and declarative guards. Call and await `next()` at most once.
+The `finally` block logs the elapsed time even if the command fails, and the
+bot's hooks still receive the error.

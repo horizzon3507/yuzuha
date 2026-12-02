@@ -1,12 +1,12 @@
-# Function mode (opcional)
+# Function mode (optional)
 
-O function mode é uma linguagem de scripts declarativa e opcional. Ele não faz
-parte da superfície nativa: a raiz `yuzuha` não carrega parser, runtime nem
-builtins. Para usá-lo em comandos com `code`, eventos de script ou plugins com
-`functions`, instale um engine explicitamente:
+Function mode is an optional declarative scripting language. It is not part
+of the native API: the root `yuzuha` entry point does not load the parser,
+runtime, or built-ins. To use function mode in commands with `code`, script
+events, or plugins with `functions`, install an engine explicitly:
 
-Um engine compila programas opacos; cada programa executa apenas no engine que
-o compilou.
+An engine compiles opaque programs. Each program runs only on the engine that
+compiled it.
 
 ```ts
 import { Yuzuha, MemoryStore } from 'yuzuha';
@@ -21,15 +21,15 @@ const bot = new Yuzuha({
 bot.command(script({ name: 'ola', code: '$reply[Olá, $username!]' }));
 ```
 
-Para instalar o engine depois, use `bot.useEngine(engine)`. Registrar `code`
-ou `scriptEvent` sem engine falha com `FUNCTIONS_REQUIRED`. A CLI injeta
-`functions()` automaticamente quando necessário. Projetos criados com
-`init --functions` também declaram `engine: functions()` em `src/index` para
-funcionar em login direto sem CLI.
+To install the engine later, use `bot.useEngine(engine)`. Registering `code` or
+`scriptEvent` without an engine fails with `FUNCTIONS_REQUIRED`. The CLI injects
+`functions()` automatically when needed. Projects created with
+`init --functions` also declare `engine: functions()` in `src/index` so they
+can log in directly without the CLI.
 
-## Documentos
+## Documentation
 
-- [Sintaxe da linguagem de scripts](LANGUAGE.md).
-- [Referência gerada das 459 funções](FUNCTIONS.md).
-- [Operações de dados e extensões](LANGUAGE-EXTENSIONS.md).
-- [Lacunas conhecidas e como contorná-las](FUNCTION-GAPS.md).
+- [Script language syntax](LANGUAGE.md).
+- [Generated reference for all 459 functions](FUNCTIONS.md).
+- [Data operations and extensions](LANGUAGE-EXTENSIONS.md).
+- [Known gaps and workarounds](FUNCTION-GAPS.md).

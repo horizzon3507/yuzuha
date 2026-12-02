@@ -1,69 +1,72 @@
-# Cobertura segura e exclusões
+# Safe coverage and exclusions
 
-Contrato da v0.9.0 sobre o SDK fixado no lockfile: **100,00% de cobertura
-segura (957/957), zero pending** no inventário atual. As funções canônicas e
-seus aliases estão na [referência gerada](FUNCTIONS.md).
+The v0.9.0 contract for the SDK version pinned in the lockfile is **100,00%
+safe coverage (957/957), with zero pending entries** in the current inventory.
+Canonical functions and their aliases are listed in the
+[generated reference](FUNCTIONS.md).
 
-A fonte de verdade é a [matriz semântica](../PARITY-MATRIX.md), gerada dos
-JSONL por área em `scripts/parity/`. Ela cobre core/builders/types e os
-satélites voice/sharding/sharding-redis/rest/ws/collection/util. Consulte a matriz para as
-contagens e a porcentagem atualizadas; este documento não as duplica.
+The [semantic matrix](../PARITY-MATRIX.md) is the source of truth. It is
+generated from the per-area JSONL files in `scripts/parity/`. It covers
+core/builders/types and the companion packages
+voice/sharding/sharding-redis/rest/ws/collection/util. For the latest counts
+and coverage percentages, consult the matrix.
 
-## Áreas entregues
+## Covered areas
 
-| Área / arquivo JSONL | Escopo seguro coberto | Base existente |
+| Area / JSONL file | Safe scope covered | Existing foundation |
 |---|---|---|
-| pure | CDN, inviteUrl, constantes/flags/bitfields, parsing/guards, erros, helpers de instância e operações declarativas de coleção | ctx.cdn, helpers SDK e funções de arrays/texto; não é acesso JS arbitrário |
-| resources | Sem entradas pendentes; operações administrativas usam guardas de dono e retornos normalizados | ctx.resources.instance/cache/self/gateway/webhooks/collectors e snapshots de shard/cluster |
-| entities | Campos normalizados e operações de guild/canal/thread/membro/mensagem: discovery, transferência de dono, role hoist, grupo de DM, acks/read-state, self settings de thread, stickers em lote | Ports users/channels/threads/messages/roles/expressions; autorização e mocks compartilhados |
-| events | Eventos seguros de ClientEvents com ator, contexto parcial e redação de dados sensíveis | Eventos contextuais nativos já abrangem o SDK; script-events.ts adapta os eventos seguros do SDK e seis eventos de voz |
-| voice | Estados de voz, participantes e controle declarativo de áudio/música | VoiceStateTracker, ports voice/music, FluxerVoice, plugin Lavalink e filas |
+| pure | CDN, inviteUrl, constants/flags/bitfields, parsing/guards, errors, instance helpers, and declarative collection operations | ctx.cdn, SDK helpers, and array/text functions; no arbitrary JS access |
+| resources | No pending entries; administrative operations use owner guards and normalized return values | ctx.resources.instance/cache/self/gateway/webhooks/collectors and shard/cluster snapshots |
+| entities | Normalized fields and guild/channel/thread/member/message operations: discovery, ownership transfer, role hoist, group DMs, acks/read-state, per-user thread settings, and batch sticker operations | users/channels/threads/messages/roles/expressions ports; shared authorization and mocks |
+| events | Safe ClientEvents events with actor information, partial context, and sensitive data redaction | Native contextual events already cover the SDK; script-events.ts adapts safe SDK events and six voice events |
+| voice | Voice states, participants, and declarative audio/music controls | VoiceStateTracker, voice/music ports, FluxerVoice, the Lavalink plugin, and queues |
 
-As cinco áreas estão sem pendências nesta release. Para novas APIs do SDK,
-acrescente uma classificação explícita antes de implementar; não crie um
-segundo registro. Eventos de voz do pacote voice pertencem à área voice;
-eventos ClientEvents, inclusive estados de voz, pertencem à área events.
+All five areas have no pending entries in this release. For new SDK APIs, add
+an explicit classification before implementing them; do not create a second
+registry. Voice events from the voice package belong to the voice area.
+ClientEvents events, including voice state events, belong to the events area.
 
-## Equivalência não é coincidência de nomes
+## Matching names do not establish equivalence
 
-Embeds usam partes tipadas (`$embed`, `$title`, `$fields`, etc.), não builders
-mutáveis. Payloads usam objetos validados e envio autorizado. Você lê dados
-expostos por recursos com `$prop`; a linha da matriz indica o recurso, a
-composição e as diferenças de normalização.
+Embeds use typed parts (`$embed`, `$title`, `$fields`, etc.), not mutable
+builders. Payloads use validated objects and are sent only after
+authorization. Use `$prop` to read data exposed by resources. The corresponding
+row in the matrix identifies the resource, how it is composed, and any
+normalization differences.
 
-Um método em `ctx.resources`, um nome parecido em um builtin ou um reexport
-em `yuzuha/sdk` **não** comprovam acesso por function mode. Por exemplo,
-coletores nativos oferecem streams e resultados completos; `$awaitMessage`
-retorna só o conteúdo e `$awaitReaction` só o usuário. `$collectMessages` e
-`$collectReactions` retornam resultados normalizados de uma janela limitada
-no canal atual, sem listeners arbitrários.
+A method in `ctx.resources`, a similar built-in name, or a re-export in
+`yuzuha/sdk` does **not** establish access through function mode. For example,
+native collectors expose streams and full results; `$awaitMessage` returns
+only the content, and `$awaitReaction` only the user. `$collectMessages` and
+`$collectReactions` return normalized results from a bounded window in the
+current channel, without arbitrary listeners.
 
-## Exclusões documentadas
+## Documented exclusions
 
-Não implemente wrappers para: login/destroy/emit, raw ws/REST/Routes,
-broadcastEval/eval, construtores/iteradores, _patch/campos internos,
-credenciais e segredos sudo. Categorias: internal, credentials, lifecycle,
-eval, raw-transport e data-only. Tipos apagados e identidade de classes não
-representam operações de script; propriedades públicas úteis sem normalização
-continuam pending, em vez de serem descartadas como data-only.
+Do not implement wrappers for login/destroy/emit, raw ws/REST/Routes,
+broadcastEval/eval, constructors/iterators, _patch/internal fields,
+credentials, or sudo secrets. The categories are internal, credentials,
+lifecycle, eval, raw-transport, and data-only. Erased types and class identity
+do not represent script operations. Useful public properties that have not
+been normalized remain pending rather than being dismissed as data-only.
 
-Não existe `$eval` de JavaScript nem reinterpretação de texto de usuário como
-código. Plugins JS/TS são código confiável e não alteram esta fronteira.
+There is no JavaScript `$eval`, and user text is never reinterpreted as code.
+JS/TS plugins are trusted code and do not change this boundary.
 
-## Como fechar uma pendência
+## How to resolve a pending entry
 
-Siga a [receita em PARITY.md](../PARITY.md#adicionar-uma-função-e-atualizar-o-contrato):
-implemente sobre ports autorizados, teste o caso normal, vazio e de erro,
-altere a linha existente do seu JSONL para function/equivalent e regenere os
-docs. Mantenha uma entrada por linha, sem reordenar áreas de outros PRs.
-`npm run check` permite pending, mas rejeita classificações ausentes,
-obsoletas ou duplicadas e funções inexistentes. A release exige
-`node scripts/parity-matrix.mjs --check --release` com zero pending.
+Follow the [procedure in PARITY.md](../PARITY.md#adicionar-uma-função-e-atualizar-o-contrato):
+implement the operation on top of authorized ports, test the normal, empty,
+and error cases, change the existing JSONL entry to function/equivalent, and
+regenerate the docs. Keep one entry per line without reordering areas from
+other PRs. `npm run check` allows pending entries but rejects missing, stale,
+or duplicate classifications and nonexistent functions. A release requires
+`node scripts/parity-matrix.mjs --check --release` to report zero pending entries.
 
-## Limites da própria linguagem
+## Limits of the language itself
 
-Persistência ainda exige desenho para índices por propriedades; o SQLite já
-usa escritas pontuais de variáveis/casos. Upload de rede sem acumular bytes
-depende de suporte do SDK. Essas são evoluções de contrato próprias, não
-justificativas para expor transporte cru. Para operações nativas complexas,
-siga o [guia JS/TS](../NATIVE.md).
+Persistence still needs a design for property-based indexes; SQLite already
+uses targeted writes for variables and cases. Streaming uploads without
+buffering bytes depends on SDK support. These require changes to their own
+contracts, not exposure of the raw transport. For complex native operations,
+follow the [JS/TS guide](../NATIVE.md).

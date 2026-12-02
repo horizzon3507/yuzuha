@@ -1,72 +1,72 @@
-# Documentação da Yuzuha
+# Yuzuha documentation
 
-Esta documentação cobre a Yuzuha 0.9.0, em JavaScript ESM e TypeScript, para
-Node >=22.13. O pacote usa `@fluxerjs/core` 3.4.0.
+This documentation covers Yuzuha 0.9.0 in JavaScript ESM and TypeScript for
+Node >=22.13. The package uses `@fluxerjs/core` 3.4.0.
 
-JS/TS é o caminho principal da biblioteca. Function mode (`$...`) é opcional e
-fica em `yuzuha/functions`. O guia inicial cobre a instalação pelo npm e o uso
-de uma cópia local. Os exemplos de testes e validação não se conectam ao Fluxer.
+JS/TS is the primary way to use the library. Function mode (`$...`) is optional
+and available in `yuzuha/functions`. The quickstart covers installing from npm
+and using a local copy. The test and validation examples do not connect to Fluxer.
 
-## Escolha por onde começar
+## Choose where to start
 
-| Objetivo | Caminho recomendado |
+| Goal | Recommended path |
 |---|---|
-| Criar o primeiro bot | [Instale e gere o projeto](QUICKSTART.md), depois [crie e teste o comando `!hello`](tutorials/FIRST-COMMAND.md) |
-| Programar com a API nativa | Aprenda [comandos, eventos e plugins em JS/TS](NATIVE.md) e consulte os [contratos da API pública](API.md) |
-| Escrever comandos em function mode | [Crie o primeiro script](tutorials/FUNCTION-MODE.md) e consulte a [sintaxe e as regras de avaliação](functions/LANGUAGE.md) |
-| Consultar referências | Use a [referência da API pública](API.md), o [catálogo de funções](functions/FUNCTIONS.md) e a [referência da CLI](CLI.md) |
+| Create your first bot | [Install Yuzuha and scaffold a project](QUICKSTART.md), then [create and test the `!hello` command](tutorials/FIRST-COMMAND.md) |
+| Build with the native API | Learn about [commands, events, and plugins in JS/TS](NATIVE.md) and consult the [public API contracts](API.md) |
+| Write commands in function mode | [Create your first script](tutorials/FUNCTION-MODE.md) and consult the [syntax and evaluation rules](functions/LANGUAGE.md) |
+| Look up reference material | Use the [public API reference](API.md), [function catalog](functions/FUNCTIONS.md), and [CLI reference](CLI.md) |
 
-## Desenvolver e integrar
+## Develop and integrate
 
-| Tema | Conteúdo |
+| Topic | Coverage |
 |---|---|
-| [Guia nativo JS/TS](NATIVE.md) | Argumentos inferidos, contexto, moderação, dados, eventos e plugins |
-| [Framework](FRAMEWORK.md) | Registro de comandos, contexto, plugins, middleware e function mode |
-| [API pública](API.md) | Entrypoints, opções, métodos, contratos e erros |
-| [Function mode](functions/LANGUAGE.md) | Sintaxe, funções, escopo e limites dos scripts |
-| [Referência de funções](functions/FUNCTIONS.md) | Assinaturas geradas do registro executável |
-| [Funções ausentes](functions/FUNCTION-GAPS.md) | Inventário auditado, propostas de wrappers e limites de cobertura |
-| [Contador e dados por escopo](tutorials/DATA.md) | Incrementos atômicos, leitura, escrita, TTL e escolha do store |
-| [Estado e execução](STORAGE.md) | JSON/SQLite, transações, fechamento, limites e falhas parciais |
-| [Eventos de scripts](EVENTS.md) | Payloads, contexto, guards e ciclo de vida |
-| [Agendamentos](SCHEDULER.md) | Cron, fusos, concorrência, atrasos e retry |
-| [HTTP](HTTP.md) | Streaming, multipart, cancelamento e políticas por comando |
-| [Canvas](CANVAS.md) | Composição opcional de cartões, fontes, imagens e envio de anexos |
-| [Música e voz](MUSIC.md) | Lavalink v4, plugin e ponte de áudio para Fluxer, filas e recuperação |
-| [Logs, correlação e métricas](OBSERVABILITY.md) | Eventos estruturados, `MetricsSink`, `yuzuha/metrics` e privacidade |
-| [Cobertura](PARITY.md) | Acesso ao SDK, contratos do function mode e limites |
-| [Matriz de paridade](PARITY-MATRIX.md) | Status automático de cada export e membro do SDK 3.4.0 |
-| [Embeds e mensagens](EMBEDS.md) | Modelo, funções, limites, menções e leitura de embeds |
+| [Native JS/TS guide](NATIVE.md) | Inferred arguments, context, moderation, data, events, and plugins |
+| [Framework](FRAMEWORK.md) | Command registration, context, plugins, middleware, and function mode |
+| [Public API](API.md) | Entry points, options, methods, contracts, and errors |
+| [Function mode](functions/LANGUAGE.md) | Script syntax, functions, scope, and limits |
+| [Function reference](functions/FUNCTIONS.md) | Signatures generated from the runtime registry |
+| [Function gaps](functions/FUNCTION-GAPS.md) | Audited inventory, proposed wrappers, and coverage limits |
+| [Counter and scoped data](tutorials/DATA.md) | Atomic increments, reads, writes, TTL, and choosing a store |
+| [State and execution](STORAGE.md) | JSON/SQLite, transactions, shutdown, limits, and partial failures |
+| [Script events](EVENTS.md) | Payloads, context, guards, and lifecycle |
+| [Scheduling](SCHEDULER.md) | Cron, time zones, concurrency, delays, and retries |
+| [HTTP](HTTP.md) | Streaming, multipart, cancellation, and per-command policies |
+| [Canvas](CANVAS.md) | Optional card composition, fonts, images, and sending attachments |
+| [Music and voice](MUSIC.md) | Lavalink v4, a plugin and audio bridge for Fluxer, queues, and recovery |
+| [Logs, correlation, and metrics](OBSERVABILITY.md) | Structured events, `MetricsSink`, `yuzuha/metrics`, and privacy |
+| [Coverage](PARITY.md) | SDK access, function mode contracts, and limits |
+| [Parity matrix](PARITY-MATRIX.md) | Automatically generated status for each SDK 3.4.0 export and member |
+| [Embeds and messages](EMBEDS.md) | Model, functions, limits, mentions, and reading embeds |
 
-## Testar e diagnosticar
+## Test and troubleshoot
 
-| Tema | Conteúdo |
+| Topic | Coverage |
 |---|---|
-| [Teste de um comando](tutorials/TESTING.md) | Fixture offline, respostas, guards, relógio e serviços externos |
-| [Testes e validação do pacote](TESTING.md) | Mocks, consumidores e reprodução da suíte |
-| [CLI e cenários offline](CLI.md) | Validação, desenvolvimento, diagnóstico e cenários sem login |
-| [Problemas comuns](TROUBLESHOOTING.md) | Sintaxe, token, estado e recarga |
+| [Testing a command](tutorials/TESTING.md) | Offline fixture, replies, guards, clocks, and external services |
+| [Package testing and validation](TESTING.md) | Mocks, consumers, and reproducing the test suite |
+| [CLI and offline scenarios](CLI.md) | Validation, development, troubleshooting, and scenarios without logging in |
+| [Common problems](TROUBLESHOOTING.md) | Syntax, tokens, state, and reloading |
 
-## Usar as ferramentas do projeto
+## Use the project tools
 
-| Tema | Conteúdo |
+| Topic | Coverage |
 |---|---|
-| [Editor e catálogos](EDITOR.md) | Diagnóstico no editor e metadados das funções |
-| [Benchmarks reproduzíveis](BENCHMARKS.md) | Medições e comparações com procedimentos reproduzíveis |
-| [Organização do repositório](REPOSITORY.md) | Instalação, diretórios e inspeção do pacote |
-| [Arquitetura](ARCHITECTURE.md) | Camadas, entrypoints e fluxo de mensagens |
-| [Plano](PLAN.md) | Objetivos, decisões e critérios de aceite |
-| [Validação](VALIDATION.md) | Evidência executada e limites offline |
-| [Contribuição](../../CONTRIBUTING.md) | Onde mudar código e quais verificações executar |
-| [Versões](VERSIONING.md) | SemVer, Hory e procedimento local |
-| [Changelog](CHANGELOG.md) | Histórico por versão |
+| [Editor and catalogs](EDITOR.md) | Editor diagnostics and function metadata |
+| [Reproducible benchmarks](BENCHMARKS.md) | Measurements and comparisons with reproducible procedures |
+| [Repository layout](REPOSITORY.md) | Installation, directories, and package inspection |
+| [Architecture](ARCHITECTURE.md) | Layers, entry points, and message flow |
+| [Plan](PLAN.md) | Goals, decisions, and acceptance criteria |
+| [Validation](VALIDATION.md) | Results from checks and offline limitations |
+| [Contributing](../../CONTRIBUTING.md) | Where to change code and which checks to run |
+| [Versioning](VERSIONING.md) | SemVer, Hory, and the local procedure |
+| [Changelog](CHANGELOG.md) | History by version |
 
-Os exemplos usam imports públicos de `yuzuha`, `yuzuha/functions`, `yuzuha/sdk` e
-`yuzuha/testing`. Caminhos em `src/` explicam a implementação e não são
-subpaths novos do pacote.
+The examples use public imports from `yuzuha`, `yuzuha/functions`, `yuzuha/sdk`,
+and `yuzuha/testing`. Paths in `src/` explain the implementation and are not
+additional package subpaths.
 
-Consulte também os guias de [loops, regex e decimais](functions/LANGUAGE-EXTENSIONS.md),
-[transformação de imagens e streams de anexos](IMAGES.md) e
-[integrações e sharding](INTEGRATIONS.md).
+See also the guides to [loops, regex, and decimals](functions/LANGUAGE-EXTENSIONS.md),
+[image transformations and attachment streams](IMAGES.md), and
+[integrations and sharding](INTEGRATIONS.md).
 
-As sete bases JS/TS da CLI, seus comandos e testes estão em [BOT-BASES.md](BOT-BASES.md).
+See [BOT-BASES.md](BOT-BASES.md) for the seven JS/TS CLI templates and their commands and tests.
