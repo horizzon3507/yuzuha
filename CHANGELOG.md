@@ -58,6 +58,10 @@ preparada em 02/12/2026 (v0.9.0).
 - **Documentação navegável:** os Markdowns de `docs/` passam a gerar páginas
   internas com sidebar, links e âncoras reescritos, TOC por página e histórico
   integrado de changelog/versionamento.
+- **Interface bilíngue e tema do website:** landing e documentação têm
+  versões em português e inglês, idioma inicial conforme navegador/sistema com
+  escolha persistida, troca PT/EN no mesmo local sem recarregar e seletor de
+  tema no footer com os modos System, Dark e Light.
 - **Fluxer.js 3.4.0 e paridade ampliada:** todos os pacotes fixados sobem para
   3.4.0; `yuzuha/sdk/sharding-redis` espelha o novo peer opcional; a cobertura
   segura chega a 957/957 itens (100,00%, zero pending) em 1.874 itens de

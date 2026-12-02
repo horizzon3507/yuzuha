@@ -58,6 +58,10 @@ a switch to the Apache 2.0 license.
 - **Browsable documentation:** Markdown files in `docs/` now generate pages
   with a sidebar, rewritten links and anchors, a table of contents on each
   page, and integrated changelog and versioning pages.
+- **Bilingual website interface and theme:** the landing page and
+  documentation have Portuguese and English versions, browser/system language
+  detection with a persisted manual choice, in-place PT/EN switching without a
+  reload, and a footer theme selector with System, Dark, and Light modes.
 - **Fluxer.js 3.4.0 and broader parity:** all pinned packages move to 3.4.0;
   `yuzuha/sdk/sharding-redis` mirrors the new optional peer dependency. Safe
   coverage reaches 957/957 items (100.00%, zero pending) out of 1,874 inventory
