@@ -21,13 +21,13 @@ para gerar uma página individual por função, agrupada por categoria, e integr
 O workflow `.github/workflows/website.yml` gera o artefato em pull requests e
 publica no GitHub Pages quando `main` recebe mudanças em `website/`.
 
-Para ativar:
+Publicação atual:
 
-1. Em **Settings → Pages**, selecione **GitHub Actions** como source.
-2. Faça merge da mudança em `main` ou rode o workflow manualmente.
-3. Confirme que `website/CNAME` contém `yuzuha.js.org`.
-4. Abra o pedido no repositório `js-org/js.org` adicionando `yuzuha` em
-   `cnames_active.js`, apontando para `horizzon3507.github.io/yuzuha`.
+1. **Settings → Pages** usa **GitHub Actions** como source.
+2. `website/CNAME` contém `yuzuha.js.org`.
+3. O subdomínio `yuzuha.js.org` está registrado no repositório `js-org/js.org`,
+   apontando para `horizzon3507.github.io/yuzuha`.
+4. O site público fica em <https://yuzuha.js.org/>.
 
 O conteúdo é estático e substantivo, sem backend, redirects automáticos ou
 serviço externo obrigatório, conforme as regras do js.org.

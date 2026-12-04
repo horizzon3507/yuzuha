@@ -10,7 +10,7 @@ pacotes satélites por `yuzuha/sdk/*` (client, errors, message, cluster, interna
 types, rest, ws, builders, collection e util, além de voice, sharding e sharding-redis
 como peers opcionais).
 
-[0.9.0](CHANGELOG.md) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
+[0.9.0](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
 [Começar](#começar) · [Comandos](#escrever-comandos) · [Recursos](#recursos) · [Testes](#testar-sem-token) · [Documentação](#documentação)
 
