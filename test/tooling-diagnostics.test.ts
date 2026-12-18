@@ -10,6 +10,13 @@ const plugin = { name: 'greet', aliases: ['hello'], minArgs: 1, maxArgs: 2,
   usage: '$greet[nome;saudação?]', description: 'Cumprimenta um membro.', category: 'plugin' };
 const catalog = (definitions = [plugin]) => JSON.stringify({ version: 1, functions: definitions });
 
+test('escapes JS distinguem prefixos minúsculos de X e U literais', () => {
+  const source = String.raw`"\X24missing"; "\U0024missing"; "\x24missing"; "\u0024missing"`;
+  const errors = language.documentDiagnostics(source, 'typescript', functions);
+  assert.deepEqual(errors.map(error => source.slice(error.start, error.end)),
+    [String.raw`\x24missing`, String.raw`\u0024missing`]);
+});
+
 test('diagnósticos conferem sintaxe, nomes, aliases e aridade sem executar funções', () => {
   const metadata = language.mergeFunctionCatalogs(functions, language.parseFunctionCatalog(catalog()));
   for (const source of ['$reply[ok]', '$HELLO[pessoa]', String.raw`$reply[a\;b]`, '$jsonDecode[["$nao;[x]"]]', '$reply[x$authorID]']) {
