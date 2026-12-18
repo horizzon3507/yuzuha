@@ -75,22 +75,56 @@ export function hoverAt(source, offset, definitions) {
     }
     return undefined;
 }
-function position(source, offset) {
-    const before = source.slice(0, offset);
-    const line = before.split('\n').length;
-    return { offset, line, column: offset - before.lastIndexOf('\n') };
+function positions(source) {
+    const starts = [0];
+    let scanned = 0;
+    return (offset) => {
+        while (scanned < offset) {
+            if (source[scanned++] === '\n')
+                starts.push(scanned);
+        }
+        let low = 0, high = starts.length;
+        while (low + 1 < high) {
+            const mid = (low + high) >>> 1;
+            if (starts[mid] <= offset)
+                low = mid;
+            else
+                high = mid;
+        }
+        return { offset, line: low + 1, column: offset - starts[low] + 1 };
+    };
 }
-function diagnostic(source, code, message, start, end) {
-    return { code, message, severity: 'error', start, end,
-        range: { start: position(source, start), end: position(source, end) } };
+function analyzer(source, definitions) {
+    const position = positions(source);
+    let index;
+    return (text, region) => {
+        if (!index) {
+            index = new Map();
+            for (const fn of definitions) {
+                index.set(fn.name.toLowerCase(), fn);
+                for (const alias of fn.aliases ?? [])
+                    index.set(alias.toLowerCase(), fn);
+            }
+        }
+        return analyze(text, index, position, region);
+    };
 }
 /** Tolerant syntax and metadata analysis; no function callbacks are invoked. */
 export function diagnose(source, definitions) {
+    return analyzer(source, definitions)(source);
+}
+function analyze(source, index, position, region) {
     const results = [];
-    const index = new Map(definitions.flatMap(fn => [fn.name, ...fn.aliases ?? []].map(name => [name.toLowerCase(), fn])));
     const report = (code, message, start, end = start + 1) => {
-        if (results.length < 100)
-            results.push(diagnostic(source, code, message, start, Math.min(source.length, end)));
+        if (results.length >= 100)
+            return;
+        end = Math.min(source.length, end);
+        if (region) {
+            start = documentOffset(region, start);
+            end = documentOffset(region, end);
+        }
+        results.push({ code, message, severity: 'error', start, end,
+            range: { start: position(start), end: position(end) } });
     };
     if (source.length > 100_000) {
         report('SOURCE_LIMIT', 'Script excede 100000 caracteres.', 0);
@@ -281,7 +315,7 @@ function stringRegion(source, quoteAt) {
                 cursor++;
             continue;
         }
-        const escape = /^(?:x([\da-f]{2})|u([\da-f]{4})|u\{([\da-f]{1,6})\})/i.exec(source.slice(cursor));
+        const escape = /^(?:x([\da-fA-F]{2})|u([\da-fA-F]{4})|u\{([\da-fA-F]{1,6})\})/.exec(source.slice(cursor));
         if (escape) {
             const code = Number.parseInt(escape[1] ?? escape[2] ?? escape[3], 16);
             if (code <= 0x10ffff) {
@@ -335,8 +369,16 @@ export function documentOffset(region, offset) {
     return region.offsets[Math.max(0, Math.min(region.source.length, offset))];
 }
 export function documentDiagnostics(source, language, definitions) {
-    return scriptRegions(source, language).filter(region => !region.dynamic && (language === 'yuzuha' || /\$[A-Za-z_]/.test(region.source)))
-        .flatMap(region => diagnose(region.source, definitions).map(value => diagnostic(source, value.code, value.message, documentOffset(region, value.start), documentOffset(region, value.end))));
+    if (language === 'yuzuha')
+        return diagnose(source, definitions);
+    const results = [];
+    const check = analyzer(source, definitions);
+    for (const region of scriptRegions(source, language)) {
+        if (region.dynamic || !/\$[A-Za-z_]/.test(region.source))
+            continue;
+        results.push(...check(region.source, region));
+    }
+    return results;
 }
 /** A catalog is JSON data with the shape { version: 1, functions: [...] }. */
 export function parseFunctionCatalog(source) {

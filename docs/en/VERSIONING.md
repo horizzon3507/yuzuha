@@ -1,16 +1,16 @@
 # Versioning
 
 Yuzuha applies the Hory format to its history and uses **plain SemVer** for the package.
-The version of this update is **0.9.0**.
+The version of this update is **0.9.1**.
 
 ## Package and history
 
 | Location | Format in this version |
 |---|---|
-| `package.json` and the root entry of `package-lock.json` | `0.9.0` |
-| npm package and `yuzuha --version` output | `0.9.0` |
-| Changelog heading | `## v0.9.0 · 02/12/2026` |
-| Git tag | `v0.9.0` |
+| `package.json` and the root entry of `package-lock.json` | `0.9.1` |
+| npm package and `yuzuha --version` output | `0.9.1` |
+| Changelog heading | `## v0.9.1 · 18/12/2026` |
+| Git tag | `v0.9.1` |
 
 The SDK and the CLI belong to the same package. For libraries, the Hory convention keeps
 SemVer without `m`, without per-surface sections and without channel suffixes.

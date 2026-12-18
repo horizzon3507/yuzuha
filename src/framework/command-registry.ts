@@ -135,16 +135,16 @@ export class CommandRegistry {
   }
 
   private insert(next: Map<string, CompiledCommand>, entry: CompiledCommand): void {
-    for (const name of [entry.definition.name, ...(entry.definition.aliases ?? [])].map(n => n.toLowerCase())) {
-      if (next.has(name)) throw new YuzuhaError('COMMAND_DUPLICATE', `Nome ou alias duplicado: ${name}.`);
-      next.set(name, entry);
+    const names = [entry.definition.name, ...(entry.definition.aliases ?? [])];
+    for (const [i, name] of names.entries()) {
+      const key = name.toLowerCase();
+      if (next.has(key)) throw new YuzuhaError('COMMAND_DUPLICATE', `Nome ou alias duplicado: ${next === this.entries ? name : key}.`);
+      names[i] = key;
     }
+    for (const key of names) next.set(key, entry);
   }
   add(command: Command): CompiledCommand {
     const entry = this.compile(command);
-    for (const name of [entry.definition.name, ...(entry.definition.aliases ?? [])]) {
-      if (this.entries.has(name.toLowerCase())) throw new YuzuhaError('COMMAND_DUPLICATE', `Nome ou alias duplicado: ${name}.`);
-    }
     this.insert(this.entries, entry);
     return entry;
   }
@@ -207,25 +207,22 @@ export class CommandRegistry {
     t: MessageTranslator = defaultTranslator,
     renderer?: HelpRenderer,
   ): string {
-    if (!path) {
-      if (renderer) {
-        const commands = this.list().filter(command => !command.hidden).map(filterVisible);
-        return renderer({ commands, prefix });
-      }
-      return this.list().filter(command => !command.hidden).map(command => `${commandUsage(command, prefix, t)}${command.description ? `: ${command.description}` : ''}`).join('\n');
+    let command: Command | undefined;
+    if (path) {
+      const [name, ...parts] = path.trim().split(/\s+/);
+      const resolved = this.resolve(name ?? '', parts.join(' '));
+      if (!resolved || resolved.input || resolved.compiled.command.hidden) return '';
+      command = resolved.compiled.command;
     }
-    const [name, ...parts] = path.trim().split(/\s+/);
-    const resolved = this.resolve(name ?? '', parts.join(' '));
-    if (!resolved || resolved.input || resolved.compiled.command.hidden) return '';
     if (renderer) {
-      const commands = this.list().filter(command => !command.hidden).map(filterVisible);
-      return renderer({
-        command: filterVisible(snapshot(resolved.compiled.command)),
-        commands,
-        prefix,
-        query: path,
-      });
+      const commands = this.list().filter(item => !item.hidden).map(filterVisible);
+      return renderer({ commands, prefix, ...(command && { command: filterVisible(snapshot(command)), query: path }) });
     }
-    return commandHelp(resolved.compiled.command, prefix, t);
+    if (command) return commandHelp(command, prefix, t);
+    const lines: string[] = [];
+    for (const { definition } of new Set(this.entries.values())) {
+      if (!definition.hidden) lines.push(`${commandUsage(definition, prefix, t)}${definition.description ? `: ${definition.description}` : ''}`);
+    }
+    return lines.join('\n');
   }
 }

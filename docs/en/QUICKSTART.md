@@ -10,13 +10,13 @@ Use Node >=22.13 and npm. In an existing ESM project, install the version covere
 by this documentation:
 
 ```sh
-npm install yuzuha@0.9.0
+npm install yuzuha@0.9.1
 ```
 
 To scaffold a bot in a new directory, run:
 
 ```sh
-npx yuzuha@0.9.0 init ./meu-bot --ts
+npx yuzuha@0.9.1 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check

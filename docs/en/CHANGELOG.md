@@ -21,6 +21,16 @@ updating these documents. See the [full policy](VERSIONING.md).
 
 </details>
 
+## v0.9.1 · 18/12/2026
+
+The editor checks files with many scripts faster, and default help responds
+faster on bots with many subcommands.
+
+- Fixes false unknown-function warnings when JavaScript or TypeScript strings
+  contain `\X24` or `\U0024` instead of the valid escapes `\x24` or `\u0024`.
+- Preserves command order, aliases and visibility in help.
+- Updates the documentation link to [yuzuha.js.org](https://yuzuha.js.org/).
+
 ## v0.9.0 · 02/12/2026
 
 This Yuzuha library update was prepared on 02/12/2026 (v0.9.0). It brings

@@ -21,6 +21,16 @@ documentos. Veja a [política completa](VERSIONING.md).
 
 </details>
 
+## v0.9.1 · 18/12/2026
+
+O editor analisa arquivos com muitos scripts mais rápido e a ajuda padrão
+responde mais rápido em bots com muitos subcomandos.
+
+- Corrige avisos de funções desconhecidas quando strings JavaScript ou TypeScript
+  contêm `\X24` ou `\U0024` em vez dos escapes válidos `\x24` ou `\u0024`.
+- Mantém a ordem dos comandos, os aliases e a visibilidade na ajuda.
+- Atualiza o link da documentação para [yuzuha.js.org](https://yuzuha.js.org/).
+
 ## v0.9.0 · 02/12/2026
 
 Fluxer.js 3.4.0 com paridade ampliada, bootstrap opcional para composição de

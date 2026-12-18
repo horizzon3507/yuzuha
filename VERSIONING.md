@@ -1,16 +1,16 @@
 # Versionamento
 
 O Yuzuha aplica o formato Hory ao histórico e usa **SemVer simples** no pacote.
-A versão desta atualização é **0.9.0**.
+A versão desta atualização é **0.9.1**.
 
 ## Pacote e histórico
 
 | Lugar | Formato nesta versão |
 |---|---|
-| `package.json` e entrada raiz de `package-lock.json` | `0.9.0` |
-| Pacote npm e saída de `yuzuha --version` | `0.9.0` |
-| Título do changelog | `## v0.9.0 · 02/12/2026` |
-| Tag Git | `v0.9.0` |
+| `package.json` e entrada raiz de `package-lock.json` | `0.9.1` |
+| Pacote npm e saída de `yuzuha --version` | `0.9.1` |
+| Título do changelog | `## v0.9.1 · 18/12/2026` |
+| Tag Git | `v0.9.1` |
 
 O SDK e a CLI pertencem ao mesmo pacote. Para bibliotecas, a convenção Hory mantém
 SemVer sem `m`, sem seções por superfície e sem sufixos de canal.

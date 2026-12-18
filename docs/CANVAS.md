@@ -13,7 +13,7 @@ imagem nova; quando já tiver uma imagem e quiser transformá-la com Sharp, use
 O backend é um peer opcional. Instale-o somente nos bots que renderizam Canvas:
 
 ```sh
-npm install yuzuha@0.9.0 @napi-rs/canvas@^1.0.13
+npm install yuzuha@0.9.1 @napi-rs/canvas@^1.0.13
 ```
 
 Os imports `yuzuha`, `yuzuha/functions` e `yuzuha/canvas/card` continuam
