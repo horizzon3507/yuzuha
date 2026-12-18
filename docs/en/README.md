@@ -1,6 +1,6 @@
 # Yuzuha documentation
 
-This documentation covers Yuzuha 0.9.0 in JavaScript ESM and TypeScript for
+This documentation covers Yuzuha 0.9.1 in JavaScript ESM and TypeScript for
 Node >=22.13. The package uses `@fluxerjs/core` 3.4.0.
 
 JS/TS is the primary way to use the library. Function mode (`$...`) is optional

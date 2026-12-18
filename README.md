@@ -10,7 +10,7 @@ pacotes satélites por `yuzuha/sdk/*` (client, errors, message, cluster, interna
 types, rest, ws, builders, collection e util, além de voice, sharding e sharding-redis
 como peers opcionais).
 
-[0.9.0](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
+[0.9.1](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
 [Começar](#começar) · [Comandos](#escrever-comandos) · [Recursos](#recursos) · [Testes](#testar-sem-token) · [Documentação](#documentação)
 
@@ -19,7 +19,7 @@ como peers opcionais).
 ### Criar um bot
 
 ```sh
-npx yuzuha@0.9.0 init ./meu-bot --ts
+npx yuzuha@0.9.1 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check
@@ -45,7 +45,7 @@ para incluir um comando de exemplo com scripts.
 ### Usar em um projeto existente
 
 ```sh
-npm install yuzuha@0.9.0
+npm install yuzuha@0.9.1
 ```
 
 Use `"type": "module"` no `package.json`. O [guia inicial](docs/QUICKSTART.md)

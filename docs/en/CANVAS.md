@@ -12,7 +12,7 @@ To transform an existing image with Sharp, use [`yuzuha/images`](IMAGES.md).
 The backend is an optional peer dependency. Install it only in bots that render with Canvas:
 
 ```sh
-npm install yuzuha@0.9.0 @napi-rs/canvas@^1.0.13
+npm install yuzuha@0.9.1 @napi-rs/canvas@^1.0.13
 ```
 
 You can still import `yuzuha`, `yuzuha/functions`, and `yuzuha/canvas/card`
