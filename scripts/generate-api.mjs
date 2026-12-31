@@ -57,7 +57,8 @@ for (const [path, methods] of Object.entries(api.paths)) {
     if (!auth) continue;
     const input = [];
     const requiredQuery = [];
-    for (const group of ['path', 'query', 'header']) {
+    assert.ok((op.parameters ?? []).every(p => p.in === 'path' || p.in === 'query'), id + ': parâmetro sem suporte');
+    for (const group of ['path', 'query']) {
       const params = (op.parameters ?? []).filter(p => p.in === group);
       if (!params.length) continue;
       if (group === 'query') requiredQuery.push(...params.filter(p => p.required).map(p => p.name));
@@ -74,6 +75,8 @@ for (const [path, methods] of Object.entries(api.paths)) {
     const responses = Object.entries(op.responses).filter(([code]) => code.startsWith('2'))
       .map(([, response]) => response.content ? typeOf(response.content['application/json']?.schema) : 'void');
     assert.ok(responses.length, id);
+    // Fluxer can omit the message when the caller does not request a response.
+    if (id === 'execute_webhook') responses.push('void');
     const route = { method, path, auth, ...(multipart && { multipart }), ...(op.requestBody?.required && { body: true }),
       ...(requiredQuery.length && { requiredQuery }) };
     routes.push('  ' + id + ': ' + quote(route) + ',');

@@ -15,13 +15,14 @@ type Rest = Pick<REST, 'get' | 'post' | 'put' | 'patch' | 'delete'>;
 export const operations = Object.freeze(Object.keys(routes) as Operation[]);
 
 function parameter(value: unknown, name: string): string {
-  if (typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value)) {
+  if (typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value))) {
     return String(value);
   }
   throw new TypeError('Parâmetro HTTP inválido: ' + name);
 }
 
 function segment(value: unknown, name: string): string {
+  if (typeof value !== 'string' && !Number.isSafeInteger(value)) throw new TypeError('Segmento de rota inválido: ' + name);
   const text = parameter(value, name);
   if (!text || text === '.' || text === '..' || /[\\/\x00-\x1F]/.test(text)) {
     throw new TypeError('Segmento de rota inválido: ' + name);

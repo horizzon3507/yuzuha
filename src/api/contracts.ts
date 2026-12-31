@@ -175,7 +175,7 @@ export interface Operations {
   get_webhook_with_token: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string } }; output: Schemas["WebhookTokenResponse"] };
   update_webhook_with_token: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; body?: Schemas["WebhookTokenUpdateRequest"] }; output: Schemas["WebhookTokenResponse"] };
   delete_webhook_with_token: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string } }; output: void };
-  execute_webhook: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; query?: { "wait"?: string; "thread_id"?: (string | null) }; body: Schemas["WebhookMessageRequest"] }; output: Schemas["MessageResponseSchema"] };
+  execute_webhook: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; query?: { "wait"?: string; "thread_id"?: (string | null) }; body: Schemas["WebhookMessageRequest"] }; output: Schemas["MessageResponseSchema"] | void };
   execute_github_webhook: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; query?: { "thread_id"?: (string | null) }; body: Schemas["GitHubWebhook"] }; output: void };
   execute_instatus_webhook: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; body?: Schemas["InstatusWebhook"] }; output: void };
   execute_libredesk_webhook: { input: { path: { "webhook_id": Schemas["SnowflakeType"]; "token": string }; query?: { "thread_id"?: (string | null) }; body: Schemas["LibredeskWebhook"] }; output: void };

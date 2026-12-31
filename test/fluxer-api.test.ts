@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import type { REST, RequestOptions } from '@fluxerjs/rest';
 import { FluxerAPI, operations } from '../src/api.js';
@@ -42,6 +43,8 @@ test('HTTP tipado preserva cursores, arquivos, motivos, respostas, cancelamento 
   assert.equal(calls[3]?.options.auth, false);
   await assert.rejects(api.request('get_channel', { path: { channel_id: '..' } }), TypeError);
   await assert.rejects(api.request('get_channel', { path: { channel_id: '/' } }), TypeError);
+  await assert.rejects(api.request('get_channel', { path: { channel_id: 2 ** 53 } }), TypeError);
+  await assert.rejects(api.request('get_channel', { path: { channel_id: 0.5 } }), TypeError);
   await assert.rejects(api.request('get_gateway_bot', { signal: AbortSignal.abort() }), { name: 'AbortError' });
   // @ts-expect-error Operações de sessão não são operações do bot.
   await assert.rejects(api.request('set_poll_votes', {}), TypeError);
@@ -50,4 +53,27 @@ test('HTTP tipado preserva cursores, arquivos, motivos, respostas, cancelamento 
   // @ts-expect-error topic obrigatório.
   if (false) await api.request('create_stage_instance', { body: { channel_id: '1' } });
   assert.equal(calls.length, 4);
+});
+
+test('inventário cobre toda rota botToken e delimita webhook, sessão e gateway', async () => {
+  const markdown = await readFile(new URL('../docs/HTTP-MATRIX.md', import.meta.url), 'utf8');
+  const rows = markdown.split('\n').filter(line => line.startsWith('| `')).map(line => line.replaceAll('`', '').split(' | '));
+  assert.equal(rows.length, 492);
+  assert.equal(rows.filter(row => row[3]?.includes('botToken')).length, 160);
+  assert.equal(new Set(rows.map(row => row[0])).size, rows.length);
+  const listed = new Set<string>();
+  for (const [raw, http, auth, security] of rows) {
+    const id = raw!.slice(2);
+    if (auth === 'fora do cliente de bot') {
+      assert.ok(!security!.includes('botToken') && !Object.hasOwn(routes, id), id);
+      continue;
+    }
+    const spec = routes[id as keyof typeof routes];
+    assert.equal(spec.auth, auth, id);
+    assert.equal(spec.method.toUpperCase() + ' ' + spec.path, http, id);
+    assert.equal(auth === 'bot', security!.includes('botToken') || id === 'get_gateway_bot', id);
+    if (auth === 'webhook') assert.match(spec.path, /^\/webhooks\/\{webhook_id\}\/\{token\}/);
+    listed.add(id);
+  }
+  assert.deepEqual(listed, new Set(operations));
 });
