@@ -10,9 +10,9 @@
     "en": "The adapter must retain control of signed URLs and multipart upload state."
   },
   {
-    "ids": ["bulk_delete_my_messages_in_channel", "purge_personal_notes_messages"],
-    "pt": "A exclusão integral de histórico ou notas não tem o limite de 100 mensagens de `$bulkDeleteMyMessages`.",
-    "en": "Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`."
+    "ids": ["purge_personal_notes_messages"],
+    "pt": "As notas pessoais do bot não pertencem a um canal compartilhado com o autor.",
+    "en": "Personal notes belong to the bot and are outside channels shared with the author."
   },
   {
     "ids": ["get_gift_code"],
@@ -20,9 +20,9 @@
     "en": "Gift lookup would expose a redeemable code to the script."
   },
   {
-    "ids": ["get_client_geolocation", "list_private_channels", "pin_direct_message_channel", "unpin_direct_message_channel"],
-    "pt": "Localização do servidor, lista de conversas privadas e preferências da conta não pertencem ao contexto de um comando.",
-    "en": "Host location, private conversation lists and account preferences fall outside the scope of a command."
+    "ids": ["get_client_geolocation"],
+    "pt": "A localização do servidor que executa o bot é privada.",
+    "en": "The location of the host running the bot is private."
   },
   {
     "ids": ["create_voice_fluxer_voice_outcome_report", "create_voice_fluxer_voice_server_check"],

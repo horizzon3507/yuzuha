@@ -110,6 +110,14 @@ async function overwriteKind(client: Client, channel: GuildChannel, targetID: st
 export function createChannelsResources(client: Client): ChannelsResources {
   const api = new FluxerAPI(client);
   return {
+    async sharedPrivateIDs(userID, signal) {
+      const channels = await new FluxerAPI(client, { validation: 'strict' }).request('list_private_channels', { signal });
+      return channels.filter(item => item.guild_id == null && (item.type === 1 || item.type === 3)
+        && item.recipients?.some(recipient => recipient.id === userID)).map(item => item.id);
+    },
+    async pinPrivate(channel_id, pinned, signal) {
+      await api.request(pinned ? 'pin_direct_message_channel' : 'unpin_direct_message_channel', { path: { channel_id }, signal });
+    },
     async changeForumTag(channel_id, change, signal) {
       const result = await request();
       return (result.available_tags ?? []).map(tag => ({ id: tag.id, name: tag.name, moderated: tag.moderated,

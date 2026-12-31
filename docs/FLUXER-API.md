@@ -146,6 +146,14 @@ Os três recursos acima são opcionais em adaptadores personalizados.
   e `$premiumPrices[BR]` consultam dados públicos. O mural aplica paginação
   local. Preços usam unidades menores da moeda, como centavos.
 - `$reportFlow[message;in_app;pt-BR]` consulta telas e opções sem enviar uma denúncia.
+- `$sharedPrivateChannelIDs` lista apenas IDs de conversas em comum com o autor.
+  Use em uma conversa individual com o bot. `$pinPrivateChannel[true]` fixa a conversa
+  atual e `false` desafixa. Essas duas funções exigem um dono configurado no bot
+  que participe da [conversa privada](https://docs.fluxer.com/http-api/users/private-channels/).
+- **`$deleteMyChannelMessages` pede a exclusão de todas as mensagens do bot no canal
+  atual e nas threads dele.** Exige dono do bot, `ManageMessages` e `SendMessages`
+  dos dois atores. Não envia senha nem código de verificação. Para limitar a
+  limpeza às últimas 100 mensagens, use `$bulkDeleteMyMessages[100]`.
 - `$botNickname[Ajuda]` exige `ManageNicknames` do autor e `ChangeNickname` do bot.
   `$botRole[123;true]` adiciona o cargo e `false` remove. Ambos precisam de
   `ManageRoles`. O autor precisa estar acima do bot ou ser dono do servidor.
@@ -157,8 +165,8 @@ Os três recursos acima são opcionais em adaptadores personalizados.
   A validação confere o lote antes da chamada. Só aceita cargos sem permissões
   de servidor. Revise também as permissões específicas dos canais.
 
-Das 183 operações do cliente de bot, 169 têm uma função relacionada na matriz. As outras
-14 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
+Das 183 operações do cliente de bot, 173 têm uma função relacionada na matriz. As outras
+10 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
 apenas parte dos argumentos. Por exemplo, `$voiceState` consulta o Gateway.
 
 A [referência](functions/FUNCTIONS.md) lista argumentos e retornos.

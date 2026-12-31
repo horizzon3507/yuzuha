@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **510 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **513 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -57,6 +57,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$fetchSlowmode[canal?]` | Consulta modo lento atualizado do canal do servidor atual. |  |
 | `$followAnnouncement[anúncio;destino]` | Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais. |  |
 | `$moveChannel[canal;posição]` | Move um canal para a posição indicada, a partir de 0. |  |
+| `$pinPrivateChannel[fixar]` | Fixa (true) ou desafixa (false) a conversa privada atual. Somente donos do bot que participam da conversa. |  |
 | `$removeRecipient[usuário]` | Altera destinatário somente no grupo DM atual; adicionar exige dono, remover terceiros também. Não altera o bot. |  |
 | `$rtcRegions[canal?]` | Lista regiões RTC do canal de voz do servidor atual. |  |
 | `$sendTyping[canal?]` | Envia indicação de digitação no servidor atual; exige SendMessages de autor e bot. |  |
@@ -64,6 +65,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$setChannelPositions[posições]` | Reposiciona de 1 a 100 canais por id/position; valida todos no servidor atual com ManageChannels de autor e bot. |  |
 | `$setContentWarning[canal;nível;texto?;motivo?]` | Define aviso de conteúdo: 0 herda, 1 ativa, vazio remove o override. |  |
 | `$setDefaultForumLayout[canal;layout]` | Define layout default/list/grid do fórum; vazio remove override. Exige ManageChannels de autor e bot. |  |
+| `$sharedPrivateChannelIDs` | Lista IDs de conversas privadas em comum com o bot. Só donos do bot em uma DM individual. |  |
 | `$slowmode[segundos;canal?]` | Define o modo lento (0 a 21600s). |  |
 | `$typing` | Envia indicador de digitação no canal atual; exige SendMessages de autor e bot. |  |
 
@@ -357,6 +359,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada; exige ReadMessageHistory de autor e bot no canal. |  |
 | `$deleteAttachment[mensagem;anexo;canal?]` | Remove anexo de mensagem; autor próprio ou ManageMessages, sempre com autoridade do bot. |  |
 | `$deleteMessage[canalID;mensagemID]` | Apaga mensagem. |  |
+| `$deleteMyChannelMessages` | Pede exclusão de todas as mensagens do bot no canal atual e suas threads. Somente donos do bot. Autor e bot precisam de ManageMessages e SendMessages. |  |
 | `$dm[usuário;conteúdo]` | Envia mensagem direta e retorna o ID; não menciona usuários automaticamente. |  |
 | `$editMessage[canalID;mensagemID;texto ou embed]` | Edita mensagem. |  |
 | `$endPoll[mensagem]` | Encerra uma enquete do bot no canal atual. Exige ManageMessages do autor. |  |

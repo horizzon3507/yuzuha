@@ -133,6 +133,14 @@ All three resources are optional for custom adapters.
   and `$premiumPrices[BR]` read public data. Wall pagination is local.
   Prices use minor currency units such as cents.
 - `$reportFlow[message;in_app;en-US]` reads screens and options without filing a report.
+- `$sharedPrivateChannelIDs` lists only the IDs of conversations shared with the
+  author. Run it in a one-to-one DM. `$pinPrivateChannel[true]` pins the current
+  conversation and `false` unpins it. Both functions require a configured bot owner
+  participating in the [private channel](https://docs.fluxer.com/http-api/users/private-channels/).
+- **`$deleteMyChannelMessages` requests deletion of all bot messages in the current
+  channel and its threads.** It requires a bot owner and both actors need
+  `ManageMessages` and `SendMessages`. It never sends a password or verification
+  code. Use `$bulkDeleteMyMessages[100]` to limit cleanup to the last 100 messages.
 - `$botNickname[Help]` requires `ManageNicknames` for the author and `ChangeNickname`
   for the bot. `$botRole[123;true]` adds a role and `false` removes it. Both actors
   need `ManageRoles`. The author must outrank the bot or own the guild. The role
@@ -144,8 +152,8 @@ All three resources are optional for custom adapters.
   Validation checks the batch before sending it. Only roles with zero guild
   permissions qualify. Review channel overrides as well.
 
-The inventory links 169 of the 183 bot client operations to related functions. The remaining
-14 only have native access in this inventory. A function may use cached data or
+The inventory links 173 of the 183 bot client operations to related functions. The remaining
+10 only have native access in this inventory. A function may use cached data or
 support a subset of the arguments. For instance, `$voiceState` uses the Gateway.
 See the [function reference](functions/FUNCTIONS.md).
 

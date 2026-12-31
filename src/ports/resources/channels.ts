@@ -88,6 +88,8 @@ export type ForumTagChange =
 export interface ForumTagInfo extends Required<ForumTagInput> { id: string }
 
 export interface ChannelsResources {
+  sharedPrivateIDs?(userID: string, signal?: AbortSignal): Promise<string[]>;
+  pinPrivate?(id: string, pinned: boolean, signal?: AbortSignal): Promise<void>;
   changeForumTag?(channelID: string, change: ForumTagChange, signal?: AbortSignal): Promise<ForumTagInfo[]>;
   get(channelID: string): Promise<ChannelInfo>;
   addRecipient(channelID: string, userID: string): Promise<void>;

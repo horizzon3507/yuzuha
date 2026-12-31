@@ -19,8 +19,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | Status | Itens |
 |---|---:|
-| function | 464 |
-| equivalent | 537 |
+| function | 465 |
+| equivalent | 536 |
 | excluded | 944 |
 | pending | 0 |
 
@@ -1174,7 +1174,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Channel._patch` | method | excluded | internal | Helper interno, backing state ou patch de sessão; usar a operação pública autorizada. |
 | `@fluxerjs/core#Channel.acknowledgePins` | method | function | $acknowledgePins | Atualiza leitura dos pins somente no canal atual, com ReadMessageHistory de autor e bot ou participação na DM. |
 | `@fluxerjs/core#Channel.bulkDelete` | method | function | $bulkDelete | Exclusão autorizada de 1 a 100 IDs, com deduplicação e preservação da resposta parcial. |
-| `@fluxerjs/core#Channel.bulkDeleteMyMessages` | method | equivalent | $bulkDeleteMyMessages | Exclusão limitada às mensagens do bot em janela de até 100 mensagens; sem rota global ou sudo de sessão, com ManageMessages de autor e bot. |
+| `@fluxerjs/core#Channel.bulkDeleteMyMessages` | method | function | $deleteMyChannelMessages | Exclusão integral no canal atual e suas threads, sem credenciais sudo. Exige dono do bot e ManageMessages e SendMessages dos dois atores. |
 | `@fluxerjs/core#Channel.canSendMessage` | method | equivalent | $canSend | Consulta permissões efetivas de envio em canal do servidor atual. |
 | `@fluxerjs/core#Channel.clearReadState` | method | function | $clearReadState | Limpa estado de leitura somente do canal atual, com autorização de autor e bot ou participação na DM. |
 | `@fluxerjs/core#Channel.client` | property | excluded | raw-transport | Referência ao client/transporte SDK não é valor de script; usar recursos autorizados. |

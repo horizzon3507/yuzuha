@@ -11,8 +11,8 @@ Yuzuha. Os dois modos usam o mesmo contexto e os mesmos serviços.
 ## O que significa paridade
 
 A matriz do SDK classifica **1.001 dos 1.001 itens no escopo** entre 1.945 IDs.
-São 464 mapeamentos diretos, 537 equivalências, 944 exclusões e zero IDs
-pendentes. O registro tem **510 funções canônicas**.
+São 465 mapeamentos diretos, 536 equivalências, 944 exclusões e zero IDs
+pendentes. O registro tem **513 funções canônicas**.
 O [cliente HTTP](FLUXER-API.md) tem escopo e testes próprios.
 Essas contagens não medem cada argumento, resposta ou permissão.
 
@@ -122,7 +122,7 @@ para listar declarações novas, alteradas e removidas, incluindo sobrecargas.
 | Estado e casos | `ctx.data`, TTL, userFor, transaction entre chaves e stores | Variáveis, TTL, incrementos, listas, casos e dataTransaction com operações declarativas |
 | Agendamentos | `ctx.scheduler`, cron/fusos, concorrência limitada, histórico, heartbeat e controles | schedule, scheduleEvery, scheduleCron, controles, histórico, reexecução e retry com jitter |
 | HTTP | `request`, `requestBytes`, `stream`, `multipart`, `withPolicy` e cancelamento | `$http`, `$httpJson`, `$httpMultipart` e download de imagens com política de rede por comando |
-| CLI, plugins, comandos e middleware | Recursos próprios do Yuzuha; lint/catálogos/cenários e manutenção de dados | 510 funções canônicas; comandos e eventos de script |
+| CLI, plugins, comandos e middleware | Recursos próprios do Yuzuha; lint/catálogos/cenários e manutenção de dados | 513 funções canônicas; comandos e eventos de script |
 | Composição de cartões | `ctx.canvas`, `yuzuha/canvas` (napi em processo) e `yuzuha/canvas/card` (builder isolado), com peer opcional `@napi-rs/canvas`; envio pelo contexto | 12 funções `$canvas*` para cenas privadas por execução; envio sem retorno automático |
 
 A camada nativa do Yuzuha — o caminho principal — acrescenta schemas de argumentos

@@ -18,6 +18,30 @@ async function country(c: FunctionCall) {
 }
 
 export const fluxerHttpFunctions = defineFunctions(fn => {
+  fn('sharedPrivateChannelIDs', 'channels', 0, 0, '', 'Lista IDs de conversas privadas em comum com o bot. Só donos do bot em uma DM individual.', async c => {
+    operator(c);
+    const { channels } = c.ctx.resources;
+    if (c.ctx.guildID) throw new GuardError('Use uma conversa privada individual.');
+    const current = await c.wait(channels.get(c.ctx.channelID));
+    if (current.id !== c.ctx.channelID || current.type !== 1 || current.guildID !== null
+      || !current.recipientIDs?.includes(c.ctx.authorID)) throw new GuardError('Use uma conversa privada individual.');
+    return c.wait(required(channels.sharedPrivateIDs).call(channels, c.ctx.authorID, c.ctx.signal));
+  });
+  fn('pinPrivateChannel', 'channels', 1, 1, '[fixar]', 'Fixa (true) ou desafixa (false) a conversa privada atual. Somente donos do bot que participam da conversa.', async c => {
+    operator(c);
+    const { channels } = c.ctx.resources, flag = await c.text(0);
+    if (flag !== 'true' && flag !== 'false') invalid('Use true ou false.');
+    await c.wait(required(channels.pinPrivate).call(channels, c.ctx.channelID, flag === 'true', c.ctx.signal));
+    return '';
+  });
+  fn('deleteMyChannelMessages', 'messages', 0, 0, '', 'Pede exclusão de todas as mensagens do bot no canal atual e suas threads. Somente donos do bot. Autor e bot precisam de ManageMessages e SendMessages.', async c => {
+    operator(c);
+    c.ctx.requireGuild();
+    await c.wait(c.ctx.requirePermission('ManageMessages', false, undefined, c.ctx.channelID));
+    await c.wait(c.ctx.requirePermission('ManageMessages', true, undefined, c.ctx.channelID));
+    await c.wait(c.ctx.resources.messages.bulkDeleteOwn(c.ctx.channelID));
+    return '';
+  });
   fn('botNickname', 'users', 1, 1, '[apelido]', 'Define o apelido local do bot. Vazio remove. Exige ManageNicknames do autor e ChangeNickname do bot.', async c => {
     const { self } = c.ctx.resources;
     await c.wait(required(self.nickname).call(self, c.ctx.requireGuild(), await c.text(0) || null, c.ctx.signal));

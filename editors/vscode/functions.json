@@ -3844,6 +3844,30 @@
     "description": "Toca um som no canal de voz conectado."
   },
   {
+    "name": "sharedPrivateChannelIDs",
+    "category": "channels",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$sharedPrivateChannelIDs",
+    "description": "Lista IDs de conversas privadas em comum com o bot. Só donos do bot em uma DM individual."
+  },
+  {
+    "name": "pinPrivateChannel",
+    "category": "channels",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$pinPrivateChannel[fixar]",
+    "description": "Fixa (true) ou desafixa (false) a conversa privada atual. Somente donos do bot que participam da conversa."
+  },
+  {
+    "name": "deleteMyChannelMessages",
+    "category": "messages",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$deleteMyChannelMessages",
+    "description": "Pede exclusão de todas as mensagens do bot no canal atual e suas threads. Somente donos do bot. Autor e bot precisam de ManageMessages e SendMessages."
+  },
+  {
     "name": "botNickname",
     "category": "users",
     "minArgs": 1,

@@ -467,6 +467,18 @@ export function bindAuthorizedResources(
       return mutate(() => source.roles.move(guildID, target.id, position));
     },
   }, channels: {
+    async sharedPrivateIDs(userID, signal) {
+      if (scope.guildID || !scope.authorID || userID !== scope.authorID) throw new GuardError('Consulta restrita às próprias conversas privadas.');
+      if (!source.channels.sharedPrivateIDs) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Conversas privadas indisponíveis.');
+      return source.channels.sharedPrivateIDs(userID, signal);
+    },
+    async pinPrivate(id, pinned, signal) {
+      if (scope.guildID || !scope.authorID || typeof pinned !== 'boolean') throw new GuardError('Fixação restrita a conversas privadas.');
+      const dm = await guards().dm(id);
+      if (dm.type !== 1 && dm.type !== 3) throw new GuardError('Canal privado inválido.');
+      if (!source.channels.pinPrivate) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Fixação de conversa indisponível.');
+      return source.channels.pinPrivate(id, pinned, signal);
+    },
     changeForumTag: source.channels.changeForumTag && (async (id, change, signal) => {
       const input = { ...change };
       if (!['create', 'edit', 'delete'].includes(input.action)

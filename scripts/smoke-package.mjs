@@ -23,6 +23,7 @@ newFunctions.push('cdnURL', 'inviteURL', 'instanceValue', 'sdkConstant', 'flags'
 newFunctions.push('instanceInfo', 'cacheStats', 'fetchGatewayMembers', 'collectMessages', 'editWebhookMessage', 'shardInfo', 'botReadiness');
 newFunctions.push('crosspost', 'crosspostSource', 'followAnnouncement', 'announcementFollowerStats', 'emojiSource', 'stickerSource',
   'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'instanceBadges', 'channelPostData');
+newFunctions.push('sharedPrivateChannelIDs', 'pinPrivateChannel', 'deleteMyChannelMessages');
 newFunctions.push('botNickname', 'botRole', 'replaceSelfAssignableRoles', 'channelInvites', 'guildWebhooks',
   'webhookProfile', 'webhookCallback', 'entranceSound', 'publicApplication', 'usernameTagAvailable', 'operatorPassRelease', 'operatorPassState',
   'operatorPassWall', 'premiumPrices', 'reportFlow');
@@ -338,7 +339,7 @@ try {
   const metadata = JSON.parse(await readFile(join(editor, 'functions.json'), 'utf8'));
   assert.ok(metadata.some(fn => fn.name === 'searchMessages'));
   const sourceMetadata = JSON.parse(await readFile(join(root, 'editors/vscode/functions.json'), 'utf8'));
-  assert.equal(metadata.length, 510);
+  assert.equal(metadata.length, 513);
   assert.equal(metadata.length, sourceMetadata.length);
   for (const name of newFunctions) assert.ok(metadata.some(fn => fn.name === name), name);
   assert.ok(metadata.some(fn => fn.name === 'modMuteMember'));

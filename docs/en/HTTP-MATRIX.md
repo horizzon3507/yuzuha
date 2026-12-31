@@ -13,13 +13,13 @@ Native only indicates no mapped function, including operations that require secr
 
 ## Operations without a script function
 
-Of the 183 bot client operations, 169 have a related script function. The other 14 are grouped below.
+Of the 183 bot client operations, 173 have a related script function. The other 10 are grouped below.
 
 - `logout_user`, `delete_guild`. Ending a session or deleting a guild requires explicit lifecycle control by the operator.
 - `request_presigned_message_attachment_uploads`, `abort_multipart_message_attachment_uploads`, `complete_multipart_message_attachment_uploads`. The adapter must retain control of signed URLs and multipart upload state.
-- `bulk_delete_my_messages_in_channel`, `purge_personal_notes_messages`. Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`.
+- `purge_personal_notes_messages`. Personal notes belong to the bot and are outside channels shared with the author.
 - `get_gift_code`. Gift lookup would expose a redeemable code to the script.
-- `get_client_geolocation`, `list_private_channels`, `pin_direct_message_channel`, `unpin_direct_message_channel`. Host location, private conversation lists and account preferences fall outside the scope of a command.
+- `get_client_geolocation`. The location of the host running the bot is private.
 - `create_voice_fluxer_voice_outcome_report`, `create_voice_fluxer_voice_server_check`. These operations depend on the voice client's connection state and telemetry.
 
 ## Inventory
@@ -97,7 +97,7 @@ Of the 183 bot client operations, 169 have a related script function. The other 
 | `send_message` | `POST /channels/{channel_id}/messages` | bot | botToken, sessionToken | `$sendMessage` |
 | `clear_channel_read_state` | `DELETE /channels/{channel_id}/messages/ack` | bot | botToken, sessionToken | `$clearReadState` |
 | `bulk_delete_messages` | `POST /channels/{channel_id}/messages/bulk-delete` | bot | botToken, sessionToken | `$bulkDelete` |
-| `bulk_delete_my_messages_in_channel` | `POST /channels/{channel_id}/messages/bulk-delete-mine` | bot | botToken, sessionToken | native only |
+| `bulk_delete_my_messages_in_channel` | `POST /channels/{channel_id}/messages/bulk-delete-mine` | bot | botToken, sessionToken | `$deleteMyChannelMessages` |
 | `list_pinned_messages` | `GET /channels/{channel_id}/messages/pins` | bot | botToken, sessionToken | `$pinnedMessagesPage` |
 | `purge_personal_notes_messages` | `POST /channels/{channel_id}/messages/purge` | bot | botToken, sessionToken | native only |
 | `get_message` | `GET /channels/{channel_id}/messages/{message_id}` | bot | botToken, sessionToken | `$fetchMessage` |
@@ -352,11 +352,11 @@ Of the 183 bot client operations, 169 have a related script function. The other 
 | `forget_authorized_ips` | `DELETE /users/@me/authorized-ips` | outside bot client | sessionToken | — |
 | `list_billing_documents` | `GET /users/@me/billing/documents` | outside bot client | sessionToken | — |
 | `download_billing_document` | `GET /users/@me/billing/documents/{document_id}/pdf` | outside bot client | sessionToken | — |
-| `list_private_channels` | `GET /users/@me/channels` | bot | botToken, sessionToken | native only |
+| `list_private_channels` | `GET /users/@me/channels` | bot | botToken, sessionToken | `$sharedPrivateChannelIDs` |
 | `create_private_channel` | `POST /users/@me/channels` | bot | botToken, sessionToken | `$createDM` |
 | `preload_messages_for_channels_alt` | `POST /users/@me/channels/messages/preload` | bot | botToken, sessionToken | `$preloadMessages` |
-| `pin_direct_message_channel` | `PUT /users/@me/channels/{channel_id}/pin` | bot | botToken, sessionToken | native only |
-| `unpin_direct_message_channel` | `DELETE /users/@me/channels/{channel_id}/pin` | bot | botToken, sessionToken | native only |
+| `pin_direct_message_channel` | `PUT /users/@me/channels/{channel_id}/pin` | bot | botToken, sessionToken | `$pinPrivateChannel` |
+| `unpin_direct_message_channel` | `DELETE /users/@me/channels/{channel_id}/pin` | bot | botToken, sessionToken | `$pinPrivateChannel` |
 | `claim_account` | `POST /users/@me/claim` | outside bot client | sessionToken | — |
 | `list_connections` | `GET /users/@me/connections` | outside bot client | oauth2Token, sessionToken | — |
 | `initiate_connection` | `POST /users/@me/connections` | outside bot client | sessionToken | — |

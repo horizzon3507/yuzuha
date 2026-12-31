@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **510 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **513 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -57,6 +57,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$fetchSlowmode[channel?]` | Looks up the up-to-date slow mode of the current server's channel. |  |
 | `$followAnnouncement[announcement;destination]` | Follows an announcement channel into the destination; requires ManageWebhooks for both author and bot in both channels. |  |
 | `$moveChannel[channel;position]` | Moves a channel to the given position, starting at 0. |  |
+| `$pinPrivateChannel[pin]` | Pin (true) or unpin (false) the current private channel. Restricted to bot owners who participate in the conversation. |  |
 | `$removeRecipient[user]` | Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot. |  |
 | `$rtcRegions[channel?]` | Lists the RTC regions of the current server's voice channel. |  |
 | `$sendTyping[channel?]` | Sends a typing indicator in the current server; requires SendMessages for both author and bot. |  |
@@ -64,6 +65,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$setChannelPositions[positions]` | Repositions 1 to 100 channels by id/position; validates all of them in the current server with ManageChannels for both author and bot. |  |
 | `$setContentWarning[channel;level;text?;reason?]` | Sets a content warning: 0 inherits, 1 enables, empty removes the override. |  |
 | `$setDefaultForumLayout[channel;layout]` | Sets the forum's default/list/grid layout; empty removes the override. Requires ManageChannels for both author and bot. |  |
+| `$sharedPrivateChannelIDs` | List IDs of private channels shared with the bot. Restricted to bot owners in one-to-one DMs. |  |
 | `$slowmode[seconds;channel?]` | Sets slow mode (0 to 21600s). |  |
 | `$typing` | Sends a typing indicator in the current channel; requires SendMessages for both author and bot. |  |
 
@@ -357,6 +359,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$crosspostSource[message;channel?]` | Looks up the source of a crossposted message; author and bot need ReadMessageHistory in the channel. |  |
 | `$deleteAttachment[message;attachment;channel?]` | Removes an attachment from a message; own author or ManageMessages, always with the bot's authority. |  |
 | `$deleteMessage[channelID;messageID]` | Deletes a message. |  |
+| `$deleteMyChannelMessages` | Request deletion of all bot messages in this channel and its threads. Bot owners only. Both actors need ManageMessages and SendMessages. |  |
 | `$dm[user;content]` | Sends a direct message and returns its ID; does not mention users automatically. |  |
 | `$editMessage[channelID;messageID;text or embed]` | Edits a message. |  |
 | `$endPoll[message]` | End the bot's poll. The author needs ManageMessages. |  |

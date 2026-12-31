@@ -19,8 +19,8 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 
 | Status | Items |
 |---|---:|
-| function | 464 |
-| equivalent | 537 |
+| function | 465 |
+| equivalent | 536 |
 | excluded | 944 |
 | pending | 0 |
 
@@ -1174,7 +1174,7 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/core#Channel._patch` | method | excluded | internal | An internal helper, backing state, or session patch; use the authorized public operation. |
 | `@fluxerjs/core#Channel.acknowledgePins` | method | function | $acknowledgePins | Updates the pin read state only in the current channel, requiring ReadMessageHistory for both the author and the bot, or participation in the DM. |
 | `@fluxerjs/core#Channel.bulkDelete` | method | function | $bulkDelete | Authorized deletion of 1 to 100 IDs, with deduplication and preservation of the partial response. |
-| `@fluxerjs/core#Channel.bulkDeleteMyMessages` | method | equivalent | $bulkDeleteMyMessages | Deletion is limited to the bot's messages within a window of up to 100 messages; no global route or session sudo is available, and both the author and the bot need ManageMessages. |
+| `@fluxerjs/core#Channel.bulkDeleteMyMessages` | method | function | $deleteMyChannelMessages | Full deletion in the current channel and its threads without sudo credentials. Requires a bot owner and ManageMessages and SendMessages for both actors. |
 | `@fluxerjs/core#Channel.canSendMessage` | method | equivalent | $canSend | Queries effective permissions to send messages in a channel in the current server. |
 | `@fluxerjs/core#Channel.clearReadState` | method | function | $clearReadState | Clears read state only for the current channel, with author and bot authorization or DM participation. |
 | `@fluxerjs/core#Channel.client` | property | excluded | raw-transport | A reference to the SDK client/transport is not a script value; use authorized resources. |
