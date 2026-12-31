@@ -4,6 +4,48 @@ import { text } from '../../runtime/values.js';
 import { defineFunctions } from '../definition.js';
 import { deepEqual, integer, jsonClone, requireArray, typedScalar } from './common.js';
 
+// Keys only select candidates. deepEqual decides equality even on key collisions.
+function groupKey(item: unknown, depth = 0): string {
+  if (item === null || typeof item !== 'object') return typeof item + ':' + String(item);
+  if (depth === 8) return '*';
+  if (Array.isArray(item)) return '[' + item.map(value => groupKey(value, depth + 1)).join(',') + ']';
+  const record = item as Record<string, unknown>;
+  let key = '{';
+  for (const field of Object.keys(record).sort()) key += field + ':' + groupKey(record[field], depth + 1) + ',';
+  return key + '}';
+}
+
+const negativeZero = Symbol();
+class ValueIndex {
+  private readonly primitives = new Set<unknown>();
+  private readonly objects = new Map<string, object[]>();
+
+  contains(item: unknown, insert = false): boolean {
+    if (item === null || typeof item !== 'object') {
+      const key = Object.is(item, -0) ? negativeZero : item;
+      if (this.primitives.has(key)) return true;
+      if (insert) this.primitives.add(key);
+    } else {
+      const key = groupKey(item);
+      const group = this.objects.get(key);
+      if (group?.some(value => deepEqual(value, item))) return true;
+      if (insert) {
+        if (group) group.push(item);
+        else this.objects.set(key, [item]);
+      }
+    }
+    return false;
+  }
+}
+
+function distinct(values: unknown[], other?: ValueIndex, include?: boolean): unknown[] {
+  const seen = new ValueIndex(), result: unknown[] = [];
+  for (const value of values) {
+    if (!seen.contains(value, true) && (!other || other.contains(value) === include)) result.push(value);
+  }
+  return result;
+}
+
 function compareValues(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a < b ? -1 : a > b ? 1 : 0;
   const left = text(a), right = text(b);
@@ -62,22 +104,7 @@ export const arrayFunctions = defineFunctions(fn => {
   });
   fn('arrayReverse', 'language', 1, 1, '[array]', 'Retorna cópia invertida do array.', async c => [...requireArray(await c.arg(0))].reverse());
   fn('arrayUnique', 'language', 1, 1, '[array]', 'Remove duplicados, mantendo a primeira ocorrência.', async c => {
-    const base = requireArray(await c.arg(0));
-    const result: unknown[] = [];
-    const primitives = new Set<unknown>(), objects: unknown[] = [];
-    const negativeZero = Symbol();
-    for (const item of base) {
-      if (item !== null && typeof item === 'object') {
-        if (objects.some(known => deepEqual(known, item))) continue;
-        objects.push(item);
-      } else {
-        const key = Object.is(item, -0) ? negativeZero : item;
-        if (primitives.has(key)) continue;
-        primitives.add(key);
-      }
-      result.push(item);
-    }
-    return result;
+    return distinct(requireArray(await c.arg(0)));
   });
   for (const operation of ['Union', 'Intersection', 'Difference'] as const) {
     const descriptions = {
@@ -88,13 +115,10 @@ export const arrayFunctions = defineFunctions(fn => {
     fn(`array${operation}`, 'language', 2, 2, '[array;outroArray]', descriptions[operation] + ' Máximo de 1000 itens somados.', async c => {
       const left = requireArray(await c.arg(0)), right = requireArray(await c.arg(1));
       if (left.length + right.length > 1000) throw new YuzuhaError('ARRAY_SET', 'Operações de conjuntos aceitam até 1000 itens somados.');
-      const result: unknown[] = [];
-      for (const item of operation === 'Union' ? [...left, ...right] : left) {
-        if (result.some(known => deepEqual(known, item))) continue;
-        const contains = operation === 'Union' || right.some(known => deepEqual(known, item));
-        if (operation === 'Difference' ? !contains : contains) result.push(item);
-      }
-      return result;
+      if (operation === 'Union') return distinct(left.concat(right));
+      const other = new ValueIndex();
+      for (const item of right) other.contains(item, true);
+      return distinct(left, other, operation === 'Intersection');
     });
   }
   fn('range', 'language', 2, 3, '[início;fim;passo?]', 'Sequência de números; no máximo 1000 itens.', async c => {
@@ -105,7 +129,10 @@ export const arrayFunctions = defineFunctions(fn => {
     if ((step > 0 && start > end) || (step < 0 && start < end)) throw new YuzuhaError('RANGE', 'Intervalo vazio para o passo informado.');
     const size = (BigInt(end) - BigInt(start)) / BigInt(step) + 1n;
     if (size > 1000n) throw new YuzuhaError('RANGE', 'Intervalo excede 1000 itens.');
-    return Array.from({ length: Number(size) }, (_, index) => Number(BigInt(start) + BigInt(index) * BigInt(step)));
+    const values = new Array<number>(Number(size));
+    let current = start || 0;
+    for (let i = 0; i < values.length; i++, current += step) values[i] = current;
+    return values;
   });
   fn('paginate', 'language', 3, 3, '[array;página;tamanho]', 'Página 1-based do array.', async c => {
     const base = requireArray(await c.arg(0));
