@@ -57,7 +57,19 @@ when a bot or instance cannot receive the event. Use
   `$soundboard[true]` lists default sounds. `$soundSend[123;456]` plays a sound
   in the connected channel. External sounds also require `UseExternalSounds`.
 
-All three resources are optional for custom adapters. See the [function reference](functions/FUNCTIONS.md).
+All three resources are optional for custom adapters.
+
+- `ctx.resources.channels.changeForumTag` creates, edits and deletes forum and media
+  tags. `$createForumTag[123;Art;true]`, `$editForumTag[123;456;Music]` and
+  `$deleteForumTag[123;456]` require `ManageChannels` and return the updated tags.
+- `$roleMemberCounts` requires `ManageRoles` for both actors and excludes `@everyone`.
+  Fluxer counts can be up to 30 seconds old.
+- `$soundSource[123;456]` reads the public profile of a discoverable source guild.
+
+The inventory links 150 native operations to related functions. The remaining
+33 only have native access in this inventory. A function may use cached data or
+support a subset of the arguments. For instance, `$voiceState` uses the Gateway.
+See the [function reference](functions/FUNCTIONS.md).
 
 ## Verify the contracts
 

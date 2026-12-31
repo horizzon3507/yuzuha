@@ -7,6 +7,9 @@ const file = process.argv[2];
 if (!file) throw new Error('Uso: node scripts/generate-api.mjs openapi.json [--check]');
 const raw = await readFile(file);
 const api = JSON.parse(raw);
+const mappings = JSON.parse(await readFile(new URL('./http-functions.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(await readFile('editors/vscode/functions.json', 'utf8'));
+const builtins = new Set(catalog.map(item => item.name));
 assert.match(api.openapi, /^3\.1\./);
 const digest = createHash('sha256').update(raw).digest('hex');
 const publicIDs = new Set(['get_well_known_fluxer', 'list_instance_badges', 'get_invite', 'get_public_application',
@@ -52,8 +55,12 @@ for (const [path, methods] of Object.entries(api.paths)) {
     const auth = schemes.includes('botToken') || id === 'get_gateway_bot' ? 'bot'
       : schemes.length ? null : path.startsWith('/webhooks/') && path.includes('{token}') ? 'webhook'
       : publicIDs.has(id) ? 'public' : null;
+    assert.equal(Object.hasOwn(mappings, id), Boolean(auth), 'Classifique a operação em scripts/http-functions.json: ' + id);
+    const fn = mappings[id];
+    if (fn != null) assert.ok(builtins.has(fn), id + ': função desconhecida ' + fn);
+    const script = !auth ? '—' : fn ? '`$' + fn + '`' : 'só nativo';
     rows.push('| `' + id + '` | `' + method.toUpperCase() + ' ' + path + '` | ' +
-      (auth ?? 'fora do cliente de bot') + ' | ' + (schemes.join(', ') || 'sem esquema declarado') + ' |');
+      (auth ?? 'fora do cliente de bot') + ' | ' + (schemes.join(', ') || 'sem esquema declarado') + ' | ' + script + ' |');
     if (!auth) continue;
     const input = [];
     const requiredQuery = [];
@@ -83,6 +90,7 @@ for (const [path, methods] of Object.entries(api.paths)) {
     operations.push('  ' + id + ': { input: { ' + input.join('; ') + ' }; output: ' + [...new Set(responses)].join(' | ') + ' };');
   }
 }
+assert.equal(Object.keys(mappings).length, routes.length, 'Mapeamento HTTP obsoleto.');
 for (const name of used) schemas.push('  ' + quote(name) + ': ' + typeOf(api.components.schemas[name]) + ';');
 const outputs = {
   'src/api/contracts.ts': preamble + 'export interface Operations {\n' + operations.join('\n') +
@@ -94,7 +102,10 @@ const outputs = {
     'A coluna de acesso identifica a credencial enviada pelo cliente. Suporte de rota e tipos não comprova autorização no servidor nem cobertura no function mode.',
     'O gateway usa a autenticação do bot. Webhooks com token na URL e consultas públicas não enviam o token do bot.',
     'Operações fora do cliente incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.', '',
-    '| Operação | HTTP | Acesso | OpenAPI |', '|---|---|---|---|', ...rows, ''].join('\n'),
+    'A última coluna indica uma função relacionada à tarefa. Ela pode usar cache, composição ou apenas parte dos parâmetros.',
+    'Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comprova uma chamada HTTP idêntica.',
+    '“Só nativo” indica ausência de função mapeada, inclusive em operações com credenciais ou efeitos de ciclo de vida.', '',
+    '| Operação | HTTP | Acesso | OpenAPI | Script relacionado |', '|---|---|---|---|---|', ...rows, ''].join('\n'),
 };
 for (const [path, source] of Object.entries(outputs)) {
   if (process.argv.includes('--check')) assert.equal(await readFile(path, 'utf8'), source, path);

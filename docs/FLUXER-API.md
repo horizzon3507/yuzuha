@@ -64,7 +64,20 @@ ou a credencial do bot não recebe o evento. Para scripts use
   `$soundboard[true]` lista sons padrão e `$soundSend[123;456]` toca um som no canal conectado.
   Usar um som de outro servidor exige também `UseExternalSounds`.
 
-Esses três recursos são opcionais em adaptadores personalizados.
+Os três recursos acima são opcionais em adaptadores personalizados.
+
+- `ctx.resources.channels.changeForumTag` cria, edita e apaga tags em fóruns
+  e canais de mídia. `$createForumTag[123;Artes;true]`, `$editForumTag[123;456;Música]`
+  e `$deleteForumTag[123;456]` exigem `ManageChannels` e retornam a lista atualizada.
+- `$roleMemberCounts` exige `ManageRoles` dos dois atores e exclui `@everyone`.
+  O Fluxer informa que a contagem pode ter até 30 segundos de atraso.
+- `$soundSource[123;456]` consulta o perfil público do servidor de origem se ele
+  estiver disponível na descoberta.
+
+Das 183 operações nativas, 150 têm uma função relacionada na matriz. As outras
+33 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
+apenas parte dos argumentos. Por exemplo, `$voiceState` consulta o Gateway.
+
 A [referência](functions/FUNCTIONS.md) lista argumentos e retornos.
 
 ## Reproduzir a matriz

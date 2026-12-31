@@ -62,12 +62,19 @@ test('inventário cobre toda rota botToken e delimita webhook, sessão e gateway
   assert.equal(rows.filter(row => row[3]?.includes('botToken')).length, 160);
   assert.equal(new Set(rows.map(row => row[0])).size, rows.length);
   const listed = new Set<string>();
-  for (const [raw, http, auth, security] of rows) {
+  const mappings = JSON.parse(await readFile(new URL('../scripts/http-functions.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(await readFile(new URL('../editors/vscode/functions.json', import.meta.url), 'utf8')) as { name: string }[];
+  const names = new Set(catalog.map(fn => fn.name));
+  assert.deepEqual(new Set(Object.keys(mappings)), new Set(operations));
+  for (const [raw, http, auth, security, script] of rows) {
     const id = raw!.slice(2);
     if (auth === 'fora do cliente de bot') {
       assert.ok(!security!.includes('botToken') && !Object.hasOwn(routes, id), id);
       continue;
     }
+    const fn = mappings[id];
+    assert.ok(fn === null || names.has(fn), id);
+    assert.equal(script, fn ? '$' + fn + ' |' : 'só nativo |', id);
     const spec = routes[id as keyof typeof routes];
     assert.equal(spec.auth, auth, id);
     assert.equal(spec.method.toUpperCase() + ' ' + spec.path, http, id);
