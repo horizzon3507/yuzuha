@@ -1,0 +1,37 @@
+[
+  {
+    "ids": ["logout_user", "delete_guild"],
+    "pt": "Encerrar a sessão ou excluir um servidor exige controle explícito do ciclo de vida pelo operador.",
+    "en": "Ending a session or deleting a guild requires explicit lifecycle control by the operator."
+  },
+  {
+    "ids": ["request_presigned_message_attachment_uploads", "abort_multipart_message_attachment_uploads", "complete_multipart_message_attachment_uploads"],
+    "pt": "O adaptador deve controlar URLs assinadas e o estado do envio em partes.",
+    "en": "The adapter must retain control of signed URLs and multipart upload state."
+  },
+  {
+    "ids": ["bulk_delete_my_messages_in_channel", "purge_personal_notes_messages"],
+    "pt": "A exclusão integral de histórico ou notas não tem o limite de 100 mensagens de `$bulkDeleteMyMessages`.",
+    "en": "Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`."
+  },
+  {
+    "ids": ["get_gift_code", "get_webhook_with_token"],
+    "pt": "As consultas usam códigos resgatáveis ou tokens no caminho. Para metadados de webhook, prefira `$webhookInfo` com o bot.",
+    "en": "These lookups use redeemable codes or tokens in the path. For webhook metadata use `$webhookInfo` with bot authentication."
+  },
+  {
+    "ids": ["get_client_geolocation", "list_private_channels", "pin_direct_message_channel", "unpin_direct_message_channel"],
+    "pt": "Localização do servidor, lista de conversas privadas e preferências da conta não pertencem ao contexto de um comando.",
+    "en": "Host location, private conversation lists and account preferences fall outside the scope of a command."
+  },
+  {
+    "ids": ["create_voice_fluxer_voice_outcome_report", "create_voice_fluxer_voice_server_check"],
+    "pt": "Essas operações dependem do estado da conexão e da telemetria do cliente de voz.",
+    "en": "These operations depend on the voice client's connection state and telemetry."
+  },
+  {
+    "ids": ["execute_github_webhook", "execute_instatus_webhook", "execute_libredesk_webhook", "execute_slack_webhook"],
+    "pt": "Ainda faltam adaptadores de script para os formatos de terceiros e o tratamento dos tokens dessas integrações.",
+    "en": "Script adapters for third-party payloads and their integration tokens are still missing."
+  }
+]

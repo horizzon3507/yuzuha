@@ -6,11 +6,25 @@ O cliente independente `yuzuha/api/full` oferece chamadas tipadas e validação 
 O cliente de bot `yuzuha/api` oferece 183 das 492 operações deste inventário.
 A coluna de acesso identifica a credencial enviada pelo cliente. Suporte de rota e tipos não comprova autorização no servidor nem cobertura no function mode.
 O gateway usa a autenticação do bot. Webhooks com token na URL e consultas públicas não enviam o token do bot.
-Operações fora do cliente incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.
+Operações fora do cliente de bot incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.
 
 A última coluna indica uma função relacionada à tarefa. Ela pode usar cache, composição ou apenas parte dos parâmetros.
 Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comprova uma chamada HTTP idêntica.
 “Só nativo” indica ausência de função mapeada, inclusive em operações com credenciais ou efeitos de ciclo de vida.
+
+## Operações sem função de script
+
+Das 183 operações do cliente de bot, 164 têm uma função relacionada. As outras 19 estão agrupadas abaixo.
+
+- `logout_user`, `delete_guild`. Encerrar a sessão ou excluir um servidor exige controle explícito do ciclo de vida pelo operador.
+- `request_presigned_message_attachment_uploads`, `abort_multipart_message_attachment_uploads`, `complete_multipart_message_attachment_uploads`. O adaptador deve controlar URLs assinadas e o estado do envio em partes.
+- `bulk_delete_my_messages_in_channel`, `purge_personal_notes_messages`. A exclusão integral de histórico ou notas não tem o limite de 100 mensagens de `$bulkDeleteMyMessages`.
+- `get_gift_code`, `get_webhook_with_token`. As consultas usam códigos resgatáveis ou tokens no caminho. Para metadados de webhook, prefira `$webhookInfo` com o bot.
+- `get_client_geolocation`, `list_private_channels`, `pin_direct_message_channel`, `unpin_direct_message_channel`. Localização do servidor, lista de conversas privadas e preferências da conta não pertencem ao contexto de um comando.
+- `create_voice_fluxer_voice_outcome_report`, `create_voice_fluxer_voice_server_check`. Essas operações dependem do estado da conexão e da telemetria do cliente de voz.
+- `execute_github_webhook`, `execute_instatus_webhook`, `execute_libredesk_webhook`, `execute_slack_webhook`. Ainda faltam adaptadores de script para os formatos de terceiros e o tratamento dos tokens dessas integrações.
+
+## Inventário
 
 | Operação | HTTP | Acesso | OpenAPI | Script relacionado |
 |---|---|---|---|---|

@@ -11,6 +11,20 @@ A related function can use a cache, combine operations or expose only a subset o
 For example, `$voiceState` reads the Gateway tracker. A mapping does not imply identical HTTP traffic.
 Native only indicates no mapped function, including operations that require secrets or manage the bot lifecycle.
 
+## Operations without a script function
+
+Of the 183 bot client operations, 164 have a related script function. The other 19 are grouped below.
+
+- `logout_user`, `delete_guild`. Ending a session or deleting a guild requires explicit lifecycle control by the operator.
+- `request_presigned_message_attachment_uploads`, `abort_multipart_message_attachment_uploads`, `complete_multipart_message_attachment_uploads`. The adapter must retain control of signed URLs and multipart upload state.
+- `bulk_delete_my_messages_in_channel`, `purge_personal_notes_messages`. Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`.
+- `get_gift_code`, `get_webhook_with_token`. These lookups use redeemable codes or tokens in the path. For webhook metadata use `$webhookInfo` with bot authentication.
+- `get_client_geolocation`, `list_private_channels`, `pin_direct_message_channel`, `unpin_direct_message_channel`. Host location, private conversation lists and account preferences fall outside the scope of a command.
+- `create_voice_fluxer_voice_outcome_report`, `create_voice_fluxer_voice_server_check`. These operations depend on the voice client's connection state and telemetry.
+- `execute_github_webhook`, `execute_instatus_webhook`, `execute_libredesk_webhook`, `execute_slack_webhook`. Script adapters for third-party payloads and their integration tokens are still missing.
+
+## Inventory
+
 | Operation | HTTP | Access | OpenAPI | Related script |
 |---|---|---|---|---|
 | `get_well_known_fluxer` | `GET /.well-known/fluxer` | public | no declared scheme | `$instanceInfo` |

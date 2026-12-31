@@ -8,6 +8,11 @@ if (!file) throw new Error('Uso: node scripts/generate-api.mjs openapi.json [--c
 const raw = await readFile(file);
 const api = JSON.parse(raw);
 const mappings = JSON.parse(await readFile(new URL('./http-functions.json', import.meta.url), 'utf8'));
+const native = JSON.parse(await readFile(new URL('./http-native.json', import.meta.url), 'utf8'));
+const nativeOnly = native.flatMap(group => group.ids);
+assert.deepEqual(nativeOnly.toSorted(), Object.keys(mappings).filter(id => mappings[id] === null).sort(),
+  'Documente cada operação sem função uma única vez em scripts/http-native.json');
+const reasons = language => native.map(group => '- ' + group.ids.map(id => '`' + id + '`').join(', ') + '. ' + group[language]);
 const catalog = JSON.parse(await readFile('editors/vscode/functions.json', 'utf8'));
 const builtins = new Set(catalog.map(item => item.name));
 assert.match(api.openapi, /^3\.1\./);
@@ -176,6 +181,10 @@ const outputs = {
     'A related function can use a cache, combine operations or expose only a subset of parameters.',
     'For example, `$voiceState` reads the Gateway tracker. A mapping does not imply identical HTTP traffic.',
     'Native only indicates no mapped function, including operations that require secrets or manage the bot lifecycle.', '',
+    '## Operations without a script function', '',
+    'Of the ' + routes.length + ' bot client operations, ' + (routes.length - nativeOnly.length) +
+      ' have a related script function. The other ' + nativeOnly.length + ' are grouped below.', '',
+    ...reasons('en'), '', '## Inventory', '',
     '| Operation | HTTP | Access | OpenAPI | Related script |', '|---|---|---|---|---|',
     ...rows.map(row => row.replace('fora do cliente de bot', 'outside bot client')
       .replace('sem esquema declarado', 'no declared scheme').replace('só nativo', 'native only')), ''].join('\n'),
@@ -185,10 +194,14 @@ const outputs = {
     'O cliente de bot `yuzuha/api` oferece ' + routes.length + ' das ' + rows.length + ' operações deste inventário.',
     'A coluna de acesso identifica a credencial enviada pelo cliente. Suporte de rota e tipos não comprova autorização no servidor nem cobertura no function mode.',
     'O gateway usa a autenticação do bot. Webhooks com token na URL e consultas públicas não enviam o token do bot.',
-    'Operações fora do cliente incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.', '',
+    'Operações fora do cliente de bot incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.', '',
     'A última coluna indica uma função relacionada à tarefa. Ela pode usar cache, composição ou apenas parte dos parâmetros.',
     'Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comprova uma chamada HTTP idêntica.',
     '“Só nativo” indica ausência de função mapeada, inclusive em operações com credenciais ou efeitos de ciclo de vida.', '',
+    '## Operações sem função de script', '',
+    'Das ' + routes.length + ' operações do cliente de bot, ' + (routes.length - nativeOnly.length) +
+      ' têm uma função relacionada. As outras ' + nativeOnly.length + ' estão agrupadas abaixo.', '',
+    ...reasons('pt'), '', '## Inventário', '',
     '| Operação | HTTP | Acesso | OpenAPI | Script relacionado |', '|---|---|---|---|---|', ...rows, ''].join('\n'),
 };
 for (const [path, source] of Object.entries(outputs)) {
