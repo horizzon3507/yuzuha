@@ -36,6 +36,7 @@ try {
   const tarball = join(temporary, info.filename);
   assert.ok(info.files.some(file => file.path === 'dist/index.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/functions.d.ts'));
+  assert.ok(info.files.some(file => file.path === 'dist/api.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/tooling.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/metrics.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/music.d.ts'));
@@ -69,6 +70,11 @@ try {
     import * as upstream from '@fluxerjs/core';
     import * as sdk from 'yuzuha/sdk';
     import * as native from 'yuzuha';
+    import { FluxerAPI, operations, onGatewayDispatch } from 'yuzuha/api';
+    assert.equal(operations.length, 183);
+    assert.equal(typeof onGatewayDispatch, 'function');
+    const api = new FluxerAPI({ rest: { get: async path => path } });
+    assert.equal(await api.request('get_channel', { path: { channel_id: '123' } }), '/channels/123');
     import { script, functions } from 'yuzuha/functions';
     import { transformImage } from 'yuzuha/images';
     await assert.rejects(transformImage(new Uint8Array([1])), { code: 'IMAGE_DEPENDENCY' });
@@ -396,6 +402,13 @@ try {
       await writeFile(join(directory, 'extra-types.ts'), `
         import { arg, defineCommand, EventContext, GuildSettings, guildPrefix, HttpService, StateMaintenance } from 'yuzuha';
         import type { GuildSettingsOptions, GuildSettingsValidator } from 'yuzuha';
+        import { Client } from 'yuzuha/sdk';
+        import { FluxerAPI, onGatewayDispatch, type ApiOutput } from 'yuzuha/api';
+        const client = new Client();
+        const api = new FluxerAPI(client);
+        const history: Promise<ApiOutput<'list_messages'>> = api.request('list_messages', { path: { channel_id: '1' }, query: { limit: '25' } });
+        const stop = onGatewayDispatch(client, 'MESSAGE_POLL_VOTE_ADD', () => {});
+        void [history, stop];
         import { createTestBot, TestClock } from 'yuzuha/testing';
         import { MockMusicBackend, mockTrack } from 'yuzuha/testing';
         import { transformImage } from 'yuzuha/images';

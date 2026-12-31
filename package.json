@@ -94,7 +94,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "examples:canvas": "npm run build && tsx examples/canvas/render.ts",
-    "check": "npm run typecheck && npm run check:architecture && npm test && npm run build && npm run check:editor && node scripts/generate-functions.mjs --check && node scripts/parity-matrix.mjs --check && npm run check:docs",
+    "check": "npm run typecheck && npm run check:architecture && npm test && npm run build && npm run check:editor && node scripts/generate-functions.mjs --check && node scripts/parity-matrix.mjs --check && node scripts/sdk-contracts.mjs && npm run check:docs",
     "prepack": "npm run build",
     "docs:generate": "npm run build && node scripts/generate-functions.mjs && node scripts/parity-matrix.mjs && node scripts/generate-english-reference.mjs",
     "smoke:package": "node scripts/smoke-package.mjs",
