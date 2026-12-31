@@ -1952,9 +1952,11 @@ export class Yuzuha {
             const resolvedLocale = this.messagesRuntime.resolve(dynamicLocale);
             activeLocale = resolvedLocale.locale;
             activeTranslator = resolvedLocale.translator;
+            baseContextOptions.locale = activeLocale;
+            baseContextOptions.translator = activeTranslator;
+            baseContextOptions.help = (cmd, pfx = '') => this.registry.help(cmd, pfx, activeTranslator, this.options.helpRenderer);
           }
-          ctx = new CommandContext({ ...baseContextOptions, locale: activeLocale, translator: activeTranslator,
-            help: (cmd, pfx = '') => this.registry.help(cmd, pfx, activeTranslator, this.options.helpRenderer) });
+          ctx = new CommandContext(baseContextOptions);
           if (this.hasLogSink) await emitLog(this.options, { event: 'command.start', executionID: ctx.executionID, command: ctx.command.name });
           if (signal.aborted) throw cancellationError();
           if (this.options.context) {
