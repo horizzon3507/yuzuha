@@ -61,6 +61,10 @@
     "./canvas/card": {
       "types": "./dist/canvas/card.d.ts",
       "import": "./dist/canvas/card.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
     }
   },
   "bin": {
@@ -103,7 +107,8 @@
     "bench:refinement": "npm run build && node --expose-gc benchmarks/refinement.mjs",
     "check:editor": "tsc -p editors/vscode/tsconfig.json",
     "package:editor": "node scripts/package-editor.mjs",
-    "website:build": "node website/build.mjs"
+    "website:build": "node website/build.mjs",
+    "api:generate": "node scripts/generate-api.mjs"
   },
   "dependencies": {
     "@fluxerjs/builders": "3.5.0",

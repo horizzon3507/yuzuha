@@ -19,6 +19,7 @@
       "yuzuha/testing": [
         "./src/testing.ts"
       ],
+      "yuzuha/api": ["./src/api.ts"],
       "yuzuha/sdk": [
         "./src/sdk.ts"
       ],
