@@ -585,6 +585,31 @@ export function bindAuthorizedResources(
     },
   }, webhooks: {
     async fetch(id) { return guards().webhook(id); },
+    async profile(id, signal) {
+      const hook = await guards().webhook(id);
+      if (!hook.token) throw new GuardError('Webhook sem token.');
+      if (!source.webhooks.profile) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Perfil de webhook indisponível.');
+      const data = await source.webhooks.profile(id, signal, hook.token);
+      if (data.id !== id || data.guildID !== hook.guildID || data.channelID !== hook.channelID) {
+        throw new GuardError('Perfil de webhook fora do canal autorizado.');
+      }
+      return { ...data, token: null };
+    },
+    async callback(id, input, signal) {
+      const { service, body, event, delivery } = input ?? {};
+      if (!['github', 'slack', 'instatus', 'libredesk'].includes(service) || !body || typeof body !== 'object' || Array.isArray(body)
+        || (event !== undefined || delivery !== undefined) && service !== 'github'
+        || event !== undefined && (typeof event !== 'string' || !/^[a-z_]{1,64}$/.test(event))
+        || delivery !== undefined && (typeof delivery !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(delivery))) {
+        throw new GuardError('Dados de integração inválidos.', 'INVALID_ARGUMENT');
+      }
+      const g = guards(), hook = await g.webhook(id);
+      if (!hook.token) throw new GuardError('Webhook sem token.');
+      await g.allowed('ViewChannel', hook.channelID);
+      await g.allowed('SendMessages', hook.channelID);
+      if (!source.webhooks.callback) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Integração de webhook indisponível.');
+      return source.webhooks.callback(id, { service, body, event, delivery }, signal, hook.token);
+    },
     async listGuild(id) {
       const g = guards(); g.guild(id);
       await g.allowed('ManageWebhooks');

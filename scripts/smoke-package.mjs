@@ -24,7 +24,7 @@ newFunctions.push('instanceInfo', 'cacheStats', 'fetchGatewayMembers', 'collectM
 newFunctions.push('crosspost', 'crosspostSource', 'followAnnouncement', 'announcementFollowerStats', 'emojiSource', 'stickerSource',
   'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'instanceBadges', 'channelPostData');
 newFunctions.push('botNickname', 'botRole', 'replaceSelfAssignableRoles', 'channelInvites', 'guildWebhooks',
-  'entranceSound', 'publicApplication', 'usernameTagAvailable', 'operatorPassRelease', 'operatorPassState',
+  'webhookProfile', 'webhookCallback', 'entranceSound', 'publicApplication', 'usernameTagAvailable', 'operatorPassRelease', 'operatorPassState',
   'operatorPassWall', 'premiumPrices', 'reportFlow');
 const options = cwd => ({ cwd, env: { ...process.env, FLUXER_BOT_TOKEN: '' }, timeout: 120_000, maxBuffer: 4_000_000 });
 async function run(binary, args, cwd) {
@@ -338,7 +338,7 @@ try {
   const metadata = JSON.parse(await readFile(join(editor, 'functions.json'), 'utf8'));
   assert.ok(metadata.some(fn => fn.name === 'searchMessages'));
   const sourceMetadata = JSON.parse(await readFile(join(root, 'editors/vscode/functions.json'), 'utf8'));
-  assert.equal(metadata.length, 508);
+  assert.equal(metadata.length, 510);
   assert.equal(metadata.length, sourceMetadata.length);
   for (const name of newFunctions) assert.ok(metadata.some(fn => fn.name === name), name);
   assert.ok(metadata.some(fn => fn.name === 'modMuteMember'));

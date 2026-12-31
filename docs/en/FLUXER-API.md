@@ -116,6 +116,15 @@ All three resources are optional for custom adapters.
   guild and requires `ManageChannels` or `ManageGuild` for an invite without a channel.
 - `$guildWebhooks` requires guild-wide `ManageWebhooks` for both actors. It omits
   tokens, as do `$webhooks` and `$createWebhook`. Keep secrets in the native adapter.
+- `$webhookProfile[123]` reads the delivery profile with the credential fetched by
+  the bot. The profile must match the authorized guild and channel.
+  `$webhookCallback[123;slack;$object[text;Hello]]` also accepts `github`, `instatus`
+  and `libredesk`. Only configured bot owners can send. Both actors need
+  `ManageWebhooks`, `ViewChannel` and `SendMessages`. Use trusted input.
+  The function accepts no token, URL or alternate channel. Optional GitHub event
+  and delivery parameters correspond to `x-github-event` and `x-github-delivery`
+  in the HTTP client's `header` field. The adapter accepts Slack's plain text
+  `ok` response. See the [webhook contract](https://docs.fluxer.com/http-api/webhooks/).
 - `$entranceSound[123]` requires both actors in that channel with `ViewChannel`,
   `Speak` and `UseSoundboard`. It also requires the entrance sound perk and a sound.
 - `$publicApplication[123]` returns selected public fields.
@@ -135,8 +144,8 @@ All three resources are optional for custom adapters.
   Validation checks the batch before sending it. Only roles with zero guild
   permissions qualify. Review channel overrides as well.
 
-The inventory links 164 of the 183 bot client operations to related functions. The remaining
-19 only have native access in this inventory. A function may use cached data or
+The inventory links 169 of the 183 bot client operations to related functions. The remaining
+14 only have native access in this inventory. A function may use cached data or
 support a subset of the arguments. For instance, `$voiceState` uses the Gateway.
 See the [function reference](functions/FUNCTIONS.md).
 

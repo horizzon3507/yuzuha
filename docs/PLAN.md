@@ -177,7 +177,7 @@ text em imagem e miniatura, campos incrementais e `$embedFromObject`. Mensagens
 aceitam até 10 embeds, `tts`, `stickerIds`, `flags` e `allowedMentions`
 com autorização (`MentionEveryone` e `SendTtsMessages`). `$fetchMessage` e
 `$messages` devolvem os embeds recebidos em formato normalizado, com campos de
-resposta somente leitura. O catálogo atual tem 508 funções. Detalhes em
+resposta somente leitura. O catálogo atual tem 510 funções. Detalhes em
 [EMBEDS.md](EMBEDS.md). Gerada por `scripts/parity-matrix.mjs`, a
 [matriz de paridade](PARITY-MATRIX.md) registra a cobertura segura e as exclusões;
 eventos do function mode e controles de áudio estão integrados na 0.8.0.

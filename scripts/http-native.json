@@ -15,9 +15,9 @@
     "en": "Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`."
   },
   {
-    "ids": ["get_gift_code", "get_webhook_with_token"],
-    "pt": "As consultas usam códigos resgatáveis ou tokens no caminho. Para metadados de webhook, prefira `$webhookInfo` com o bot.",
-    "en": "These lookups use redeemable codes or tokens in the path. For webhook metadata use `$webhookInfo` with bot authentication."
+    "ids": ["get_gift_code"],
+    "pt": "Consultar o presente exporia o código resgatável ao script.",
+    "en": "Gift lookup would expose a redeemable code to the script."
   },
   {
     "ids": ["get_client_geolocation", "list_private_channels", "pin_direct_message_channel", "unpin_direct_message_channel"],
@@ -28,10 +28,5 @@
     "ids": ["create_voice_fluxer_voice_outcome_report", "create_voice_fluxer_voice_server_check"],
     "pt": "Essas operações dependem do estado da conexão e da telemetria do cliente de voz.",
     "en": "These operations depend on the voice client's connection state and telemetry."
-  },
-  {
-    "ids": ["execute_github_webhook", "execute_instatus_webhook", "execute_libredesk_webhook", "execute_slack_webhook"],
-    "pt": "Ainda faltam adaptadores de script para os formatos de terceiros e o tratamento dos tokens dessas integrações.",
-    "en": "Script adapters for third-party payloads and their integration tokens are still missing."
   }
 ]

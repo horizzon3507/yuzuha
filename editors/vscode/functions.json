@@ -3876,6 +3876,22 @@
     "description": "Lista convites do canal. Exige ManageChannels do autor e do bot."
   },
   {
+    "name": "webhookProfile",
+    "category": "webhooks",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$webhookProfile[webhook]",
+    "description": "Consulta o perfil de entrega pelo token interno sem retornar o segredo. Exige ManageWebhooks dos dois atores."
+  },
+  {
+    "name": "webhookCallback",
+    "category": "webhooks",
+    "minArgs": 3,
+    "maxArgs": 5,
+    "usage": "$webhookCallback[webhook;serviço;objeto;evento?;entrega?]",
+    "description": "Envia um objeto github, slack, instatus ou libredesk. Somente donos do bot. Evento e entrega são do GitHub."
+  },
+  {
     "name": "guildWebhooks",
     "category": "webhooks",
     "minArgs": 0,

@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **508 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **510 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -645,5 +645,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$fetchWebhookMessage[webhook;message;thread?]` | Fetches a webhook message with author and bot ManageWebhooks; the script does not receive the token. |  |
 | `$guildWebhooks` | List guild webhooks without tokens. The author and bot need ManageWebhooks. |  |
 | `$sendWebhook[id;token;text]` | Sends via a webhook in the current server with author and bot ManageWebhooks; token does not bypass authorization. |  |
+| `$webhookCallback[webhook;service;object;event?;delivery?]` | Send a github, slack, instatus or libredesk object. Bot owners only. Event and delivery are for GitHub. |  |
 | `$webhookInfo[property;id]` | Reads a webhook in the current server with author and bot ManageWebhooks; never exposes the token. |  |
+| `$webhookProfile[webhook]` | Look up the delivery profile with an internal token. Both actors need ManageWebhooks. The token stays private. |  |
 | `$webhooks[channel?]` | List webhooks without tokens. Defaults to the current channel. |  |

@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **508 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **510 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -645,5 +645,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$fetchWebhookMessage[webhook;mensagem;thread?]` | Busca uma mensagem do webhook com ManageWebhooks de autor e bot; o script não recebe o token. |  |
 | `$guildWebhooks` | Lista webhooks do servidor sem tokens. Exige ManageWebhooks do autor e do bot. |  |
 | `$sendWebhook[id;token;texto]` | Envia via webhook do servidor atual com ManageWebhooks do autor e bot; token não contorna autorização. |  |
+| `$webhookCallback[webhook;serviço;objeto;evento?;entrega?]` | Envia um objeto github, slack, instatus ou libredesk. Somente donos do bot. Evento e entrega são do GitHub. |  |
 | `$webhookInfo[propriedade;id]` | Lê webhook do servidor atual com ManageWebhooks de autor e bot; nunca expõe token. |  |
+| `$webhookProfile[webhook]` | Consulta o perfil de entrega pelo token interno sem retornar o segredo. Exige ManageWebhooks dos dois atores. |  |
 | `$webhooks[canal?]` | Lista webhooks sem tokens. Usa o canal atual por padrão. |  |

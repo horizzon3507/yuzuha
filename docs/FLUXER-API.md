@@ -128,6 +128,16 @@ Os três recursos acima são opcionais em adaptadores personalizados.
 - `$guildWebhooks` exige `ManageWebhooks` dos dois no servidor. Assim como
   `$webhooks` e `$createWebhook`, omite o token. Se um comando precisa do token,
   mantenha o segredo no adaptador nativo e use os métodos autorizados do contexto.
+- `$webhookProfile[123]` consulta o perfil de entrega com a credencial obtida
+  pelo bot. O perfil precisa corresponder ao servidor e canal autorizados.
+  `$webhookCallback[123;slack;$object[text;Olá]]` aceita também `github`, `instatus`
+  e `libredesk`. Só donos configurados no bot podem enviar. Autor e bot precisam
+  de `ManageWebhooks`, `ViewChannel` e `SendMessages`. Use dados de origem confiável.
+  A função não recebe token, não escolhe URL e não aceita um canal diferente.
+  Os parâmetros opcionais de evento e entrega correspondem aos cabeçalhos
+  `x-github-event` e `x-github-delivery` em `header` no cliente HTTP.
+  O adaptador também aceita o retorno textual `ok` do Slack. Veja o
+  [contrato de webhooks](https://docs.fluxer.com/http-api/webhooks/).
 - `$entranceSound[123]` exige autor e bot conectados ao mesmo canal, com
   `ViewChannel`, `Speak` e `UseSoundboard`. O som e o benefício precisam estar ativos.
 - `$publicApplication[123]` retorna dados públicos selecionados.
@@ -147,8 +157,8 @@ Os três recursos acima são opcionais em adaptadores personalizados.
   A validação confere o lote antes da chamada. Só aceita cargos sem permissões
   de servidor. Revise também as permissões específicas dos canais.
 
-Das 183 operações do cliente de bot, 164 têm uma função relacionada na matriz. As outras
-19 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
+Das 183 operações do cliente de bot, 169 têm uma função relacionada na matriz. As outras
+14 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
 apenas parte dos argumentos. Por exemplo, `$voiceState` consulta o Gateway.
 
 A [referência](functions/FUNCTIONS.md) lista argumentos e retornos.

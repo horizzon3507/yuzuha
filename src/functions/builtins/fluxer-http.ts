@@ -42,6 +42,22 @@ export const fluxerHttpFunctions = defineFunctions(fn => {
     const id = c.count ? channelID(await c.text(0)) : c.ctx.channelID;
     return c.wait(required(invites.listChannel).call(invites, id));
   });
+  fn('webhookProfile', 'webhooks', 1, 1, '[webhook]', 'Consulta o perfil de entrega pelo token interno sem retornar o segredo. Exige ManageWebhooks dos dois atores.', async c => {
+    const { webhooks } = c.ctx.resources;
+    const id = await c.text(0);
+    if (!/^[1-9]\d{0,18}$/.test(id)) invalid('ID de webhook inválido.');
+    return publicWebhook(await c.wait(required(webhooks.profile).call(webhooks, id, c.ctx.signal)));
+  });
+  fn('webhookCallback', 'webhooks', 3, 5, '[webhook;serviço;objeto;evento?;entrega?]', 'Envia um objeto github, slack, instatus ou libredesk. Somente donos do bot. Evento e entrega são do GitHub.', async c => {
+    operator(c);
+    const { webhooks } = c.ctx.resources;
+    const id = await c.text(0), service = await c.text(1), body = await c.arg(2);
+    if (!/^[1-9]\d{0,18}$/.test(id) || !body || typeof body !== 'object' || Array.isArray(body)
+      || service !== 'github' && service !== 'slack' && service !== 'instatus' && service !== 'libredesk') invalid('Integração inválida.');
+    await c.wait(required(webhooks.callback).call(webhooks, id, { service, body: body as Record<string, unknown>,
+      event: c.count > 3 ? await c.text(3) : undefined, delivery: c.count > 4 ? await c.text(4) : undefined }, c.ctx.signal));
+    return '';
+  });
   fn('guildWebhooks', 'webhooks', 0, 0, '', 'Lista webhooks do servidor sem tokens. Exige ManageWebhooks do autor e do bot.', async c => {
     const { webhooks } = c.ctx.resources;
     return (await c.wait(required(webhooks.listGuild).call(webhooks, c.ctx.requireGuild()))).map(publicWebhook);

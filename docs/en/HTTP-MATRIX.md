@@ -13,15 +13,14 @@ Native only indicates no mapped function, including operations that require secr
 
 ## Operations without a script function
 
-Of the 183 bot client operations, 164 have a related script function. The other 19 are grouped below.
+Of the 183 bot client operations, 169 have a related script function. The other 14 are grouped below.
 
 - `logout_user`, `delete_guild`. Ending a session or deleting a guild requires explicit lifecycle control by the operator.
 - `request_presigned_message_attachment_uploads`, `abort_multipart_message_attachment_uploads`, `complete_multipart_message_attachment_uploads`. The adapter must retain control of signed URLs and multipart upload state.
 - `bulk_delete_my_messages_in_channel`, `purge_personal_notes_messages`. Deleting all history or notes lacks the 100-message limit of `$bulkDeleteMyMessages`.
-- `get_gift_code`, `get_webhook_with_token`. These lookups use redeemable codes or tokens in the path. For webhook metadata use `$webhookInfo` with bot authentication.
+- `get_gift_code`. Gift lookup would expose a redeemable code to the script.
 - `get_client_geolocation`, `list_private_channels`, `pin_direct_message_channel`, `unpin_direct_message_channel`. Host location, private conversation lists and account preferences fall outside the scope of a command.
 - `create_voice_fluxer_voice_outcome_report`, `create_voice_fluxer_voice_server_check`. These operations depend on the voice client's connection state and telemetry.
-- `execute_github_webhook`, `execute_instatus_webhook`, `execute_libredesk_webhook`, `execute_slack_webhook`. Script adapters for third-party payloads and their integration tokens are still missing.
 
 ## Inventory
 
@@ -508,14 +507,14 @@ Of the 183 bot client operations, 164 have a related script function. The other 
 | `get_webhook` | `GET /webhooks/{webhook_id}` | bot | botToken, sessionToken | `$webhookInfo` |
 | `update_webhook` | `PATCH /webhooks/{webhook_id}` | bot | botToken, sessionToken | `$editWebhook` |
 | `delete_webhook` | `DELETE /webhooks/{webhook_id}` | bot | botToken, sessionToken | `$deleteWebhook` |
-| `get_webhook_with_token` | `GET /webhooks/{webhook_id}/{token}` | webhook | no declared scheme | native only |
+| `get_webhook_with_token` | `GET /webhooks/{webhook_id}/{token}` | webhook | no declared scheme | `$webhookProfile` |
 | `update_webhook_with_token` | `PATCH /webhooks/{webhook_id}/{token}` | webhook | no declared scheme | `$editWebhook` |
 | `delete_webhook_with_token` | `DELETE /webhooks/{webhook_id}/{token}` | webhook | no declared scheme | `$deleteWebhook` |
 | `execute_webhook` | `POST /webhooks/{webhook_id}/{token}` | webhook | no declared scheme | `$sendWebhook` |
-| `execute_github_webhook` | `POST /webhooks/{webhook_id}/{token}/github` | webhook | no declared scheme | native only |
-| `execute_instatus_webhook` | `POST /webhooks/{webhook_id}/{token}/instatus` | webhook | no declared scheme | native only |
-| `execute_libredesk_webhook` | `POST /webhooks/{webhook_id}/{token}/libredesk` | webhook | no declared scheme | native only |
+| `execute_github_webhook` | `POST /webhooks/{webhook_id}/{token}/github` | webhook | no declared scheme | `$webhookCallback` |
+| `execute_instatus_webhook` | `POST /webhooks/{webhook_id}/{token}/instatus` | webhook | no declared scheme | `$webhookCallback` |
+| `execute_libredesk_webhook` | `POST /webhooks/{webhook_id}/{token}/libredesk` | webhook | no declared scheme | `$webhookCallback` |
 | `get_webhook_message` | `GET /webhooks/{webhook_id}/{token}/messages/{message_id}` | webhook | no declared scheme | `$fetchWebhookMessage` |
 | `edit_webhook_message` | `PATCH /webhooks/{webhook_id}/{token}/messages/{message_id}` | webhook | no declared scheme | `$editWebhookMessage` |
 | `delete_webhook_message` | `DELETE /webhooks/{webhook_id}/{token}/messages/{message_id}` | webhook | no declared scheme | `$deleteWebhookMessage` |
-| `execute_slack_webhook` | `POST /webhooks/{webhook_id}/{token}/slack` | webhook | no declared scheme | native only |
+| `execute_slack_webhook` | `POST /webhooks/{webhook_id}/{token}/slack` | webhook | no declared scheme | `$webhookCallback` |

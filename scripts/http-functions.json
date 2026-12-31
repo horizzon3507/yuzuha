@@ -171,15 +171,15 @@
   "get_webhook": "webhookInfo",
   "update_webhook": "editWebhook",
   "delete_webhook": "deleteWebhook",
-  "get_webhook_with_token": null,
+  "get_webhook_with_token": "webhookProfile",
   "update_webhook_with_token": "editWebhook",
   "delete_webhook_with_token": "deleteWebhook",
   "execute_webhook": "sendWebhook",
-  "execute_github_webhook": null,
-  "execute_instatus_webhook": null,
-  "execute_libredesk_webhook": null,
+  "execute_github_webhook": "webhookCallback",
+  "execute_instatus_webhook": "webhookCallback",
+  "execute_libredesk_webhook": "webhookCallback",
   "get_webhook_message": "fetchWebhookMessage",
   "edit_webhook_message": "editWebhookMessage",
   "delete_webhook_message": "deleteWebhookMessage",
-  "execute_slack_webhook": null
+  "execute_slack_webhook": "webhookCallback"
 }
