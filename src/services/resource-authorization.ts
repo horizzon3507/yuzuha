@@ -8,6 +8,7 @@ import { hasPermission, permission } from '../domain/permissions.js';
 import { emojiBatch, stickerBatch } from '../domain/resource-batches.js';
 import { discoveryInput, memberEditInput, positionBatch } from '../domain/entity-operations.js';
 import type { MemberEditInput } from '../ports/resources/users.js';
+import type { ChannelInfo } from '../ports/resources/channels.js';
 import type { Resources } from '../ports/resources.js';
 import type { RoleInfo } from '../ports/resources/roles.js';
 import type { ThreadDefaultsInput, ThreadSelfEditInput } from '../ports/resources/threads.js';
@@ -73,24 +74,31 @@ export function bindAuthorizedResources(
       await roleHierarchy(target);
       return target;
     };
+    const scopedChannel = async (id: string) => {
+      const target = await source.channels.get(id);
+      if (target.id !== id) throw new GuardError('O canal retornado não corresponde ao solicitado.', 'GENERIC');
+      if (target.guildID !== null) guild(target.guildID);
+      return target;
+    };
     const channel = async (id: string, flag = 'ManageChannels') => {
       requireGuild(scope.guildID, t);
-      const target = await source.channels.get(id);
-      guild(target.guildID ?? '');
+      const target = await scopedChannel(id);
+      if (target.guildID === null) throw new GuardError('A operação exige um canal do servidor.', 'GENERIC');
       await allowed(flag, id);
       return target;
     };
-    const dm = async (id: string) => {
-      const target = await source.channels.get(id);
+    const checkDM = (target: ChannelInfo) => {
       if (target.guildID !== null || !target.recipientIDs?.includes(scope.authorID)) {
         throw new GuardError('Esta operação exige um canal de DM do qual o autor participe.', 'GENERIC');
       }
       return target;
     };
+    const dm = async (id: string) => checkDM(await scopedChannel(id));
     const readable = async (id: string, flag: string) => {
-      const target = await source.channels.get(id);
-      if (target.guildID === null) return dm(id);
-      return channel(id, flag);
+      const target = await scopedChannel(id);
+      if (target.guildID === null) return checkDM(target);
+      await allowed(flag, id);
+      return target;
     };
     const parent = async (id: string) => {
       const target = await channel(id);
@@ -118,7 +126,7 @@ export function bindAuthorizedResources(
     };
     return {
       authorization, guild, allowed, actors, permissions, roleHierarchy, memberHierarchy,
-      role, channel, dm, readable, parent, webhook, expressions, permissionsFromRole,
+      role, channel, scopedChannel, dm, checkDM, readable, parent, webhook, expressions, permissionsFromRole,
     };
   };
   const sharedGuards = sharedMemo ? createGuards(sharedMemo) : undefined;
@@ -195,7 +203,10 @@ export function bindAuthorizedResources(
   }), messages: Object.assign(Object.create(source.messages), {
     async deleteAttachment(channelID: string, messageID: string, attachmentID: string) {
       const g = guards();
+      const target = await g.scopedChannel(channelID);
+      if (target.guildID === null) throw new GuardError('A remoção exige um canal do servidor.', 'GENERIC');
       const message = await source.messages.fetch(channelID, messageID);
+      if (message.channelID !== channelID || message.id !== messageID) throw new GuardError('Mensagem fora do canal solicitado.', 'GENERIC');
       const needAuthor = message.authorID !== scope.authorID;
       const needBot = message.authorID !== transport.botID;
       if (needAuthor && needBot) await g.authorization.requireBothPermissions('ManageMessages', channelID);
@@ -223,11 +234,11 @@ export function bindAuthorizedResources(
     async clearReadState(channelID: string) { const g = guards(); await g.readable(channelID, 'ReadMessageHistory'); return source.messages.clearReadState(channelID); },
     async purgeDM(channelID: string) {
       const g = guards();
-      const channel = await source.channels.get(channelID);
+      const channel = await g.scopedChannel(channelID);
       if (channel.type === 999) {
         throw new GuardError('O canal de anotações pessoais só pode ser esvaziado por bot.resources.messages.purgeDM.', 'GENERIC');
       }
-      await g.dm(channelID);
+      g.checkDM(channel);
       return source.messages.purgeDM(channelID);
     },
   }), collectors: source.collectors,

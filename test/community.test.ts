@@ -35,7 +35,7 @@ function fixture() {
     },
   });
   const runtime = registerBuiltins(new Runtime());
-  return { calls, transport, stage, sound, run(code: string) {
+  return { calls, transport, stage, sound, resources, run(code: string) {
     const ctx = new CommandContext({ transport, resources, voiceStates, store: new MemoryStore(), message: mockMessage('!test'),
       command: { name: 'test' }, cooldown: () => 0 });
     return runtime.execute(runtime.compile(code), ctx);
@@ -77,6 +77,16 @@ test('autor e bot precisam de autorização efetiva. $try preserva negações e 
     await run('$stageStart[20;Hoje]');
     assert.equal(calls.length, 1);
   }
+});
+
+test('o contexto JS rejeita opções de enquete malformadas antes de enviar', async () => {
+  const { calls, resources, transport } = fixture();
+  const ctx = new CommandContext({ transport, resources, store: new MemoryStore(), message: mockMessage('!test'),
+    command: { name: 'test' }, cooldown: () => 0 });
+  for (const invalid of [{ answers: 'ab' }, { answers: [1] }, { anonymous: 'false' }, { visibility: 3 }]) {
+    await assert.rejects(ctx.resources.polls!.create('200', { question: 'Hoje?', answers: ['a'], ...invalid } as never), GuardError);
+  }
+  assert.deepEqual(calls, []);
 });
 
 test('enquetes e sons validam opções e limites antes de mutações', async () => {

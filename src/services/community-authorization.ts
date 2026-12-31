@@ -94,8 +94,12 @@ export function authorizeCommunity(source: Resources, transport: Transport, scop
     },
     polls: polls && {
       async create(id, input, signal) {
+        if (typeof input?.question !== 'string' || !Array.isArray(input.answers)
+          || (input.visibility !== undefined && ![0, 1, 2].includes(input.visibility))
+          || (input.multiple !== undefined && typeof input.multiple !== 'boolean')
+          || (input.anonymous !== undefined && typeof input.anonymous !== 'boolean')) invalid('Formato de enquete inválido.');
         const poll = { ...input, answers: [...input.answers] };
-        if (!poll.question.trim() || !poll.answers.length || poll.answers.length > 100 || poll.answers.some(v => !v.trim())
+        if (!poll.question.trim() || !poll.answers.length || poll.answers.length > 100 || poll.answers.some(v => typeof v !== 'string' || !v.trim())
           || (poll.hours !== undefined && (!Number.isSafeInteger(poll.hours) || poll.hours < 1 || poll.hours > 768))) {
           invalid('Enquete inválida. Confira pergunta, opções e duração.');
         }
