@@ -23,6 +23,9 @@ newFunctions.push('cdnURL', 'inviteURL', 'instanceValue', 'sdkConstant', 'flags'
 newFunctions.push('instanceInfo', 'cacheStats', 'fetchGatewayMembers', 'collectMessages', 'editWebhookMessage', 'shardInfo', 'botReadiness');
 newFunctions.push('crosspost', 'crosspostSource', 'followAnnouncement', 'announcementFollowerStats', 'emojiSource', 'stickerSource',
   'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'instanceBadges', 'channelPostData');
+newFunctions.push('botNickname', 'botRole', 'replaceSelfAssignableRoles', 'channelInvites', 'guildWebhooks',
+  'entranceSound', 'publicApplication', 'usernameTagAvailable', 'operatorPassRelease', 'operatorPassState',
+  'operatorPassWall', 'premiumPrices', 'reportFlow');
 const options = cwd => ({ cwd, env: { ...process.env, FLUXER_BOT_TOKEN: '' }, timeout: 120_000, maxBuffer: 4_000_000 });
 async function run(binary, args, cwd) {
   try { return (await exec(binary, args, options(cwd))).stdout; }
@@ -344,8 +347,8 @@ try {
   assert.equal(catalog.functions.length, metadata.length);
   assert.deepEqual(catalog.functions.map(fn => fn.name).sort(), metadata.map(fn => fn.name).sort());
   const search = JSON.parse(await run(process.execPath, [cli, 'functions', '--search', '  $NiCkNaMe ', '--json'], consumer));
-  assert.deepEqual(search, catalog.functions.filter(fn => fn.name === 'nickname'));
-  assert.equal(search.length, 1);
+  assert.deepEqual(search, catalog.functions.filter(fn => ['nickname', 'botNickname'].includes(fn.name)));
+  assert.equal(search.length, 2);
   assert.equal((await run(process.execPath, [cli, 'functions', '--search', 'yuzuha-no-such-function-017'], consumer)).trim(), 'Nenhuma função encontrada.');
   const lintFile = join(consumer, 'smoke.yz');
   await writeFile(lintFile, '$reply[$formatBytes[1024]]');
