@@ -4,7 +4,7 @@ Reference for sending and reading embeds, message options, and the limits Yuzuha
 enforces. The native API (`ctx.reply`, `ctx.send`, `ctx.edit`) and function mode
 (`$reply`, `$sendMessage`, `$editMessage`) follow the same rules.
 
-The limits follow `EmbedBuilder` in `@fluxerjs/core` 3.4.0. Rules not documented
+The limits follow `EmbedBuilder` in `@fluxerjs/core` 3.5.0. Rules not documented
 by the SDK or confirmed by the server are marked below. Only live validation on
 a test server can confirm those rules.
 

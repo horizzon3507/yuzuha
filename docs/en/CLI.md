@@ -147,7 +147,7 @@ yuzuha doctor ./yuzuha.config.ts --json
 `doctor` runs local checks (`offline: true`) without connecting to the gateway
 or exposing secrets:
 
-- `node` and `sdk`: Check for Node `>= 22.13.0` and `@fluxerjs/core` pinned to `3.4.0`.
+- `node` and `sdk`: Check for Node `>= 22.13.0` and `@fluxerjs/core` pinned to `3.5.0`.
 - `token`: Checks for a token in `FLUXER_BOT_TOKEN` or in `.env` alongside the
   configuration, without displaying its value or modifying `process.env`.
 - `config`: Imports and validates the configuration and commands. Reports the

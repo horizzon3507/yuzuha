@@ -1,6 +1,6 @@
 # Coverage and compatibility
 
-Pinned reference: **@fluxerjs/core 3.4.0**, installed and inspected in this release.
+Pinned reference: **@fluxerjs/core 3.5.0**, installed and inspected in this release.
 Primary sources: [Fluxer.js repository](https://github.com/fluxerjs/core) and
 [documentation](https://fluxer.js.org). Yuzuha is an independent project.
 
@@ -10,10 +10,12 @@ syntax. Both modes use the same context and the same services.
 
 ## What parity means
 
-v0.9.0 delivers **every safe SDK operation reachable through function mode,
-with documented exclusions**. Safe coverage is **100.00% (957/957)**,
-with **zero pending**, 427 function items, 530 equivalent, and 917 excluded,
-out of an inventory of 1,874 items. The registry contains **471 canonical functions**.
+The SDK matrix classifies **1,001 of 1,001 in-scope items** across 1,945 IDs.
+It maps 461 directly and 540 through equivalent operations. It excludes 944,
+with zero pending IDs. The registry has **490 canonical functions**.
+The [HTTP client](FLUXER-API.md) has its own scope and tests.
+These counts do not measure every argument, response or permission.
+
 The [automated matrix](PARITY-MATRIX.md) inventories exports (including types),
 non-private own class members, and events from the `*Events` contracts of
 `@fluxerjs/core`, `builders`, `types`, `voice`, `sharding`, `sharding-redis`,
@@ -48,7 +50,7 @@ Trusted JS/TS retains access to the SDK without expanding script authority.
 Among entities, `Guild.delete` and `GuildManager.delete` are excluded under
 `lifecycle`: deleting a guild is irreversible and exceeds script authority.
 `UserManager.sweep` is under `internal`, as native cache maintenance.
-`DMChannel.purgeMessages` is under `credentials`: in SDK 3.4.0 it only operates on
+`DMChannel.purgeMessages` is under `credentials`: in SDK 3.5.0 it only operates on
 personal notes (type 999), which depend on a user session. The authorized
 resource already rejects that channel; we do not expose session/sudo to work around it.
 `$bulkDeleteMyMessages` instead uses deletion restricted to the bot's own messages
@@ -94,9 +96,10 @@ become direct dependencies of Yuzuha. `yuzuha/sdk/voice` and
 to be installed. The consumer test compares the exports of each `yuzuha/sdk*` subpath
 against the corresponding installed package.
 
-This does not mean every method has a `$...` function. `@fluxerjs/sharding`
-declares an exact peer dependency on `@fluxerjs/core` 3.0.0; consumers that install it
-need `overrides` for the pinned core version, as in Yuzuha's manifest.
+`@fluxerjs/sharding` declares `@fluxerjs/core` 3.5.0 as an exact peer.
+`node scripts/sdk-contracts.mjs` compares the TypeScript symbols in all 17
+ESM entry points. Pass the root of a second checkout with installed dependencies
+to list added, changed and removed declarations, including overloads.
 
 | Area | JS/TS via client/SDK | Function mode |
 |---|---|---|
@@ -119,7 +122,7 @@ need `overrides` for the pinned core version, as in Yuzuha's manifest.
 | State and cases | `ctx.data`, TTL, userFor, cross-key transaction, and stores | Variables, TTL, increments, lists, cases, and dataTransaction with declarative operations |
 | Scheduling | `ctx.scheduler`, cron/timezones, bounded concurrency, history, heartbeat, and controls | schedule, scheduleEvery, scheduleCron, controls, history, re-execution, and retry with jitter |
 | HTTP | `request`, `requestBytes`, `stream`, `multipart`, `withPolicy`, and cancellation | `$http`, `$httpJson`, `$httpMultipart`, and image downloads with per-command network policy |
-| CLI, plugins, commands, and middleware | Yuzuha-native features; lint/catalogs/scenarios and data maintenance | 471 canonical functions; script commands and script events |
+| CLI, plugins, commands, and middleware | Yuzuha-native features; lint/catalogs/scenarios and data maintenance | 490 canonical functions; script commands and script events |
 | Card composition | `ctx.canvas`, `yuzuha/canvas` (in-process napi), and `yuzuha/canvas/card` (isolated builder), with optional peer `@napi-rs/canvas`; sending through context | 12 `$canvas*` functions for private per-execution scenes; sending without automatic return |
 
 Yuzuha's native layer — the primary path — adds argument and flag schemas
@@ -149,7 +152,7 @@ Mutations on `ctx.resources.roles`, `channels`, `webhooks`, and `expressions` go
 service in JS/TS commands and in scripts. Roles require `ManageRoles` from both author and bot,
 hierarchy over the role and member, `@everyone` protection, and a known
 `managed: false` metadata value. Permissions granted by a role or overwrite must
-be available to both actors. SDK 3.4.0 does not expose a managed-role flag on
+be available to both actors. SDK 3.5.0 does not expose a managed-role flag on
 `Role`/`APIRole`; the adapter reports `false` when that field is
 absent. Custom resources must supply that boolean explicitly.
 

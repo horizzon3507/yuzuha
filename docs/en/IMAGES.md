@@ -101,7 +101,7 @@ overflow, timeout, or cancellation discards the content without sending partial
 attachments, and the reader is canceled and released.
 
 Reading uses backpressure but buffers the bytes before calling `sendBytes`. SDK
-3.4.0 accepts Blob/ArrayBuffer/Uint8Array/URL but has no ReadableStream upload
+3.5.0 accepts Blob/ArrayBuffer/Uint8Array/URL but has no ReadableStream upload
 contract, so it does not stream multipart data over the network. Memory usage
 grows with the number of bytes read, and the final buffer requires another copy.
 The timeout covers the read, not the SDK upload. Once the send starts, the

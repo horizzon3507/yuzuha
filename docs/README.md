@@ -1,7 +1,7 @@
 # Documentação da Yuzuha
 
 Esta documentação cobre a Yuzuha 0.9.1, em JavaScript ESM e TypeScript, para
-Node >=22.13. O pacote usa `@fluxerjs/core` 3.4.0.
+Node >=22.13. O pacote usa `@fluxerjs/core` 3.5.0.
 
 JS/TS é o caminho principal da biblioteca. Function mode (`$...`) é opcional e
 fica em `yuzuha/functions`. O guia inicial cobre a instalação pelo npm e o uso
@@ -35,7 +35,8 @@ de uma cópia local. Os exemplos de testes e validação não se conectam ao Flu
 | [Música e voz](MUSIC.md) | Lavalink v4, plugin e ponte de áudio para Fluxer, filas e recuperação |
 | [Logs, correlação e métricas](OBSERVABILITY.md) | Eventos estruturados, `MetricsSink`, `yuzuha/metrics` e privacidade |
 | [Cobertura](PARITY.md) | Acesso ao SDK, contratos do function mode e limites |
-| [Matriz de paridade](PARITY-MATRIX.md) | Status automático de cada export e membro do SDK 3.4.0 |
+| [API do Fluxer](FLUXER-API.md) | HTTP tipado, enquetes, sons e palcos |
+| [Matriz de paridade](PARITY-MATRIX.md) | Status automático de cada export e membro do SDK 3.5.0 |
 | [Embeds e mensagens](EMBEDS.md) | Modelo, funções, limites, menções e leitura de embeds |
 
 ## Testar e diagnosticar

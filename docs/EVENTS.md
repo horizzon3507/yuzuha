@@ -16,11 +16,21 @@ bot.scriptEvent({
 });
 ```
 
-`bot.scriptEvent` aceita todo `ClientEventName` seguro do SDK (64 eventos).
+`bot.scriptEvent` aceita todo `ClientEventName` seguro do SDK (74 eventos).
 Ficam fora apenas `debug` — log interno do gateway, sem contrato estável, que
 pode conter IDs de sessão e URLs de resume — e `webauthnCredentialsUpdate`, que
 carrega material de autenticação. Ambos continuam disponíveis em `bot.on` e
 `bot.contextEvent`; veja [NATIVE.md](NATIVE.md#eventos-tipados-e-erros-assíncronos).
+
+Os 92 eventos de script incluem 74 do cliente, 8 do driver de voz e
+10 [eventos do Gateway](https://docs.fluxer.com/gateway/events/) fora de ClientEvents.
+O adaptador mantém um único listener de dispatch enquanto houver handlers
+desses eventos. Votos em lote não têm ator implícito.
+
+- `voiceJoinQueued`, `stageInstanceCreate`, `stageInstanceUpdate`, `stageInstanceDelete`, `stageCountsUpdate`, `stageVoiceStatesSync`, `stageAudienceListUpdate`
+- `voiceReady`, `voiceDisconnect`, `voiceError`, `voiceServerLeave`, `voiceSpeakerStart`, `voiceSpeakerStop`, `voiceStageJoinQueued`, `voiceConnectionMigrate`
+- `messagePollVoteAdd`, `messagePollVoteRemove`, `messagePollVoteAddMany`, `messagePollVoteRemoveMany`
+- `guildSoundboardSoundCreate`, `guildSoundboardSoundUpdate`, `guildSoundboardSoundDelete`, `guildSoundboardSoundsUpdate`, `soundboardSounds`, `voiceChannelEffectSend`
 
 | Opção | Comportamento |
 |---|---|

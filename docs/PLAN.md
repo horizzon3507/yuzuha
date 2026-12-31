@@ -37,7 +37,7 @@ recursos. O runtime de scripts só é registrado quando você usa o function mod
 
 ## Arquitetura e decisões
 
-1. SDK: fixar `@fluxerjs/core` 3.4.0, reexportar em `yuzuha/sdk` e expor
+1. SDK: fixar `@fluxerjs/core` 3.5.0, reexportar em `yuzuha/sdk` e expor
    `bot.client`. Não reimplementar gateway, REST, cache ou voz. Atualizações do SDK
    exigem revisão da matriz de cobertura e testes do adaptador.
 2. Entrypoints: `yuzuha` é nativo; `yuzuha/functions` contém parser, AST,
@@ -177,7 +177,7 @@ text em imagem e miniatura, campos incrementais e `$embedFromObject`. Mensagens
 aceitam até 10 embeds, `tts`, `stickerIds`, `flags` e `allowedMentions`
 com autorização (`MentionEveryone` e `SendTtsMessages`). `$fetchMessage` e
 `$messages` devolvem os embeds recebidos em formato normalizado, com campos de
-resposta somente leitura. O catálogo atual tem 471 funções. Detalhes em
+resposta somente leitura. O catálogo atual tem 490 funções. Detalhes em
 [EMBEDS.md](EMBEDS.md). Gerada por `scripts/parity-matrix.mjs`, a
 [matriz de paridade](PARITY-MATRIX.md) registra a cobertura segura e as exclusões;
 eventos do function mode e controles de áudio estão integrados na 0.8.0.

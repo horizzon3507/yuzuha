@@ -4,11 +4,15 @@ Framework TypeScript para bots do [Fluxer](https://fluxer.app), com comandos
 tipados em JavaScript/TypeScript e uma linguagem opcional de scripts.
 Os dois modos compartilham permissões, moderação, estado e recursos.
 
-O Yuzuha usa **Fluxer.js 3.4.0**. Você continua tendo acesso ao client original
+O Yuzuha usa **Fluxer.js 3.5.0**. Você continua tendo acesso ao client original
 por `bot.client`, aos exports do SDK em `yuzuha/sdk` e a todos os subpaths e
 pacotes satélites por `yuzuha/sdk/*` (client, errors, message, cluster, internal,
 types, rest, ws, builders, collection e util, além de voice, sharding e sharding-redis
 como peers opcionais).
+
+O cliente [`yuzuha/api`](docs/FLUXER-API.md) usa o REST do SDK e traz tipos
+para 183 operações. A [matriz HTTP](docs/HTTP-MATRIX.md) mostra a credencial
+de cada rota e identifica as 309 operações fora do cliente.
 
 [0.9.1](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
@@ -92,7 +96,7 @@ bot.command(script({
 }));
 ```
 
-O function mode tem **471 funções** para mensagens, guards, moderação, variáveis,
+O function mode tem **490 funções** para mensagens, guards, moderação, variáveis,
 JSON, arrays, loops, eventos e agendamentos.
 
 As funções seguem as assinaturas e regras do runtime do Yuzuha. Consulte a
