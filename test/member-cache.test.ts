@@ -204,3 +204,33 @@ test('Yuzuha wires memberCache and detaches gateway invalidation listeners on de
   for (const event of events) assert.equal(failingClient.listenerCount(event), 0);
   await failingBot.destroy();
 });
+
+test('invalidação durante consulta impede repopulação com permissões antigas', async t => {
+  const cache = new MemberCache({ ttlMs: 5000 });
+  const client = guildClient(() => cache.invalidateMember('100', '2'));
+  t.after(() => client.destroy());
+  const transport = new FluxerTransport(client, {}, cache);
+  await transport.member('100', '2', '30');
+  assert.equal(cache.size, 0);
+});
+
+test('cache remove expirados antes de LRU e invalida todas as variantes de um membro', () => {
+  let now = 0;
+  const cache = new MemberCache({ ttlMs: 10, max: 3, now: () => now });
+  const member = { id: '2', permissions: 0n, owner: false, rank: 3 };
+  cache.set('1', '2', member, '100');
+  now = 5;
+  cache.set('1', '2', member);
+  cache.set('11', '2', member, '100');
+  assert.ok(cache.get('1', '2', '100'));
+  now = 10;
+  cache.set('1', '2', member, '101');
+  assert.ok(cache.get('1', '2'));
+  cache.invalidateMember('1', '2');
+  assert.equal(cache.size, 1);
+  assert.ok(cache.get('11', '2', '100'));
+  cache.invalidateGuild('1');
+  assert.equal(cache.size, 1);
+  cache.invalidateChannel('100');
+  assert.equal(cache.size, 0);
+});
