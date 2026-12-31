@@ -73,3 +73,17 @@ test('modo estrito do cliente de bot bloqueia chamadas inválidas antes do REST 
   assert.equal((await requestOnly.request('get_channel', { path })).id, '1');
   assert.equal(count, 2);
 });
+
+test('validação avulsa também verifica segmentos, cabeçalhos e inteiros de 64 bits', () => {
+  for (const invite_code of ['.', '..', 'a/b', 'a\\b', '\u0000', '\uD800']) {
+    assert.throws(() => validateRequest('get_invite', { path: { invite_code } }), FluxerValidationError);
+  }
+  assert.throws(() => validateRequest('list_user_gifts', { header: { 'x-fluxer-capabilities': 'a\nb' } }), FluxerValidationError);
+  const create = (permissions: unknown) => validateRequest('create_guild_role', {
+    path: { guild_id: '1' }, body: { name: 'test', permissions },
+  });
+  for (const value of [-1, '-1', '18446744073709551616', '10n', '0x02', '1.5']) {
+    assert.throws(() => create(value), FluxerValidationError);
+  }
+  assert.equal(create('18446744073709551615').body.permissions, '18446744073709551615');
+});

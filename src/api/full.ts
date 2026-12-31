@@ -1,7 +1,7 @@
 import type { FullOperations } from './contracts.js';
 import { definitions } from './definitions.js';
-import { encodePath, type Data } from './path.js';
-import { validateRequest, validateResponse, FluxerValidationError, type Definition } from './validation.js';
+import type { Data } from './path.js';
+import { prepareRequest, validateRequest, validateResponse, FluxerValidationError, type Definition } from './validation.js';
 
 export type { FullOperations, Schemas } from './contracts.js';
 export { validateRequest, validateResponse, FluxerValidationError };
@@ -91,20 +91,14 @@ export class FluxerHTTP {
   } = {}): Promise<unknown> {
     const { auth, signal, reason, files, ...data } = input;
     signal?.throwIfAborted();
-    const checked: Data = validateRequest(operation, data);
+    const { checked, path, query } = prepareRequest(operation, data);
     const spec = definitions[operation];
     const headers = new Headers();
     authorize(operation, headers, auth);
-    for (const [key, value] of Object.entries(checked.header ?? {})) {
-      if (value == null) continue;
-      if (key !== 'x-fluxer-capabilities' || typeof value !== 'string' || /[^\x20-\x7e]/.test(value)) {
-        throw new FluxerValidationError(operation, 'header');
-      }
-      headers.set(key, value);
-    }
+    const capabilities = checked.header?.['x-fluxer-capabilities'];
+    if (typeof capabilities === 'string') headers.set('x-fluxer-capabilities', capabilities);
     if (reason !== undefined) headers.set('X-Audit-Log-Reason', encodeURIComponent(reason));
     const body = payload(spec.encoding, headers, checked.body, files);
-    const { path, query } = encodePath(spec.path, checked);
     const base = operation === 'get_well_known_fluxer' ? new URL(this.#base).origin : this.#base;
     const url = base + path + (query.size ? '?' + query : '');
     let response: Response;

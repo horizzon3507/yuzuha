@@ -12,7 +12,7 @@ const oauth = { scheme: 'oauth2Token', token: 'offline' } as const;
 
 function sample(rule: Rule): unknown {
   if (rule.ref) return sample({ ...schemas[rule.ref], ...rule, ref: undefined });
-  if (rule.format === 'snowflake') return '123';
+  if (rule.format === 'int64' || rule.format === 'snowflake') return '123';
   if (rule.const !== undefined) return rule.const;
   if (rule.enum) return rule.enum[0];
   if (rule.anyOf || rule.oneOf) return sample((rule.anyOf ?? rule.oneOf)![0]!);

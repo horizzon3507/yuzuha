@@ -31,12 +31,14 @@ export class FluxerAPI {
     input.signal?.throwIfAborted();
     const validation = this.options.validation ?? 'basic';
     const validator = validation === 'basic' ? undefined : await import('./api/validation.js');
+    let target;
     if (validator) {
       const { files, reason, signal, ...data } = input;
-      input = { ...validator.validateRequest(operation, data), files, reason, signal };
+      target = validator.prepareRequest(operation, data);
+      input = { ...target.checked, files, reason, signal };
       signal?.throwIfAborted();
     }
-    const { path, query } = encodePath(spec.path, input);
+    const { path, query } = target ?? encodePath(spec.path, input);
     if ('requiredQuery' in spec) {
       for (const name of spec.requiredQuery) if (!query.has(name)) throw new TypeError('Consulta obrigatória: ' + name);
     }

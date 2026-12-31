@@ -1,4 +1,5 @@
 import type { FullOperations } from './contracts.js';
+import { encodePath, type Data } from './path.js';
 import { definitions, schemas } from './definitions.js';
 
 type ID = keyof FullOperations;
@@ -53,6 +54,13 @@ function check(rule: Rule, value: unknown, path: string, input: boolean, depth =
   if (depth > 96) return path;
   const nested = (r: Rule, v = value, p = path) => check(r, v, p, input, depth + 1);
   if (rule.ref) {
+    if (schemas[rule.ref]!.format === 'int64') {
+      const signed = rule.ref === 'Int64Type';
+      const text = String(value);
+      if (!/^-?\d{1,20}$/.test(text)) return path;
+      const integer = BigInt(text);
+      if (signed ? integer < -(1n << 63n) || integer >= 1n << 63n : integer < 0n || integer >= 1n << 64n) return path;
+    }
     const error = nested(schemas[rule.ref]!);
     if (error) return error;
   }
@@ -131,7 +139,7 @@ function snapshot(value: unknown, operation: ID, depth = 0, budget = { left: 250
   return array ? Object.values(copy) : { ...copy };
 }
 
-export function validateRequest<K extends ID>(operation: K, data: unknown): FullOperations[K]['input'] {
+export function prepareRequest(operation: ID, data: unknown) {
   const spec = definition(operation);
   const value = snapshot(data, operation);
   const error = check(spec.request, value, 'input', true);
@@ -143,7 +151,25 @@ export function validateRequest<K extends ID>(operation: K, data: unknown): Full
       throw new FluxerValidationError(operation, 'input.query');
     }
   }
-  return value as FullOperations[K]['input'];
+  const checked = value as Data;
+  const capabilities = checked.header?.['x-fluxer-capabilities'];
+  if (capabilities != null && (typeof capabilities !== 'string' || /[^\x20-\x7e]/.test(capabilities))) {
+    throw new FluxerValidationError(operation, 'input.header.x-fluxer-capabilities');
+  }
+  try {
+    const { path, query } = encodePath(spec.path, checked);
+    for (const name of spec.request.properties?.query?.required ?? []) {
+      if (!query.has(name)) throw new FluxerValidationError(operation, 'input.query.' + name);
+    }
+    return { checked, path, query };
+  } catch (error) {
+    if (error instanceof FluxerValidationError) throw error;
+    throw new FluxerValidationError(operation, 'input.path');
+  }
+}
+
+export function validateRequest<K extends ID>(operation: K, data: unknown): FullOperations[K]['input'] {
+  return prepareRequest(operation, data).checked as FullOperations[K]['input'];
 }
 
 export function validateResponse<K extends ID>(operation: K, value: unknown, status?: number): FullOperations[K]['output'] {
