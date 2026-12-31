@@ -1,0 +1,1677 @@
+{
+  "geometricMean": 1.174527610442516,
+  "scenarios": [
+    {
+      "name": "dispatch/native",
+      "before": {
+        "medianMs": 23.542868999999996,
+        "opsPerSecond": 127427.1202885256,
+        "p95Ms": 36.19939199999999,
+        "heapBytes": 2388536,
+        "rssBytes": 35995648
+      },
+      "after": {
+        "medianMs": 21.713457000000005,
+        "opsPerSecond": 138163.1676614184,
+        "p95Ms": 35.074501000000055,
+        "heapBytes": 2389816,
+        "rssBytes": 37281792
+      },
+      "ratio": 1.0842524522926031
+    },
+    {
+      "name": "dispatch/native-concurrent",
+      "before": {
+        "medianMs": 30.258457999999905,
+        "opsPerSecond": 99145.832216566,
+        "p95Ms": 37.403142,
+        "heapBytes": 2245368,
+        "rssBytes": 2486272
+      },
+      "after": {
+        "medianMs": 25.26880499999993,
+        "opsPerSecond": 118723.4615962254,
+        "p95Ms": 32.11870399999998,
+        "heapBytes": 2245352,
+        "rssBytes": 2596864
+      },
+      "ratio": 1.1974629587746626
+    },
+    {
+      "name": "dispatch/functions",
+      "before": {
+        "medianMs": 34.90025999999989,
+        "opsPerSecond": 85959.24500275956,
+        "p95Ms": 64.62142100000005,
+        "heapBytes": 2380896,
+        "rssBytes": 4644864
+      },
+      "after": {
+        "medianMs": 30.1661059999999,
+        "opsPerSecond": 99449.36214173649,
+        "p95Ms": 57.57447400000001,
+        "heapBytes": 2384456,
+        "rssBytes": 4780032
+      },
+      "ratio": 1.1569361985269164
+    },
+    {
+      "name": "dispatch/functions-concurrent",
+      "before": {
+        "medianMs": 45.264097999999876,
+        "opsPerSecond": 66277.6931951678,
+        "p95Ms": 60.82324000000017,
+        "heapBytes": 2301248,
+        "rssBytes": 2584576
+      },
+      "after": {
+        "medianMs": 34.925199999999904,
+        "opsPerSecond": 85897.86171589592,
+        "p95Ms": 47.91050500000006,
+        "heapBytes": 2303528,
+        "rssBytes": 2154496
+      },
+      "ratio": 1.2960297435662502
+    },
+    {
+      "name": "runtime/compile",
+      "before": {
+        "medianMs": 6.816519999999855,
+        "opsPerSecond": 440107.26881166105,
+        "p95Ms": 15.450436000000082,
+        "heapBytes": 19608,
+        "rssBytes": 524288
+      },
+      "after": {
+        "medianMs": 6.130625000000009,
+        "opsPerSecond": 489346.5185034145,
+        "p95Ms": 7.771480999999994,
+        "heapBytes": -8688,
+        "rssBytes": 262144
+      },
+      "ratio": 1.1118801101029414
+    },
+    {
+      "name": "runtime/evaluate",
+      "before": {
+        "medianMs": 91.95373699999982,
+        "opsPerSecond": 32625.101468143766,
+        "p95Ms": 166.47529099999974,
+        "heapBytes": 160176,
+        "rssBytes": 1597440
+      },
+      "after": {
+        "medianMs": 78.6418120000003,
+        "opsPerSecond": 38147.64593674404,
+        "p95Ms": 104.19606599999997,
+        "heapBytes": 158744,
+        "rssBytes": 786432
+      },
+      "ratio": 1.1692728672121577
+    },
+    {
+      "name": "store/transaction-concurrent",
+      "before": {
+        "medianMs": 47.65390699999989,
+        "opsPerSecond": 62953.914775550445,
+        "p95Ms": 65.7808329999998,
+        "heapBytes": 104088,
+        "rssBytes": 90701824
+      },
+      "after": {
+        "medianMs": 49.07845800000041,
+        "opsPerSecond": 61126.614858192464,
+        "p95Ms": 71.3309949999998,
+        "heapBytes": 104296,
+        "rssBytes": 98304000
+      },
+      "ratio": 0.9709740065590384
+    },
+    {
+      "name": "dispatch/large-catalog",
+      "before": {
+        "medianMs": 23.95437200000015,
+        "opsPerSecond": 125238.09849826084,
+        "p95Ms": 33.16297799999984,
+        "heapBytes": 2287704,
+        "rssBytes": 868352
+      },
+      "after": {
+        "medianMs": 22.22836200000029,
+        "opsPerSecond": 134962.7111525339,
+        "p95Ms": 33.232812000000195,
+        "heapBytes": 2285360,
+        "rssBytes": 1490944
+      },
+      "ratio": 1.0776489963587887
+    },
+    {
+      "name": "runtime/large-payload",
+      "before": {
+        "medianMs": 10.24614100000008,
+        "opsPerSecond": 292793.1598833138,
+        "p95Ms": 16.606442999999672,
+        "heapBytes": 62608,
+        "rssBytes": 0
+      },
+      "after": {
+        "medianMs": 6.379210000000057,
+        "opsPerSecond": 470277.6676108755,
+        "p95Ms": 12.162311000000045,
+        "heapBytes": 53776,
+        "rssBytes": 0
+      },
+      "ratio": 1.606177097164067
+    }
+  ],
+  "before": [
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:29.696Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 23.111814000000095,
+          "p95Ms": 36.19939199999999,
+          "operationsPerSecond": 124926.2125638939,
+          "heapDeltaBytes": 2388536,
+          "rssDeltaBytes": 35373056,
+          "samplesMs": [
+            36.19939199999999,
+            21.391818,
+            22.455483000000015,
+            27.933172999999954,
+            25.316317000000026,
+            23.111814000000095,
+            24.034403999999995,
+            17.222191000000066,
+            18.462987999999996
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 45.475355000000036,
+          "p95Ms": 67.68557700000008,
+          "operationsPerSecond": 62309.3695321292,
+          "heapDeltaBytes": 2245368,
+          "rssDeltaBytes": 2670592,
+          "samplesMs": [
+            28.506098000000065,
+            26.357920000000036,
+            44.13596299999995,
+            45.475355000000036,
+            44.60778800000003,
+            49.17517099999998,
+            67.68557700000008,
+            66.89061600000002,
+            60.48718100000019
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 46.38329599999997,
+          "p95Ms": 87.87786600000004,
+          "operationsPerSecond": 55341.42432609125,
+          "heapDeltaBytes": 2384256,
+          "rssDeltaBytes": 5050368,
+          "samplesMs": [
+            87.87786600000004,
+            63.36751000000004,
+            44.97758099999987,
+            45.93430400000011,
+            48.91975100000013,
+            73.03407500000003,
+            37.745901,
+            39.64018400000009,
+            46.38329599999997
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 45.264097999999876,
+          "p95Ms": 60.82324000000017,
+          "operationsPerSecond": 64570.68176947162,
+          "heapDeltaBytes": 2315576,
+          "rssDeltaBytes": 2584576,
+          "samplesMs": [
+            60.82324000000017,
+            51.828845999999885,
+            54.87764200000015,
+            46.30894699999999,
+            44.48610799999983,
+            45.264097999999876,
+            38.96052899999995,
+            40.05744500000037,
+            35.53957400000036
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.816519999999855,
+          "p95Ms": 10.902721999999812,
+          "operationsPerSecond": 404816.82241193735,
+          "heapDeltaBytes": 12984,
+          "rssDeltaBytes": -794624,
+          "samplesMs": [
+            10.902721999999812,
+            7.936952000000019,
+            7.861580000000231,
+            6.6636240000002545,
+            7.460058000000117,
+            6.816519999999855,
+            6.287970000000314,
+            6.403726000000006,
+            6.36368100000027
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 91.95373699999982,
+          "p95Ms": 136.2187310000004,
+          "operationsPerSecond": 30778.01890202393,
+          "heapDeltaBytes": 161904,
+          "rssDeltaBytes": 2392064,
+          "samplesMs": [
+            136.2187310000004,
+            108.70235999999977,
+            104.02385800000002,
+            93.71184400000038,
+            91.7409090000001,
+            91.95373699999982,
+            84.87951299999986,
+            83.55403799999976,
+            82.46445499999982
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 47.65390699999989,
+          "p95Ms": 63.597240000000056,
+          "operationsPerSecond": 60225.21956944006,
+          "heapDeltaBytes": 104992,
+          "rssDeltaBytes": 90701824,
+          "samplesMs": [
+            47.65390699999989,
+            63.597240000000056,
+            58.36586100000022,
+            46.032938000000286,
+            50.51355999999987,
+            50.46578899999986,
+            40.639896999999564,
+            44.58371100000022,
+            46.46426700000029
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 23.95437200000015,
+          "p95Ms": 33.16297799999984,
+          "operationsPerSecond": 117148.02965604993,
+          "heapDeltaBytes": 2285016,
+          "rssDeltaBytes": 868352,
+          "samplesMs": [
+            33.16297799999984,
+            28.101188000000093,
+            23.49859800000013,
+            21.331264999999803,
+            20.505095999999867,
+            27.073721000000205,
+            22.376062999999704,
+            23.95437200000015,
+            30.474346999999852
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 10.24614100000008,
+          "p95Ms": 20.31103099999973,
+          "operationsPerSecond": 275072.26377596473,
+          "heapDeltaBytes": 62608,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            20.31103099999973,
+            15.687232000000222,
+            10.24614100000008,
+            7.6646709999999985,
+            9.116502999999739,
+            8.434353999999985,
+            10.86712499999976,
+            5.3807379999998375,
+            10.448229999999967
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 33951552,
+            "rss": 242790400
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34121904,
+            "rss": 243023872
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35183632,
+            "rss": 243937280
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35327288,
+            "rss": 243937280
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35463632,
+            "rss": 244068352
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35639800,
+            "rss": 244068352
+          }
+        ],
+        "heapGrowthBytes": 1688248,
+        "rssGrowthBytes": 1277952
+      }
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:43.395Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 23.542868999999996,
+          "p95Ms": 32.291511000000014,
+          "operationsPerSecond": 130057.03477850828,
+          "heapDeltaBytes": 2388312,
+          "rssDeltaBytes": 35995648,
+          "samplesMs": [
+            32.291511000000014,
+            20.72165000000001,
+            25.93478299999998,
+            25.915076,
+            24.233744,
+            23.542868999999996,
+            20.74807000000004,
+            16.926022999999986,
+            17.28750100000002
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 24.152602,
+          "p95Ms": 29.315350999999964,
+          "operationsPerSecond": 128149.89049093508,
+          "heapDeltaBytes": 2240488,
+          "rssDeltaBytes": 2473984,
+          "samplesMs": [
+            29.315350999999964,
+            26.13558999999998,
+            26.978549000000044,
+            25.687428999999952,
+            24.152602,
+            21.669937000000004,
+            17.69152799999995,
+            17.373031999999967,
+            21.686758999999938
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 29.369042000000036,
+          "p95Ms": 52.72013000000004,
+          "operationsPerSecond": 91417.38851839917,
+          "heapDeltaBytes": 2380896,
+          "rssDeltaBytes": 4259840,
+          "samplesMs": [
+            52.72013000000004,
+            38.19493899999998,
+            33.374040000000036,
+            28.665391999999997,
+            28.355651999999964,
+            30.27777500000002,
+            27.757831000000124,
+            26.633824000000004,
+            29.369042000000036
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 60.88454700000011,
+          "p95Ms": 97.48338399999989,
+          "operationsPerSecond": 45147.03984554332,
+          "heapDeltaBytes": 2301248,
+          "rssDeltaBytes": 2760704,
+          "samplesMs": [
+            97.48338399999989,
+            80.7638370000002,
+            84.32124699999986,
+            60.16091000000006,
+            67.02364599999987,
+            60.88454700000011,
+            48.50323500000013,
+            46.84580700000015,
+            52.059241000000156
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 11.741553000000067,
+          "p95Ms": 22.753478000000086,
+          "operationsPerSecond": 231135.6637680803,
+          "heapDeltaBytes": 19608,
+          "rssDeltaBytes": 524288,
+          "samplesMs": [
+            22.753478000000086,
+            18.90726699999982,
+            13.836770999999999,
+            8.195604999999887,
+            11.741553000000067,
+            14.001600000000053,
+            8.993179999999938,
+            10.835485000000062,
+            7.549573999999893
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 142.78168800000003,
+          "p95Ms": 215.47882900000013,
+          "operationsPerSecond": 20641.152844531323,
+          "heapDeltaBytes": 149320,
+          "rssDeltaBytes": 1572864,
+          "samplesMs": [
+            193.48461599999973,
+            147.24769100000003,
+            142.78168800000003,
+            171.3507679999998,
+            215.47882900000013,
+            137.80953500000032,
+            101.1445749999998,
+            97.78173100000004,
+            100.98703999999998
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 51.78342299999986,
+          "p95Ms": 92.90968699999985,
+          "operationsPerSecond": 48598.405515474056,
+          "heapDeltaBytes": 104088,
+          "rssDeltaBytes": 98435072,
+          "samplesMs": [
+            77.07118300000002,
+            92.90968699999985,
+            89.45042000000012,
+            47.06214099999988,
+            51.78342299999986,
+            50.997419000000264,
+            43.40435400000024,
+            43.94126099999994,
+            58.9538950000001
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 25.315601000000242,
+          "p95Ms": 46.199343999999655,
+          "operationsPerSecond": 93570.48307882792,
+          "heapDeltaBytes": 2290904,
+          "rssDeltaBytes": 1671168,
+          "samplesMs": [
+            38.94678699999986,
+            43.382312000000184,
+            46.199343999999655,
+            21.74174099999982,
+            23.420748999999887,
+            41.356786000000284,
+            25.315601000000242,
+            24.52585100000033,
+            23.663363000000572
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 10.920293000000129,
+          "p95Ms": 16.606442999999672,
+          "operationsPerSecond": 275875.21796058386,
+          "heapDeltaBytes": 66376,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            16.606442999999672,
+            12.299849999999424,
+            8.448499000000083,
+            11.183345999999801,
+            10.920293000000129,
+            10.67722699999922,
+            13.824056999999812,
+            8.406100000000151,
+            5.5045200000004115
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 33958032,
+            "rss": 251383808
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34136272,
+            "rss": 253485056
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35198000,
+            "rss": 254525440
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35341264,
+            "rss": 254525440
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35467016,
+            "rss": 254525440
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35641264,
+            "rss": 254525440
+          }
+        ],
+        "heapGrowthBytes": 1683232,
+        "rssGrowthBytes": 3141632
+      }
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:47.406Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 29.26942299999996,
+          "p95Ms": 38.42030999999997,
+          "operationsPerSecond": 103907.51762962293,
+          "heapDeltaBytes": 2389896,
+          "rssDeltaBytes": 36749312,
+          "samplesMs": [
+            38.42030999999997,
+            25.113782000000015,
+            26.096314999999947,
+            33.555109000000016,
+            30.085583000000042,
+            34.31698700000004,
+            29.26942299999996,
+            19.494016999999985,
+            23.49492799999996
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 30.258457999999905,
+          "p95Ms": 37.403142,
+          "operationsPerSecond": 102917.33322634,
+          "heapDeltaBytes": 2245368,
+          "rssDeltaBytes": 2486272,
+          "samplesMs": [
+            33.32257199999992,
+            37.403142,
+            33.278459999999995,
+            27.684170999999992,
+            32.2082630000001,
+            30.258457999999905,
+            20.57143700000006,
+            20.256756999999993,
+            27.363218999999958
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 34.90025999999989,
+          "p95Ms": 64.62142100000005,
+          "operationsPerSecond": 75747.80441832737,
+          "heapDeltaBytes": 2378336,
+          "rssDeltaBytes": 4644864,
+          "samplesMs": [
+            64.62142100000005,
+            49.644370999999865,
+            41.98072499999989,
+            38.117571,
+            34.90025999999989,
+            33.46358699999996,
+            29.685384000000113,
+            33.26729799999998,
+            30.765358000000106
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 40.76904200000013,
+          "p95Ms": 57.001625000000104,
+          "operationsPerSecond": 75457.82167818188,
+          "heapDeltaBytes": 2298776,
+          "rssDeltaBytes": 1601536,
+          "samplesMs": [
+            57.001625000000104,
+            44.08473900000013,
+            40.76904200000013,
+            45.38674900000001,
+            38.352941999999985,
+            41.38242200000013,
+            31.210462000000007,
+            30.688865000000078,
+            28.93894300000011
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.310952000000043,
+          "p95Ms": 15.450436000000082,
+          "operationsPerSecond": 403024.7936225731,
+          "heapDeltaBytes": 19728,
+          "rssDeltaBytes": 2236416,
+          "samplesMs": [
+            15.450436000000082,
+            8.345124999999825,
+            6.310952000000043,
+            6.767207000000099,
+            6.049440999999888,
+            5.930268000000069,
+            7.104869999999892,
+            5.60952599999996,
+            5.425571999999875
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 89.62568599999986,
+          "p95Ms": 166.47529099999974,
+          "operationsPerSecond": 30140.25540124599,
+          "heapDeltaBytes": 160176,
+          "rssDeltaBytes": 1597440,
+          "samplesMs": [
+            121.51685500000008,
+            87.96072500000014,
+            86.45394999999962,
+            89.62568599999986,
+            166.47529099999974,
+            107.86523099999977,
+            91.13692899999978,
+            72.19624999999996,
+            72.58100100000001
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 43.69087899999977,
+          "p95Ms": 65.7808329999998,
+          "operationsPerSecond": 63920.38266528925,
+          "heapDeltaBytes": 104088,
+          "rssDeltaBytes": 89915392,
+          "samplesMs": [
+            41.14087900000004,
+            65.7808329999998,
+            55.83243200000015,
+            41.86536700000033,
+            49.282332000000224,
+            43.69087899999977,
+            44.19959300000028,
+            40.36917200000016,
+            40.23898800000006
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 18.3856380000002,
+          "p95Ms": 25.810238000000027,
+          "operationsPerSecond": 150743.3481105914,
+          "heapDeltaBytes": 2287704,
+          "rssDeltaBytes": 770048,
+          "samplesMs": [
+            25.810238000000027,
+            23.311233000000357,
+            17.85649599999988,
+            17.664326000000074,
+            18.251706999999897,
+            20.87418400000024,
+            18.266075,
+            18.3856380000002,
+            18.69248400000015
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.119591999999557,
+          "p95Ms": 11.13256999999976,
+          "operationsPerSecond": 471003.9912354938,
+          "heapDeltaBytes": 60680,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            11.13256999999976,
+            7.893577999999707,
+            6.920144000000164,
+            7.591371999999865,
+            6.119591999999557,
+            5.197243000000071,
+            4.573272999999972,
+            4.056334000000334,
+            3.840248999999858
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 33952576,
+            "rss": 242892800
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34119760,
+            "rss": 244961280
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35181488,
+            "rss": 245870592
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35325144,
+            "rss": 245870592
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35461488,
+            "rss": 245870592
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35637656,
+            "rss": 245870592
+          }
+        ],
+        "heapGrowthBytes": 1685080,
+        "rssGrowthBytes": 2977792
+      }
+    }
+  ],
+  "after": [
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:34.274Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 21.181483000000014,
+          "p95Ms": 35.074501000000055,
+          "operationsPerSecond": 127217.0809794816,
+          "heapDeltaBytes": 2389816,
+          "rssDeltaBytes": 38952960,
+          "samplesMs": [
+            33.18295499999999,
+            21.181483000000014,
+            35.074501000000055,
+            23.65247599999998,
+            18.50384299999996,
+            21.97576200000003,
+            20.898032000000057,
+            18.801490999999942,
+            18.965107999999987
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 26.665466000000038,
+          "p95Ms": 31.17510100000004,
+          "operationsPerSecond": 119666.9376605725,
+          "heapDeltaBytes": 2245352,
+          "rssDeltaBytes": 2596864,
+          "samplesMs": [
+            31.17510100000004,
+            26.665466000000038,
+            28.246148999999946,
+            27.345460000000003,
+            27.500962000000072,
+            26.062684999999988,
+            17.946679000000017,
+            18.026577999999972,
+            22.65715
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 33.80453000000011,
+          "p95Ms": 58.65714700000001,
+          "operationsPerSecond": 83539.63782083089,
+          "heapDeltaBytes": 2384456,
+          "rssDeltaBytes": 4939776,
+          "samplesMs": [
+            58.65714700000001,
+            43.67092899999989,
+            33.93110700000011,
+            33.80453000000011,
+            31.248587999999927,
+            35.338346,
+            30.73691900000017,
+            27.606379999999945,
+            28.205922999999984
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 34.925199999999904,
+          "p95Ms": 47.81910600000015,
+          "operationsPerSecond": 84261.88342455185,
+          "heapDeltaBytes": 2301672,
+          "rssDeltaBytes": 2154496,
+          "samplesMs": [
+            47.81910600000015,
+            41.06391099999996,
+            40.79017799999997,
+            39.9678550000001,
+            34.35804800000005,
+            34.925199999999904,
+            27.599485999999843,
+            28.18422200000009,
+            25.72157500000003
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.130625000000009,
+          "p95Ms": 7.771480999999994,
+          "operationsPerSecond": 465833.3575020358,
+          "heapDeltaBytes": -8688,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            7.569901999999956,
+            7.771480999999994,
+            6.130625000000009,
+            6.062546999999995,
+            6.060011999999915,
+            5.450779000000011,
+            7.355109999999968,
+            6.251530999999886,
+            5.308653999999933
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 80.72742500000004,
+          "p95Ms": 104.19606599999997,
+          "operationsPerSecond": 36073.976518858144,
+          "heapDeltaBytes": 163672,
+          "rssDeltaBytes": 786432,
+          "samplesMs": [
+            104.19606599999997,
+            70.87193700000012,
+            72.46973300000013,
+            69.68159600000013,
+            80.72742500000004,
+            87.56603700000005,
+            102.22376799999984,
+            88.94163499999968,
+            71.78378599999996
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 77.5996909999999,
+          "p95Ms": 102.79701299999988,
+          "operationsPerSecond": 38472.389648362354,
+          "heapDeltaBytes": 104960,
+          "rssDeltaBytes": 99090432,
+          "samplesMs": [
+            49.74898299999995,
+            77.5996909999999,
+            102.79701299999988,
+            85.00168900000017,
+            93.78001700000004,
+            72.46075599999995,
+            66.17569200000025,
+            71.19344000000001,
+            83.04471899999999
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 41.22319800000014,
+          "p95Ms": 48.51476899999989,
+          "operationsPerSecond": 70304.97315689726,
+          "heapDeltaBytes": 2285360,
+          "rssDeltaBytes": 1429504,
+          "samplesMs": [
+            48.17405099999996,
+            44.83049200000005,
+            41.22319800000014,
+            39.27870299999995,
+            39.17836500000021,
+            48.51476899999989,
+            37.71589199999971,
+            45.21676600000001,
+            39.90887500000008
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 13.397639000000254,
+          "p95Ms": 21.546606999999767,
+          "operationsPerSecond": 247785.9294759927,
+          "heapDeltaBytes": 62608,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            21.546606999999767,
+            14.325889000000188,
+            14.189343000000008,
+            13.397639000000254,
+            8.241371000000072,
+            10.570809000000281,
+            14.147355000000061,
+            7.799782999999934,
+            4.746229000000312
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 34212536,
+            "rss": 250920960
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34382904,
+            "rss": 253505536
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35444632,
+            "rss": 254472192
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35588288,
+            "rss": 254472192
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35724632,
+            "rss": 254472192
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35900800,
+            "rss": 254472192
+          }
+        ],
+        "heapGrowthBytes": 1688264,
+        "rssGrowthBytes": 3551232
+      }
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:38.429Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 68.758602,
+          "p95Ms": 83.67222400000003,
+          "operationsPerSecond": 49487.329503342706,
+          "heapDeltaBytes": 2386888,
+          "rssDeltaBytes": 37281792,
+          "samplesMs": [
+            83.14363299999991,
+            68.758602,
+            83.67222400000003,
+            69.5731790000001,
+            44.49132500000019,
+            60.446038000000044,
+            68.86353899999995,
+            41.396162000000004,
+            25.249499000000014
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 25.26880499999993,
+          "p95Ms": 34.700058000000126,
+          "operationsPerSecond": 112804.84051085523,
+          "heapDeltaBytes": 2241672,
+          "rssDeltaBytes": 2584576,
+          "samplesMs": [
+            34.700058000000126,
+            32.74075400000015,
+            30.83989100000008,
+            28.0397210000001,
+            25.26880499999993,
+            24.680552999999918,
+            21.14411199999995,
+            19.141407000000072,
+            22.79612999999995
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 30.1661059999999,
+          "p95Ms": 57.57447400000001,
+          "operationsPerSecond": 88629.99301989569,
+          "heapDeltaBytes": 2384848,
+          "rssDeltaBytes": 4780032,
+          "samplesMs": [
+            57.57447400000001,
+            42.67677300000014,
+            32.30113000000006,
+            32.075526999999965,
+            28.865679,
+            30.1661059999999,
+            26.932855000000018,
+            28.101666999999907,
+            25.943068999999923
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 32.569183000000066,
+          "p95Ms": 47.91050500000006,
+          "operationsPerSecond": 91848.51410960728,
+          "heapDeltaBytes": 2303528,
+          "rssDeltaBytes": 2015232,
+          "samplesMs": [
+            47.91050500000006,
+            36.55792100000008,
+            34.64325100000019,
+            33.38415999999984,
+            32.02898899999991,
+            32.569183000000066,
+            24.897208999999748,
+            25.14985200000001,
+            26.821224999999686
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 5.617080999999871,
+          "p95Ms": 7.469534000000294,
+          "operationsPerSecond": 514130.7993311571,
+          "heapDeltaBytes": -9048,
+          "rssDeltaBytes": 262144,
+          "samplesMs": [
+            7.469534000000294,
+            6.707344999999805,
+            5.801006000000143,
+            5.5785289999998895,
+            5.810753999999633,
+            5.375748999999814,
+            5.617080999999871,
+            4.9889539999999215,
+            5.166866999999911
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 66.35057599999982,
+          "p95Ms": 101.0491619999998,
+          "operationsPerSecond": 42535.079120855495,
+          "heapDeltaBytes": 156656,
+          "rssDeltaBytes": 1835008,
+          "samplesMs": [
+            101.0491619999998,
+            71.62202100000013,
+            67.65979199999992,
+            66.02120999999988,
+            66.34003600000005,
+            66.9147740000003,
+            65.31326200000012,
+            63.49935099999993,
+            66.35057599999982
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 43.79163299999982,
+          "p95Ms": 60.4066829999997,
+          "operationsPerSecond": 65854.2166912269,
+          "heapDeltaBytes": 104056,
+          "rssDeltaBytes": 89128960,
+          "samplesMs": [
+            43.79163299999982,
+            55.929167000000234,
+            60.4066829999997,
+            39.680693999999676,
+            48.38194799999974,
+            44.06095699999969,
+            38.29250200000024,
+            40.76195200000029,
+            38.69098900000017
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 17.68200999999999,
+          "p95Ms": 25.091231999999764,
+          "operationsPerSecond": 156328.0102101878,
+          "heapDeltaBytes": 2291024,
+          "rssDeltaBytes": 1572864,
+          "samplesMs": [
+            25.091231999999764,
+            23.13079599999992,
+            18.767155999999886,
+            16.975667000000158,
+            17.68200999999999,
+            19.900830999999926,
+            16.28083400000014,
+            17.336092000000008,
+            17.54915200000005
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.33940500000017,
+          "p95Ms": 10.483784999999898,
+          "operationsPerSecond": 472077.7382650632,
+          "heapDeltaBytes": 53776,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            10.483784999999898,
+            8.085078000000067,
+            6.573905000000195,
+            7.036521999999877,
+            6.33940500000017,
+            5.834528999999748,
+            5.312991000000238,
+            3.9246689999999944,
+            3.6030860000000757
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 34214544,
+            "rss": 241467392
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34381816,
+            "rss": 243548160
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35443544,
+            "rss": 244482048
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35587200,
+            "rss": 244482048
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35723544,
+            "rss": 244482048
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35899712,
+            "rss": 244482048
+          }
+        ],
+        "heapGrowthBytes": 1685168,
+        "rssGrowthBytes": 3014656
+      }
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-31T17:29:51.167Z",
+      "node": "26.15.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 5625U with Radeon Graphics",
+      "gc": true,
+      "config": {
+        "iterations": 3000,
+        "samples": 9,
+        "concurrency": 16,
+        "catalogSize": 1000,
+        "payloadSize": 4096,
+        "soakRounds": 5,
+        "json": true
+      },
+      "results": [
+        {
+          "name": "dispatch/native",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 21.713457000000005,
+          "p95Ms": 32.70613599999996,
+          "operationsPerSecond": 130371.95403372683,
+          "heapDeltaBytes": 2390088,
+          "rssDeltaBytes": 36339712,
+          "samplesMs": [
+            32.70613599999996,
+            21.713457000000005,
+            32.65669299999996,
+            21.846255999999926,
+            18.545667999999978,
+            21.53546300000005,
+            23.131245000000035,
+            17.623218000000065,
+            17.341621000000032
+          ]
+        },
+        {
+          "name": "dispatch/native-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 24.843855000000076,
+          "p95Ms": 32.11870399999998,
+          "operationsPerSecond": 124138.89047114878,
+          "heapDeltaBytes": 2245352,
+          "rssDeltaBytes": 2703360,
+          "samplesMs": [
+            32.11870399999998,
+            24.843855000000076,
+            30.229953000000023,
+            26.446389000000067,
+            27.06546000000003,
+            21.960789999999974,
+            16.943714999999997,
+            18.01163699999995,
+            19.877816000000053
+          ]
+        },
+        {
+          "name": "dispatch/functions",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 28.437001999999893,
+          "p95Ms": 56.40324099999998,
+          "operationsPerSecond": 92532.46045567046,
+          "heapDeltaBytes": 2367696,
+          "rssDeltaBytes": 3145728,
+          "samplesMs": [
+            56.40324099999998,
+            37.40753900000004,
+            30.934163000000126,
+            28.437001999999893,
+            28.12697000000003,
+            29.164025000000038,
+            26.84824299999991,
+            26.677312999999913,
+            27.79099999999994
+          ]
+        },
+        {
+          "name": "dispatch/functions-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 40.5421060000001,
+          "p95Ms": 52.344201999999996,
+          "operationsPerSecond": 74865.97659239272,
+          "heapDeltaBytes": 2315536,
+          "rssDeltaBytes": 2895872,
+          "samplesMs": [
+            52.344201999999996,
+            42.483705999999984,
+            38.43373299999985,
+            40.5421060000001,
+            38.20742899999982,
+            42.69458099999997,
+            42.16105100000004,
+            32.550853999999845,
+            31.226802000000134
+          ]
+        },
+        {
+          "name": "runtime/compile",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 7.722869000000173,
+          "p95Ms": 12.008792999999969,
+          "operationsPerSecond": 380363.02354117396,
+          "heapDeltaBytes": 13048,
+          "rssDeltaBytes": 1048576,
+          "samplesMs": [
+            12.008792999999969,
+            7.722869000000173,
+            7.26310599999988,
+            7.208984999999984,
+            8.945731000000023,
+            7.897616000000198,
+            8.268912,
+            5.529086000000007,
+            6.1397199999998975
+          ]
+        },
+        {
+          "name": "runtime/evaluate",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 78.6418120000003,
+          "p95Ms": 114.59770800000001,
+          "operationsPerSecond": 36183.83811668172,
+          "heapDeltaBytes": 158744,
+          "rssDeltaBytes": 786432,
+          "samplesMs": [
+            114.59770800000001,
+            83.85628799999995,
+            78.47035000000005,
+            79.7672319999997,
+            72.29937100000006,
+            78.6418120000003,
+            85.87266700000009,
+            78.15146199999981,
+            74.53260799999998
+          ]
+        },
+        {
+          "name": "store/transaction-concurrent",
+          "operations": 27000,
+          "concurrency": 16,
+          "medianMs": 49.07845800000041,
+          "p95Ms": 71.3309949999998,
+          "operationsPerSecond": 57120.80875245986,
+          "heapDeltaBytes": 104296,
+          "rssDeltaBytes": 98304000,
+          "samplesMs": [
+            45.52313300000014,
+            65.69392700000026,
+            71.3309949999998,
+            35.52606100000003,
+            49.07845800000041,
+            55.82474499999989,
+            42.10271999999986,
+            48.272767999999814,
+            59.32957600000009
+          ]
+        },
+        {
+          "name": "dispatch/large-catalog",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 22.22836200000029,
+          "p95Ms": 33.232812000000195,
+          "operationsPerSecond": 127049.01414976367,
+          "heapDeltaBytes": 2284752,
+          "rssDeltaBytes": 1490944,
+          "samplesMs": [
+            29.01384300000018,
+            33.232812000000195,
+            23.690442000000075,
+            18.654883000000154,
+            20.732578000000103,
+            25.72145999999975,
+            22.22836200000029,
+            19.575918999999885,
+            19.666107999999895
+          ]
+        },
+        {
+          "name": "runtime/large-payload",
+          "operations": 27000,
+          "concurrency": 1,
+          "medianMs": 6.379210000000057,
+          "p95Ms": 12.162311000000045,
+          "operationsPerSecond": 435415.46860218764,
+          "heapDeltaBytes": 49568,
+          "rssDeltaBytes": 0,
+          "samplesMs": [
+            12.162311000000045,
+            9.743416000000252,
+            7.245192999999745,
+            8.006470000000263,
+            6.379210000000057,
+            5.645433000000139,
+            4.645629000000099,
+            4.35837999999967,
+            3.8236980000001495
+          ]
+        }
+      ],
+      "memory": {
+        "samples": [
+          {
+            "round": 0,
+            "operations": 0,
+            "heapUsed": 34212032,
+            "rss": 250482688
+          },
+          {
+            "round": 1,
+            "operations": 3000,
+            "heapUsed": 34381496,
+            "rss": 252645376
+          },
+          {
+            "round": 2,
+            "operations": 6000,
+            "heapUsed": 35443224,
+            "rss": 253558784
+          },
+          {
+            "round": 3,
+            "operations": 9000,
+            "heapUsed": 35586880,
+            "rss": 253558784
+          },
+          {
+            "round": 4,
+            "operations": 12000,
+            "heapUsed": 35722648,
+            "rss": 253558784
+          },
+          {
+            "round": 5,
+            "operations": 15000,
+            "heapUsed": 35898816,
+            "rss": 253558784
+          }
+        ],
+        "heapGrowthBytes": 1686784,
+        "rssGrowthBytes": 3076096
+      }
+    }
+  ]
+}
