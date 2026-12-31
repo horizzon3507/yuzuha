@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FluxerHTTP, FluxerHTTPError, FluxerValidationError, fullOperations } from '../src/api/full.js';
+import { FluxerHTTP, FluxerHTTPError, FluxerValidationError, fullOperations, validateRequest } from '../src/api/full.js';
 import { definitions, schemas } from '../src/api/definitions.js';
 import type { Rule } from '../src/api/validation.js';
 import type { Data } from '../src/api/path.js';
@@ -32,38 +32,95 @@ function sample(rule: Rule): unknown {
   }
 }
 
-test('contrato completo aceita uma requisição por credencial e cada status de sucesso declarado', async () => {
-  assert.equal(fullOperations.length, 492);
+test('cada credencial e resposta de sucesso chega ao servidor local sem redirecionar ou enviar cookies', async t => {
+  const { createServer } = await import('node:http');
+  const requests: { url: string; method: string; headers: import('node:http').IncomingHttpHeaders; body: Buffer }[] = [];
+  let reply: { status: number; value: unknown; text: boolean };
+  const server = createServer(async (req, res) => {
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(chunk);
+    requests.push({ url: req.url!, method: req.method!, headers: req.headers, body: Buffer.concat(chunks) });
+    const { status, value, text } = reply;
+    res.statusCode = status;
+    if (status === 302) res.setHeader('Location', '/next');
+    if (status === 302 || value === undefined) res.end();
+    else if (value instanceof Uint8Array) res.end(value);
+    else {
+      res.setHeader('Content-Type', text ? 'text/plain' : 'application/json');
+      res.end(text ? value : JSON.stringify(value));
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  t.after(() => new Promise<void>(resolve => server.close(() => resolve())));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const client = new FluxerHTTP({
+    baseURL: 'http://127.0.0.1:' + address.port + '/api/v1',
+    fetch(url, init) {
+      assert.equal(init?.credentials, 'omit');
+      assert.equal(init?.redirect, 'manual');
+      return fetch(url, init);
+    },
+  });
+  let count = 0;
   for (const id of fullOperations) {
     const spec = definitions[id];
     const data = sample(spec.request) as Data;
+    if (spec.request.properties?.body) data.body = sample(spec.request.properties.body);
     const schemes: (string | undefined)[] = Object.keys(spec.credentials);
     if (!schemes.length) schemes.push(undefined);
     for (const scheme of schemes) for (const [code, rule] of Object.entries(spec.responses)) {
       const auth = scheme ? { scheme, token: 'offline' } : undefined;
-      const status = Number(code);
+      const text = id === 'execute_slack_webhook';
       const value = rule === 'empty' ? undefined : rule === 'binary' ? new Uint8Array([1, 2])
-        : rule === 'redirect' ? { location: '/next' } : sample(rule);
-      let sent: Request | undefined;
-      const client = new FluxerHTTP({ baseURL, fetch: async (url, init) => {
-        sent = new Request(url, init);
-        return new Response(rule === 'binary' ? new Uint8Array([1, 2]) : rule === 'empty' || rule === 'redirect'
-          ? null : JSON.stringify(value), { status, headers: { location: '/next' } });
-      } });
-      const received = await client.request(id, { ...data, auth } as never);
-      assert.deepEqual(received, value, id);
-      assert.ok(sent, id);
+        : rule === 'redirect' ? { location: '/next' } : text ? 'ok' : sample(rule);
+      reply = { status: Number(code), value, text };
+      assert.deepEqual(await client.request(id, { ...data, auth } as never), value, id);
+      assert.equal(requests.length, ++count, id);
+      const sent = requests.at(-1)!;
       assert.equal(sent.method, spec.method, id);
+      const url = new URL(sent.url, baseURL);
       const prefix = id === 'get_well_known_fluxer' ? '' : '/api/v1';
-      assert.equal(new URL(sent.url).pathname, prefix + spec.path.replace(/\{(\w+)\}/g,
+      assert.equal(url.pathname, prefix + spec.path.replace(/\{(\w+)\}/g,
         (_, k: string) => encodeURIComponent(String(data.path![k]))), id);
-      assert.equal(sent.headers.get('authorization'), scheme === 'botToken' ? 'Bot offline'
-        : scheme === 'oauth2Token' ? 'Bearer offline' : scheme ? 'offline' : null, id);
-      assert.equal(sent.credentials, 'omit');
-      assert.equal(sent.redirect, 'manual');
-      if (data.body !== undefined && spec.encoding !== 'form') assert.deepEqual(await sent.json(), data.body, id);
+      for (const [key, item] of Object.entries(data.query ?? {})) assert.equal(url.searchParams.get(key), String(item), id);
+      assert.equal(sent.headers.authorization, scheme === 'botToken' ? 'Bot offline'
+        : scheme === 'oauth2Token' ? 'Bearer offline' : scheme ? 'offline' : undefined, id);
+      assert.equal(sent.headers.cookie, undefined);
+      if (spec.encoding === 'form') {
+        const form = await new Response(sent.body.toString(), { headers: { 'content-type': sent.headers['content-type']! } }).formData();
+        for (const [key, item] of Object.entries(data.body!)) assert.equal(form.get(key), String(item), id);
+      } else if (data.body !== undefined) assert.deepEqual(JSON.parse(sent.body.toString()), data.body, id);
+      else assert.equal(sent.body.length, 0, id);
     }
   }
+  assert.equal(count, 662);
+});
+
+test('nenhuma operação aceita Authorization nos dados nem a omissão de um campo obrigatório', () => {
+  let omissions = 0;
+  for (const id of fullOperations) {
+    const { request } = definitions[id];
+    const data = sample(request) as Data;
+    assert.throws(() => validateRequest(id, { ...data, header: { authorization: 'x' } }), FluxerValidationError, id);
+    for (const group of ['path', 'query', 'header'] as const) {
+      for (const key of request.properties?.[group]?.required ?? []) {
+        const fields = { ...data[group] };
+        delete fields[key];
+        assert.throws(() => validateRequest(id, { ...data, [group]: fields }), FluxerValidationError, id);
+        omissions++;
+      }
+    }
+    if (request.required?.includes('body')) {
+      assert.throws(() => validateRequest(id, { ...data, body: undefined }), FluxerValidationError, id);
+      omissions++;
+    }
+  }
+  assert.equal(fullOperations.length, 492);
+  assert.equal(omissions, 514);
 });
 
 test('credenciais incompatíveis, segmentos e cabeçalhos extras falham antes do envio', async () => {
