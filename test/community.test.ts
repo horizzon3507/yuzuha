@@ -141,3 +141,49 @@ test('pollInfo omite votos do bot e totais ocultos até a finalização', async 
   assert.deepEqual(info?.results, { final: true, total: 2, counts: [{ id: 1, count: 2 }] });
   assert.deepEqual(info?.answers, [{ id: 1, text: 'Sim', emojiID: null, emojiName: null }]);
 });
+
+test('tags, contagens e origem do som usam as rotas tipadas e exigem autoridade nos recursos privados', async () => {
+  const { createChannelsResources } = await import('../src/infrastructure/fluxer/resources/channels.js');
+  const { createRolesResources } = await import('../src/infrastructure/fluxer/resources/roles.js');
+  const log: string[] = [];
+  const tag = { id: '3', name: 'Artes', moderated: true, emoji_id: null, emoji_name: null };
+  const change = async (path: string, options: { body?: { name: string } }) => {
+    log.push(path);
+    if (options.body) assert.equal(options.body.name, 'Artes');
+    return { available_tags: options.body ? [tag] : [], token: 'private' };
+  };
+  const client = { rest: { post: change, put: change, delete: change, async get(path: string) {
+    log.push(path);
+    return path.endsWith('/member-counts') ? { '5': 42 } : { id: '5', name: 'Sons', icon: null, features: [], token: 'private' };
+  } } } as unknown as Client;
+  const resources = mockResources({ channels: {
+    changeForumTag: createChannelsResources(client).changeForumTag,
+    async get(id) { return { id, type: Number(id), guildID: id === '99' ? 'other' : '100',
+      parentID: null, name: 'Forum', position: 0, topic: null, slowmode: 0, nsfw: false }; },
+  }, roles: createRolesResources(client), soundboard: createSoundboard(client) });
+  const runtime = registerBuiltins(new Runtime());
+  const transport = new MockTransport();
+  const run = (code: string) => runtime.execute(runtime.compile(code), new CommandContext({
+    resources, transport, store: new MemoryStore(), message: mockMessage('!test'), command: { name: 'test' }, cooldown: () => 0,
+  }));
+  for (const code of ['$createForumTag[99;Artes]', '$editForumTag[2;3;Artes]', '$createForumTag[15; ]', '$deleteForumTag[15;x]']) {
+    await assert.rejects(run(code), GuardError);
+  }
+  for (const id of ['1', '999']) {
+    const actor = { id, owner: false, permissions: flags.ViewChannel, rank: 1 };
+    transport.setMember('100', actor);
+    for (const code of ['$createForumTag[15;Artes]', '$roleMemberCounts']) {
+      await assert.rejects(run('$try[' + code + ';ignore]'), GuardError);
+    }
+    transport.setMember('100', { ...actor, permissions: flags.Administrator });
+  }
+  assert.deepEqual(log, []);
+  const expected = [{ id: '3', name: 'Artes', moderated: true, emojiID: null, emojiName: null }];
+  assert.deepEqual(await run('$createForumTag[15;Artes;true]'), expected);
+  assert.deepEqual(await run('$editForumTag[16;3;Artes]'), expected);
+  assert.deepEqual(await run('$deleteForumTag[15;3]'), []);
+  assert.deepEqual(await run('$roleMemberCounts'), { '5': 42 });
+  assert.deepEqual(await run('$soundSource[5;8]'), { id: '5', name: 'Sons', icon: null, features: [] });
+  assert.deepEqual(log, ['/channels/15/tags', '/channels/16/tags/3', '/channels/15/tags/3',
+    '/guilds/100/roles/member-counts', '/soundboard-sounds/8/guild/5']);
+});

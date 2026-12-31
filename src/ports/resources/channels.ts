@@ -75,7 +75,20 @@ export interface ChannelLockResult {
   locked: boolean;
 }
 
+export interface ForumTagInput {
+  name: string;
+  moderated?: boolean;
+  emojiID?: string | null;
+  emojiName?: string | null;
+}
+export type ForumTagChange =
+  | { action: 'create'; tag: ForumTagInput }
+  | { action: 'edit'; id: string; tag: ForumTagInput }
+  | { action: 'delete'; id: string };
+export interface ForumTagInfo extends Required<ForumTagInput> { id: string }
+
 export interface ChannelsResources {
+  changeForumTag?(channelID: string, change: ForumTagChange, signal?: AbortSignal): Promise<ForumTagInfo[]>;
   get(channelID: string): Promise<ChannelInfo>;
   addRecipient(channelID: string, userID: string): Promise<void>;
   removeRecipient(channelID: string, userID: string, options?: { silent?: boolean }): Promise<void>;

@@ -34,6 +34,7 @@ export interface RoleEditInput {
 }
 
 export interface RolesResources {
+  memberCounts?(guildID: string, signal?: AbortSignal): Promise<Record<string, number>>;
   resolve(guildID: string, role: string): Promise<RoleInfo>;
   list(guildID: string): Promise<RoleInfo[]>;
   has(guildID: string, userID: string, role: string): Promise<boolean>;

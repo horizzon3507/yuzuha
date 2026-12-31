@@ -2,6 +2,7 @@ import { stageVoiceRole } from '@fluxerjs/types';
 import { channelID, userID, voiceParticipantID } from '../../domain/values.js';
 import { AuthorizationService } from '../../services/authorization.js';
 import { GuardError, YuzuhaError } from '../../shared/errors.js';
+import type { ForumTagChange } from '../../ports/resources/channels.js';
 import type { FunctionCall } from '../runtime/types.js';
 import { defineFunctions } from './definition.js';
 import { integer } from './language/common.js';
@@ -10,6 +11,12 @@ function resource<K extends 'stages' | 'polls' | 'soundboard'>(c: FunctionCall, 
   const port = c.ctx.resources[name];
   if (!port) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Recurso indisponível: ' + name);
   return port;
+}
+
+function changeTag(c: FunctionCall, channel: string, change: ForumTagChange) {
+  const { channels } = c.ctx.resources;
+  if (!channels.changeForumTag) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Tags de fórum indisponíveis.');
+  return c.wait(channels.changeForumTag(channel, change, c.ctx.signal));
 }
 
 function id(raw: string) {
@@ -23,6 +30,21 @@ function boolean(raw: string) {
 }
 
 export const communityFunctions = defineFunctions(fn => {
+  fn('roleMemberCounts', 'roles', 0, 0, '', 'Conta membros por cargo sem @everyone. Exige ManageRoles de autor e bot.', c => {
+    const { roles } = c.ctx.resources;
+    if (!roles.memberCounts) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Contagem por cargo indisponível.');
+    return c.wait(roles.memberCounts(c.ctx.requireGuild(), c.ctx.signal));
+  });
+  fn('createForumTag', 'channels', 2, 3, '[canal;nome;moderada?]', 'Cria uma tag e retorna as tags atuais do fórum ou canal de mídia.', async c => {
+    const channel = channelID(await c.text(0)), name = await c.text(1);
+    return changeTag(c, channel, { action: 'create', tag: { name, moderated: c.count > 2 && boolean(await c.text(2)) } });
+  });
+  fn('editForumTag', 'channels', 3, 4, '[canal;tag;nome;moderada?]', 'Altera uma tag e retorna as tags atuais do canal.', async c => {
+    const channel = channelID(await c.text(0)), tagID = id(await c.text(1)), name = await c.text(2);
+    return changeTag(c, channel, { action: 'edit', id: tagID, tag: { name, moderated: c.count > 3 ? boolean(await c.text(3)) : undefined } });
+  });
+  fn('deleteForumTag', 'channels', 2, 2, '[canal;tag]', 'Remove uma tag e retorna as tags restantes do canal.', async c =>
+    changeTag(c, channelID(await c.text(0)), { action: 'delete', id: id(await c.text(1)) }));
   fn('stageInfo', 'voice', 1, 1, '[canal]', 'Consulta o palco ativo do canal.', async c =>
     c.wait(resource(c, 'stages').get(channelID(await c.text(0)))));
   fn('stages', 'voice', 0, 0, '', 'Lista os palcos visíveis em cache.', c =>
@@ -77,6 +99,11 @@ export const communityFunctions = defineFunctions(fn => {
   });
   fn('soundboard', 'voice', 0, 1, '[padrão?]', 'Lista os sons do servidor. Use true para sons padrão.', async c =>
     c.wait(resource(c, 'soundboard').list(c.count && boolean(await c.text(0)) ? undefined : c.ctx.requireGuild())));
+  fn('soundSource', 'voice', 2, 2, '[servidor;som]', 'Consulta o perfil público do servidor de origem de um som.', async c => {
+    const sounds = resource(c, 'soundboard');
+    if (!sounds.source) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Consulta de origem indisponível.');
+    return c.wait(sounds.source(id(await c.text(0)), id(await c.text(1)), c.ctx.signal));
+  });
   fn('soundInfo', 'voice', 1, 1, '[som]', 'Consulta um som do servidor.', async c =>
     c.wait(resource(c, 'soundboard').get(c.ctx.requireGuild(), id(await c.text(0)))));
   fn('soundCreate', 'voice', 2, 3, '[nome;dataURI;volume?]', 'Cria um som MP3 ou OGG. Volume entre 0 e 1.', async c => {

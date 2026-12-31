@@ -308,6 +308,12 @@ export function bindAuthorizedResources(
   }, roles: {
     resolve: source.roles.resolve.bind(source.roles), list: source.roles.list.bind(source.roles),
     has: source.roles.has.bind(source.roles),
+    memberCounts: source.roles.memberCounts && (async (guildID, signal) => {
+      const g = guards();
+      g.guild(guildID);
+      await g.allowed('ManageRoles');
+      return source.roles.memberCounts!(guildID, signal);
+    }),
     async add(guildID, userID, query) {
       const g = guards();
       const target = await g.role(guildID, query);
@@ -373,6 +379,26 @@ export function bindAuthorizedResources(
       return mutate(() => source.roles.move(guildID, target.id, position));
     },
   }, channels: {
+    changeForumTag: source.channels.changeForumTag && (async (id, change, signal) => {
+      const input = { ...change };
+      if (!['create', 'edit', 'delete'].includes(input.action)
+        || (input.action !== 'create' && (typeof input.id !== 'string' || !/^\d{1,20}$/.test(input.id)))) {
+        throw new GuardError('Operação ou ID de tag inválido.', 'INVALID_ARGUMENT');
+      }
+      if (input.action !== 'delete') {
+        const { name, moderated, emojiID, emojiName } = input.tag ?? {};
+        if (typeof name !== 'string' || !name.trim() || name.trim().length > 50
+          || (moderated !== undefined && typeof moderated !== 'boolean')
+          || (emojiID != null && (typeof emojiID !== 'string' || !/^\d{1,20}$/.test(emojiID)))
+          || (emojiName != null && (typeof emojiName !== 'string' || !emojiName.trim() || emojiID != null))) {
+          throw new GuardError('Nome, moderação ou emoji da tag inválido.', 'INVALID_ARGUMENT');
+        }
+        input.tag = { name: name.trim(), moderated, emojiID, emojiName };
+      }
+      const target = await guards().channel(id);
+      if (![15, 16].includes(target.type)) throw new GuardError('Use um fórum ou canal de mídia.', 'INVALID_ARGUMENT');
+      return source.channels.changeForumTag!(id, input, signal);
+    }),
     async setChannelPositions(guildID, updates) {
       const g = guards(); g.guild(guildID); await g.allowed('ManageChannels');
       const batch = positionBatch(updates);

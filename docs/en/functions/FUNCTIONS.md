@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **490 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **495 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -46,10 +46,13 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$channels` | Lists the current server's channels by position. |  |
 | `$channelSlowmode[channel]` | Looks up the slow mode of a visible channel in the current server. |  |
 | `$createChannel[name;type?;category?]` | Creates a channel and shows its data. |  |
+| `$createForumTag[channel;name;moderated?]` | Add a tag and return the forum or media channel tags. |  |
 | `$createLinkChannel[name;url;category?]` | Creates a link channel with author and bot authorization. |  |
 | `$deleteChannel[channel]` | Deletes a channel. |  |
 | `$deleteChannelOverwrite[channel;target;reason?]` | Removes a local overwrite with ManageRoles for both author and bot and target hierarchy. |  |
+| `$deleteForumTag[channel;tag]` | Remove a tag and return the remaining channel tags. |  |
 | `$editChannel[channel;name?;topic?;slowmode?]` | Edits a channel; empty keeps the current value. |  |
+| `$editForumTag[channel;tag;name;moderated?]` | Edit a tag and return the channel tags. |  |
 | `$editLinkChannel[channel;url;reason?]` | Changes the URL of a link channel in the current server. |  |
 | `$fetchSlowmode[channel?]` | Looks up the up-to-date slow mode of the current server's channel. |  |
 | `$followAnnouncement[announcement;destination]` | Follows an announcement channel into the destination; requires ManageWebhooks for both author and bot in both channels. |  |
@@ -441,6 +444,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$resetRoleHoistPositions` | Resets role hoist positions to zero; requires ManageRoles and hierarchy over all affected roles. |  |
 | `$role[role;property?]` | Resolves a role in the current server; returns the role or a property. |  |
 | `$roleHasPermission[role;permission]` | Checks a role permission in the current server, respecting Administrator. |  |
+| `$roleMemberCounts` | Count members by role excluding @everyone. Both actors need ManageRoles. |  |
 | `$roles` | Lists server roles ordered by position. |  |
 | `$setMemberRoles[user;roles;reason]` | Atomically replaces a member's roles; up to 100 IDs as strings, empty array clears them. Requires ManageRoles and hierarchy. |  |
 | `$setRoleHoistPositions[positions]` | Sets hoist positions for 1 to 100 roles by id/position; null equals zero. Requires ManageRoles and hierarchy. |  |
@@ -597,6 +601,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$soundEdit[sound;name;volume?]` | Edit the name and volume of a sound. |  |
 | `$soundInfo[sound]` | Fetch a guild sound. |  |
 | `$soundSend[channel;sound;sourceGuild?]` | Play a sound in a connected voice channel. |  |
+| `$soundSource[guild;sound]` | Read the public profile of the guild that owns this sound. |  |
 | `$stageEnd[channel;disconnect?]` | End a stage. Disconnecting members requires MoveMembers. |  |
 | `$stageInfo[channel]` | Fetch the live stage in a channel. |  |
 | `$stageRequest[channel;enabled]` | Raise or lower the bot's hand on stage. |  |

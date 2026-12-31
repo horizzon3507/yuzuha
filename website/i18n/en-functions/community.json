@@ -1,4 +1,9 @@
 {
+  "roleMemberCounts": {"usage":"$roleMemberCounts","description":"Count members by role excluding @everyone. Both actors need ManageRoles."},
+  "createForumTag": {"usage":"$createForumTag[channel;name;moderated?]","description":"Add a tag and return the forum or media channel tags."},
+  "editForumTag": {"usage":"$editForumTag[channel;tag;name;moderated?]","description":"Edit a tag and return the channel tags."},
+  "deleteForumTag": {"usage":"$deleteForumTag[channel;tag]","description":"Remove a tag and return the remaining channel tags."},
+  "soundSource": {"usage":"$soundSource[guild;sound]","description":"Read the public profile of the guild that owns this sound."},
   "stageInfo": {"usage":"$stageInfo[channel]","description":"Fetch the live stage in a channel."},
   "stages": {"usage":"$stages","description":"List visible cached stages."},
   "stageStart": {"usage":"$stageStart[channel;topic;notify?]","description":"Start a stage. Notification requires MentionEveryone."},

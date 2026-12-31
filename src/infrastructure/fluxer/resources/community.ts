@@ -87,6 +87,10 @@ function soundBody(input: Partial<SoundInput>) {
 export function createSoundboard(client: Client): SoundboardResources {
   const api = new FluxerAPI(client);
   return {
+    async source(guild_id, sound_id, signal) {
+      const { id, name, icon, features } = await api.request('get_soundboard_sound_guild', { path: { guild_id, sound_id }, signal });
+      return { id, name, icon, features: [...features] };
+    },
     async list(guild_id) {
       const items = guild_id === undefined ? await api.request('list_default_soundboard_sounds')
         : (await api.request('list_guild_soundboard_sounds', { path: { guild_id } })).items;

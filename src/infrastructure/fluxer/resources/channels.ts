@@ -1,3 +1,4 @@
+import { FluxerAPI } from '../../../api.js';
 import { fluxerPermissions as PermissionFlags } from '../../../domain/permissions.js';
 import { OverwriteType, ForumLayout, PermissionOverwrite } from '@fluxerjs/core';
 import { Routes } from '@fluxerjs/types';
@@ -107,7 +108,24 @@ async function overwriteKind(client: Client, channel: GuildChannel, targetID: st
 }
 
 export function createChannelsResources(client: Client): ChannelsResources {
+  const api = new FluxerAPI(client);
   return {
+    async changeForumTag(channel_id, change, signal) {
+      const result = await request();
+      return (result.available_tags ?? []).map(tag => ({ id: tag.id, name: tag.name, moderated: tag.moderated,
+        emojiID: tag.emoji_id, emojiName: tag.emoji_name }));
+
+      function request() {
+        if (change.action === 'delete') {
+          return api.request('delete_forum_tag', { path: { channel_id, tag_id: change.id }, signal });
+        }
+        const { name, moderated, emojiID, emojiName } = change.tag;
+        const body = { name, moderated, emoji_id: emojiID, emoji_name: emojiName };
+        return change.action === 'create'
+          ? api.request('create_forum_tag', { path: { channel_id }, body, signal })
+          : api.request('update_forum_tag', { path: { channel_id, tag_id: change.id }, body, signal });
+      }
+    },
     async deleteOverwrite(channelID, targetID, reason) {
       const channel = await guildChannel(client, channelID);
       if (reason === undefined) await channel.permissionOverwrites.delete(targetID);

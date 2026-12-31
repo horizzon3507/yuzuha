@@ -1,3 +1,4 @@
+import { FluxerAPI } from '../../../api.js';
 import type { Client, Guild, Role } from '@fluxerjs/core';
 import type { RoleCreateInput, RoleEditInput, RoleInfo, RolesResources } from '../../../ports/resources/roles.js';
 import { YuzuhaError } from '../../../errors.js';
@@ -48,7 +49,9 @@ function checkName(name: string): string {
 }
 
 export function createRolesResources(client: Client): RolesResources {
+  const api = new FluxerAPI(client);
   return {
+    memberCounts(guild_id, signal) { return api.request('get_guild_role_member_counts', { path: { guild_id }, signal }); },
     async resolve(guildID: string, role: string): Promise<RoleInfo> {
       const guild = await getGuild(client, guildID);
       return toInfo(await resolveRole(guild, role));

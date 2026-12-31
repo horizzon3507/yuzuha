@@ -122,6 +122,7 @@ export type {
 export type { RoleInfo, RoleCreateInput, RoleEditInput, RolesResources } from './ports/resources/roles.js';
 export type {
   ChannelInfo, ChannelCreateInput, ChannelEditInput, ChannelOverwriteInput, ChannelsResources,
+  ForumTagInput, ForumTagChange, ForumTagInfo,
 } from './ports/resources/channels.js';
 export type { AttachmentInfo, MessageInfo, MessagesResources, MessageCursor, MessageSearchInput, MessageSearchPage,
   PinnedMessagesInput, PinnedMessagesPage, ReactionUsersPage,

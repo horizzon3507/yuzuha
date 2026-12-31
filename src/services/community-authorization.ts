@@ -128,6 +128,10 @@ export function authorizeCommunity(source: Resources, transport: Transport, scop
       },
     },
     soundboard: soundboard && {
+      source: soundboard.source && ((id, sound, signal) => {
+        requireGuild(scope.guildID);
+        return soundboard.source!(id, sound, signal);
+      }),
       async list(id) { if (id !== undefined) guild(id); return soundboard.list(id); },
       async get(id, sound) { guild(id); return soundboard.get(id, sound); },
       async create(id, data, input) {

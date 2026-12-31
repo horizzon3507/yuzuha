@@ -3652,6 +3652,38 @@
     "description": "Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers."
   },
   {
+    "name": "roleMemberCounts",
+    "category": "roles",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$roleMemberCounts",
+    "description": "Conta membros por cargo sem @everyone. Exige ManageRoles de autor e bot."
+  },
+  {
+    "name": "createForumTag",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$createForumTag[canal;nome;moderada?]",
+    "description": "Cria uma tag e retorna as tags atuais do fórum ou canal de mídia."
+  },
+  {
+    "name": "editForumTag",
+    "category": "channels",
+    "minArgs": 3,
+    "maxArgs": 4,
+    "usage": "$editForumTag[canal;tag;nome;moderada?]",
+    "description": "Altera uma tag e retorna as tags atuais do canal."
+  },
+  {
+    "name": "deleteForumTag",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$deleteForumTag[canal;tag]",
+    "description": "Remove uma tag e retorna as tags restantes do canal."
+  },
+  {
     "name": "stageInfo",
     "category": "voice",
     "minArgs": 1,
@@ -3762,6 +3794,14 @@
     "maxArgs": 1,
     "usage": "$soundboard[padrão?]",
     "description": "Lista os sons do servidor. Use true para sons padrão."
+  },
+  {
+    "name": "soundSource",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$soundSource[servidor;som]",
+    "description": "Consulta o perfil público do servidor de origem de um som."
   },
   {
     "name": "soundInfo",

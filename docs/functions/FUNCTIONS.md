@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **490 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **495 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -46,10 +46,13 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$channels` | Lista os canais do servidor atual por posição. |  |
 | `$channelSlowmode[canal]` | Consulta o modo lento de um canal visível no servidor atual. |  |
 | `$createChannel[nome;tipo?;categoria?]` | Cria um canal e mostra os dados. |  |
+| `$createForumTag[canal;nome;moderada?]` | Cria uma tag e retorna as tags atuais do fórum ou canal de mídia. |  |
 | `$createLinkChannel[nome;url;categoria?]` | Cria um canal de link com autorização do autor e do bot. |  |
 | `$deleteChannel[canal]` | Apaga um canal. |  |
 | `$deleteChannelOverwrite[canal;alvo;motivo?]` | Remove overwrite local com ManageRoles de autor e bot e hierarquia do alvo. |  |
+| `$deleteForumTag[canal;tag]` | Remove uma tag e retorna as tags restantes do canal. |  |
 | `$editChannel[canal;nome?;topico?;slowmode?]` | Edita um canal; vazio mantém. |  |
+| `$editForumTag[canal;tag;nome;moderada?]` | Altera uma tag e retorna as tags atuais do canal. |  |
 | `$editLinkChannel[canal;url;motivo?]` | Altera a URL de um canal de link do servidor atual. |  |
 | `$fetchSlowmode[canal?]` | Consulta modo lento atualizado do canal do servidor atual. |  |
 | `$followAnnouncement[anúncio;destino]` | Segue um canal de anúncios no destino; exige ManageWebhooks de autor e bot nos dois canais. |  |
@@ -441,6 +444,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$resetRoleHoistPositions` | Zera separadores de cargos; exige ManageRoles e hierarquia em todos os cargos afetados. |  |
 | `$role[cargo;propriedade?]` | Resolve cargo do servidor atual; retorna o cargo ou uma propriedade. |  |
 | `$roleHasPermission[cargo;permissão]` | Verifica uma permissão do cargo no servidor atual, respeitando Administrator. |  |
+| `$roleMemberCounts` | Conta membros por cargo sem @everyone. Exige ManageRoles de autor e bot. |  |
 | `$roles` | Lista cargos do servidor ordenados por posição. |  |
 | `$setMemberRoles[usuário;cargos;motivo]` | Substitui cargos do membro de forma atômica; até 100 IDs como textos, array vazio limpa. Exige ManageRoles e hierarquia. |  |
 | `$setRoleHoistPositions[posições]` | Define separadores de 1 a 100 cargos por id/position; null equivale a zero. Exige ManageRoles e hierarquia. |  |
@@ -597,6 +601,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$soundEdit[som;nome;volume?]` | Atualiza o nome e o volume do som. |  |
 | `$soundInfo[som]` | Consulta um som do servidor. |  |
 | `$soundSend[canal;som;servidorOrigem?]` | Toca um som no canal de voz conectado. |  |
+| `$soundSource[servidor;som]` | Consulta o perfil público do servidor de origem de um som. |  |
 | `$stageEnd[canal;desconectar?]` | Encerra o palco. Desconectar todos exige MoveMembers. |  |
 | `$stageInfo[canal]` | Consulta o palco ativo do canal. |  |
 | `$stageRequest[canal;ativo]` | Levanta ou baixa a mão do bot no palco. |  |
