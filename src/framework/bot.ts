@@ -1415,6 +1415,11 @@ export class Yuzuha {
   bindClusterRuntime(info?: NonNullable<ContextOptions['runtimeInfo']>['cluster']): void {
     if (this.closing) throw new YuzuhaError('BOT_CLOSED', 'O bot está encerrado.');
     this.clusterRuntimeInfo = info;
+    this.startListening();
+  }
+
+  private startListening(): void {
+    if (this.closing) throw new YuzuhaError('BOT_CLOSED', 'O bot foi encerrado durante o login.');
     if (this.listening) return;
     if (this.memberCache && !this.detachMemberCache && !this.options.transport && this.transport instanceof FluxerTransport) {
       this.detachMemberCache = this.transport.attachCacheInvalidation(this.client);
@@ -1441,10 +1446,12 @@ export class Yuzuha {
       ? token
       : (env.FLUXER_BOT_TOKEN?.trim() ? env.FLUXER_BOT_TOKEN : (hasShardingProcessEnv(env) ? env.FLUXER_TOKEN : env.FLUXER_BOT_TOKEN));
     if (!resolvedToken?.trim()) {
-      this.detachGatewayLogs?.();
-      this.detachVoiceStates?.();
-      this.detachVoiceStates = undefined;
-      this.voiceStates.clear();
+      if (!this.loginTask && !this.listening) {
+        this.detachGatewayLogs?.();
+        this.detachVoiceStates?.();
+        this.detachVoiceStates = undefined;
+        this.voiceStates.clear();
+      }
       return Promise.reject(new ConfigError('TOKEN_MISSING', 'Defina FLUXER_BOT_TOKEN.'));
     }
     if (this.loginTask) return this.loginTask;
@@ -1453,6 +1460,7 @@ export class Yuzuha {
     const task = (async () => {
       const preparation = this.prepareLogin();
       if (preparation !== undefined) await preparation;
+      if (signal.aborted) throw new YuzuhaError('BOT_CLOSED', 'O bot foi encerrado durante o login.');
       if (this.discoveryOrigin !== undefined && !this.discoveryResolved) {
         const { instance: _omit, ...sdkOptions } = this.options.clientOptions ?? {};
         const discovered = await Client.fromDiscovery(
@@ -1466,26 +1474,14 @@ export class Yuzuha {
         }
         await this.replaceClient(discovered);
       }
-      if (this.memberCache && !this.detachMemberCache && !this.options.transport && this.transport instanceof FluxerTransport) {
-        this.detachMemberCache = this.transport.attachCacheInvalidation(this.client);
-      }
-      this.attachGatewayLogs();
-      if (!this.detachVoiceStates) {
-        this.detachVoiceStates = attachVoiceStates(this.client, this.voiceStates);
-      }
-      if (this.shouldStartBackgroundJobs()) {
-        this.scheduler?.start();
-        this.startVariableSweep();
-      }
-      this.cacheSweepers?.start();
-      this.client.on(Events.MessageCreate, this.listener);
-      this.listening = true;
+      this.startListening();
       const needsAutoAttach = this.options.sharding !== false
         && !this.explicitShardUtil
         && !getAttachedShardClientUtil(this.client)
         && isShardingChildProcess(env);
       if (needsAutoAttach) {
         await attachClientShardIfNeeded(this.client, { env });
+        if (signal.aborted) throw new YuzuhaError('BOT_CLOSED', 'O bot foi encerrado durante o login.');
       }
       await this.client.login(resolvedToken, { signal });
       if (this.closing) throw new YuzuhaError('BOT_CLOSED', 'O bot foi encerrado durante o login.');
