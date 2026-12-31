@@ -2,7 +2,8 @@
 
 Fonte [OpenAPI do Fluxer](https://fluxer.com/api/v1/openapi.json), SHA-256 `d625fde0c79c9873fcc39601bee1cd3e9b37fd22dc70d6fd0223e3f347a9ab62`.
 
-O cliente nativo `yuzuha/api` oferece 183 das 492 operações deste inventário.
+O cliente independente `yuzuha/api/full` oferece chamadas tipadas e validação para as 492 operações.
+O cliente de bot `yuzuha/api` oferece 183 das 492 operações deste inventário.
 A coluna de acesso identifica a credencial enviada pelo cliente. Suporte de rota e tipos não comprova autorização no servidor nem cobertura no function mode.
 O gateway usa a autenticação do bot. Webhooks com token na URL e consultas públicas não enviam o token do bot.
 Operações fora do cliente incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.

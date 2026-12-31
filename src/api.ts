@@ -1,3 +1,4 @@
+import { encodePath } from './api/path.js';
 import type { REST, RequestOptions } from '@fluxerjs/rest';
 import type { Operations } from './api/contracts.js';
 import { routes } from './api/routes.js';
@@ -13,22 +14,6 @@ export type ApiOutput<K extends Operation> = Operations[K]['output'];
 type Rest = Pick<REST, 'get' | 'post' | 'put' | 'patch' | 'delete'>;
 
 export const operations = Object.freeze(Object.keys(routes) as Operation[]);
-
-function parameter(value: unknown, name: string): string {
-  if (typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value))) {
-    return String(value);
-  }
-  throw new TypeError('Parâmetro HTTP inválido: ' + name);
-}
-
-function segment(value: unknown, name: string): string {
-  if (typeof value !== 'string' && !Number.isSafeInteger(value)) throw new TypeError('Segmento de rota inválido: ' + name);
-  const text = parameter(value, name);
-  if (!text || text === '.' || text === '..' || /[\\/\x00-\x1F]/.test(text)) {
-    throw new TypeError('Segmento de rota inválido: ' + name);
-  }
-  return encodeURIComponent(text);
-}
 
 /** Native, trusted code only. Uses the existing SDK client for authentication and rate limits. */
 export class FluxerAPI {
@@ -51,12 +36,7 @@ export class FluxerAPI {
       input = { ...validator.validateRequest(operation, data), files, reason, signal };
       signal?.throwIfAborted();
     }
-    const path = spec.path.replace(/\{(\w+)\}/g, (_, name: string) => segment(input.path?.[name], name));
-    const query = new URLSearchParams();
-    for (const [name, value] of Object.entries(input.query ?? {})) {
-      if (value == null) continue;
-      for (const part of Array.isArray(value) ? value : [value]) query.append(name, parameter(part, name));
-    }
+    const { path, query } = encodePath(spec.path, input);
     if ('requiredQuery' in spec) {
       for (const name of spec.requiredQuery) if (!query.has(name)) throw new TypeError('Consulta obrigatória: ' + name);
     }

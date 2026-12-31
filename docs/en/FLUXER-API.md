@@ -43,6 +43,49 @@ replay earlier events. The `DispatchName` type includes documented names even
 when a bot or instance cannot receive the event. Use
 [`bot.scriptEvent`](EVENTS.md) for filtered script payloads.
 
+## Full HTTP client and validation
+
+Use `yuzuha/api/full` in trusted native code. It types, validates and sends all 492
+operations through Fetch. Set the versioned base URL of a trusted instance.
+Discovery uses `/.well-known/fluxer` at the origin root.
+
+```ts
+import { FluxerHTTP, validateRequest } from 'yuzuha/api/full';
+
+const http = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1' });
+const input = validateRequest('list_messages', {
+  path: { channel_id: '123' }, query: { limit: '10' },
+});
+
+function readMessages(token: string) {
+  return http.request('list_messages', { ...input, auth: { scheme: 'botToken', token } });
+}
+```
+
+Supply a compatible [credential](https://docs.fluxer.com/authentication/) per request.
+Use `botToken` for bots, `sessionToken` for user clients and `oauth2Token` for delegated
+access with the required scopes. Undeclared schemes omit Authorization except on
+`get_gateway_bot`. Access may still require signed URLs, certificates, additional
+proofs or service signatures. Supply a custom `fetch` for these and for rate limits.
+
+The client sends JSON, multipart [OAuth](https://docs.fluxer.com/http-api/oauth2/)
+fields and `payload_json` with `files` for uploads. Downloads return `Uint8Array`.
+Documented 302 responses return `{ location }` without following redirects. Never log
+these values. `FluxerHTTPError` includes the operation, status (0 for network errors)
+and `retryAfter`. There are no automatic retries. Pass `signal` to cancel.
+
+`validateRequest` copies and checks path, query, header and body data only.
+Use plain JSON up to 64 levels and 250,000 values. `validateResponse` accepts the
+operation, result and optional status. Both throw `FluxerValidationError` without
+including field values. Validation checks types, required fields, alternatives,
+patterns and declared limits. Instance rules and permissions are enforced by Fluxer.
+
+`FluxerHTTP` defaults to `validation: 'strict'`. Use `'request'` for input validation
+alone if the instance returns different responses. Enable either mode on the bot
+client with `new FluxerAPI(bot.client, { validation: 'strict' })` or `'request'`.
+The default `'basic'` keeps existing checks without loading the schemas.
+The SDK decodes the response, so validation accepts any success variant of the operation.
+
 ## Authorized resources
 
 - `ctx.resources.stages` manages [stages](https://docs.fluxer.com/http-api/stage-instances/).

@@ -62,6 +62,10 @@
       "types": "./dist/canvas/card.d.ts",
       "import": "./dist/canvas/card.js"
     },
+    "./api/full": {
+      "types": "./dist/api/full.d.ts",
+      "import": "./dist/api/full.js"
+    },
     "./api": {
       "types": "./dist/api.d.ts",
       "import": "./dist/api.js"

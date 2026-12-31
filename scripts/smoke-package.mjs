@@ -71,6 +71,11 @@ try {
     import * as sdk from 'yuzuha/sdk';
     import * as native from 'yuzuha';
     import { FluxerAPI, operations, onGatewayDispatch } from 'yuzuha/api';
+    import { FluxerHTTP, fullOperations, validateRequest } from 'yuzuha/api/full';
+    assert.equal(fullOperations.length, 492);
+    const full = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1', fetch: async () => Response.json([]) });
+    assert.deepEqual(await full.request('list_messages', { path: { channel_id: '1' }, auth: { scheme: 'botToken', token: 'offline' } }), []);
+    assert.throws(() => validateRequest('get_channel', { path: { channel_id: '-1' } }));
     assert.equal(operations.length, 183);
     assert.equal(typeof onGatewayDispatch, 'function');
     const api = new FluxerAPI({ rest: { get: async path => path } });
@@ -405,6 +410,14 @@ try {
         import { Client } from 'yuzuha/sdk';
         import { FluxerAPI, onGatewayDispatch, type ApiOutput } from 'yuzuha/api';
         const client = new Client();
+        import { FluxerHTTP, type FullOutput } from 'yuzuha/api/full';
+        const http = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1' });
+        const info: Promise<FullOutput<'get_oauth2_userinfo'>> = http.request('get_oauth2_userinfo', {
+          auth: { scheme: 'oauth2Token', token: 'offline' }
+        });
+        void info;
+        // @ts-expect-error bot credentials cannot be used here
+        http.request('get_oauth2_userinfo', { auth: { scheme: 'botToken', token: 'offline' } });
         const api = new FluxerAPI(client);
         const history: Promise<ApiOutput<'list_messages'>> = api.request('list_messages', { path: { channel_id: '1' }, query: { limit: '25' } });
         const stop = onGatewayDispatch(client, 'MESSAGE_POLL_VOTE_ADD', () => {});

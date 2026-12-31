@@ -33,7 +33,7 @@ para o motivo de auditoria e `files` nas rotas multipart. Os tipos refletem a
 confere a rota, os segmentos e a presença de parâmetros obrigatórios.
 O servidor valida o conteúdo, os limites da instância e as permissões efetivas.
 
-A [matriz HTTP](HTTP-MATRIX.md) classifica 492 operações. O cliente aceita 183.
+A [matriz HTTP](HTTP-MATRIX.md) classifica 492 operações. O cliente de bot aceita 183.
 
 | Acesso | Quantidade | Credencial |
 |---|---:|---|
@@ -41,7 +41,7 @@ A [matriz HTTP](HTTP-MATRIX.md) classifica 492 operações. O cliente aceita 183
 | `get_gateway_bot` | 1 | Token do bot |
 | Consultas públicas | 11 | Sem token do bot |
 | Webhooks com token no caminho | 11 | Só o token do webhook |
-| Fora do cliente | 309 | Inclui sessão pessoal, OAuth e administração |
+| Fora do cliente de bot | 309 | Inclui sessões pessoais, OAuth e integrações específicas |
 
 Não registre URLs de webhooks com token, nem entregue o cliente REST ou um
 dispatch bruto a um script. `onGatewayDispatch` escuta o WebSocket do SDK
@@ -49,6 +49,52 @@ quando disponível. Não há replay de eventos anteriores à assinatura.
 O tipo `DispatchName` inclui os nomes documentados, mesmo quando a instância
 ou a credencial do bot não recebe o evento. Para scripts use
 [`bot.scriptEvent`](EVENTS.md), que projeta campos permitidos.
+
+## Cliente HTTP completo e validação
+
+Use `yuzuha/api/full` em código nativo confiável. Os 492 contratos incluem tipos,
+validação e envio via Fetch. Configure a URL versionada de uma instância confiável.
+A descoberta em `/.well-known/fluxer` usa a raiz da origem.
+
+```ts
+import { FluxerHTTP, validateRequest } from 'yuzuha/api/full';
+
+const http = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1' });
+const input = validateRequest('list_messages', {
+  path: { channel_id: '123' }, query: { limit: '10' },
+});
+
+function readMessages(token: string) {
+  return http.request('list_messages', { ...input, auth: { scheme: 'botToken', token } });
+}
+```
+
+Cada chamada exige uma [credencial](https://docs.fluxer.com/authentication/)
+compatível com a rota quando declarada. Use `botToken` para bots. Reserve `sessionToken`
+para clientes de usuário e `oauth2Token` para acessos delegados com os escopos
+necessários. Sem esquema declarado, o cliente omite Authorization, exceto em
+`get_gateway_bot`. Isso não garante acesso público. URLs assinadas, certificados,
+provas adicionais e assinaturas de serviços continuam sob responsabilidade da
+integração. Use `fetch` próprio para esses requisitos e para limites de requisições.
+
+O cliente usa JSON, campos multipart em [OAuth](https://docs.fluxer.com/http-api/oauth2/)
+e `payload_json` com `files` em uploads. Downloads retornam `Uint8Array`. Redirecionamentos
+302 documentados retornam `{ location }` sem seguir o destino. Nunca registre esses valores.
+`FluxerHTTPError` informa operação, status (0 em falhas de rede) e `retryAfter`.
+Não há repetição automática. Passe `signal` para cancelar.
+
+`validateRequest` copia e valida somente os dados de rota, consulta, cabeçalho e corpo.
+Aceita dados JSON simples, até 64 níveis e 250 mil valores. `validateResponse` recebe
+operação, resultado e status opcional. Ambos lançam `FluxerValidationError` sem incluir
+os valores. A validação verifica tipos, campos obrigatórios, alternativas, padrões e
+limites declarados. Ela não prevê regras da instância nem simula permissões.
+
+O padrão de `FluxerHTTP` é `validation: 'strict'`. Use `'request'` para validar só a
+entrada quando a resposta da instância divergir. No cliente do bot, ative com
+`new FluxerAPI(bot.client, { validation: 'strict' })` ou use `'request'`. O padrão
+`'basic'` preserva as verificações anteriores e evita carregar os esquemas.
+O REST do SDK já decodifica a resposta, então a validação aceita qualquer variante
+de sucesso declarada para aquela operação.
 
 ## Operações com autorização
 

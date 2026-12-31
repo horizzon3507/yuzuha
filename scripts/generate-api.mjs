@@ -159,7 +159,7 @@ for (const name of used) {
 }
 const outputs = {
   'src/api/contracts.ts': preamble +
-    "export type Operations = Pick<FullOperations, keyof typeof import('./routes.js').routes>;\n" +
+    "export type Operations = { [K in keyof typeof import('./routes.js').routes]: Pick<FullOperations[K], 'input' | 'output'> };\n" +
     'export interface FullOperations {\n' + operations.join('\n') +
     '\n}\n\nexport interface Schemas {\n' + schemas.join('\n') + '\n}\n',
   'src/api/definitions.ts': preamble +
@@ -169,18 +169,20 @@ const outputs = {
   'src/api/routes.ts': preamble + 'export const routes = {\n' + routes.join('\n') + '\n} as const;\n',
   'docs/en/HTTP-MATRIX.md': ['# Fluxer HTTP operations', '',
     'Source [Fluxer OpenAPI](https://fluxer.com/api/v1/openapi.json), SHA-256 `' + digest + '`.', '',
-    'The native `yuzuha/api` client supports ' + routes.length + ' of the ' + rows.length + ' operations.',
+    'The standalone `yuzuha/api/full` client has typed requests and validation for all ' + rows.length + ' operations.',
+    'The bot client `yuzuha/api` supports ' + routes.length + ' of the ' + rows.length + ' operations.',
     'Access describes the credential sent by the client. Gateway discovery uses bot authentication.',
     'Public requests and webhook token requests omit bot authorization. Other operations may require personal sessions, OAuth or administrative privileges.', '',
     'A related function can use a cache, combine operations or expose only a subset of parameters.',
     'For example, `$voiceState` reads the Gateway tracker. A mapping does not imply identical HTTP traffic.',
     'Native only indicates no mapped function, including operations that require secrets or manage the bot lifecycle.', '',
     '| Operation | HTTP | Access | OpenAPI | Related script |', '|---|---|---|---|---|',
-    ...rows.map(row => row.replace('fora do cliente de bot', 'out of scope')
+    ...rows.map(row => row.replace('fora do cliente de bot', 'outside bot client')
       .replace('sem esquema declarado', 'no declared scheme').replace('só nativo', 'native only')), ''].join('\n'),
   'docs/HTTP-MATRIX.md': ['# Operações HTTP do Fluxer', '',
     'Fonte [OpenAPI do Fluxer](https://fluxer.com/api/v1/openapi.json), SHA-256 `' + digest + '`.', '',
-    'O cliente nativo `yuzuha/api` oferece ' + routes.length + ' das ' + rows.length + ' operações deste inventário.',
+    'O cliente independente `yuzuha/api/full` oferece chamadas tipadas e validação para as ' + rows.length + ' operações.',
+    'O cliente de bot `yuzuha/api` oferece ' + routes.length + ' das ' + rows.length + ' operações deste inventário.',
     'A coluna de acesso identifica a credencial enviada pelo cliente. Suporte de rota e tipos não comprova autorização no servidor nem cobertura no function mode.',
     'O gateway usa a autenticação do bot. Webhooks com token na URL e consultas públicas não enviam o token do bot.',
     'Operações fora do cliente incluem sessões pessoais, serviços internos, integrações com credenciais próprias e administração.', '',
@@ -193,4 +195,4 @@ for (const [path, source] of Object.entries(outputs)) {
   if (process.argv.includes('--check')) assert.equal(await readFile(path, 'utf8'), source, path);
   else await writeFile(path, source);
 }
-console.log({ operations: rows.length, supported: routes.length, schemas: schemas.length });
+console.log({ operations: rows.length, full: definitions.length, bot: routes.length, schemas: schemas.length });

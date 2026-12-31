@@ -11,8 +11,9 @@ types, rest, ws, builders, collection e util, além de voice, sharding e shardin
 como peers opcionais).
 
 O cliente [`yuzuha/api`](docs/FLUXER-API.md) usa o REST do SDK e traz tipos
-para 183 operações. A [matriz HTTP](docs/HTTP-MATRIX.md) mostra a credencial
-de cada rota e identifica as 309 operações fora do cliente.
+para 183 operações. O cliente independente `yuzuha/api/full` cobre os 492 contratos
+da [matriz HTTP](docs/HTTP-MATRIX.md). As 309 operações adicionais não recebem
+credenciais do bot. Confira as exigências da instância e da rota antes de chamar.
 
 [0.9.1](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
