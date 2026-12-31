@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **471 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **489 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -341,12 +341,14 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$clearReactions[mensagem;emoji?;canal?]` | Remove todas as reações ou somente as de um emoji. |  |
 | `$clearReadState` | Atualiza o estado de leitura somente do canal atual; exige ReadMessageHistory de autor e bot. |  |
 | `$createDM[usuário]` | Abre DM com usuário por ID, sem enviar mensagem; retorna canal normalizado. |  |
+| `$createPoll[pergunta;opções;horas?;múltipla?;anônima?]` | Cria enquete no canal atual com opções de $array. Retorna o ID da mensagem. |  |
 | `$crosspost[mensagem;canal?]` | Publica uma mensagem de anúncio; exige ManageMessages de autor e bot no canal. |  |
 | `$crosspostSource[mensagem;canal?]` | Consulta a origem de uma mensagem crosspostada; exige ReadMessageHistory de autor e bot no canal. |  |
 | `$deleteAttachment[mensagem;anexo;canal?]` | Remove anexo de mensagem; autor próprio ou ManageMessages, sempre com autoridade do bot. |  |
 | `$deleteMessage[canalID;mensagemID]` | Apaga mensagem. |  |
 | `$dm[usuário;conteúdo]` | Envia mensagem direta e retorna o ID; não menciona usuários automaticamente. |  |
 | `$editMessage[canalID;mensagemID;texto ou embed]` | Edita mensagem. |  |
+| `$endPoll[mensagem]` | Encerra uma enquete do bot no canal atual. Exige ManageMessages do autor. |  |
 | `$fetchMessage[canal;mensagem;propriedade?]` | Busca uma mensagem e retorna objeto ou propriedade. |  |
 | `$fileBase64[base64;nome;descrição?;spoiler?]` | Monta anexo base64 para $sendAttachments; spoiler aceita true/false, sem enviar. |  |
 | `$forward[destino;canalOrigem;mensagem]` | Encaminha uma mensagem para outro canal e retorna o novo ID. |  |
@@ -355,6 +357,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$pin[mensagem;canal?]` | Fixa uma mensagem no canal. |  |
 | `$pinnedMessages[canal?;limite?]` | Lista mensagens fixadas, da mais recente para a mais antiga. |  |
 | `$pinnedMessagesPage[canal?;limite?;before?]` | Pagina mensagens por data de fixação; retorna messages, pinnedAt, hasMore e nextBefore. Cursor ISO da página anterior. |  |
+| `$pollVoters[mensagem;resposta;limite?;após?]` | Lista IDs de votantes de enquete pública com resultados visíveis. |  |
 | `$preloadMessages[canais]` | Busca a última mensagem de até 100 canais; recebe array de IDs e retorna objeto por canal. |  |
 | `$purgeMessages[limite;autor?;canal?]` | Apaga até 100 mensagens recentes com filtro opcional; exige ManageMessages de autor e bot. |  |
 | `$react[emoji]` | Reage à mensagem que executou o comando. |  |
@@ -587,10 +590,25 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 |---|---|---|
 | `$botVoiceChannel` | Retorna o canal da conexão do bot ou texto vazio. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers. |  |
+| `$soundboard[padrão?]` | Lista os sons do servidor. Use true para sons padrão. |  |
+| `$soundCreate[nome;dataURI;volume?]` | Cria um som MP3 ou OGG. Volume entre 0 e 1. |  |
+| `$soundDelete[som]` | Remove um som do servidor. |  |
+| `$soundEdit[som;nome;volume?]` | Atualiza o nome e o volume do som. |  |
+| `$soundInfo[som]` | Consulta um som do servidor. |  |
+| `$soundSend[canal;som;servidorOrigem?]` | Toca um som no canal de voz conectado. |  |
+| `$stageEnd[canal;desconectar?]` | Encerra o palco. Desconectar todos exige MoveMembers. |  |
+| `$stageInfo[canal]` | Consulta o palco ativo do canal. |  |
+| `$stageRequest[canal;ativo]` | Levanta ou baixa a mão do bot no palco. |  |
+| `$stageRole[usuário?]` | Retorna o papel no palco. O usuário padrão é o bot. |  |
+| `$stages` | Lista os palcos visíveis em cache. |  |
+| `$stageSpeaker[canal;ativo;usuário?]` | Convida a falar ou move para a audiência. O alvo padrão é o bot. |  |
+| `$stageStart[canal;tópico;notificar?]` | Inicia o palco. Notificar exige MentionEveryone. |  |
+| `$stageTopic[canal;tópico]` | Muda o tópico do palco. |  |
 | `$voiceChannelOf[usuário?]` | Consulta voz do usuário no servidor; não expõe sessão autenticada. |  |
-| `$voiceJoin[canal?]` | Conecta ao canal do autor ou informado; exige Connect do autor e Connect/Speak do bot. |  |
+| `$voiceJoin[canal?;papel?]` | Conecta por voz. Para palco, use audience ou speaker. |  |
 | `$voiceLeave[canal?]` | Sai da voz; exige mesmo canal do bot ou MoveMembers, inclusive sem conexão. |  |
 | `$voiceMembers[canal?]` | Lista até 100 participantes; padrão: canal de voz do autor. |  |
+| `$voiceParticipantID[identidade]` | Extrai o ID de usuário de uma identidade de voz direta ou retransmitida. |  |
 | `$voiceState[usuário?]` | Consulta voz do usuário no servidor; não expõe sessão autenticada. |  |
 | `$voiceStates` | Lista até 100 estados de voz do servidor, sem sessões. |  |
 | `$voiceStatus` | Retorna conexão, canal, servidor, reprodução e volume; não expõe endpoint/token. |  |

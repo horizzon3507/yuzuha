@@ -1,3 +1,4 @@
+import { createStages, createPolls, createSoundboard } from './resources/community.js';
 import { createCdn } from '../../domain/cdn.js';
 import type { Client } from '@fluxerjs/core';
 import type { Resources } from '../../ports/resources.js';
@@ -17,6 +18,9 @@ import { createWebhooksResources } from './resources/webhooks.js';
 
 /** Implementação dos recursos nativos sobre o SDK do Fluxer.js. */
 export class FluxerResources implements Resources {
+  readonly stages;
+  readonly polls;
+  readonly soundboard;
   readonly users;
   readonly roles;
   readonly channels;
@@ -37,6 +41,9 @@ export class FluxerResources implements Resources {
     private readonly reliability: import('../../services/retry.js').Reliability = {},
     now: () => number = Date.now,
   ) {
+    this.stages = createStages(client);
+    this.polls = createPolls(client);
+    this.soundboard = createSoundboard(client);
     this.users = createUsersResources(client, this.cdn);
     this.roles = createRolesResources(client);
     this.channels = createChannelsResources(client);

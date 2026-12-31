@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CommandContext, GuardError, MemoryStore, VoiceStateTracker } from '../src/index.js';
+import { Runtime, registerBuiltins } from '../src/functions.js';
+import { MockTransport, mockMessage, mockResources } from '../src/testing.js';
+import { fluxerPermissions as flags } from '../src/domain/permissions.js';
+import { createPolls, createSoundboard } from '../src/infrastructure/fluxer/resources/community.js';
+import type { Client } from '@fluxerjs/core';
+
+function fixture() {
+  const calls: unknown[] = [];
+  const stage = { id: '50', guildID: '100', channelID: '20', topic: 'Hoje', privacyLevel: 2,
+    discoverableDisabled: true, guildScheduledEventID: null, createdAt: '2026-01-01', createdTimestamp: 1 };
+  const sound = { id: '8', name: 'som', volume: 1, guildID: '100', emojiID: null, emojiName: null, available: true };
+  const transport = new MockTransport(), voiceStates = new VoiceStateTracker();
+  voiceStates.apply({ guildID: '100', userID: '999', channelID: '20', suppress: true });
+  voiceStates.apply({ guildID: '100', userID: '1', channelID: '21' });
+  const resources = mockResources({
+    channels: { async get(id) {
+      return { id, type: id === '21' ? 2 : 13, name: 'canal', guildID: id === '77' ? '101' : '100',
+        parentID: null, position: 0, topic: null, slowmode: 0, nsfw: false };
+    } },
+    stages: {
+      async get() { return stage; }, async list() { return [stage]; },
+      async create(...args) { calls.push(args); return stage; }, async edit(...args) { calls.push(args); return stage; },
+      async end(...args) { calls.push(args); }, async suppress(...args) { calls.push(args); },
+      async requestToSpeak(...args) { calls.push(args); },
+    },
+    polls: { async create(_, input) { calls.push(input); return '42'; }, async voters() { return ['2']; },
+      async end(_, message) { calls.push(message); } },
+    soundboard: {
+      async list() { return [sound]; }, async get() { return sound; },
+      async create(...args) { calls.push(args); return sound; }, async edit(...args) { calls.push(args); return sound; },
+      async send(...args) { calls.push(args); }, async delete(...args) { calls.push(args); },
+    },
+  });
+  const runtime = registerBuiltins(new Runtime());
+  return { calls, transport, stage, sound, run(code: string) {
+    const ctx = new CommandContext({ transport, resources, voiceStates, store: new MemoryStore(), message: mockMessage('!test'),
+      command: { name: 'test' }, cooldown: () => 0 });
+    return runtime.execute(runtime.compile(code), ctx);
+  } };
+}
+
+test('palco, comandos de fala, papéis e constantes do SDK', async () => {
+  const { run, calls, stage } = fixture();
+  assert.deepEqual(await run('$stageInfo[20]'), stage);
+  assert.deepEqual(await run('$stages'), [stage]);
+  assert.equal(await run('$stageRole'), 'audience');
+  assert.equal(await run('$voiceParticipantID[m:321]'), '321');
+  assert.equal(await run('$voiceParticipantID[user_987_private]'), '987');
+  assert.equal(await run('$sdkConstant[StageInstancePrivacyLevel;GuildOnly]'), 2);
+  await run('$stageStart[20;Hoje;true]');
+  await run('$stageTopic[20;Novo]');
+  await run('$stageRequest[20;true]');
+  await run('$stageSpeaker[20;true;2]');
+  await run('$stageEnd[20]');
+  assert.deepEqual(calls, [['20', 'Hoje', true], ['20', 'Novo'], ['20', true], ['20', false, '2'], ['20', false]]);
+});
+
+test('autor e bot precisam de autorização efetiva. $try preserva negações e hierarquia', async () => {
+  for (const id of ['1', '999']) {
+    const { run, transport, calls } = fixture();
+    const member = { id, owner: false, rank: 10, permissions: flags.ViewChannel };
+    transport.setMember('100', member);
+    for (const code of ['$stageStart[20;Hoje]', '$createPoll[Hoje?;$array[Sim;Não]]', '$soundDelete[8]', '$stageRequest[20;true]']) {
+      await assert.rejects(run('$try[' + code + ';ignorar]'), GuardError);
+    }
+    transport.setMember('100', { ...member, permissions: flags.ViewChannel | flags.ModerateStage });
+    await assert.rejects(run('$stageStart[20;Hoje;true]'), GuardError);
+    await assert.rejects(run('$stageEnd[20;true]'), GuardError);
+    await assert.rejects(run('$stageInfo[77]'), GuardError);
+    await assert.rejects(run('$stageInfo[21]'), GuardError);
+    transport.setMember('100', { id: '2', owner: false, rank: 11, permissions: 0n });
+    await assert.rejects(run('$stageSpeaker[20;false;2]'), { reason: 'HIERARCHY' });
+    assert.deepEqual(calls, []);
+    await run('$stageStart[20;Hoje]');
+    assert.equal(calls.length, 1);
+  }
+});
+
+test('enquetes e sons validam opções e limites antes de mutações', async () => {
+  const { run, sound, calls } = fixture();
+  await assert.rejects(run('$createPoll[Hoje?;$array[Sim;Não];769]'), GuardError);
+  await assert.rejects(run('$pollVoters[42;1;101]'), GuardError);
+  await assert.rejects(run('$soundCreate[Som;invalido]'), GuardError);
+  await assert.rejects(run('$soundSend[20;8]'), GuardError);
+  await assert.rejects(run('$soundEdit[8;alto;2]'), GuardError);
+  assert.equal(calls.length, 0);
+  assert.equal(await run('$createPoll[Hoje?;$array[Sim;Não];24;true]'), '42');
+  assert.deepEqual(await run('$pollVoters[42;1]'), ['2']);
+  await run('$endPoll[42]');
+  assert.deepEqual(await run('$soundboard'), [sound]);
+  assert.deepEqual(await run('$soundInfo[8]'), sound);
+  await run('$soundCreate[Som;data:audio/ogg\\;base64,YWJj]');
+  await run('$soundEdit[8;Nome;0.5]');
+  await run('$soundSend[21;8]');
+  await run('$soundDelete[8]');
+  assert.equal(calls.length, 6);
+});
+
+test('o adaptador protege votos privados, neutraliza menções e projeta apenas dados de som públicos', async () => {
+  const calls: unknown[] = [];
+  const client = { rest: {
+    async get(path: string) {
+      calls.push(path);
+      return path.includes('/messages/') ? { poll: { anonymous_voting: true, results_visibility: 0 } }
+        : { sound_id: '8', name: 'Som', available: true, volume: 1, emoji_id: null, emoji_name: null, token: 'secret' };
+    },
+    async post(_path: string, options: unknown) { calls.push(options); return { id: '4' }; },
+  } } as unknown as Client;
+  const polls = createPolls(client);
+  await assert.rejects(polls.voters('1', '2', 3), GuardError);
+  assert.equal(calls.length, 1);
+  assert.equal(await polls.create('1', { question: 'Teste', answers: ['a', 'b'] }), '4');
+  assert.deepEqual((calls[1] as { body: { allowed_mentions: unknown } }).body.allowed_mentions, { parse: [] });
+  assert.doesNotMatch(JSON.stringify(await createSoundboard(client).get('1', '8')), /secret/);
+});

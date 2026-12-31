@@ -1,3 +1,4 @@
+import { authorizeCommunity } from './community-authorization.js';
 import type { ModerationMember } from '../domain/moderation.js';
 import { isAbove } from '../domain/moderation.js';
 import { auditLogQueryInput } from '../domain/audit-log.js';
@@ -127,7 +128,7 @@ export function bindAuthorizedResources(
     finally { sharedMemo?.clear(); }
   };
 
-  return { users: Object.assign(Object.create(source.users), {
+  return { ...authorizeCommunity(source, transport, scope, sharedMemo), users: Object.assign(Object.create(source.users), {
     async editMember(guildID: string, userID: string, input: MemberEditInput) {
       const g = guards(); g.guild(guildID);
       const value = memberEditInput(input);

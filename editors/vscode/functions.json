@@ -3607,9 +3607,9 @@
     "name": "voiceJoin",
     "category": "voice",
     "minArgs": 0,
-    "maxArgs": 1,
-    "usage": "$voiceJoin[canal?]",
-    "description": "Conecta ao canal do autor ou informado; exige Connect do autor e Connect/Speak do bot."
+    "maxArgs": 2,
+    "usage": "$voiceJoin[canal?;papel?]",
+    "description": "Conecta por voz. Para palco, use audience ou speaker."
   },
   {
     "name": "voiceStatus",
@@ -3650,6 +3650,150 @@
     "maxArgs": 2,
     "usage": "$botVoiceState[selfMute?;selfDeaf?]",
     "description": "Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers."
+  },
+  {
+    "name": "stageInfo",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$stageInfo[canal]",
+    "description": "Consulta o palco ativo do canal."
+  },
+  {
+    "name": "stages",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$stages",
+    "description": "Lista os palcos visíveis em cache."
+  },
+  {
+    "name": "stageStart",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$stageStart[canal;tópico;notificar?]",
+    "description": "Inicia o palco. Notificar exige MentionEveryone."
+  },
+  {
+    "name": "stageTopic",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$stageTopic[canal;tópico]",
+    "description": "Muda o tópico do palco."
+  },
+  {
+    "name": "stageEnd",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 2,
+    "usage": "$stageEnd[canal;desconectar?]",
+    "description": "Encerra o palco. Desconectar todos exige MoveMembers."
+  },
+  {
+    "name": "stageSpeaker",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$stageSpeaker[canal;ativo;usuário?]",
+    "description": "Convida a falar ou move para a audiência. O alvo padrão é o bot."
+  },
+  {
+    "name": "stageRequest",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$stageRequest[canal;ativo]",
+    "description": "Levanta ou baixa a mão do bot no palco."
+  },
+  {
+    "name": "stageRole",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$stageRole[usuário?]",
+    "description": "Retorna o papel no palco. O usuário padrão é o bot."
+  },
+  {
+    "name": "voiceParticipantID",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$voiceParticipantID[identidade]",
+    "description": "Extrai o ID de usuário de uma identidade de voz direta ou retransmitida."
+  },
+  {
+    "name": "createPoll",
+    "category": "messages",
+    "minArgs": 2,
+    "maxArgs": 5,
+    "usage": "$createPoll[pergunta;opções;horas?;múltipla?;anônima?]",
+    "description": "Cria enquete no canal atual com opções de $array. Retorna o ID da mensagem."
+  },
+  {
+    "name": "pollVoters",
+    "category": "messages",
+    "minArgs": 2,
+    "maxArgs": 4,
+    "usage": "$pollVoters[mensagem;resposta;limite?;após?]",
+    "description": "Lista IDs de votantes de enquete pública com resultados visíveis."
+  },
+  {
+    "name": "endPoll",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$endPoll[mensagem]",
+    "description": "Encerra uma enquete do bot no canal atual. Exige ManageMessages do autor."
+  },
+  {
+    "name": "soundboard",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$soundboard[padrão?]",
+    "description": "Lista os sons do servidor. Use true para sons padrão."
+  },
+  {
+    "name": "soundInfo",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$soundInfo[som]",
+    "description": "Consulta um som do servidor."
+  },
+  {
+    "name": "soundCreate",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundCreate[nome;dataURI;volume?]",
+    "description": "Cria um som MP3 ou OGG. Volume entre 0 e 1."
+  },
+  {
+    "name": "soundEdit",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundEdit[som;nome;volume?]",
+    "description": "Atualiza o nome e o volume do som."
+  },
+  {
+    "name": "soundDelete",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$soundDelete[som]",
+    "description": "Remove um som do servidor."
+  },
+  {
+    "name": "soundSend",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundSend[canal;som;servidorOrigem?]",
+    "description": "Toca um som no canal de voz conectado."
   },
   {
     "name": "musicSearch",

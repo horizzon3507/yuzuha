@@ -1,5 +1,7 @@
 import type { ThreadDefaultsInput } from './threads.js';
 export interface ChannelInfo {
+  stageLive?: boolean;
+  stageCounts?: { listenerCount: number; speakerCount: number; requestCount: number; videoEnabled: boolean | null } | null;
   createdTimestamp?: number;
   partial?: boolean;
   createdAt?: string;

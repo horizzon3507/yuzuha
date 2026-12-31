@@ -1,3 +1,4 @@
+import { communityFunctions } from './community.js';
 import type { Runtime } from '../runtime/runtime.js';
 import type { FunctionDefinition } from '../runtime/types.js';
 import { channelFunctions } from './native-channels.js';
@@ -58,6 +59,7 @@ export const builtinFunctions: FunctionDefinition[] = [
   ...entityMessageFunctions,
   ...entityMemberFunctions,
   ...voiceFunctions,
+  ...communityFunctions,
   ...musicFunctions,
 ];
 

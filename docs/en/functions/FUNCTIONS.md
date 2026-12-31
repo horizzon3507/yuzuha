@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **471 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **489 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -341,12 +341,14 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$clearReactions[message;emoji?;channel?]` | Removes all reactions or only those of one emoji. |  |
 | `$clearReadState` | Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot. |  |
 | `$createDM[user]` | Opens a DM with a user by ID, without sending a message; returns the normalized channel. |  |
+| `$createPoll[question;answers;hours?;multiple?;anonymous?]` | Create a poll with answers from $array and return the message ID. |  |
 | `$crosspost[message;channel?]` | Publishes an announcement message; requires ManageMessages for both author and bot in the channel. |  |
 | `$crosspostSource[message;channel?]` | Looks up the source of a crossposted message; author and bot need ReadMessageHistory in the channel. |  |
 | `$deleteAttachment[message;attachment;channel?]` | Removes an attachment from a message; own author or ManageMessages, always with the bot's authority. |  |
 | `$deleteMessage[channelID;messageID]` | Deletes a message. |  |
 | `$dm[user;content]` | Sends a direct message and returns its ID; does not mention users automatically. |  |
 | `$editMessage[channelID;messageID;text or embed]` | Edits a message. |  |
+| `$endPoll[message]` | End the bot's poll. The author needs ManageMessages. |  |
 | `$fetchMessage[channel;message;property?]` | Fetches a message and returns the object or a property. |  |
 | `$fileBase64[base64;name;description?;spoiler?]` | Builds a base64 attachment for $sendAttachments; spoiler accepts true/false, without sending. |  |
 | `$forward[destination;sourceChannel;message]` | Forwards a message to another channel and returns the new ID. |  |
@@ -355,6 +357,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$pin[message;channel?]` | Pins a message in the channel. |  |
 | `$pinnedMessages[channel?;limit?]` | Lists pinned messages, from newest to oldest. |  |
 | `$pinnedMessagesPage[channel?;limit?;before?]` | Paginates messages by pin date; returns messages, pinnedAt, hasMore and nextBefore. ISO cursor from the previous page. |  |
+| `$pollVoters[message;answer;limit?;after?]` | List voter IDs for a public poll with visible results. |  |
 | `$preloadMessages[channels]` | Fetches the last message of up to 100 channels; takes an array of IDs and returns an object keyed by channel. |  |
 | `$purgeMessages[limit;author?;channel?]` | Deletes up to 100 recent messages with an optional filter; requires ManageMessages for both author and bot. |  |
 | `$react[emoji]` | Reacts to the message that ran the command. |  |
@@ -587,10 +590,25 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 |---|---|---|
 | `$botVoiceChannel` | Returns the channel of the bot's connection or empty text. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Updates the bot's mute/deaf; requires the bot's same channel or MoveMembers. |  |
+| `$soundboard[default?]` | List guild sounds or pass true for default sounds. |  |
+| `$soundCreate[name;dataURI;volume?]` | Create an MP3 or OGG sound with volume from 0 to 1. |  |
+| `$soundDelete[sound]` | Remove a guild sound. |  |
+| `$soundEdit[sound;name;volume?]` | Edit the name and volume of a sound. |  |
+| `$soundInfo[sound]` | Fetch a guild sound. |  |
+| `$soundSend[channel;sound;sourceGuild?]` | Play a sound in a connected voice channel. |  |
+| `$stageEnd[channel;disconnect?]` | End a stage. Disconnecting members requires MoveMembers. |  |
+| `$stageInfo[channel]` | Fetch the live stage in a channel. |  |
+| `$stageRequest[channel;enabled]` | Raise or lower the bot's hand on stage. |  |
+| `$stageRole[user?]` | Read a stage role. Defaults to the bot. |  |
+| `$stages` | List visible cached stages. |  |
+| `$stageSpeaker[channel;enabled;user?]` | Invite a user to speak or move them to the audience. Defaults to the bot. |  |
+| `$stageStart[channel;topic;notify?]` | Start a stage. Notification requires MentionEveryone. |  |
+| `$stageTopic[channel;topic]` | Edit a live stage topic. |  |
 | `$voiceChannelOf[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
-| `$voiceJoin[channel?]` | Connects to the author's or the given channel; requires Connect for the author and Connect/Speak for the bot. |  |
+| `$voiceJoin[channel?;role?]` | Joins voice. For a stage channel, use audience or speaker. |  |
 | `$voiceLeave[channel?]` | Leaves voice; requires the bot's same channel or MoveMembers, even without a connection. |  |
 | `$voiceMembers[channel?]` | Lists up to 100 participants; default: the author's voice channel. |  |
+| `$voiceParticipantID[identity]` | Extract the user ID of a direct or relayed voice participant. |  |
 | `$voiceState[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
 | `$voiceStates` | Lists up to 100 voice states of the server, without sessions. |  |
 | `$voiceStatus` | Returns connection, channel, server, playback and volume; does not expose endpoint/token. |  |

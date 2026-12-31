@@ -234,6 +234,7 @@ export function toGuildInfo(guild: Guild): GuildInfo {
     ownerID: guild.ownerId,
     iconURL: fixAnimatedAssetUrl(guild.iconURL()),
     bannerURL: fixAnimatedAssetUrl(guild.bannerURL()),
+    maxStageVideoChannelUsers: guild.maxStageVideoChannelUsers,
     memberCount: guild.memberCount,
     createdTimestamp: guild.createdTimestamp,
     features: [...guild.features],

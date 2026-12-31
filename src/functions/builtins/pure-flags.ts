@@ -7,9 +7,10 @@ import {
   GatewayOpcodes, GuildExplicitContentFilter, GuildMemberProfileFlags, GuildMFALevel, GuildNSFWLevel, GuildOperations,
   GuildVerificationLevel, InviteType, MessageAttachmentFlags, MessageFlags, MessageReferenceType, MessageType,
   OverwriteType, PublicUserFlags, RelationshipType, SplashCardAlignment, SystemChannelFlags, ThreadAutoArchiveDuration,
-  ThreadMemberFlags, WebhookType,
+  ThreadMemberFlags, StageInstancePrivacyLevel, WebhookType,
 } from '@fluxerjs/types';
 import { ALL_PERMISSIONS_BIGINT, BitField, ErrorCodes, FLUXER_EPOCH, MessageFlagsBits, PermissionFlags, UserFlagsBits } from '@fluxerjs/util';
+import { fluxerPermissions } from '../../domain/permissions.js';
 import { GuardError } from '../../errors.js';
 import { defineFunctions } from './definition.js';
 
@@ -19,7 +20,7 @@ const constants = {
   GatewayOpcodes, GuildExplicitContentFilter, GuildMemberProfileFlags, GuildMFALevel, GuildNSFWLevel, GuildOperations,
   GuildVerificationLevel, InviteType, MessageAttachmentFlags, MessageFlags, MessageReferenceType, MessageType,
   OverwriteType, PublicUserFlags, RelationshipType, SplashCardAlignment, SystemChannelFlags, ThreadAutoArchiveDuration,
-  ThreadMemberFlags, WebhookType, CDN_URL, STATIC_CDN_URL, ClientClusterEvents, DEFAULT_CACHE_LIMITS,
+  ThreadMemberFlags, StageInstancePrivacyLevel, WebhookType, CDN_URL, STATIC_CDN_URL, ClientClusterEvents, DEFAULT_CACHE_LIMITS,
   DEFAULT_INSTANCE_ENDPOINTS, Events, INSTANCE_DISCOVERY_PATH, ALL_PERMISSIONS_BIGINT, ErrorCodes, FLUXER_EPOCH,
   ContentMaxLength: MessagePayload.ContentMaxLength, DefaultBit: BitField.DefaultBit, MessageFlagsBits,
   PermissionFlags, UserFlagsBits,
@@ -29,7 +30,7 @@ const constantValues = new Map(Object.entries(constants).map(([name, value]) => 
 ]));
 
 const families: Readonly<Record<string, Readonly<Record<string, number | bigint>>>> = {
-  bits: BitField.Flags, permissions: PermissionFlags, message: MessageFlagsBits, user: UserFlagsBits,
+  bits: BitField.Flags, permissions: fluxerPermissions, message: MessageFlagsBits, user: UserFlagsBits,
   publicUser: PublicUserFlags, systemChannel: SystemChannelFlags, threadMember: ThreadMemberFlags,
   memberProfile: GuildMemberProfileFlags, attachment: MessageAttachmentFlags, embedMedia: EmbedMediaFlags,
   gatewayIdentify: GatewayIdentifyFlags, guildOperations: GuildOperations,

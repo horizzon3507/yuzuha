@@ -11,7 +11,7 @@ Parity means every safe SDK operation can be reached by scripts, with documented
 - **excluded**: outside the language for safety or because it does not represent an operation; category and reason are visible.
 - **pending**: safe operation reserved for the indicated area; allowed during development, not in the release gate.
 
-**Function-mode safe coverage: 100.00%** (957/957). Denominator = function + equivalent + pending; excluded is not counted. Each row is one unit, including re-exports in different packages; this is not a measurement of tests or parameter completeness.
+**Function-mode safe coverage: 100.00%** (1001/1001). Denominator = function + equivalent + pending; excluded is not counted. Each row is one unit, including re-exports in different packages; this is not a measurement of tests or parameter completeness.
 
 Inventory: all exports (including types), non-private own class members, constructors and events of exported *Events contracts. Inherited members appear in the originating export. Runtime enums/constants require operational classification; interfaces and aliases are data-only. New APIs require explicit review.
 
@@ -19,9 +19,9 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 
 | Status | Items |
 |---|---:|
-| function | 427 |
-| equivalent | 530 |
-| excluded | 917 |
+| function | 461 |
+| equivalent | 540 |
+| excluded | 944 |
 | pending | 0 |
 
 ## Pending items by area
@@ -1840,6 +1840,12 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/core#ClientEvents:shardReady` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:shardReconnecting` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:shardResumed` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
+| `@fluxerjs/core#ClientEvents:stageAudienceListUpdate` | event | function | $eventData | Stage event with public fields and item limits. |
+| `@fluxerjs/core#ClientEvents:stageCountsUpdate` | event | function | $eventData | Stage event with public fields and item limits. |
+| `@fluxerjs/core#ClientEvents:stageInstanceCreate` | event | function | $eventData | Stage event with public fields and item limits. |
+| `@fluxerjs/core#ClientEvents:stageInstanceDelete` | event | function | $eventData | Stage event with public fields and item limits. |
+| `@fluxerjs/core#ClientEvents:stageInstanceUpdate` | event | function | $eventData | Stage event with public fields and item limits. |
+| `@fluxerjs/core#ClientEvents:stageVoiceStatesSync` | event | function | $eventData | Stage event with public fields and item limits. |
 | `@fluxerjs/core#ClientEvents:threadCreate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:threadDelete` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:threadListSync` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
@@ -1850,6 +1856,7 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/core#ClientEvents:typingStart` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:userConnectionsUpdate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:userUpdate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
+| `@fluxerjs/core#ClientEvents:voiceJoinQueued` | event | function | $eventData | Stage event with public fields and item limits. |
 | `@fluxerjs/core#ClientEvents:voiceServerUpdate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:voiceSignal` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:voiceStateAck` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
@@ -1857,11 +1864,68 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/core#ClientEvents:voiceStateUpdate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
 | `@fluxerjs/core#ClientEvents:webauthnCredentialsUpdate` | event | excluded | credentials | The event contains WebAuthn authentication material and must not be forwarded to scripts. |
 | `@fluxerjs/core#ClientEvents:webhooksUpdate` | event | function | $eventName, $eventData | scriptEvent adapts this event with a normalized, bounded and redacted payload; $eventData and the $event* selectors read its context. |
+| `@fluxerjs/voice#VoiceManagerEvents:connectionMigrate` | event | function | $eventName, $eventChannelID | The voice driver forwards queue and migration events without credentials or connection objects. |
+| `@fluxerjs/voice#VoiceManagerEvents:stageJoinQueued` | event | function | $eventName, $eventChannelID | The voice driver forwards queue and migration events without credentials or connection objects. |
 
 ## voice
 
 | ID | Type | Status | Functions / exclusion | Justification |
 |---|---|---|---|---|
+| `@fluxerjs/core#Channel.isStage` | method | equivalent | $channel | Channel type 13 identifies a stage. |
+| `@fluxerjs/core#Channel.isVoiceBased` | method | equivalent | $channel | Types 2 and 13 identify voice and stage channels. |
+| `@fluxerjs/core#Guild.maxStageVideoChannelUsers` | property | function | $guild | Public maxStageVideoChannelUsers field. |
+| `@fluxerjs/core#Guild.stageInstances` | property | function | $stages | Cached stages visible to both actors. |
+| `@fluxerjs/core#StageChannel` | class | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageChannel._patchCounts` | method | excluded | internal | Internal client reference or private cache update. |
+| `@fluxerjs/core#StageChannel.counts` | property | function | $channel | Counts in stageCounts. |
+| `@fluxerjs/core#StageChannel.createStageInstance` | method | function | $stageStart | Authorized creation with optional notification. |
+| `@fluxerjs/core#StageChannel.fetchStageInstance` | method | function | $stageInfo | Authorized lookup of a live stage. |
+| `@fluxerjs/core#StageChannel.inviteToSpeak` | method | function | $stageSpeaker | Switch between speaker and audience with permission checks. |
+| `@fluxerjs/core#StageChannel.isLive` | accessor | function | $channel | Live status in stageLive. |
+| `@fluxerjs/core#StageChannel.moveToAudience` | method | function | $stageSpeaker | Switch between speaker and audience with permission checks. |
+| `@fluxerjs/core#StageChannel.setRequestToSpeak` | method | function | $stageRequest | Request to speak on stage. |
+| `@fluxerjs/core#StageChannel.setSuppressed` | method | function | $stageSpeaker | Switch between speaker and audience with permission checks. |
+| `@fluxerjs/core#StageChannel.stageInstance` | accessor | equivalent | $stages | Select the cached stage by channelID. |
+| `@fluxerjs/core#StageCounts` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageCountsUpdatePayload` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageInstance` | class | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageInstance._patch` | method | excluded | internal | Internal client reference or private cache update. |
+| `@fluxerjs/core#StageInstance.channel` | accessor | equivalent | $stageInfo, $channel | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.channelId` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.client` | property | excluded | internal | Internal client reference or private cache update. |
+| `@fluxerjs/core#StageInstance.constructor` | constructor | excluded | lifecycle | Construction managed by the SDK. |
+| `@fluxerjs/core#StageInstance.createdAt` | accessor | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.createdTimestamp` | accessor | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.delete` | method | function | $stageEnd | End the stage with optional disconnection. |
+| `@fluxerjs/core#StageInstance.discoverableDisabled` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.edit` | method | function | $stageTopic | Edit the live stage topic. |
+| `@fluxerjs/core#StageInstance.guild` | accessor | equivalent | $stageInfo, $guild | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.guildId` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.guildScheduledEventId` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.id` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.privacyLevel` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.setTopic` | method | function | $stageTopic | Edit the live stage topic. |
+| `@fluxerjs/core#StageInstance.toJSON` | method | equivalent | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstance.topic` | property | function | $stageInfo | Normalized public data with IDs, topic, privacy and timestamps. |
+| `@fluxerjs/core#StageInstanceCreateOptions` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageInstanceDeleteOptions` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/core#StageInstanceEditOptions` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#APIStageCount` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#APIStageInstance` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayStageAudienceListItem` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayStageAudienceListUpdateDispatchData` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayStageCountsUpdateDispatchData` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayStageInstanceDispatchData` | type | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayStageVoiceStatesSyncDispatchData` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GatewayVoiceJoinQueuedDispatchData` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#GuildStageVoiceChannelCreateRequest` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#RESTPatchCurrentUserVoiceStateBody` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#RESTPatchStageInstanceBody` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#RESTPatchUserVoiceStateBody` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#RESTPostStageInstanceBody` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
+| `@fluxerjs/types#StageInstancePrivacyLevel` | enum | function | $sdkConstant | Public stage privacy enum. |
+| `@fluxerjs/types#stageVoiceRole` | function | function | $stageRole | Role based on suppression and request to speak. |
+| `@fluxerjs/types#StageVoiceRole` | type | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
 | `@fluxerjs/voice#buildLiveKitUrlForRtcSdk` | function | excluded | internal | Internal LiveKit endpoint construction belongs to the native voice adapter. |
 | `@fluxerjs/voice#defaultVoiceScheme` | function | excluded | internal | The native infrastructure selects the voice scheme; no script operation is available. |
 | `@fluxerjs/voice#getVoiceManager` | function | equivalent | $voiceJoin, $voiceStatus | The adapter obtains the manager on demand; scripts operate only on the current server's connection. |
@@ -1898,6 +1962,7 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:serverLeave` | event | function | $eventName, $eventGuildID, $eventChannelID | Delivers voiceServerLeave through a NativeVoice subscription with normalized IDs, without credentials or an SDK connection. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStart` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Delivers voiceSpeakerStart through a NativeVoice subscription with normalized IDs, without credentials or an SDK connection. The numeric identity is validated, and the rate is capped at 20 events per second per connection. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStop` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Delivers voiceSpeakerStop through a NativeVoice subscription with normalized IDs, without credentials or an SDK connection. The numeric identity is validated, and the rate is capped at 20 events per second per connection. |
+| `@fluxerjs/voice#parseParticipantUserId` | function | function | $voiceParticipantID | Extract the ID from direct or relayed participants. |
 | `@fluxerjs/voice#resolveLiveKitToken` | function | excluded | credentials | The voice session token is an ephemeral credential and is not exposed to scripts. |
 | `@fluxerjs/voice#VideoPlayOptions` | interface | excluded | data-only | The type contract is erased in JavaScript; operations and events have their own entries. |
 | `@fluxerjs/voice#VoiceConnection` | class | excluded | data-only | Class identity is not a script operation; members are classified separately without constructing SDK instances. |
@@ -1918,17 +1983,23 @@ Packages: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, 
 | `@fluxerjs/voice#VoiceConnectionEvents:error` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventErrorCode, $eventErrorMessage | Delivers voiceError through a NativeVoice subscription with normalized IDs, without credentials or an SDK connection. The error is limited to an allowed code and a fixed message. |
 | `@fluxerjs/voice#VoiceConnectionEvents:ready` | event | function | $eventName, $eventGuildID, $eventChannelID | Delivers voiceReady through a NativeVoice subscription with normalized IDs, without credentials or an SDK connection. |
 | `@fluxerjs/voice#VoiceConnectionLike` | type | excluded | data-only | The type contract is erased in JavaScript; operations and events have their own entries. |
+| `@fluxerjs/voice#VoiceJoinOptions` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
 | `@fluxerjs/voice#VoiceManager` | class | excluded | data-only | Class identity is not a script operation; members are classified separately without constructing SDK instances. |
 | `@fluxerjs/voice#VoiceManager.client` | property | excluded | raw-transport | A reference to the SDK client/transport is not a script value; use authorized resources. |
 | `@fluxerjs/voice#VoiceManager.constructor` | constructor | excluded | internal | The native adapter creates and iterates SDK instances; scripts receive normalized values. |
 | `@fluxerjs/voice#VoiceManager.getConnection` | method | equivalent | $voiceStatus | Exposes the normalized connection state for the current server without exposing an SDK connection or secrets. |
+| `@fluxerjs/voice#VoiceManager.getSelfVoiceState` | method | equivalent | $voiceState | Bot voice state without session identifiers. |
+| `@fluxerjs/voice#VoiceManager.getStageRole` | method | equivalent | $stageRole | Bot role in the current stage. |
 | `@fluxerjs/voice#VoiceManager.getVoiceChannelId` | method | equivalent | $botVoiceChannel | Returns only the channel ID of the bot's connection in the current guild. |
 | `@fluxerjs/voice#VoiceManager.join` | method | function | $voiceJoin | Connects through NativeVoice, validating the server and requiring Connect for the author and Connect/Speak for the bot. |
 | `@fluxerjs/voice#VoiceManager.leave` | method | function | $voiceLeave | Disconnects only the current server's connection; requires being in the same channel as the bot or having MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.leaveChannel` | method | function | $voiceLeave | Disconnects only the current server's connection; requires being in the same channel as the bot or having MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.listParticipantsInChannel` | method | equivalent | $voiceMembers | Lists a normalized snapshot of the gateway tracker, limited to 100 states, without an authenticated session. |
+| `@fluxerjs/voice#VoiceManager.setStageRequestToSpeak` | method | equivalent | $stageRequest | Request to speak on stage. |
+| `@fluxerjs/voice#VoiceManager.setStageSpeaker` | method | equivalent | $stageSpeaker | Switch between speaker and audience with permission checks. |
 | `@fluxerjs/voice#VoiceManager.subscribeChannelParticipants` | method | excluded | raw-transport | Media, streams and raw transport subscriptions remain exclusive to native mode. |
 | `@fluxerjs/voice#VoiceManager.updateVoiceState` | method | function | $botVoiceState | Updates self_mute/self_deaf through VoiceManager; requires being in the same channel as the bot or having MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.voiceStates` | property | equivalent | $voiceStates, $voiceState, $voiceChannelOf | Retrieves a normalized snapshot of the current server, with lists limited to 100 states and no authenticated session. |
+| `@fluxerjs/voice#VoiceManagerEvents` | interface | excluded | data-only | Type declaration or class identity. Operations are classified separately. |
 | `@fluxerjs/voice#VoiceManagerOptions` | interface | excluded | data-only | The type contract is erased in JavaScript; operations and events have their own entries. |
 | `@fluxerjs/voice#VoiceStateMap` | type | excluded | data-only | The type contract is erased in JavaScript; operations and events have their own entries. |

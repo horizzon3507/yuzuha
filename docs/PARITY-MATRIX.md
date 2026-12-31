@@ -11,7 +11,7 @@ Paridade significa que toda operação segura do SDK pode ser alcançada por scr
 - **excluded**: fora da linguagem por segurança ou por não representar operação; categoria e motivo visíveis.
 - **pending**: operação segura reservada à área indicada; permitida durante desenvolvimento, não no gate de release.
 
-**Function-mode safe coverage: 96.50%** (966/1001). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
+**Function-mode safe coverage: 100.00%** (1001/1001). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
 
 Inventário: todos os exports (inclusive tipos), membros próprios não privados de classes, construtores e eventos dos contratos exportados *Events. Membros herdados aparecem no export de origem. Enums/constantes de runtime precisam de classificação operacional; interfaces e aliases são data-only. APIs novas exigem revisão explícita.
 
@@ -19,10 +19,10 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | Status | Itens |
 |---|---:|
-| function | 436 |
-| equivalent | 530 |
+| function | 461 |
+| equivalent | 540 |
 | excluded | 944 |
-| pending | 35 |
+| pending | 0 |
 
 ## Pendências por área
 
@@ -32,7 +32,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | resources | 0 |
 | entities | 0 |
 | events | 0 |
-| voice | 35 |
+| voice | 0 |
 
 ## pure
 
@@ -1871,42 +1871,42 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | ID | Tipo | Status | Funções / exclusão | Justificativa |
 |---|---|---|---|---|
-| `@fluxerjs/core#Channel.isStage` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#Channel.isVoiceBased` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#Guild.maxStageVideoChannelUsers` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#Guild.stageInstances` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/core#Channel.isStage` | method | equivalent | $channel | Tipo 13 identifica palco. |
+| `@fluxerjs/core#Channel.isVoiceBased` | method | equivalent | $channel | Tipos 2 e 13 identificam voz e palco. |
+| `@fluxerjs/core#Guild.maxStageVideoChannelUsers` | property | function | $guild | Campo público maxStageVideoChannelUsers. |
+| `@fluxerjs/core#Guild.stageInstances` | property | function | $stages | Palcos em cache visíveis aos dois atores. |
 | `@fluxerjs/core#StageChannel` | class | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageChannel._patchCounts` | method | excluded | internal | Referência interna ao cliente ou atualização privada de cache. |
-| `@fluxerjs/core#StageChannel.counts` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.createStageInstance` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.fetchStageInstance` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.inviteToSpeak` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.isLive` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.moveToAudience` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.setRequestToSpeak` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.setSuppressed` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageChannel.stageInstance` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/core#StageChannel.counts` | property | function | $channel | Contagens em stageCounts. |
+| `@fluxerjs/core#StageChannel.createStageInstance` | method | function | $stageStart | Criação autorizada com aviso opcional. |
+| `@fluxerjs/core#StageChannel.fetchStageInstance` | method | function | $stageInfo | Consulta autorizada de palco ativo. |
+| `@fluxerjs/core#StageChannel.inviteToSpeak` | method | function | $stageSpeaker | Alterna entre fala e audiência com autorização. |
+| `@fluxerjs/core#StageChannel.isLive` | accessor | function | $channel | Estado de atividade em stageLive. |
+| `@fluxerjs/core#StageChannel.moveToAudience` | method | function | $stageSpeaker | Alterna entre fala e audiência com autorização. |
+| `@fluxerjs/core#StageChannel.setRequestToSpeak` | method | function | $stageRequest | Pedido de fala do bot no palco. |
+| `@fluxerjs/core#StageChannel.setSuppressed` | method | function | $stageSpeaker | Alterna entre fala e audiência com autorização. |
+| `@fluxerjs/core#StageChannel.stageInstance` | accessor | equivalent | $stages | Palco em cache selecionado por channelID. |
 | `@fluxerjs/core#StageCounts` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageCountsUpdatePayload` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageInstance` | class | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageInstance._patch` | method | excluded | internal | Referência interna ao cliente ou atualização privada de cache. |
-| `@fluxerjs/core#StageInstance.channel` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.channelId` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/core#StageInstance.channel` | accessor | equivalent | $stageInfo, $channel | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.channelId` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
 | `@fluxerjs/core#StageInstance.client` | property | excluded | internal | Referência interna ao cliente ou atualização privada de cache. |
 | `@fluxerjs/core#StageInstance.constructor` | constructor | excluded | lifecycle | Construção gerenciada pelo SDK. |
-| `@fluxerjs/core#StageInstance.createdAt` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.createdTimestamp` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.delete` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.discoverableDisabled` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.edit` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.guild` | accessor | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.guildId` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.guildScheduledEventId` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.id` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.privacyLevel` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.setTopic` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.toJSON` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/core#StageInstance.topic` | property | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/core#StageInstance.createdAt` | accessor | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.createdTimestamp` | accessor | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.delete` | method | function | $stageEnd | Encerra o palco com desconexão opcional. |
+| `@fluxerjs/core#StageInstance.discoverableDisabled` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.edit` | method | function | $stageTopic | Edita o tópico do palco ativo. |
+| `@fluxerjs/core#StageInstance.guild` | accessor | equivalent | $stageInfo, $guild | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.guildId` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.guildScheduledEventId` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.id` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.privacyLevel` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.setTopic` | method | function | $stageTopic | Edita o tópico do palco ativo. |
+| `@fluxerjs/core#StageInstance.toJSON` | method | equivalent | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
+| `@fluxerjs/core#StageInstance.topic` | property | function | $stageInfo | Objeto público normalizado com IDs, tópico, privacidade e datas. |
 | `@fluxerjs/core#StageInstanceCreateOptions` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageInstanceDeleteOptions` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/core#StageInstanceEditOptions` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
@@ -1923,8 +1923,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/types#RESTPatchStageInstanceBody` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/types#RESTPatchUserVoiceStateBody` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/types#RESTPostStageInstanceBody` | interface | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
-| `@fluxerjs/types#StageInstancePrivacyLevel` | enum | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/types#stageVoiceRole` | function | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/types#StageInstancePrivacyLevel` | enum | function | $sdkConstant | Enum público de privacidade do palco. |
+| `@fluxerjs/types#stageVoiceRole` | function | function | $stageRole | Papel normalizado conforme supressão e pedido de fala. |
 | `@fluxerjs/types#StageVoiceRole` | type | excluded | data-only | Declaração de tipo ou identidade de classe. Operações classificadas separadamente. |
 | `@fluxerjs/voice#buildLiveKitUrlForRtcSdk` | function | excluded | internal | Construção interna de endpoint LiveKit pertence ao adaptador de voz nativo. |
 | `@fluxerjs/voice#defaultVoiceScheme` | function | excluded | internal | Configuração de esquema de voz é selecionada pela infraestrutura nativa, sem operação de script. |
@@ -1962,7 +1962,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:serverLeave` | event | function | $eventName, $eventGuildID, $eventChannelID | Evento voiceServerLeave via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStart` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Evento voiceSpeakerStart via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. Identidade numérica validada e limite de 20 eventos/s por conexão. |
 | `@fluxerjs/voice#LiveKitRtcConnectionEvents:speakerStop` | event | function | $eventName, $eventGuildID, $eventChannelID, $eventUserID | Evento voiceSpeakerStop via assinatura NativeVoice, com IDs normalizados, sem credenciais ou conexão SDK. Identidade numérica validada e limite de 20 eventos/s por conexão. |
-| `@fluxerjs/voice#parseParticipantUserId` | function | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/voice#parseParticipantUserId` | function | function | $voiceParticipantID | Extrai o ID de identidades diretas ou retransmitidas. |
 | `@fluxerjs/voice#resolveLiveKitToken` | function | excluded | credentials | Token de sessão de voz é credencial efêmera e não é exposto a scripts. |
 | `@fluxerjs/voice#VideoPlayOptions` | interface | excluded | data-only | Contrato de tipos apagado em JavaScript; operações e eventos têm entradas próprias. |
 | `@fluxerjs/voice#VoiceConnection` | class | excluded | data-only | Identidade da classe não é operação de script; membros são classificados separadamente, sem construir instâncias SDK. |
@@ -1988,15 +1988,15 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/voice#VoiceManager.client` | property | excluded | raw-transport | Referência ao client/transporte SDK não é valor de script; usar recursos autorizados. |
 | `@fluxerjs/voice#VoiceManager.constructor` | constructor | excluded | internal | Construção/iteração de instâncias SDK pertence ao adaptador nativo; scripts recebem valores normalizados. |
 | `@fluxerjs/voice#VoiceManager.getConnection` | method | equivalent | $voiceStatus | Expõe estado normalizado da conexão do servidor atual, sem conexão SDK nem segredos. |
-| `@fluxerjs/voice#VoiceManager.getSelfVoiceState` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/voice#VoiceManager.getStageRole` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/voice#VoiceManager.getSelfVoiceState` | method | equivalent | $voiceState | Estado de voz do bot sem identificadores de sessão. |
+| `@fluxerjs/voice#VoiceManager.getStageRole` | method | equivalent | $stageRole | Papel do bot no palco atual. |
 | `@fluxerjs/voice#VoiceManager.getVoiceChannelId` | method | equivalent | $botVoiceChannel | Retorna somente ID do canal da conexão do bot no servidor atual. |
 | `@fluxerjs/voice#VoiceManager.join` | method | function | $voiceJoin | Conecta via NativeVoice com validação do servidor e Connect do autor, Connect/Speak do bot. |
 | `@fluxerjs/voice#VoiceManager.leave` | method | function | $voiceLeave | Desconecta somente a conexão do servidor atual; exige mesmo canal do bot ou MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.leaveChannel` | method | function | $voiceLeave | Desconecta somente a conexão do servidor atual; exige mesmo canal do bot ou MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.listParticipantsInChannel` | method | equivalent | $voiceMembers | Lista snapshot normalizado do rastreador do gateway, limitado a 100 estados sem sessão autenticada. |
-| `@fluxerjs/voice#VoiceManager.setStageRequestToSpeak` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/voice#VoiceManager.setStageSpeaker` | method | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/voice#VoiceManager.setStageRequestToSpeak` | method | equivalent | $stageRequest | Pedido de fala do bot no palco. |
+| `@fluxerjs/voice#VoiceManager.setStageSpeaker` | method | equivalent | $stageSpeaker | Alterna entre fala e audiência com autorização. |
 | `@fluxerjs/voice#VoiceManager.subscribeChannelParticipants` | method | excluded | raw-transport | Mídia, streams e assinaturas de transporte bruto permanecem exclusivos do modo nativo. |
 | `@fluxerjs/voice#VoiceManager.updateVoiceState` | method | function | $botVoiceState | Atualiza self_mute/self_deaf via VoiceManager; exige mesmo canal do bot ou MoveMembers. |
 | `@fluxerjs/voice#VoiceManager.voiceStates` | property | equivalent | $voiceStates, $voiceState, $voiceChannelOf | Consulta snapshot normalizado do servidor atual, com listas limitadas a 100 estados e sem sessão autenticada. |

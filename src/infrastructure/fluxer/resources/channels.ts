@@ -1,4 +1,5 @@
-import { OverwriteType, ForumLayout, PermissionFlags, PermissionOverwrite } from '@fluxerjs/core';
+import { fluxerPermissions as PermissionFlags } from '../../../domain/permissions.js';
+import { OverwriteType, ForumLayout, PermissionOverwrite } from '@fluxerjs/core';
 import { Routes } from '@fluxerjs/types';
 import type { ChannelEditOptions, ChannelType, Client, DMChannel, GuildChannel, PermissionResolvable } from '@fluxerjs/core';
 import type { ChannelCreateInput, ChannelEditInput, ChannelInfo, ChannelOverwriteInput, ChannelsResources } from '../../../ports/resources/channels.js';
@@ -25,6 +26,7 @@ type ChannelExtras = {
 export function toChannelInfo(channel: GuildChannel): ChannelInfo {
   const extras = channel as GuildChannel & ChannelExtras;
   return {
+    ...(channel.isStage?.() && { stageLive: channel.isLive, stageCounts: channel.counts && { ...channel.counts } }),
     createdTimestamp: channel.createdTimestamp,
     ...(Reflect.get(channel, 'partial') ? { partial: true } : {}),
     createdAt: channel.createdAt?.toISOString(),
@@ -121,7 +123,8 @@ export function createChannelsResources(client: Client): ChannelsResources {
       const channel = await client.channels.fetch(channelID);
       if (channel.isDM()) {
         return { id: channel.id, name: channel.name ?? '', type: Number(channel.type), guildID: null,
-          createdTimestamp: channel.createdTimestamp, icon: channel.icon, lastPinTimestamp: channel.lastPinTimestamp,
+          ...(channel.isStage?.() && { stageLive: channel.isLive, stageCounts: channel.counts && { ...channel.counts } }),
+    createdTimestamp: channel.createdTimestamp, icon: channel.icon, lastPinTimestamp: channel.lastPinTimestamp,
           createdAt: channel.createdAt?.toISOString(),
           lastMessageId: channel.lastMessageId ?? null, nicks: { ...channel.nicks },
           parentID: null, position: 0, topic: null, slowmode: 0, nsfw: false,
@@ -293,7 +296,7 @@ export function createChannelsResources(client: Client): ChannelsResources {
 }
 
 function validatePermission(name: string): void {
-  if (!(name in PermissionFlags)) throw new GuardError(`Permissão desconhecida: ${name}.`, 'INVALID_ARGUMENT');
+  if (!Object.hasOwn(PermissionFlags, name)) throw new GuardError(`Permissão desconhecida: ${name}.`, 'INVALID_ARGUMENT');
 }
 function lockPermission(channel: GuildChannel, permission?: string): string {
   if (permission !== undefined) { validatePermission(permission); return permission; }

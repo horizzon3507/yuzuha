@@ -20,8 +20,8 @@
     "usage": "$botVoiceChannel"
   },
   "voiceJoin": {
-    "description": "Connects to the author's or the given channel; requires Connect for the author and Connect/Speak for the bot.",
-    "usage": "$voiceJoin[channel?]"
+    "description": "Joins voice. For a stage channel, use audience or speaker.",
+    "usage": "$voiceJoin[channel?;role?]"
   },
   "voiceStatus": {
     "description": "Returns connection, channel, server, playback and volume; does not expose endpoint/token.",
