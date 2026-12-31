@@ -1,3 +1,5 @@
+import { queryState, variableNames } from '../../domain/variable-query.js';
+import type { VariablePage, VariableQuery } from '../../domain/variable-query.js';
 import { cloneValue } from '../../shared/clone.js';
 import type { State, Store } from '../../contracts.js';
 import { TransactionQueue } from './queue.js';
@@ -20,6 +22,7 @@ export interface PreparedTransaction<T> {
 
 export class MemoryStore implements Store {
   private static readonly noopCommit = MemoryStore.prototype.commit;
+  private nameIndex?: { scope: string; subject: string; names: string[] };
   protected state: State = emptyState();
   protected readonly queue = new TransactionQueue();
 
@@ -37,6 +40,19 @@ export class MemoryStore implements Store {
         return materializeReturnValue(await (value as unknown as PromiseLike<T>));
       }
       return materializeReturnValue(value);
+    });
+  }
+
+  queryVariables(query: VariableQuery, clock: () => number): Promise<VariablePage> {
+    const input = { ...query };
+    return this.queue.run(async () => {
+      await this.prepareAccess();
+      const now = clock();
+      const { scope, subject } = input;
+      if (this.nameIndex?.scope !== scope || this.nameIndex.subject !== subject) {
+        this.nameIndex = { scope, subject, names: variableNames(this.state, input) };
+      }
+      return cloneValue(queryState(this.state, input, now, this.nameIndex.names));
     });
   }
 
@@ -68,7 +84,18 @@ export class MemoryStore implements Store {
   }
 
   protected applyPreparedTransaction(pending: PendingCommit | undefined, undo?: UndoRecord): void {
-    if (pending) applyPendingCommit(this.state, pending, undo);
+    if (!pending) return;
+    if (this.nameIndex) {
+      const patch = pending.mapPatches.get('variables');
+      if (pending.topUpdates.has('variables') || pending.topDeletes.has('variables') || patch?.deletes.size) {
+        this.nameIndex = undefined;
+      } else if (patch) {
+        for (const key of patch.updates.keys()) {
+          if (!Object.hasOwn(this.state.variables, key)) { this.nameIndex = undefined; break; }
+        }
+      }
+    }
+    applyPendingCommit(this.state, pending, undo);
   }
 
   update<T>(writer: (state: State) => T): Promise<T> {
