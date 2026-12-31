@@ -127,7 +127,7 @@ export function validateMappings(items, entries, functions, events = [], voiceEv
       if (!Array.isArray(entry.functions) || !entry.functions.length) errors.push('Sem funções: ' + label);
       else for (const name of entry.functions) if (!functions.has(name)) errors.push('Função desconhecida ' + name + ': ' + label);
       const item = known.get(entry.id);
-      const adaptedEvent = item?.package === '@fluxerjs/voice' && ['VoiceConnectionEvents', 'LiveKitRtcConnectionEvents'].includes(item.name)
+      const adaptedEvent = item?.package === '@fluxerjs/voice' && ['VoiceConnectionEvents', 'LiveKitRtcConnectionEvents', 'VoiceManagerEvents'].includes(item.name)
         ? Object.hasOwn(voiceEvents, item.event) ? voiceEvents[item.event] : undefined
         : item?.name === 'ClientEvents' ? item.event : undefined;
       if (item?.scope === 'event' && (!adaptedEvent || !events.includes(adaptedEvent))) {

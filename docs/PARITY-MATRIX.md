@@ -11,7 +11,7 @@ Paridade significa que toda operação segura do SDK pode ser alcançada por scr
 - **excluded**: fora da linguagem por segurança ou por não representar operação; categoria e motivo visíveis.
 - **pending**: operação segura reservada à área indicada; permitida durante desenvolvimento, não no gate de release.
 
-**Function-mode safe coverage: 96.30%** (964/1001). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
+**Function-mode safe coverage: 96.50%** (966/1001). Denominador = function + equivalent + pending; excluded não entra. Cada linha é uma unidade, inclusive reexports em pacotes distintos; não é uma medição de testes ou completude de parâmetros.
 
 Inventário: todos os exports (inclusive tipos), membros próprios não privados de classes, construtores e eventos dos contratos exportados *Events. Membros herdados aparecem no export de origem. Enums/constantes de runtime precisam de classificação operacional; interfaces e aliases são data-only. APIs novas exigem revisão explícita.
 
@@ -19,10 +19,10 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | Status | Itens |
 |---|---:|
-| function | 434 |
+| function | 436 |
 | equivalent | 530 |
 | excluded | 944 |
-| pending | 37 |
+| pending | 35 |
 
 ## Pendências por área
 
@@ -31,7 +31,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | pure | 0 |
 | resources | 0 |
 | entities | 0 |
-| events | 2 |
+| events | 0 |
 | voice | 35 |
 
 ## pure
@@ -1864,8 +1864,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#ClientEvents:voiceStateUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
 | `@fluxerjs/core#ClientEvents:webauthnCredentialsUpdate` | event | excluded | credentials | Evento contém material de autenticação WebAuthn; não deve ser encaminhado a scripts. |
 | `@fluxerjs/core#ClientEvents:webhooksUpdate` | event | function | $eventName, $eventData | scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto. |
-| `@fluxerjs/voice#VoiceManagerEvents:connectionMigrate` | event | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
-| `@fluxerjs/voice#VoiceManagerEvents:stageJoinQueued` | event | pending |  | Operação de palco ou voz do SDK 3.5.0 em revisão. |
+| `@fluxerjs/voice#VoiceManagerEvents:connectionMigrate` | event | function | $eventName, $eventChannelID | Driver de voz encaminha fila e migração sem credenciais ou objetos de conexão. |
+| `@fluxerjs/voice#VoiceManagerEvents:stageJoinQueued` | event | function | $eventName, $eventChannelID | Driver de voz encaminha fila e migração sem credenciais ou objetos de conexão. |
 
 ## voice
 

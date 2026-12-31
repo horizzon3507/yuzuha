@@ -30,6 +30,7 @@ export const scriptEventNames = [
   'stageInstanceDelete', 'stageCountsUpdate', 'stageVoiceStatesSync', 'stageAudienceListUpdate',
   'inviteCreate', 'inviteDelete', 'typingStart', 'userUpdate', 'userConnectionsUpdate', 'presenceUpdate',
   'presenceUpdateBulk', 'webhooksUpdate',
+  'voiceStageJoinQueued', 'voiceConnectionMigrate',
   'voiceReady', 'voiceDisconnect', 'voiceError', 'voiceServerLeave', 'voiceSpeakerStart', 'voiceSpeakerStop',
 ] as const satisfies readonly ScriptEventName[];
 
@@ -52,6 +53,7 @@ export function adaptScriptEvent<K extends ScriptEventName>(name: K, args: unkno
     const value = args[0] as Readonly<VoiceEvent>;
     return { event: { name, guildID: value.guildID, channelID: value.channelID, userID: value.userID,
       userName: null, userBot: false, messageID: null, content: null, oldContent: null, emoji: null,
+      ...(value.retryAfterMs !== undefined && { data: Object.freeze({ retryAfterMs: value.retryAfterMs }) }),
       errorCode: value.errorCode, errorMessage: value.errorMessage } };
   }
   return adaptClientEvent(name as Exclude<K, VoiceEventName>, args as ClientEvents[Exclude<K, VoiceEventName>]) as { event: EventData<K> & ScriptEventData; message?: IncomingMessage };

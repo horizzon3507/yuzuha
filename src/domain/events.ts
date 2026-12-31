@@ -5,6 +5,7 @@ import type { ClientEventName } from '@fluxerjs/core';
 export type EventValue = string | number | boolean | null | readonly EventValue[] | { readonly [key: string]: EventValue };
 export type EventPayload = { readonly [key: string]: EventValue };
 export const voiceSDKEvents = {
+  stageJoinQueued: 'voiceStageJoinQueued', connectionMigrate: 'voiceConnectionMigrate',
   ready: 'voiceReady', disconnect: 'voiceDisconnect', error: 'voiceError', serverLeave: 'voiceServerLeave',
   speakerStart: 'voiceSpeakerStart', speakerStop: 'voiceSpeakerStop',
 } as const;
@@ -15,6 +16,7 @@ export function isVoiceEventName(name: string): name is VoiceEventName {
 export type FrameworkEventName = ClientEventName | VoiceEventName;
 export interface VoiceEvent {
   name: VoiceEventName;
+  retryAfterMs?: number;
   guildID: string;
   channelID: string;
   userID: string | null;

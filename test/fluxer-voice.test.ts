@@ -133,3 +133,31 @@ test('voice drops disconnected connections and prefers leaving only its own chan
   assert.equal(connection.listenerCount('error') + connection.listenerCount('disconnect'), 0);
   await voice.join('200'); assert.equal(joins, 2); await voice.close(); assert.deepEqual(left, ['200']); await client.destroy();
 });
+
+test('fila e migração de palco trocam a conexão e liberam listeners do driver', async t => {
+  const client = new Client(), old = new Connection(), next = new Connection();
+  const channel = new VoiceChannel(client, { id: '20', guild_id: '10', type: 13, name: 'palco' });
+  Reflect.set(client.channels, 'fetch', async () => channel);
+  const driver = Object.assign(new EventEmitter(), {
+    async join() {
+      driver.emit('stageJoinQueued', { guildId: '10', channelId: '20', retryAfterMs: 150 });
+      return old;
+    },
+    leave() {},
+  });
+  const voice = new FluxerVoice(client, driver);
+  t.after(async () => { await voice.close(); await client.destroy(); });
+  const log: string[] = [];
+  voice.subscribe(event => log.push(event.name + ':' + (event.userID ?? event.retryAfterMs ?? '')));
+  await voice.join('20');
+  old.emit('disconnect');
+  driver.emit('connectionMigrate', old, next);
+  assert.equal(voice.get('10'), next);
+  next.emit('speakerStart', { participantId: 'm:33' });
+  next.emit('speakerStop', { participantId: 'user_33_connection' });
+  assert.deepEqual(log, ['voiceStageJoinQueued:150', 'voiceReady:', 'voiceDisconnect:', 'voiceConnectionMigrate:',
+    'voiceSpeakerStart:33', 'voiceSpeakerStop:33']);
+  await voice.close();
+  assert.equal(driver.listenerCount('stageJoinQueued') + driver.listenerCount('connectionMigrate'), 0);
+  assert.equal(old.listenerCount('speakerStart') + next.listenerCount('speakerStart'), 0);
+});

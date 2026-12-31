@@ -49,10 +49,10 @@ export class FluxerVoice extends EventEmitter<{ voiceError: [error: Error, guild
     entry.state = state;
   }
   get(guildID: string): FluxerVoiceConnection | undefined { return this.connections.get(guildID)?.connection; }
-  async join(channelID: string, options: { guildID?: string } = {}): Promise<FluxerVoiceConnection> {
+  async join(channelID: string, options: { guildID?: string; speaker?: boolean } = {}): Promise<FluxerVoiceConnection> {
     if (this.closed) throw new YuzuhaError('VOICE_CLOSED', 'A voz está encerrada.');
     const channel = await this.client.channels.fetch(channelID);
-    if (!channel?.isVoice()) throw new YuzuhaError('VOICE_CHANNEL', 'O canal informado não é um canal de voz.');
+    if (!channel || (!channel.isVoice() && !channel.isStage?.())) throw new YuzuhaError('VOICE_CHANNEL', 'O canal informado não é um canal de voz.');
     if (options.guildID !== undefined && channel.guildId !== options.guildID) throw new YuzuhaError('VOICE_GUILD', 'O canal de voz pertence a outro servidor.');
     if (this.closed) throw new YuzuhaError('VOICE_CLOSED', 'A voz está encerrada.');
     const existing = this.connections.get(channel.guildId);
@@ -77,35 +77,72 @@ export class FluxerVoice extends EventEmitter<{ voiceError: [error: Error, guild
         publish(voiceSDKEvents.error, null, typeof code === 'string' && ['ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'EPIPE'].includes(code) ? code : 'VOICE_STATE');
         this.emit('voiceError', error, channel.guildId);
       };
-      const connection = await driver.join(channel).catch(error => { onError(error); throw error; });
+      const onQueued = (data: { guildId: string; channelId: string; retryAfterMs: number }) => {
+        if (!this.closed && data.guildId === channel.guildId && data.channelId === channelID && Number.isFinite(data.retryAfterMs)) {
+          this.emit('voiceEvent', Object.freeze({ name: voiceSDKEvents.stageJoinQueued, guildID: channel.guildId,
+            channelID, retryAfterMs: data.retryAfterMs, userID: null, errorCode: null, errorMessage: null }));
+        }
+      };
+      let connection: FluxerVoiceConnection;
+      if (driver.off) driver.on?.('stageJoinQueued', onQueued);
+      try { connection = await driver.join(channel, { speaker: options.speaker }); }
+      catch (error) { onError(error as Error); throw error; }
+      finally { driver.off?.('stageJoinQueued', onQueued); }
       if (this.closed) { leave(driver, channel.guildId, channelID); throw new YuzuhaError('VOICE_CLOSED', 'A voz foi encerrada durante a conexão.'); }
       const onReady = () => publish(voiceSDKEvents.ready);
       const onServerLeave = () => publish(voiceSDKEvents.serverLeave);
       let speakerWindow = performance.now(), speakerCount = 0;
       const speaker = (name: 'voiceSpeakerStart' | 'voiceSpeakerStop', payload: { participantId: string }) => {
-        if (typeof payload?.participantId !== 'string' || !/^\d{1,128}$/.test(payload.participantId)) return;
+        const identity = payload?.participantId;
+        if (typeof identity !== 'string') return;
+        const id = /^(?:m:)?(\d{1,128})$/.exec(identity)?.[1] ?? /^user_(\d{1,128})_/.exec(identity)?.[1];
+        if (!id) return;
         const now = performance.now();
         if (now - speakerWindow >= 1000) { speakerWindow = now; speakerCount = 0; }
         if (speakerCount++ >= 20) return;
-        publish(name, payload.participantId);
+        publish(name, id);
       };
       const onSpeakerStart = (payload: { participantId: string }) => speaker(voiceSDKEvents.speakerStart, payload);
       const onSpeakerStop = (payload: { participantId: string }) => speaker(voiceSDKEvents.speakerStop, payload);
-      const onDisconnect = () => {
-        if (this.connections.get(channel.guildId)?.connection !== connection) return;
-        publish(voiceSDKEvents.disconnect);
-        if (this.connections.get(channel.guildId)?.connection === connection) this.connections.delete(channel.guildId);
-        connection.off('error', onError); connection.off('disconnect', onDisconnect);
-        connection.off('ready', onReady);
-        if (this.closed) connection.off('serverLeave', onServerLeave);
-        else setImmediate(() => connection.off('serverLeave', onServerLeave));
-        connection.off('speakerStart', onSpeakerStart); connection.off('speakerStop', onSpeakerStop);
+      const state = { self_mute: false, self_deaf: false };
+      const attach = (active: FluxerVoiceConnection) => {
+        const detach = () => {
+          active.off('error', onError);
+          active.off('disconnect', onDisconnect);
+          active.off('ready', onReady);
+          active.off('speakerStart', onSpeakerStart);
+          active.off('speakerStop', onSpeakerStop);
+        };
+        const removeDriver = () => driver.off?.('connectionMigrate', onMigration);
+        const onMigration = (previous: FluxerVoiceConnection, next: FluxerVoiceConnection) => {
+          if (previous !== active || this.closed) return;
+          removeDriver();
+          const current = this.connections.get(channel.guildId);
+          if (current && current.connection !== active) return;
+          detach();
+          active.off('serverLeave', onServerLeave);
+          attach(next);
+          publish(voiceSDKEvents.connectionMigrate);
+        };
+        const onDisconnect = () => {
+          if (this.connections.get(channel.guildId)?.connection !== active) return;
+          this.connections.delete(channel.guildId);
+          detach();
+          // The SDK destroys the old connection before emitting connectionMigrate in the same turn.
+          const finish = () => { active.off('serverLeave', onServerLeave); removeDriver(); };
+          if (this.closed) finish(); else setImmediate(finish);
+          publish(voiceSDKEvents.disconnect);
+        };
+        active.on('error', onError);
+        active.on('disconnect', onDisconnect);
+        active.on('ready', onReady);
+        active.on('serverLeave', onServerLeave);
+        active.on('speakerStart', onSpeakerStart);
+        active.on('speakerStop', onSpeakerStop);
+        if (driver.off) driver.on?.('connectionMigrate', onMigration);
+        this.connections.set(channel.guildId, { channelID, connection: active, onDisconnect, state });
       };
-      connection.on('error', onError);
-      connection.on('disconnect', onDisconnect);
-      connection.on('ready', onReady); connection.on('serverLeave', onServerLeave);
-      connection.on('speakerStart', onSpeakerStart); connection.on('speakerStop', onSpeakerStop);
-      this.connections.set(channel.guildId, { channelID, connection, onDisconnect, state: { self_mute: false, self_deaf: false } });
+      attach(connection);
       onReady();
       return connection;
     })();
