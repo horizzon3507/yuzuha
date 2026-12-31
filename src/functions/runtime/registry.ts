@@ -3,8 +3,24 @@ import type { CallNode, Node, Program } from './ast.js';
 import type { FunctionDefinition } from './types.js';
 
 export class FunctionRegistry {
+  private shared = false;
   private entries = new Map<string, FunctionDefinition>();
   private resolved = new WeakMap<CallNode, { name: string; count: number; fn: FunctionDefinition }>();
+
+  fork(): FunctionRegistry {
+    const next = new FunctionRegistry();
+    next.entries = this.entries;
+    this.shared = next.shared = true;
+    return next;
+  }
+
+  private writable(): Map<string, FunctionDefinition> {
+    if (this.shared) {
+      this.entries = new Map(this.entries);
+      this.shared = false;
+    }
+    return this.entries;
+  }
 
   register(definition: FunctionDefinition): void {
     const names = [definition.name, ...(definition.aliases ?? [])];
@@ -22,30 +38,28 @@ export class FunctionRegistry {
     }
     const fn = Object.freeze({ ...definition, aliases: definition.aliases ? [...definition.aliases] : undefined });
     if (fn.aliases) Object.freeze(fn.aliases);
-    for (const name of normalized) this.entries.set(name, fn);
+    const entries = this.writable();
+    for (const name of normalized) entries.set(name, fn);
   }
 
   registerAll(definitions: FunctionDefinition[]): void {
-    const staged = new FunctionRegistry();
-    for (const definition of [...this.functions(), ...definitions]) staged.register(definition);
+    if (!definitions.length) return;
+    const staged = this.fork();
+    for (const definition of definitions) staged.register(definition);
     this.entries = staged.entries;
-    this.resolved = new WeakMap();
+    this.shared = false;
   }
 
   unregisterAll(names: readonly string[]): void {
-    let changed = false;
-    for (const raw of names) {
-      const normalized = raw.replace(/^\$/, '').toLowerCase();
-      const fn = this.entries.get(normalized);
-      if (!fn) continue;
-      for (const [key, entry] of this.entries) {
-        if (entry === fn) {
-          this.entries.delete(key);
-          changed = true;
-        }
-      }
+    const removed = new Set<FunctionDefinition>();
+    for (const name of names) {
+      const fn = this.entries.get(name.replace(/^\$/, '').toLowerCase());
+      if (fn) removed.add(fn);
     }
-    if (changed) this.resolved = new WeakMap();
+    if (!removed.size) return;
+    const entries = this.writable();
+    for (const [key, fn] of entries) if (removed.has(fn)) entries.delete(key);
+    this.resolved = new WeakMap();
   }
 
   functions(): FunctionDefinition[] { return [...new Set(this.entries.values())]; }

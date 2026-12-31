@@ -8,7 +8,7 @@ import type { FunctionDefinition, Limits } from './types.js';
 import { text } from './values.js';
 
 export class Runtime {
-  private readonly registry = new FunctionRegistry();
+  private registry = new FunctionRegistry();
   readonly limits: Readonly<Limits>;
 
   constructor(limits: Limits = defaultLimits) {
@@ -32,7 +32,11 @@ export class Runtime {
 
   functions(): FunctionDefinition[] { return this.registry.functions(); }
 
-  fork(): Runtime { return new Runtime(this.limits).registerAll(this.functions()); }
+  fork(): Runtime {
+    const copy = new Runtime(this.limits);
+    copy.registry = this.registry.fork();
+    return copy;
+  }
 
   text(value: unknown): string { return text(value); }
 
