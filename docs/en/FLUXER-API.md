@@ -32,7 +32,7 @@ for multipart requests. Types follow the [OpenAPI](https://fluxer.com/api/v1/ope
 The adapter verifies routes, segments and required parameters at runtime.
 The server validates content, instance limits and effective permissions.
 
-The [HTTP inventory](../HTTP-MATRIX.md) lists 492 operations. The client supports
+The [HTTP inventory](HTTP-MATRIX.md) lists 492 operations. The client supports
 160 with explicit bot credentials and `get_gateway_bot`. Eleven public requests
 and eleven webhook token routes omit bot authorization. The other 309 operations
 include personal sessions, OAuth and administration.

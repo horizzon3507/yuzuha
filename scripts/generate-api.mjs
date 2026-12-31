@@ -96,6 +96,17 @@ const outputs = {
   'src/api/contracts.ts': preamble + 'export interface Operations {\n' + operations.join('\n') +
     '\n}\n\nexport interface Schemas {\n' + schemas.join('\n') + '\n}\n',
   'src/api/routes.ts': preamble + 'export const routes = {\n' + routes.join('\n') + '\n} as const;\n',
+  'docs/en/HTTP-MATRIX.md': ['# Fluxer HTTP operations', '',
+    'Source [Fluxer OpenAPI](https://fluxer.com/api/v1/openapi.json), SHA-256 `' + digest + '`.', '',
+    'The native `yuzuha/api` client supports ' + routes.length + ' of the ' + rows.length + ' operations.',
+    'Access describes the credential sent by the client. Gateway discovery uses bot authentication.',
+    'Public requests and webhook token requests omit bot authorization. Other operations may require personal sessions, OAuth or administrative privileges.', '',
+    'A related function can use a cache, combine operations or expose only a subset of parameters.',
+    'For example, `$voiceState` reads the Gateway tracker. A mapping does not imply identical HTTP traffic.',
+    'Native only indicates no mapped function, including operations that require secrets or manage the bot lifecycle.', '',
+    '| Operation | HTTP | Access | OpenAPI | Related script |', '|---|---|---|---|---|',
+    ...rows.map(row => row.replace('fora do cliente de bot', 'out of scope')
+      .replace('sem esquema declarado', 'no declared scheme').replace('só nativo', 'native only')), ''].join('\n'),
   'docs/HTTP-MATRIX.md': ['# Operações HTTP do Fluxer', '',
     'Fonte [OpenAPI do Fluxer](https://fluxer.com/api/v1/openapi.json), SHA-256 `' + digest + '`.', '',
     'O cliente nativo `yuzuha/api` oferece ' + routes.length + ' das ' + rows.length + ' operações deste inventário.',

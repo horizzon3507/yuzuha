@@ -330,6 +330,8 @@ const docGroups = [
     'TROUBLESHOOTING.md',
     'PARITY.md',
     'PARITY-MATRIX.md',
+    'FLUXER-API.md',
+    'HTTP-MATRIX.md',
     'EDITOR.md',
   ]],
   ['Histórico', [
