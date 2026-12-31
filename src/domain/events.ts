@@ -1,3 +1,4 @@
+import type { GatewayEventName } from './gateway.js';
 import type { ClientEventName } from '@fluxerjs/core';
 
 /** Eventos do SDK acessíveis por `bot.scriptEvent`; `debug` e WebAuthn ficam só no modo nativo. */
@@ -13,7 +14,7 @@ export type VoiceEventName = typeof voiceSDKEvents[keyof typeof voiceSDKEvents];
 export function isVoiceEventName(name: string): name is VoiceEventName {
   return Object.values(voiceSDKEvents).some(event => event === name);
 }
-export type FrameworkEventName = ClientEventName | VoiceEventName;
+export type FrameworkEventName = ClientEventName | VoiceEventName | GatewayEventName;
 export interface VoiceEvent {
   name: VoiceEventName;
   retryAfterMs?: number;
@@ -23,7 +24,7 @@ export interface VoiceEvent {
   errorCode: string | null;
   errorMessage: string | null;
 }
-export type ScriptEventName = Exclude<ClientEventName, 'debug' | 'webauthnCredentialsUpdate'> | VoiceEventName;
+export type ScriptEventName = Exclude<ClientEventName, 'debug' | 'webauthnCredentialsUpdate'> | VoiceEventName | GatewayEventName;
 
 export interface EventData<K extends FrameworkEventName = FrameworkEventName> {
   name: K;

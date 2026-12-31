@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { isGatewayEvent } from '../src/domain/gateway.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertComplete, buildParityMatrix, renderMatrix, SDK_PACKAGES, summarize, validateMappings } from '../scripts/parity-matrix.mjs';
@@ -23,7 +24,7 @@ test('docs/PARITY-MATRIX.md corresponde ao que o gerador produz', async () => {
 test('eventos do function mode existem no SDK e a matriz registra as lacunas', async () => {
   const matrix = await currentMatrix;
   assert.ok(matrix.modeEvents.length > 0);
-  for (const event of matrix.modeEvents) assert.ok(matrix.sdkEvents.includes(event) || Object.values(matrix.voiceEvents).includes(event), event);
+  for (const event of matrix.modeEvents) assert.ok(matrix.sdkEvents.includes(event) || isGatewayEvent(event) || Object.values(matrix.voiceEvents).includes(event), event);
   assert.ok(matrix.sdkEvents.length > matrix.modeEvents.filter(event => matrix.sdkEvents.includes(event)).length);
   assert.equal(matrix.items.find(item => item.id === '@fluxerjs/core#Message.reply')?.status, 'function');
   assert.equal(matrix.items.find(item => item.id === '@fluxerjs/builders#EmbedBuilder.setTitle')?.status, 'equivalent');

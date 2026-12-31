@@ -1,5 +1,7 @@
 import type { ClientEvents } from '@fluxerjs/core';
 import type { EventData, ScriptEventData, ScriptEventName, VoiceEvent, VoiceEventName } from '../domain/events.js';
+import { isGatewayEvent } from '../domain/gateway.js';
+import type { GatewayEventName } from '../domain/gateway.js';
 import { isVoiceEventName } from '../domain/events.js';
 import type { IncomingMessage } from '../domain/messages.js';
 import type { HttpPolicy } from '../services/http.js';
@@ -30,6 +32,9 @@ export const scriptEventNames = [
   'stageInstanceDelete', 'stageCountsUpdate', 'stageVoiceStatesSync', 'stageAudienceListUpdate',
   'inviteCreate', 'inviteDelete', 'typingStart', 'userUpdate', 'userConnectionsUpdate', 'presenceUpdate',
   'presenceUpdateBulk', 'webhooksUpdate',
+  'messagePollVoteAdd', 'messagePollVoteRemove', 'messagePollVoteAddMany', 'messagePollVoteRemoveMany',
+  'guildSoundboardSoundCreate', 'guildSoundboardSoundUpdate', 'guildSoundboardSoundDelete',
+  'guildSoundboardSoundsUpdate', 'soundboardSounds', 'voiceChannelEffectSend',
   'voiceStageJoinQueued', 'voiceConnectionMigrate',
   'voiceReady', 'voiceDisconnect', 'voiceError', 'voiceServerLeave', 'voiceSpeakerStart', 'voiceSpeakerStop',
 ] as const satisfies readonly ScriptEventName[];
@@ -49,6 +54,7 @@ export function validateScriptEvent(value: ScriptEventDefinition): void {
 }
 
 export function adaptScriptEvent<K extends ScriptEventName>(name: K, args: unknown[]): { event: EventData<K> & ScriptEventData; message?: IncomingMessage } {
+  if (isGatewayEvent(name)) return { event: args[0] as EventData<K> & ScriptEventData };
   if (isVoiceEventName(name)) {
     const value = args[0] as Readonly<VoiceEvent>;
     return { event: { name, guildID: value.guildID, channelID: value.channelID, userID: value.userID,
@@ -56,5 +62,5 @@ export function adaptScriptEvent<K extends ScriptEventName>(name: K, args: unkno
       ...(value.retryAfterMs !== undefined && { data: Object.freeze({ retryAfterMs: value.retryAfterMs }) }),
       errorCode: value.errorCode, errorMessage: value.errorMessage } };
   }
-  return adaptClientEvent(name as Exclude<K, VoiceEventName>, args as ClientEvents[Exclude<K, VoiceEventName>]) as { event: EventData<K> & ScriptEventData; message?: IncomingMessage };
+  return adaptClientEvent(name as Exclude<K, VoiceEventName | GatewayEventName>, args as ClientEvents[Exclude<K, VoiceEventName | GatewayEventName>]) as { event: EventData<K> & ScriptEventData; message?: IncomingMessage };
 }

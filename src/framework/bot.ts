@@ -53,7 +53,7 @@ import { EventContext } from '../commands/event-context.js';
 import type { EventContextOptions } from '../commands/event-context.js';
 import { adaptScriptEvent, validateScriptEvent } from './script-events.js';
 import type { ScriptEventDefinition } from './script-events.js';
-import type { FrameworkEventName, VoiceEventName, VoiceEvent } from '../domain/events.js';
+import type { FrameworkEventName } from '../domain/events.js';
 import type { ScriptEngine } from '../ports/script-engine.js';
 import type { MusicManager } from '../services/music.js';
 import type { NativeVoice } from '../ports/voice.js';
@@ -1300,7 +1300,7 @@ export class Yuzuha {
     const signal = this.shutdown.signal;
     const baseEventOptions: EventContextOptions<ScriptEventDefinition['event']> = {
       ...source,
-      eventArgs: args as ClientEvents[Exclude<ScriptEventDefinition['event'], VoiceEventName>] | [Readonly<VoiceEvent>],
+      eventArgs: args as unknown as EventContextOptions<ScriptEventDefinition['event']>['eventArgs'],
       channelID: definition.channelID,
       actorID: definition.actorID,
       policy: definition.http,

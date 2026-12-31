@@ -58,3 +58,6 @@ export class FluxerAPI {
     return this.client.rest[spec.method](query.size ? path + '?' + query : path, options);
   }
 }
+
+export { onGatewayDispatch } from './infrastructure/fluxer/dispatch.js';
+export type { DispatchName } from './domain/gateway.js';

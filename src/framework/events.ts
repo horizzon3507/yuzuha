@@ -1,3 +1,6 @@
+import { gatewayEvents, isGatewayEvent } from '../domain/gateway.js';
+import { subscribeDispatch } from '../infrastructure/fluxer/dispatch.js';
+import { publicDispatch } from './event-payloads.js';
 import { Events } from '@fluxerjs/core';
 import type { Client, ClientEventName, ClientEvents, Message, PartialMessage, ReactionEmojiPayload } from '@fluxerjs/core';
 import { YuzuhaError } from '../errors.js';
@@ -563,6 +566,7 @@ interface Binding { event: FrameworkEventName; identity: unknown; wrapper: (...a
 export class NativeEvents {
   private readonly bindings = new Set<Binding>();
   private closed = false;
+  private unsubscribeGateway?: () => void;
   private readonly unsubscribeVoice?: () => void;
 
   constructor(private client: Client, private readonly schedule: (work: () => unknown | Promise<unknown>, event: FrameworkEventName) => void, voice?: NativeVoice) {
@@ -572,18 +576,33 @@ export class NativeEvents {
     });
   }
 
+  private listenGateway(): void {
+    this.unsubscribeGateway ??= subscribeDispatch(this.client, ({ payload }) => {
+      if (this.closed || !Object.hasOwn(gatewayEvents, payload.t)) return;
+      const name = gatewayEvents[payload.t as keyof typeof gatewayEvents];
+      const event = publicDispatch(name, payload.d);
+      if (!event) return;
+      for (const binding of [...this.bindings]) if (binding.event === name) binding.wrapper(event);
+    });
+  }
+
   rebind(nextClient: Client): void {
     if (this.client === nextClient) return;
     for (const binding of this.bindings) {
-      if (isVoiceEventName(binding.event)) continue;
+      if (isVoiceEventName(binding.event) || isGatewayEvent(binding.event)) continue;
       this.client.off(binding.event, binding.wrapper);
       if (!this.closed) nextClient.on(binding.event, binding.wrapper);
     }
     this.client = nextClient;
+    if (this.unsubscribeGateway) {
+      this.unsubscribeGateway();
+      this.unsubscribeGateway = undefined;
+      if (!this.closed) this.listenGateway();
+    }
   }
 
   validate(event: NativeEvent): void {
-    if ((!knownEvents.has(event.event) && !isVoiceEventName(event.event)) || typeof event.invoke !== 'function' || typeof event.once !== 'boolean') {
+    if ((!knownEvents.has(event.event) && !isVoiceEventName(event.event) && !isGatewayEvent(event.event)) || typeof event.invoke !== 'function' || typeof event.once !== 'boolean') {
       throw new YuzuhaError('EVENT', 'Use defineEvent para registrar eventos de um plugin.');
     }
   }
@@ -595,8 +614,9 @@ export class NativeEvents {
       if (event.once) this.remove(binding);
       this.schedule(() => event.invoke(args), event.event);
     } };
+    if (isGatewayEvent(event.event)) this.listenGateway();
+    else if (!isVoiceEventName(event.event)) this.client.on(event.event, binding.wrapper);
     this.bindings.add(binding);
-    if (!isVoiceEventName(event.event)) this.client.on(event.event, binding.wrapper);
     return () => this.remove(binding);
   }
 
@@ -605,8 +625,13 @@ export class NativeEvents {
   }
 
   private remove(binding: Binding): void {
-    if (!isVoiceEventName(binding.event)) this.client.off(binding.event, binding.wrapper);
     this.bindings.delete(binding);
+    if (isGatewayEvent(binding.event)) {
+      if (![...this.bindings].some(b => isGatewayEvent(b.event))) {
+        this.unsubscribeGateway?.();
+        this.unsubscribeGateway = undefined;
+      }
+    } else if (!isVoiceEventName(binding.event)) this.client.off(binding.event, binding.wrapper);
   }
 
   close(): void { this.closed = true; this.unsubscribeVoice?.(); for (const binding of this.bindings) this.remove(binding); }
