@@ -1,3 +1,4 @@
+import { roleID, selfRoleSections } from '../domain/self-roles.js';
 import { authorizeCommunity } from './community-authorization.js';
 import type { ModerationMember } from '../domain/moderation.js';
 import { isAbove } from '../domain/moderation.js';
@@ -293,7 +294,33 @@ export function bindAuthorizedResources(
       return source.invites.setVanity(id, code);
     },
   }, gateway: source.gateway,
-    instance: source.instance, self: source.self, cache: source.cache, expressions: {
+    instance: source.instance, self: {
+      fetch: () => source.self.fetch(),
+      guilds: input => source.self.guilds(input),
+      leaveGuild: (...args) => source.self.leaveGuild(...args),
+      deleteMyMessages: (...args) => source.self.deleteMyMessages(...args),
+      async nickname(id, value, signal) {
+        const g = guards(); g.guild(id);
+        if (value !== null && (typeof value !== 'string' || value.length > 32)) {
+          throw new GuardError('O apelido aceita até 32 caracteres.', 'INVALID_ARGUMENT');
+        }
+        await g.authorization.requirePermission('ManageNicknames');
+        await g.authorization.requirePermission('ChangeNickname', true);
+        await g.memberHierarchy(transport.botID);
+        if (!source.self.nickname) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Apelido do bot indisponível.');
+        return mutate(() => source.self.nickname!(id, value || null, signal));
+      },
+      async role(id, target, add, signal) {
+        const g = guards(); g.guild(id);
+        if (typeof add !== 'boolean') throw new GuardError('Use true ou false.', 'INVALID_ARGUMENT');
+        const role = await g.role(id, roleID(target));
+        if (role.id !== target || role.guildID && role.guildID !== id) throw new GuardError('Cargo incorreto.');
+        await g.memberHierarchy(transport.botID);
+        if (add) await g.permissionsFromRole(role);
+        if (!source.self.role) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Cargo do bot indisponível.');
+        return mutate(() => source.self.role!(id, target, add, signal));
+      },
+    }, cache: source.cache, expressions: {
     emoji: source.expressions.emoji.bind(source.expressions), emojis: source.expressions.emojis.bind(source.expressions),
     sticker: source.expressions.sticker.bind(source.expressions), stickers: source.expressions.stickers.bind(source.expressions),
     async createEmoji(...args) {
@@ -348,6 +375,25 @@ export function bindAuthorizedResources(
       return source.expressions.createEmojisBulk(guildID, batch);
     },
   }, roles: {
+    async replaceSelfAssignable(id, input, signal) {
+      const g = guards(); g.guild(id);
+      const sections = selfRoleSections(input);
+      const [author] = await g.authorization.requireBothPermissions('ManageGuild');
+      if (!author.owner) throw new GuardError('Somente o dono do servidor pode substituir as seções.', 'PERMISSION_MISSING_AUTHOR');
+      await g.allowed('ManageRoles');
+      if (!source.roles.replaceSelfAssignable) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Seções indisponíveis.');
+      const roles = new Map((await source.roles.list(id)).map(role => [role.id, role]));
+      for (const section of sections) {
+        for (const key of section.requiredRoleIDs ?? []) if (!roles.has(key)) throw new GuardError('Pré-requisito desconhecido.');
+        for (const item of section.roles) {
+          const role = roles.get(item.id);
+          if (!role || role.guildID && role.guildID !== id) throw new GuardError('Cargo fora do servidor.');
+          await g.roleHierarchy(role);
+          if (role.permissions !== '0') throw new GuardError('O cargo selecionável deve estar sem permissões de servidor.', 'HIERARCHY');
+        }
+      }
+      return mutate(() => source.roles.replaceSelfAssignable!(id, sections, signal));
+    },
     resolve: source.roles.resolve.bind(source.roles), list: source.roles.list.bind(source.roles),
     has: source.roles.has.bind(source.roles),
     memberCounts: source.roles.memberCounts && (async (guildID, signal) => {

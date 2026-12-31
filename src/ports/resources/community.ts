@@ -64,6 +64,7 @@ export interface SoundInput {
 }
 
 export interface SoundboardResources {
+  entrance?(channelID: string, signal?: AbortSignal): Promise<void>;
   source?(guildID: string, id: string, signal?: AbortSignal): Promise<{ id: string; name: string; icon: string | null; features: string[] }>;
   list(guildID?: string): Promise<SoundInfo[]>;
   get(guildID: string, id: string): Promise<SoundInfo>;

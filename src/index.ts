@@ -119,6 +119,7 @@ export type {
   UsersResources, GuildEditInput, MemberSearchPage,
   ProfileInfo, UserProfileInfo, LiveCountsInput, GuildCountsInfo, ChannelCountsInfo,
 } from './ports/resources/users.js';
+export type { SelfRoleSection } from './domain/self-roles.js';
 export type { RoleInfo, RoleCreateInput, RoleEditInput, RolesResources } from './ports/resources/roles.js';
 export type {
   ChannelInfo, ChannelCreateInput, ChannelEditInput, ChannelOverwriteInput, ChannelsResources,

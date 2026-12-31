@@ -99,6 +99,24 @@ export interface EmojiReference {
 
 /** Introspecção da instância, do gateway e da aplicação do client. */
 export interface InstanceResources {
+  publicApplication?(id: string, signal?: AbortSignal): Promise<{
+    id: string; name: string; icon: string | null; description: string | null; botPublic: boolean; botID: string | null;
+  }>;
+  usernameTagAvailable?(username: string, discriminator: string, signal?: AbortSignal): Promise<boolean>;
+  operatorPassRelease?(signal?: AbortSignal): Promise<{ year: number; tag: string; releasedAt: string; names: string[] } | null>;
+  operatorPassState?(country?: string, signal?: AbortSignal): Promise<{
+    phase: string; currency: string; priceMinor: number; maxQuantity: number; now: string;
+  }>;
+  operatorPassWall?(signal?: AbortSignal): Promise<{
+    version: number; operators: { id: string; name: string; tier: number; avatarURL: string | null }[];
+  }>;
+  premiumPrices?(country?: string, distribution?: string, signal?: AbortSignal): Promise<{
+    currency: string; monthly: string | null; yearly: string | null; monthlyMinor: number | null; yearlyMinor: number | null;
+  }>;
+  reportFlow?(target: 'user' | 'message' | 'guild', surface?: 'in_app' | 'dsa', locale?: string, signal?: AbortSignal): Promise<{
+    locale: string; startScreenID: string; guidelinesURL: string | null;
+    screens: { id: string; title: string; options: { id: string; label: string }[] }[];
+  }>;
   describe(): Promise<InstanceInfo>;
   gatewayInfo(): Promise<GatewayInfo>;
   application(): Promise<ApplicationInfo>;

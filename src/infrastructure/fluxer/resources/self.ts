@@ -1,3 +1,4 @@
+import { FluxerAPI } from '../../../api.js';
 import type { Client, ClientUser } from '@fluxerjs/core';
 import { YuzuhaError } from '../../../errors.js';
 import type { SelfResources } from '../../../ports/resources/self.js';
@@ -12,7 +13,16 @@ function selfUser(client: Client): ClientUser {
 }
 
 export function createSelfResources(client: Client): SelfResources {
+  const api = new FluxerAPI(client, { validation: 'request' });
   return {
+    async nickname(guild_id, nick, signal) {
+      await api.request('update_current_guild_member', { path: { guild_id }, body: { nick }, signal });
+    },
+    async role(guild_id, role_id, add, signal) {
+      await api.request(add ? 'add_current_guild_member_role' : 'remove_current_guild_member_role', {
+        path: { guild_id, role_id }, signal,
+      });
+    },
     async fetch() {
       return toUserInfo(await selfUser(client).fetch());
     },

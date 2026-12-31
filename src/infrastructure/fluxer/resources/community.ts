@@ -107,6 +107,9 @@ export function createSoundboard(client: Client): SoundboardResources {
       return soundInfo(await api.request('update_guild_soundboard_sound', { path: { guild_id, sound_id }, body: soundBody(input) }));
     },
     async delete(guild_id, sound_id) { await api.request('delete_guild_soundboard_sound', { path: { guild_id, sound_id } }); },
+    async entrance(channel_id, signal) {
+      await api.request('send_custom_call_sound', { path: { channel_id }, signal });
+    },
     async send(channel_id, sound_id, source_guild_id) {
       await api.request('send_soundboard_sound', { path: { channel_id }, body: { sound_id, source_guild_id } });
     },

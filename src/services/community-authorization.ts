@@ -36,6 +36,11 @@ export function authorizeCommunity(source: Resources, transport: Transport, scop
     if (info.id !== id || (types && !types.includes(info.type))) invalid('Canal incompatível com a operação.');
     return auth.requireBothPermissions('ViewChannel', id);
   };
+  const canPlay = async (id: string) => {
+    await channel(id, [2, 13]);
+    await auth.requireBothPermissions('Speak', id);
+    await auth.requireBothPermissions('UseSoundboard', id);
+  };
   const moderator = async (id: string, speaking = false) => {
     const actors = await channel(id, [13]);
     const needed = speaking ? ['MuteMembers'] : ['ManageChannels', 'MuteMembers', 'MoveMembers'];
@@ -153,10 +158,12 @@ export function authorizeCommunity(source: Resources, transport: Transport, scop
         await auth.requireBothPermissions('ManageExpressions');
         return soundboard.delete(id, sound);
       },
+      entrance: soundboard.entrance && (async (id, signal) => {
+        await canPlay(id);
+        return soundboard.entrance!(id, signal);
+      }),
       async send(id, sound, origin) {
-        await channel(id, [2, 13]);
-        await auth.requireBothPermissions('Speak', id);
-        await auth.requireBothPermissions('UseSoundboard', id);
+        await canPlay(id);
         if (origin && origin !== scope.guildID) await auth.requireBothPermissions('UseExternalSounds', id);
         return soundboard.send(id, sound, origin);
       },

@@ -51,6 +51,13 @@ function checkName(name: string): string {
 export function createRolesResources(client: Client): RolesResources {
   const api = new FluxerAPI(client);
   return {
+    async replaceSelfAssignable(guild_id, sections, signal) {
+      await new FluxerAPI(client, { validation: 'request' }).request('update_guild_self_assignable_roles', {
+        path: { guild_id }, signal,
+        body: { sections: sections.map(({ id, content, roles, maxRoles, requiredRoleIDs }) =>
+          ({ id, content, roles, max_roles: maxRoles, required_role_ids: requiredRoleIDs })) },
+      });
+    },
     memberCounts(guild_id, signal) { return api.request('get_guild_role_member_counts', { path: { guild_id }, signal }); },
     async resolve(guildID: string, role: string): Promise<RoleInfo> {
       const guild = await getGuild(client, guildID);
