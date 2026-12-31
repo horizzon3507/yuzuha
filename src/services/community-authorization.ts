@@ -93,6 +93,11 @@ export function authorizeCommunity(source: Resources, transport: Transport, scop
       },
     },
     polls: polls && {
+      async get(id, message, signal) {
+        await channel(id);
+        await auth.requireBothPermissions('ReadMessageHistory', id);
+        return polls.get(id, message, signal);
+      },
       async create(id, input, signal) {
         if (typeof input?.question !== 'string' || !Array.isArray(input.answers)
           || (input.visibility !== undefined && ![0, 1, 2].includes(input.visibility))

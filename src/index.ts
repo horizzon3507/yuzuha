@@ -112,7 +112,7 @@ export type { EventData, ScriptEventData, ScriptEventName, VoiceEvent, VoiceEven
 export type { NativeAccess } from './ports/native.js';
 export type { ScriptEngine, ScriptFunctionDefinition, ScriptLimits } from './ports/script-engine.js';
 export type { NativeVoice, FluxerVoiceConnection, FluxerVoiceDriver } from './ports/voice.js';
-export type { StageInfo, StagesResources, PollInput, PollsResources, SoundInfo, SoundInput, SoundboardResources } from './ports/resources/community.js';
+export type { StageInfo, StagesResources, PollInput, PollInfo, PollsResources, SoundInfo, SoundInput, SoundboardResources } from './ports/resources/community.js';
 export type { Resources } from './ports/resources.js';
 export type {
   UserInfo, MemberInfo, GuildInfo, BanInfo, AuditLogInfo, AuditLogChangeInfo, AuditLogOptionsInfo, AuditLogQueryInput,

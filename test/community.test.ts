@@ -26,7 +26,7 @@ function fixture() {
       async end(...args) { calls.push(args); }, async suppress(...args) { calls.push(args); },
       async requestToSpeak(...args) { calls.push(args); },
     },
-    polls: { async create(_, input) { calls.push(input); return '42'; }, async voters() { return ['2']; },
+    polls: { async get() { return null; }, async create(_, input) { calls.push(input); return '42'; }, async voters() { return ['2']; },
       async end(_, message) { calls.push(message); } },
     soundboard: {
       async list() { return [sound]; }, async get() { return sound; },
@@ -63,7 +63,7 @@ test('autor e bot precisam de autorização efetiva. $try preserva negações e 
     const { run, transport, calls } = fixture();
     const member = { id, owner: false, rank: 10, permissions: flags.ViewChannel };
     transport.setMember('100', member);
-    for (const code of ['$stageStart[20;Hoje]', '$createPoll[Hoje?;$array[Sim;Não]]', '$soundDelete[8]', '$stageRequest[20;true]']) {
+    for (const code of ['$stageStart[20;Hoje]', '$pollInfo[42]', '$createPoll[Hoje?;$array[Sim;Não]]', '$soundDelete[8]', '$stageRequest[20;true]']) {
       await assert.rejects(run('$try[' + code + ';ignorar]'), GuardError);
     }
     transport.setMember('100', { ...member, permissions: flags.ViewChannel | flags.ModerateStage });
@@ -92,6 +92,7 @@ test('o contexto JS rejeita opções de enquete malformadas antes de enviar', as
 test('enquetes e sons validam opções e limites antes de mutações', async () => {
   const { run, sound, calls } = fixture();
   await assert.rejects(run('$createPoll[Hoje?;$array[Sim;Não];769]'), GuardError);
+  assert.equal(await run('$pollInfo[42]'), '');
   await assert.rejects(run('$pollVoters[42;1;101]'), GuardError);
   await assert.rejects(run('$soundCreate[Som;invalido]'), GuardError);
   await assert.rejects(run('$soundSend[20;8]'), GuardError);
@@ -125,4 +126,18 @@ test('o adaptador protege votos privados, neutraliza menções e projeta apenas 
   assert.equal(await polls.create('1', { question: 'Teste', answers: ['a', 'b'] }), '4');
   assert.deepEqual((calls[1] as { body: { allowed_mentions: unknown } }).body.allowed_mentions, { parse: [] });
   assert.doesNotMatch(JSON.stringify(await createSoundboard(client).get('1', '8')), /secret/);
+});
+
+test('pollInfo omite votos do bot e totais ocultos até a finalização', async () => {
+  const poll = {
+    question: { text: 'Hoje?' }, answers: [{ answer_id: 1, poll_media: { text: 'Sim' } }],
+    expiry: '2027-01-01', allow_multiselect: false, anonymous_voting: true, results_visibility: 1,
+    results: { is_finalized: false, total_votes: 2, me_answer_ids: [1], answer_counts: [{ id: 1, count: 2, me_voted: true }] },
+  };
+  const polls = createPolls({ rest: { async get() { return { poll }; } } } as unknown as Client);
+  assert.equal((await polls.get('1', '2'))?.results, null);
+  poll.results.is_finalized = true;
+  const info = await polls.get('1', '2');
+  assert.deepEqual(info?.results, { final: true, total: 2, counts: [{ id: 1, count: 2 }] });
+  assert.deepEqual(info?.answers, [{ id: 1, text: 'Sim', emojiID: null, emojiName: null }]);
 });

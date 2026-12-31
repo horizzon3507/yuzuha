@@ -66,6 +66,8 @@ export const communityFunctions = defineFunctions(fn => {
       hours: c.count > 2 ? integer(await c.text(2)) : 24, multiple: c.count > 3 && boolean(await c.text(3)),
       anonymous: c.count > 4 && boolean(await c.text(4)) }, c.ctx.signal));
   });
+  fn('pollInfo', 'messages', 1, 1, '[mensagem]', 'Consulta a enquete e os resultados públicos da mensagem. Retorna vazio se não houver enquete.', async c =>
+    (await c.wait(resource(c, 'polls').get(c.ctx.channelID, id(await c.text(0)), c.ctx.signal))) ?? '');
   fn('pollVoters', 'messages', 2, 4, '[mensagem;resposta;limite?;após?]', 'Lista IDs de votantes de enquete pública com resultados visíveis.', async c =>
     c.wait(resource(c, 'polls').voters(c.ctx.channelID, id(await c.text(0)), integer(await c.text(1)),
       c.count > 2 ? integer(await c.text(2)) : 25, c.count > 3 ? id(await c.text(3)) : undefined, c.ctx.signal)));

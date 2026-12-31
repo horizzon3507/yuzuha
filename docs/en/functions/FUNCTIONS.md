@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **489 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **490 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -357,6 +357,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$pin[message;channel?]` | Pins a message in the channel. |  |
 | `$pinnedMessages[channel?;limit?]` | Lists pinned messages, from newest to oldest. |  |
 | `$pinnedMessagesPage[channel?;limit?;before?]` | Paginates messages by pin date; returns messages, pinnedAt, hasMore and nextBefore. ISO cursor from the previous page. |  |
+| `$pollInfo[message]` | Read a message poll and its public results. Return an empty string if there is no poll. |  |
 | `$pollVoters[message;answer;limit?;after?]` | List voter IDs for a public poll with visible results. |  |
 | `$preloadMessages[channels]` | Fetches the last message of up to 100 channels; takes an array of IDs and returns an object keyed by channel. |  |
 | `$purgeMessages[limit;author?;channel?]` | Deletes up to 100 recent messages with an optional filter; requires ManageMessages for both author and bot. |  |

@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **489 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **490 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -357,6 +357,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$pin[mensagem;canal?]` | Fixa uma mensagem no canal. |  |
 | `$pinnedMessages[canal?;limite?]` | Lista mensagens fixadas, da mais recente para a mais antiga. |  |
 | `$pinnedMessagesPage[canal?;limite?;before?]` | Pagina mensagens por data de fixação; retorna messages, pinnedAt, hasMore e nextBefore. Cursor ISO da página anterior. |  |
+| `$pollInfo[mensagem]` | Consulta a enquete e os resultados públicos da mensagem. Retorna vazio se não houver enquete. |  |
 | `$pollVoters[mensagem;resposta;limite?;após?]` | Lista IDs de votantes de enquete pública com resultados visíveis. |  |
 | `$preloadMessages[canais]` | Busca a última mensagem de até 100 canais; recebe array de IDs e retorna objeto por canal. |  |
 | `$purgeMessages[limite;autor?;canal?]` | Apaga até 100 mensagens recentes com filtro opcional; exige ManageMessages de autor e bot. |  |

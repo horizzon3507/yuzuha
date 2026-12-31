@@ -29,7 +29,18 @@ export interface PollInput {
   visibility?: 0 | 1 | 2;
 }
 
+export interface PollInfo {
+  question: string;
+  answers: { id: number; text: string; emojiID: string | null; emojiName: string | null }[];
+  expiry: string;
+  multiple: boolean;
+  anonymous: boolean;
+  visibility: 0 | 1 | 2;
+  results: { final: boolean; total: number; counts: { id: number; count: number }[] } | null;
+}
+
 export interface PollsResources {
+  get(channelID: string, messageID: string, signal?: AbortSignal): Promise<PollInfo | null>;
   create(channelID: string, input: PollInput, signal?: AbortSignal): Promise<string>;
   voters(channelID: string, messageID: string, answer: number, limit?: number, after?: string, signal?: AbortSignal): Promise<string[]>;
   end(channelID: string, messageID: string, signal?: AbortSignal): Promise<void>;

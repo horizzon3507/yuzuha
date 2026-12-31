@@ -3732,6 +3732,14 @@
     "description": "Cria enquete no canal atual com opções de $array. Retorna o ID da mensagem."
   },
   {
+    "name": "pollInfo",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$pollInfo[mensagem]",
+    "description": "Consulta a enquete e os resultados públicos da mensagem. Retorna vazio se não houver enquete."
+  },
+  {
     "name": "pollVoters",
     "category": "messages",
     "minArgs": 2,

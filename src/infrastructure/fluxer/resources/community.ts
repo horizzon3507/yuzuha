@@ -37,6 +37,21 @@ export function createStages(client: Client): StagesResources {
 export function createPolls(client: Client): PollsResources {
   const api = new FluxerAPI(client);
   return {
+    async get(channel_id, message_id, signal) {
+      const { poll } = await api.request('get_message', { path: { channel_id, message_id }, signal });
+      if (!poll) return null;
+      const { results, results_visibility: visibility } = poll;
+      const visible = visibility === 0 || results?.is_finalized;
+      return {
+        question: poll.question.text, expiry: poll.expiry, visibility,
+        multiple: poll.allow_multiselect, anonymous: poll.anonymous_voting,
+        answers: poll.answers.map(({ answer_id, poll_media }) => ({
+          id: answer_id, text: poll_media.text, emojiID: poll_media.emoji?.id ?? null, emojiName: poll_media.emoji?.name ?? null,
+        })),
+        results: visible && results ? { final: results.is_finalized, total: results.total_votes,
+          counts: (results.answer_counts ?? []).map(({ id, count }) => ({ id, count })) } : null,
+      };
+    },
     async create(channel_id, poll, signal) {
       const response = await api.request('send_message', { path: { channel_id }, signal, body: {
         allowed_mentions: { parse: [] }, poll: { question: { text: poll.question },

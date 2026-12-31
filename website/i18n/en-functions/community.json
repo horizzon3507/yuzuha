@@ -9,6 +9,7 @@
   "stageRole": {"usage":"$stageRole[user?]","description":"Read a stage role. Defaults to the bot."},
   "voiceParticipantID": {"usage":"$voiceParticipantID[identity]","description":"Extract the user ID of a direct or relayed voice participant."},
   "createPoll": {"usage":"$createPoll[question;answers;hours?;multiple?;anonymous?]","description":"Create a poll with answers from $array and return the message ID."},
+  "pollInfo": {"usage":"$pollInfo[message]","description":"Read a message poll and its public results. Return an empty string if there is no poll."},
   "pollVoters": {"usage":"$pollVoters[message;answer;limit?;after?]","description":"List voter IDs for a public poll with visible results."},
   "endPoll": {"usage":"$endPoll[message]","description":"End the bot's poll. The author needs ManageMessages."},
   "soundboard": {"usage":"$soundboard[default?]","description":"List guild sounds or pass true for default sounds."},
