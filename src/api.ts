@@ -32,7 +32,8 @@ function segment(value: unknown, name: string): string {
 
 /** Native, trusted code only. Uses the existing SDK client for authentication and rate limits. */
 export class FluxerAPI {
-  constructor(private readonly client: { readonly rest: Rest }) {}
+  constructor(private readonly client: { readonly rest: Rest },
+    private readonly options: { validation?: 'basic' | 'request' | 'strict' } = {}) {}
 
   request<K extends Operation>(operation: K, ...args: {} extends ApiInput<K>
     ? [input?: ApiInput<K>] : [input: ApiInput<K>]): Promise<ApiOutput<K>>;
@@ -43,6 +44,13 @@ export class FluxerAPI {
     if (!Object.hasOwn(routes, operation)) throw new TypeError('Operação HTTP desconhecida.');
     const spec = routes[operation];
     input.signal?.throwIfAborted();
+    const validation = this.options.validation ?? 'basic';
+    const validator = validation === 'basic' ? undefined : await import('./api/validation.js');
+    if (validator) {
+      const { files, reason, signal, ...data } = input;
+      input = { ...validator.validateRequest(operation, data), files, reason, signal };
+      signal?.throwIfAborted();
+    }
     const path = spec.path.replace(/\{(\w+)\}/g, (_, name: string) => segment(input.path?.[name], name));
     const query = new URLSearchParams();
     for (const [name, value] of Object.entries(input.query ?? {})) {
@@ -56,7 +64,8 @@ export class FluxerAPI {
     if (input.files && !('multipart' in spec)) throw new TypeError('Operação sem suporte a arquivos.');
     const options: RequestOptions = { auth: spec.auth === 'bot', signal: input.signal, body: input.body, files: input.files };
     if (input.reason !== undefined) options.headers = { 'X-Audit-Log-Reason': encodeURIComponent(input.reason) };
-    return this.client.rest[spec.method](query.size ? path + '?' + query : path, options);
+    const output = await this.client.rest[spec.method](query.size ? path + '?' + query : path, options);
+    return validation === 'strict' ? validator!.validateResponse(operation, output) : output;
   }
 }
 
