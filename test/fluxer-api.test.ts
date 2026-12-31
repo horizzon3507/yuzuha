@@ -12,22 +12,6 @@ function fixture() {
   return { api: new FluxerAPI({ rest: rest as unknown as REST }), calls };
 }
 
-test('cada operação gera um caminho relativo com o método e a credencial do inventário', async () => {
-  const { api, calls } = fixture();
-  assert.equal(operations.length, 183);
-  assert.equal(operations.filter(key => routes[key].auth === 'bot').length, 161);
-  for (const id of operations) {
-    const route = routes[id];
-    const path = Object.fromEntries([...route.path.matchAll(/\{(\w+)\}/g)].map(m => [m[1], '123']));
-    const query = Object.fromEntries(('requiredQuery' in route ? route.requiredQuery : []).map(name => [name, '123']));
-    await api.request(id, { path, query, ...('body' in route && { body: {} }) } as never);
-    const call = calls.at(-1)!;
-    assert.equal(call.method, route.method);
-    assert.equal(call.options.auth, route.auth === 'bot');
-    assert.equal(call.path.split('?')[0], route.path.replace(/\{\w+\}/g, '123'));
-  }
-});
-
 test('HTTP tipado preserva cursores, arquivos, motivos, respostas, cancelamento e credenciais', async () => {
   const { api, calls } = fixture();
   const msg = await api.request('send_message', { path: { channel_id: '1' }, body: { content: 'a' },
@@ -61,6 +45,8 @@ test('inventário cobre toda rota botToken e delimita webhook, sessão e gateway
   assert.equal(rows.length, 492);
   assert.equal(rows.filter(row => row[3]?.includes('botToken')).length, 160);
   assert.equal(new Set(rows.map(row => row[0])).size, rows.length);
+  assert.equal(operations.length, 183);
+  assert.equal(operations.filter(key => routes[key].auth === 'bot').length, 161);
   const listed = new Set<string>();
   const mappings = JSON.parse(await readFile(new URL('../scripts/http-functions.json', import.meta.url), 'utf8'));
   const catalog = JSON.parse(await readFile(new URL('../editors/vscode/functions.json', import.meta.url), 'utf8')) as { name: string }[];
@@ -83,4 +69,46 @@ test('inventário cobre toda rota botToken e delimita webhook, sessão e gateway
     listed.add(id);
   }
   assert.deepEqual(listed, new Set(operations));
+});
+
+test('REST do SDK entrega as operações ao servidor simulado com credenciais isoladas', async t => {
+  const { createServer } = await import('node:http');
+  const { REST } = await import('@fluxerjs/rest');
+  const received: { method?: string; url?: string; auth?: string; type?: string; body: string }[] = [];
+  const server = createServer(async (req, res) => {
+    const bytes: Buffer[] = [];
+    for await (const chunk of req) bytes.push(chunk);
+    received.push({ method: req.method, url: req.url, auth: req.headers.authorization,
+      type: req.headers['content-type'], body: Buffer.concat(bytes).toString('utf8') });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end('{"id":"1"}');
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  t.after(() => new Promise<void>(resolve => server.close(() => resolve())));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const rest = new REST({ api: 'http://127.0.0.1:' + address.port, retries: 0 }).setToken('offline');
+  const api = new FluxerAPI({ rest });
+  for (const key of operations) {
+    const spec = routes[key];
+    const path = Object.fromEntries([...spec.path.matchAll(/\{(\w+)\}/g)].map(m => [m[1], '123']));
+    const query = Object.fromEntries(('requiredQuery' in spec ? spec.requiredQuery : []).map(name => [name, '123']));
+    await api.request(key, { path, query, ...('body' in spec && { body: {} }) } as never);
+    const req = received.at(-1)!;
+    assert.equal(req.method, spec.method.toUpperCase(), key);
+    const prefix = key === 'get_well_known_fluxer' ? '' : '/v1';
+    assert.equal(req.url?.split('?')[0], prefix + spec.path.replace(/\{\w+\}/g, '123'), key);
+    assert.equal(req.auth, spec.auth === 'bot' ? 'Bot offline' : undefined, key);
+  }
+  assert.equal(received.length, operations.length);
+  await api.request('send_message', { path: { channel_id: '2' }, body: { content: 'hello' },
+    files: [{ name: 'example.txt', data: Buffer.from('test-file') }] });
+  const upload = received.at(-1)!;
+  assert.match(upload.type!, /^multipart\/form-data; boundary=/);
+  assert.match(upload.body, /payload_json/);
+  assert.match(upload.body, /"content":"hello"/);
+  assert.match(upload.body, /test-file/);
 });
