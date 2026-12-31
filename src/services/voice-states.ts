@@ -162,11 +162,15 @@ export class VoiceStateTracker {
     const guildID = raw.guild_id ?? raw.guildId ?? raw.guildID
       ?? memberObj?.guild_id ?? memberObj?.guildId ?? fallbackGuildID ?? '';
     const userID = raw.user_id ?? raw.userId ?? raw.userID ?? '';
-    if (!guildID || !userID) return;
+    if (!guildID || !userID || (fallbackGuildID && guildID !== fallbackGuildID)) return;
 
     const channelID = pickChannelID(raw);
-    if (channelID === null || channelID === undefined || channelID === '') {
+    if (channelID === undefined) return;
+    if (channelID === null || channelID === '') {
       const members = this.guilds.get(guildID);
+      const session = raw.session_id ?? raw.sessionId ?? raw.sessionID;
+      const active = members?.get(userID)?.sessionID;
+      if (session && active && active !== session) return;
       if (members?.delete(userID)) {
         this.total--;
         if (members.size === 0) this.guilds.delete(guildID);

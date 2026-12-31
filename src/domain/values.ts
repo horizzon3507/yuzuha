@@ -2,6 +2,10 @@ import { GuardError, YuzuhaError } from '../shared/errors.js';
 import { defaultTranslator } from './i18n.js';
 import type { MessageTranslator } from './i18n.js';
 
+export function voiceParticipantID(identity: string): string | undefined {
+  return /^m:(\d+)$/.exec(identity)?.[1] ?? /^user_(\d+)_/.exec(identity)?.[1];
+}
+
 export function userID(value: string, t: MessageTranslator = defaultTranslator): string {
   const id = /^(?:<@!?(\d+)>|(\d+))$/.exec(value.trim());
   if (!id) throw new GuardError(t('argUser'), 'INVALID_ARGUMENT');

@@ -3,6 +3,7 @@ import type { Client } from '@fluxerjs/core';
 import { YuzuhaError } from '../../shared/errors.js';
 import type { FluxerVoiceConnection, FluxerVoiceDriver, NativeVoice } from '../../ports/voice.js';
 import type { VoiceEvent, VoiceEventName } from '../../domain/events.js';
+import { voiceParticipantID } from '../../domain/values.js';
 import { voiceSDKEvents } from '../../domain/events.js';
 type Connection = { channelID: string; connection: FluxerVoiceConnection; onDisconnect: () => void;
   state: { self_mute: boolean; self_deaf: boolean } };
@@ -46,7 +47,7 @@ export class FluxerVoice extends EventEmitter<{ voiceError: [error: Error, guild
     const state = { self_mute: partial.self_mute ?? entry.state.self_mute,
       self_deaf: partial.self_deaf ?? entry.state.self_deaf };
     driver.updateVoiceState(entry.channelID, state);
-    entry.state = state;
+    Object.assign(entry.state, state);
   }
   get(guildID: string): FluxerVoiceConnection | undefined { return this.connections.get(guildID)?.connection; }
   async join(channelID: string, options: { guildID?: string; speaker?: boolean } = {}): Promise<FluxerVoiceConnection> {
@@ -95,8 +96,8 @@ export class FluxerVoice extends EventEmitter<{ voiceError: [error: Error, guild
       const speaker = (name: 'voiceSpeakerStart' | 'voiceSpeakerStop', payload: { participantId: string }) => {
         const identity = payload?.participantId;
         if (typeof identity !== 'string') return;
-        const id = /^(?:m:)?(\d{1,128})$/.exec(identity)?.[1] ?? /^user_(\d{1,128})_/.exec(identity)?.[1];
-        if (!id) return;
+        const id = /^\d+$/.test(identity) ? identity : voiceParticipantID(identity);
+        if (!id || id.length > 128) return;
         const now = performance.now();
         if (now - speakerWindow >= 1000) { speakerWindow = now; speakerCount = 0; }
         if (speakerCount++ >= 20) return;

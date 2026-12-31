@@ -16,8 +16,8 @@ export function attachVoiceStates(client: Client, tracker: VoiceStateTracker): (
   };
 
   const onVoiceStatesSync: ClientEventListener<typeof Events.VoiceStatesSync> = payload => {
-    if (!payload || typeof payload.guildId !== 'string') return;
-    tracker.syncGuild(payload.guildId, Array.isArray(payload.voiceStates) ? payload.voiceStates : []);
+    if (typeof payload?.guildId !== 'string' || !Array.isArray(payload.voiceStates)) return;
+    tracker.syncGuild(payload.guildId, payload.voiceStates);
   };
 
   const onStageSync: ClientEventListener<typeof Events.StageVoiceStatesSync> = payload => {

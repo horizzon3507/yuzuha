@@ -1,5 +1,5 @@
 import { stageVoiceRole } from '@fluxerjs/types';
-import { channelID, userID } from '../../domain/values.js';
+import { channelID, userID, voiceParticipantID } from '../../domain/values.js';
 import { AuthorizationService } from '../../services/authorization.js';
 import { GuardError, YuzuhaError } from '../../shared/errors.js';
 import type { FunctionCall } from '../runtime/types.js';
@@ -55,8 +55,7 @@ export const communityFunctions = defineFunctions(fn => {
       request_to_speak_timestamp: state.requestToSpeakTimestamp === null ? null : String(state.requestToSpeakTimestamp) });
   });
   fn('voiceParticipantID', 'voice', 1, 1, '[identidade]', 'Extrai o ID de usuário de uma identidade de voz direta ou retransmitida.', async c => {
-    const raw = await c.text(0);
-    return /^m:(\d+)$/.exec(raw)?.[1] ?? /^user_(\d+)_/.exec(raw)?.[1] ?? '';
+    return voiceParticipantID(await c.text(0)) ?? '';
   });
   fn('createPoll', 'messages', 2, 5, '[pergunta;opções;horas?;múltipla?;anônima?]', 'Cria enquete no canal atual com opções de $array. Retorna o ID da mensagem.', async c => {
     const question = await c.text(0), answers = await c.arg(1);

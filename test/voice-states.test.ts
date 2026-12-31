@@ -283,3 +283,17 @@ test('CommandContext e EventContext expõem ctx.voiceStates quando fornecido pel
   t.after(() => customTracker.clear());
   assert.equal(withTracker.voiceStates.userChannel('100', '1'), '888');
 });
+
+test('voz ignora eventos incompletos, saídas da sessão anterior e snapshots de outro servidor', async t => {
+  const client = new Client(), bot = new Yuzuha({ client, transport: new MockTransport(), scheduler: false });
+  t.after(() => bot.destroy());
+  const tracker = bot.voiceStates;
+  tracker.apply({ guildID: 'g', userID: 'a', sessionID: 'new', channelID: 'v' });
+  tracker.apply({ guildID: 'g', userID: 'a', selfMute: true });
+  tracker.apply({ guildID: 'g', userID: 'a', channelID: null, sessionID: 'old' });
+  tracker.syncGuild('other', [{ guildID: 'g', userID: 'a', channelID: 'wrong' }]);
+  client.emit(Events.VoiceStatesSync, { guildId: 'g' } as never);
+  assert.equal(tracker.userChannel('g', 'a'), 'v');
+  tracker.apply({ guildID: 'g', userID: 'a', channelID: null, sessionID: 'new' });
+  assert.equal(tracker.size, 0);
+});

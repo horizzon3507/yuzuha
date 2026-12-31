@@ -138,7 +138,9 @@ test('fila e migração de palco trocam a conexão e liberam listeners do driver
   const client = new Client(), old = new Connection(), next = new Connection();
   const channel = new VoiceChannel(client, { id: '20', guild_id: '10', type: 13, name: 'palco' });
   Reflect.set(client.channels, 'fetch', async () => channel);
+  const flags: unknown[] = [];
   const driver = Object.assign(new EventEmitter(), {
+    updateVoiceState(_channel: string, state: unknown) { flags.push(state); },
     async join() {
       driver.emit('stageJoinQueued', { guildId: '10', channelId: '20', retryAfterMs: 150 });
       return old;
@@ -150,9 +152,12 @@ test('fila e migração de palco trocam a conexão e liberam listeners do driver
   const log: string[] = [];
   voice.subscribe(event => log.push(event.name + ':' + (event.userID ?? event.retryAfterMs ?? '')));
   await voice.join('20');
+  await voice.updateVoiceState('10', { self_mute: true });
   old.emit('disconnect');
   driver.emit('connectionMigrate', old, next);
   assert.equal(voice.get('10'), next);
+  await voice.updateVoiceState('10', { self_deaf: true });
+  assert.deepEqual(flags, [{ self_mute: true, self_deaf: false }, { self_mute: true, self_deaf: true }]);
   next.emit('speakerStart', { participantId: 'm:33' });
   next.emit('speakerStop', { participantId: 'user_33_connection' });
   assert.deepEqual(log, ['voiceStageJoinQueued:150', 'voiceReady:', 'voiceDisconnect:', 'voiceConnectionMigrate:',
