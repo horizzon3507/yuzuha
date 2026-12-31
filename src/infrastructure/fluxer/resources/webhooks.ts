@@ -129,6 +129,9 @@ export function createWebhooksResources(client: Client): WebhooksResources {
       });
       return toWebhookInfo(new Webhook(client, data as never));
     },
+    async listGuild(guildID) {
+      return (await (await client.guilds.resolve(guildID)).fetchWebhooks()).map(toWebhookInfo);
+    },
     list: async channelID => {
       const channel = await webhookChannel(client, channelID, 'Webhooks só existem em canais de servidor.');
       return (await channel.fetchWebhooks()).map(toWebhookInfo);

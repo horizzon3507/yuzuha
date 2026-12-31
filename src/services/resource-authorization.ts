@@ -107,6 +107,7 @@ export function bindAuthorizedResources(
     const webhook = async (id: string) => {
       requireGuild(scope.guildID, t);
       const target = await source.webhooks.fetch(id);
+      if (target.id !== id) throw new GuardError('Webhook incorreto.', 'GENERIC');
       guild(target.guildID);
       await channel(target.channelID, 'ManageWebhooks');
       return target;
@@ -250,7 +251,48 @@ export function bindAuthorizedResources(
     },
     async editSelf(threadID: string, input: ThreadSelfEditInput) { const g = guards(); await g.channel(threadID, 'ViewChannel'); return source.threads.editSelf(threadID, input); },
     async editDefaults(parentID: string, input: ThreadDefaultsInput) { const g = guards(); await g.channel(parentID); return source.threads.editDefaults(parentID, input); },
-  }), invites: source.invites, gateway: source.gateway,
+  }), invites: {
+    get: code => source.invites.get(code),
+    async create(id, input) {
+      const options = input && { ...input };
+      const { maxAge, maxUses, temporary, unique } = options ?? {};
+      if (maxAge !== undefined && (!Number.isSafeInteger(maxAge) || maxAge < 0 || maxAge > 604800)
+        || maxUses !== undefined && (!Number.isSafeInteger(maxUses) || maxUses < 0 || maxUses > 100)
+        || temporary !== undefined && typeof temporary !== 'boolean' || unique !== undefined && typeof unique !== 'boolean') {
+        throw new GuardError('Limites do convite inválidos.', 'INVALID_ARGUMENT');
+      }
+      await guards().channel(id, 'CreateInstantInvite');
+      return source.invites.create(id, options);
+    },
+    async delete(code) {
+      const g = guards();
+      requireGuild(scope.guildID, t);
+      const invite = await source.invites.get(code);
+      if (!invite.guildID) throw new GuardError('Convite sem servidor.', 'GENERIC');
+      g.guild(invite.guildID);
+      if (invite.channelID) await g.channel(invite.channelID, 'ManageChannels');
+      else await g.allowed('ManageGuild');
+      return source.invites.delete(code);
+    },
+    async listChannel(id) {
+      const g = guards();
+      await g.channel(id, 'ManageChannels');
+      if (!source.invites.listChannel) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Convites de canal indisponíveis.');
+      const invites = await source.invites.listChannel(id);
+      return invites.filter(item => item.guildID === scope.guildID && item.channelID === id);
+    },
+    async list(id) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageGuild');
+      return (await source.invites.list(id)).filter(item => item.guildID === id);
+    },
+    async vanity(id) { guards().guild(id); return source.invites.vanity(id); },
+    async setVanity(id, code) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageGuild');
+      return source.invites.setVanity(id, code);
+    },
+  }, gateway: source.gateway,
     instance: source.instance, self: source.self, cache: source.cache, expressions: {
     emoji: source.expressions.emoji.bind(source.expressions), emojis: source.expressions.emojis.bind(source.expressions),
     sticker: source.expressions.sticker.bind(source.expressions), stickers: source.expressions.stickers.bind(source.expressions),
@@ -496,16 +538,18 @@ export function bindAuthorizedResources(
       return mutate(() => source.channels.unlock(id, options));
     },
   }, webhooks: {
-    async fetch(id) {
-      const g = guards();
-      requireGuild(scope.guildID, t);
-      const target = await source.webhooks.fetch(id);
-      g.guild(target.guildID);
-      await g.channel(target.channelID, 'ManageWebhooks');
-      return target;
+    async fetch(id) { return guards().webhook(id); },
+    async listGuild(id) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageWebhooks');
+      if (!source.webhooks.listGuild) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Webhooks de servidor indisponíveis.');
+      return (await source.webhooks.listGuild(id)).filter(item => item.guildID === id);
     },
     async create(id, name, reason) { const g = guards(); await g.channel(id, 'ManageWebhooks'); return source.webhooks.create(id, name, reason); },
-    async list(id) { const g = guards(); await g.channel(id, 'ManageWebhooks'); return source.webhooks.list(id); },
+    async list(id) {
+      await guards().channel(id, 'ManageWebhooks');
+      return (await source.webhooks.list(id)).filter(item => item.guildID === scope.guildID && item.channelID === id);
+    },
     async send(id, token, input) { const g = guards(); await g.webhook(id); return source.webhooks.send(id, token, input); },
     async fetchMessage(id, token, messageID, options) {
       const g = guards();

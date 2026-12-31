@@ -1,5 +1,6 @@
 import { GuardError, YuzuhaError } from '../../errors.js';
 import type { FunctionCall } from '../runtime/types.js';
+import { publicWebhook } from './native-webhooks.js';
 import { defineFunctions } from './definition.js';
 import { userID } from '../../domain/values.js';
 import { hasPermission } from '../../domain/permissions.js';
@@ -72,7 +73,7 @@ export const entityInfoFunctions = defineFunctions(fn => {
   });
   fn('webhookInfo', 'webhooks', 2, 2, '[propriedade;id]', 'Lê webhook do servidor atual com ManageWebhooks de autor e bot; nunca expõe token.', async c => {
     const key = property(await c.text(0), EXTRA.webhook);
-    return value(await c.ctx.resources.webhooks.fetch(await c.text(1)), key);
+    return value(publicWebhook(await c.ctx.resources.webhooks.fetch(await c.text(1))), key);
   });
   fn('banInfo', 'users', 2, 2, '[propriedade;usuário]', 'Busca banimento no servidor atual com BanMembers de autor e bot; vazio quando ausente.', async c => {
     const key = property(await c.text(0), EXTRA.ban), guildID = c.ctx.requireGuild(), id = userID(await c.text(1));

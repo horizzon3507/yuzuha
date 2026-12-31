@@ -40,6 +40,7 @@ export interface WebhookMessageEditInput {
 export interface WebhooksResources {
   fetch(webhookID: string): Promise<WebhookInfo>;
   create(channelID: string, name: string, reason?: string): Promise<WebhookInfo>;
+  listGuild?(guildID: string): Promise<WebhookInfo[]>;
   list(channelID: string): Promise<WebhookInfo[]>;
   send(webhookID: string, token: string, input: WebhookSendInput): Promise<string | null>;
   edit(webhookID: string, token: string | null, input: string | WebhookEditInput, reason?: string): Promise<void>;

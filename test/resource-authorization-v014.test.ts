@@ -204,7 +204,9 @@ test('recursos herdados são preservados e mutações usam o ID autorizado em ve
   const checked: string[] = [];
   const inherited = Object.create(base) as typeof base;
   const bound = bindAuthorizedResources(inherited, new MockTransport(), { guildID: '100', authorID: '1' });
-  for (const area of ['collectors', 'invites'] as const) assert.equal(bound[area], base[area]);
+  assert.equal(bound.collectors, base.collectors);
+  assert.notEqual(bound.invites, base.invites);
+  await assert.rejects(bound.invites.list('101'), GuardError);
   assert.notEqual(bound.threads, base.threads);
   assert.equal(typeof bound.threads.setLocked, 'function');
   assert.notEqual(bound.messages, base.messages);
