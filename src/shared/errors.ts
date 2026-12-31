@@ -351,6 +351,7 @@ export const YUZUHA_ERROR_CODES = [
   'WEBHOOK_ID',
   'WEBHOOK_NAME',
   'WEBHOOK_OPTIONS',
+  'WEBHOOK_REQUEST',
   'WEBHOOK_TOKEN',
 ] as const;
 
