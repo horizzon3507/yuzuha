@@ -120,8 +120,35 @@ Os três recursos acima são opcionais em adaptadores personalizados.
 - `$soundSource[123;456]` consulta o perfil público do servidor de origem se ele
   estiver disponível na descoberta.
 
-Das 183 operações nativas, 150 têm uma função relacionada na matriz. As outras
-33 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
+### Funções sobre a API
+
+- `$channelInvites[123]` exige `ManageChannels` do autor e do bot. Sem argumento,
+  usa o canal atual. Criar exige `CreateInstantInvite`. Excluir confere o servidor
+  e exige `ManageChannels` no canal ou `ManageGuild` quando o convite não tem canal.
+- `$guildWebhooks` exige `ManageWebhooks` dos dois no servidor. Assim como
+  `$webhooks` e `$createWebhook`, omite o token. Se um comando precisa do token,
+  mantenha o segredo no adaptador nativo e use os métodos autorizados do contexto.
+- `$entranceSound[123]` exige autor e bot conectados ao mesmo canal, com
+  `ViewChannel`, `Speak` e `UseSoundboard`. O som e o benefício precisam estar ativos.
+- `$publicApplication[123]` retorna dados públicos selecionados.
+  `$usernameTagAvailable[nome;0012]` exige um dono configurado no bot.
+- `$operatorPassRelease`, `$operatorPassState[BR]`, `$operatorPassWall[25;0]`
+  e `$premiumPrices[BR]` consultam dados públicos. O mural aplica paginação
+  local. Preços usam unidades menores da moeda, como centavos.
+- `$reportFlow[message;in_app;pt-BR]` consulta telas e opções sem enviar uma denúncia.
+- `$botNickname[Ajuda]` exige `ManageNicknames` do autor e `ChangeNickname` do bot.
+  `$botRole[123;true]` adiciona o cargo e `false` remove. Ambos precisam de
+  `ManageRoles`. O autor precisa estar acima do bot ou ser dono do servidor.
+  O cargo deve estar abaixo dos dois e não pode ser gerenciado.
+- **`$replaceSelfAssignableRoles[seções]` substitui todas as seções. Uma lista vazia remove todas.**
+  Apenas o dono do servidor pode chamar. O bot precisa de `ManageGuild` e `ManageRoles`.
+  Passe uma lista de até dez objetos com `roles` (1 a 25 objetos com `id` e
+  `description` opcional), `id`, `content`, `maxRoles` e `requiredRoleIDs` opcionais.
+  A validação confere o lote antes da chamada. Só aceita cargos sem permissões
+  de servidor. Revise também as permissões específicas dos canais.
+
+Das 183 operações do cliente de bot, 164 têm uma função relacionada na matriz. As outras
+19 só têm acesso nativo neste inventário. Uma função pode usar cache ou cobrir
 apenas parte dos argumentos. Por exemplo, `$voiceState` consulta o Gateway.
 
 A [referência](functions/FUNCTIONS.md) lista argumentos e retornos.

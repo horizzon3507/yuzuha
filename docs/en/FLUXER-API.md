@@ -109,8 +109,34 @@ All three resources are optional for custom adapters.
   Fluxer counts can be up to 30 seconds old.
 - `$soundSource[123;456]` reads the public profile of a discoverable source guild.
 
-The inventory links 150 native operations to related functions. The remaining
-33 only have native access in this inventory. A function may use cached data or
+### Script functions backed by the API
+
+- `$channelInvites[123]` defaults to the current channel. Both actors need
+  `ManageChannels`. Creation requires `CreateInstantInvite`. Deletion checks the
+  guild and requires `ManageChannels` or `ManageGuild` for an invite without a channel.
+- `$guildWebhooks` requires guild-wide `ManageWebhooks` for both actors. It omits
+  tokens, as do `$webhooks` and `$createWebhook`. Keep secrets in the native adapter.
+- `$entranceSound[123]` requires both actors in that channel with `ViewChannel`,
+  `Speak` and `UseSoundboard`. It also requires the entrance sound perk and a sound.
+- `$publicApplication[123]` returns selected public fields.
+  `$usernameTagAvailable[name;0012]` is restricted to configured bot owners.
+- `$operatorPassRelease`, `$operatorPassState[BR]`, `$operatorPassWall[25;0]`
+  and `$premiumPrices[BR]` read public data. Wall pagination is local.
+  Prices use minor currency units such as cents.
+- `$reportFlow[message;in_app;en-US]` reads screens and options without filing a report.
+- `$botNickname[Help]` requires `ManageNicknames` for the author and `ChangeNickname`
+  for the bot. `$botRole[123;true]` adds a role and `false` removes it. Both actors
+  need `ManageRoles`. The author must outrank the bot or own the guild. The role
+  must be below both actors and cannot be managed.
+- **`$replaceSelfAssignableRoles[sections]` replaces every section. An empty list removes them all.**
+  Only the guild owner can call it. The bot needs `ManageGuild` and `ManageRoles`.
+  Pass up to ten objects with `roles` (1 to 25 objects with `id` and an optional
+  `description`), optional `id`, `content`, `maxRoles` and `requiredRoleIDs`.
+  Validation checks the batch before sending it. Only roles with zero guild
+  permissions qualify. Review channel overrides as well.
+
+The inventory links 164 of the 183 bot client operations to related functions. The remaining
+19 only have native access in this inventory. A function may use cached data or
 support a subset of the arguments. For instance, `$voiceState` uses the Gateway.
 See the [function reference](functions/FUNCTIONS.md).
 

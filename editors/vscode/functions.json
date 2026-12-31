@@ -1281,7 +1281,7 @@
     "minArgs": 2,
     "maxArgs": 2,
     "usage": "$createWebhook[canal;nome]",
-    "description": "Cria webhook no canal e retorna suas informações."
+    "description": "Cria webhook no canal e retorna os dados públicos sem o token."
   },
   {
     "name": "webhooks",
@@ -1289,7 +1289,7 @@
     "minArgs": 0,
     "maxArgs": 1,
     "usage": "$webhooks[canal?]",
-    "description": "Lista webhooks do canal (padrão: canal atual)."
+    "description": "Lista webhooks sem tokens. Usa o canal atual por padrão."
   },
   {
     "name": "sendWebhook",
@@ -3842,6 +3842,110 @@
     "maxArgs": 3,
     "usage": "$soundSend[canal;som;servidorOrigem?]",
     "description": "Toca um som no canal de voz conectado."
+  },
+  {
+    "name": "botNickname",
+    "category": "users",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$botNickname[apelido]",
+    "description": "Define o apelido local do bot. Vazio remove. Exige ManageNicknames do autor e ChangeNickname do bot."
+  },
+  {
+    "name": "botRole",
+    "category": "roles",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$botRole[cargo;adicionar]",
+    "description": "Adiciona (true) ou remove (false) um cargo do bot. Exige ManageRoles dos dois e hierarquia."
+  },
+  {
+    "name": "replaceSelfAssignableRoles",
+    "category": "roles",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$replaceSelfAssignableRoles[seções]",
+    "description": "Substitui todas as seções de cargos selecionáveis. Lista vazia apaga todas. Somente o dono do servidor."
+  },
+  {
+    "name": "channelInvites",
+    "category": "invites",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$channelInvites[canal?]",
+    "description": "Lista convites do canal. Exige ManageChannels do autor e do bot."
+  },
+  {
+    "name": "guildWebhooks",
+    "category": "webhooks",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$guildWebhooks",
+    "description": "Lista webhooks do servidor sem tokens. Exige ManageWebhooks do autor e do bot."
+  },
+  {
+    "name": "entranceSound",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$entranceSound[canal]",
+    "description": "Toca o som de entrada do bot. Autor e bot precisam estar no canal de voz."
+  },
+  {
+    "name": "publicApplication",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$publicApplication[aplicação]",
+    "description": "Lê o perfil público da aplicação sem credenciais ou URLs de redirecionamento."
+  },
+  {
+    "name": "usernameTagAvailable",
+    "category": "instance",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$usernameTagAvailable[nome;tag]",
+    "description": "Informa se o nome e a tag estão disponíveis. Somente donos do bot."
+  },
+  {
+    "name": "operatorPassRelease",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$operatorPassRelease",
+    "description": "Retorna a última edição pública do Operator Pass ou vazio."
+  },
+  {
+    "name": "operatorPassState",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$operatorPassState[país?]",
+    "description": "Consulta fase, moeda, preço em unidades menores e limite do Operator Pass."
+  },
+  {
+    "name": "operatorPassWall",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 2,
+    "usage": "$operatorPassWall[limite?;offset?]",
+    "description": "Lista até 100 operadores do mural público. O limite padrão é 25."
+  },
+  {
+    "name": "premiumPrices",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 2,
+    "usage": "$premiumPrices[país?;distribuição?]",
+    "description": "Consulta moeda, IDs e preços mensais e anuais em unidades menores."
+  },
+  {
+    "name": "reportFlow",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 3,
+    "usage": "$reportFlow[alvo;interface?;idioma?]",
+    "description": "Consulta as opções para denunciar message, user ou guild. Aceita in_app ou dsa. Não envia denúncia."
   },
   {
     "name": "musicSearch",

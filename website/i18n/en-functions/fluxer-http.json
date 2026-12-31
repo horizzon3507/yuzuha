@@ -1,0 +1,15 @@
+{
+  "botNickname": {"usage":"$botNickname[nickname]","description":"Set the bot's nickname in this guild. Empty clears it. The author needs ManageNicknames and the bot needs ChangeNickname."},
+  "botRole": {"usage":"$botRole[role;add]","description":"Add (true) or remove (false) a bot role. Requires ManageRoles for both actors and checks hierarchy."},
+  "replaceSelfAssignableRoles": {"usage":"$replaceSelfAssignableRoles[sections]","description":"Replace all self-assignable role sections. An empty list removes all sections. Guild owner only."},
+  "channelInvites": {"usage":"$channelInvites[channel?]","description":"List channel invites. The author and bot need ManageChannels."},
+  "guildWebhooks": {"usage":"$guildWebhooks","description":"List guild webhooks without tokens. The author and bot need ManageWebhooks."},
+  "entranceSound": {"usage":"$entranceSound[channel]","description":"Play the bot's entrance sound. The author and bot must be in the voice channel."},
+  "publicApplication": {"usage":"$publicApplication[application]","description":"Read an application's public profile without credentials or redirect URLs."},
+  "usernameTagAvailable": {"usage":"$usernameTagAvailable[name;tag]","description":"Check username and tag availability. Bot owners only."},
+  "operatorPassRelease": {"usage":"$operatorPassRelease","description":"Read the latest public Operator Pass release or return an empty string."},
+  "operatorPassState": {"usage":"$operatorPassState[country?]","description":"Read the Operator Pass phase, currency, price in minor units and purchase limit."},
+  "operatorPassWall": {"usage":"$operatorPassWall[limit?;offset?]","description":"List up to 100 operators on the public wall. Defaults to 25."},
+  "premiumPrices": {"usage":"$premiumPrices[country?;distribution?]","description":"Read currency, price IDs and monthly and yearly prices in minor units."},
+  "reportFlow": {"usage":"$reportFlow[target;surface?;locale?]","description":"Read reporting options for message, user or guild. Accepts in_app or dsa. Does not submit a report."}
+}

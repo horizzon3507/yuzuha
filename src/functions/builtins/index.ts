@@ -1,3 +1,4 @@
+import { fluxerHttpFunctions } from './fluxer-http.js';
 import { communityFunctions } from './community.js';
 import type { Runtime } from '../runtime/runtime.js';
 import type { FunctionDefinition } from '../runtime/types.js';
@@ -60,6 +61,7 @@ export const builtinFunctions: FunctionDefinition[] = [
   ...entityMemberFunctions,
   ...voiceFunctions,
   ...communityFunctions,
+  ...fluxerHttpFunctions,
   ...musicFunctions,
 ];
 

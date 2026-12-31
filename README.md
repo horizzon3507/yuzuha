@@ -97,7 +97,7 @@ bot.command(script({
 }));
 ```
 
-O function mode tem **495 funções** para mensagens, guards, moderação, variáveis,
+O function mode tem **508 funções** para mensagens, guards, moderação, variáveis,
 JSON, arrays, loops, eventos e agendamentos.
 
 As funções seguem as assinaturas e regras do runtime do Yuzuha. Consulte a

@@ -76,11 +76,11 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `end_call` | `POST /channels/{channel_id}/call/end` | fora do cliente de bot | sessionToken | — |
 | `ring_call_recipients` | `POST /channels/{channel_id}/call/ring` | fora do cliente de bot | sessionToken | — |
 | `stop_ringing_call_recipients` | `POST /channels/{channel_id}/call/stop-ringing` | fora do cliente de bot | sessionToken | — |
-| `send_custom_call_sound` | `POST /channels/{channel_id}/custom-call-sounds` | bot | botToken, sessionToken | só nativo |
+| `send_custom_call_sound` | `POST /channels/{channel_id}/custom-call-sounds` | bot | botToken, sessionToken | `$entranceSound` |
 | `get_channel_follower_stats` | `GET /channels/{channel_id}/follower-stats` | bot | botToken, sessionToken | `$announcementFollowerStats` |
 | `follow_channel` | `POST /channels/{channel_id}/followers` | bot | botToken, sessionToken | `$followAnnouncement` |
 | `create_channel_invite` | `POST /channels/{channel_id}/invites` | bot | botToken, sessionToken | `$createInvite` |
-| `list_channel_invites` | `GET /channels/{channel_id}/invites` | bot | botToken, sessionToken | só nativo |
+| `list_channel_invites` | `GET /channels/{channel_id}/invites` | bot | botToken, sessionToken | `$channelInvites` |
 | `list_messages` | `GET /channels/{channel_id}/messages` | bot | botToken, sessionToken | `$messages` |
 | `send_message` | `POST /channels/{channel_id}/messages` | bot | botToken, sessionToken | `$sendMessage` |
 | `clear_channel_read_state` | `DELETE /channels/{channel_id}/messages/ack` | bot | botToken, sessionToken | `$clearReadState` |
@@ -183,9 +183,9 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `list_guild_members` | `GET /guilds/{guild_id}/members` | bot | botToken, sessionToken | `$members` |
 | `search_guild_members` | `POST /guilds/{guild_id}/members-search` | bot | botToken, sessionToken | `$searchMembers` |
 | `get_current_guild_member` | `GET /guilds/{guild_id}/members/@me` | bot | botToken, sessionToken | `$guildMe` |
-| `update_current_guild_member` | `PATCH /guilds/{guild_id}/members/@me` | bot | botToken, sessionToken | só nativo |
-| `add_current_guild_member_role` | `PUT /guilds/{guild_id}/members/@me/roles/{role_id}` | bot | botToken, sessionToken | só nativo |
-| `remove_current_guild_member_role` | `DELETE /guilds/{guild_id}/members/@me/roles/{role_id}` | bot | botToken, sessionToken | só nativo |
+| `update_current_guild_member` | `PATCH /guilds/{guild_id}/members/@me` | bot | botToken, sessionToken | `$botNickname` |
+| `add_current_guild_member_role` | `PUT /guilds/{guild_id}/members/@me/roles/{role_id}` | bot | botToken, sessionToken | `$botRole` |
+| `remove_current_guild_member_role` | `DELETE /guilds/{guild_id}/members/@me/roles/{role_id}` | bot | botToken, sessionToken | `$botRole` |
 | `get_guild_member` | `GET /guilds/{guild_id}/members/{user_id}` | bot | botToken, sessionToken | `$member` |
 | `update_guild_member` | `PATCH /guilds/{guild_id}/members/{user_id}` | bot | botToken, sessionToken | `$editMember` |
 | `remove_guild_member` | `DELETE /guilds/{guild_id}/members/{user_id}` | bot | botToken, sessionToken | `$kick` |
@@ -199,7 +199,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `get_guild_role_member_counts` | `GET /guilds/{guild_id}/roles/member-counts` | bot | botToken, sessionToken | `$roleMemberCounts` |
 | `update_guild_role` | `PATCH /guilds/{guild_id}/roles/{role_id}` | bot | botToken, sessionToken | `$editRole` |
 | `delete_guild_role` | `DELETE /guilds/{guild_id}/roles/{role_id}` | bot | botToken, sessionToken | `$deleteRole` |
-| `update_guild_self_assignable_roles` | `PUT /guilds/{guild_id}/self-assignable-roles` | bot | botToken, sessionToken | só nativo |
+| `update_guild_self_assignable_roles` | `PUT /guilds/{guild_id}/self-assignable-roles` | bot | botToken, sessionToken | `$replaceSelfAssignableRoles` |
 | `list_guild_soundboard_sounds` | `GET /guilds/{guild_id}/soundboard-sounds` | bot | botToken, sessionToken | `$soundboard` |
 | `create_guild_soundboard_sound` | `POST /guilds/{guild_id}/soundboard-sounds` | bot | botToken, sessionToken | `$soundCreate` |
 | `get_guild_soundboard_sound` | `GET /guilds/{guild_id}/soundboard-sounds/{sound_id}` | bot | botToken, sessionToken | `$soundInfo` |
@@ -219,7 +219,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `update_current_user_voice_state` | `PATCH /guilds/{guild_id}/voice-states/@me` | bot | botToken, sessionToken | `$stageRequest` |
 | `get_user_voice_state` | `GET /guilds/{guild_id}/voice-states/{user_id}` | bot | botToken, sessionToken | `$voiceState` |
 | `update_user_voice_state` | `PATCH /guilds/{guild_id}/voice-states/{user_id}` | bot | botToken, sessionToken | `$stageSpeaker` |
-| `list_guild_webhooks` | `GET /guilds/{guild_id}/webhooks` | bot | botToken, sessionToken | só nativo |
+| `list_guild_webhooks` | `GET /guilds/{guild_id}/webhooks` | bot | botToken, sessionToken | `$guildWebhooks` |
 | `download_data_harvest_archive` | `GET /harvest-downloads/{harvest_id}` | fora do cliente de bot | sem esquema declarado | — |
 | `list_instance_badges` | `GET /instance/badges` | public | sem esquema declarado | `$instanceBadges` |
 | `set_instance_account_identity` | `PUT /instance/setup/account-identity` | fora do cliente de bot | sem esquema declarado | — |
@@ -246,7 +246,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `update_bot_profile` | `PATCH /oauth2/applications/{id}/bot` | fora do cliente de bot | sessionToken | — |
 | `reset_bot_token` | `POST /oauth2/applications/{id}/bot/reset-token` | fora do cliente de bot | sessionToken | — |
 | `reset_client_secret` | `POST /oauth2/applications/{id}/client-secret/reset` | fora do cliente de bot | sessionToken | — |
-| `get_public_application` | `GET /oauth2/applications/{id}/public` | public | sem esquema declarado | só nativo |
+| `get_public_application` | `GET /oauth2/applications/{id}/public` | public | sem esquema declarado | `$publicApplication` |
 | `provide_oauth2_consent` | `POST /oauth2/authorize/consent` | fora do cliente de bot | sessionToken | — |
 | `introspect_oauth2_token` | `POST /oauth2/introspect` | fora do cliente de bot | sem esquema declarado | — |
 | `exchange_oauth2_token` | `POST /oauth2/token` | fora do cliente de bot | sem esquema declarado | — |
@@ -270,10 +270,10 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `withdraw_operator_pass` | `POST /operator-pass/passes/{pass_id}/withdraw` | fora do cliente de bot | sessionToken | — |
 | `list_operator_pass_purchases` | `GET /operator-pass/purchases` | fora do cliente de bot | sessionToken | — |
 | `withdraw_operator_pass_purchase` | `POST /operator-pass/purchases/{purchase_id}/withdraw` | fora do cliente de bot | sessionToken | — |
-| `get_operator_pass_latest_release` | `GET /operator-pass/releases/latest` | public | sem esquema declarado | só nativo |
-| `get_operator_pass_state` | `GET /operator-pass/state` | public | sem esquema declarado | só nativo |
+| `get_operator_pass_latest_release` | `GET /operator-pass/releases/latest` | public | sem esquema declarado | `$operatorPassRelease` |
+| `get_operator_pass_state` | `GET /operator-pass/state` | public | sem esquema declarado | `$operatorPassState` |
 | `turn_on_operator_pass_visionary` | `POST /operator-pass/visionary/turn-on` | fora do cliente de bot | sessionToken | — |
-| `get_operator_pass_wall` | `GET /operator-pass/wall` | public | sem esquema declarado | só nativo |
+| `get_operator_pass_wall` | `GET /operator-pass/wall` | public | sem esquema declarado | `$operatorPassWall` |
 | `cancel_pending_subscription_change` | `POST /premium/cancel-pending-subscription-change` | fora do cliente de bot | sessionToken | — |
 | `cancel_subscription` | `POST /premium/cancel-subscription` | fora do cliente de bot | sessionToken | — |
 | `change_subscription_billing_cycle` | `POST /premium/change-subscription` | fora do cliente de bot | sessionToken | — |
@@ -281,7 +281,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `create_customer_portal` | `POST /premium/customer-portal` | fora do cliente de bot | sessionToken | — |
 | `end_premium_grace_period` | `POST /premium/grace/end` | fora do cliente de bot | sessionToken | — |
 | `set_premium_perks_disabled` | `PATCH /premium/perks-disabled` | fora do cliente de bot | sessionToken | — |
-| `get_price_ids` | `GET /premium/price-ids` | public | sem esquema declarado | só nativo |
+| `get_price_ids` | `GET /premium/price-ids` | public | sem esquema declarado | `$premiumPrices` |
 | `reactivate_subscription` | `POST /premium/reactivate-subscription` | fora do cliente de bot | sessionToken | — |
 | `get_self_serve_refund_eligibility` | `GET /premium/refund-eligibility` | fora do cliente de bot | sessionToken | — |
 | `self_serve_refund_latest_purchase` | `POST /premium/refund-latest` | fora do cliente de bot | sessionToken | — |
@@ -303,7 +303,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `submit_guild_report_flow` | `POST /reports/flows/guild/submissions` | fora do cliente de bot | sessionToken | — |
 | `submit_message_report_flow` | `POST /reports/flows/message/submissions` | fora do cliente de bot | sessionToken | — |
 | `submit_user_report_flow` | `POST /reports/flows/user/submissions` | fora do cliente de bot | sessionToken | — |
-| `get_report_flow` | `GET /reports/flows/{target_type}` | public | sem esquema declarado | só nativo |
+| `get_report_flow` | `GET /reports/flows/{target_type}` | public | sem esquema declarado | `$reportFlow` |
 | `search_messages` | `POST /search/messages` | bot | botToken, sessionToken | `$searchMessagesAdvanced` |
 | `download_admin_signed_file` | `GET /signed-downloads/{filename}` | fora do cliente de bot | sem esquema declarado | — |
 | `list_default_soundboard_sounds` | `GET /soundboard-default-sounds` | bot | botToken, sessionToken | `$soundboard` |
@@ -478,7 +478,7 @@ Por exemplo, `$voiceState` lê o rastreador do Gateway. A associação não comp
 | `get_sudo_webauthn_authentication_options` | `POST /users/@me/sudo/webauthn/authentication-options` | fora do cliente de bot | sessionToken | — |
 | `accept_updated_terms` | `POST /users/@me/terms-acceptance` | fora do cliente de bot | sessionToken | — |
 | `create_theme` | `POST /users/@me/themes` | fora do cliente de bot | sessionToken | — |
-| `check_username_tag_availability` | `GET /users/check-tag` | bot | botToken, sessionToken | só nativo |
+| `check_username_tag_availability` | `GET /users/check-tag` | bot | botToken, sessionToken | `$usernameTagAvailable` |
 | `get_user_profile` | `GET /users/{target_id}/profile` | bot | botToken, sessionToken | `$userProfile` |
 | `get_user_by_id` | `GET /users/{user_id}` | bot | botToken, sessionToken | `$user` |
 | `play_entrance_sound` | `POST /voice/channels/{channel_id}/entrance-sound` | fora do cliente de bot | sessionToken | — |

@@ -18,12 +18,12 @@ function required(value: string, code: string, message: string): string {
 }
 
 export const webhookFunctions = defineFunctions(fn => {
-  fn('createWebhook', 'webhooks', 2, 2, '[canal;nome]', 'Cria webhook no canal e retorna suas informações.', async c => {
+  fn('createWebhook', 'webhooks', 2, 2, '[canal;nome]', 'Cria webhook no canal e retorna os dados públicos sem o token.', async c => {
     const channelID = await c.text(0);
     const name = required(await c.text(1), 'WEBHOOK_NAME', 'Informe o nome do webhook.');
     return publicWebhook(await c.ctx.resources.webhooks.create(channelID, name));
   });
-  fn('webhooks', 'webhooks', 0, 1, '[canal?]', 'Lista webhooks do canal (padrão: canal atual).', async c =>
+  fn('webhooks', 'webhooks', 0, 1, '[canal?]', 'Lista webhooks sem tokens. Usa o canal atual por padrão.', async c =>
     (await c.ctx.resources.webhooks.list(c.count ? await c.text(0) : c.ctx.message.channelID)).map(publicWebhook));
   fn('sendWebhook', 'webhooks', 3, 3, '[id;token;texto]', 'Envia via webhook do servidor atual com ManageWebhooks do autor e bot; token não contorna autorização.', async c => {
     const id = required(await c.text(0), 'WEBHOOK_ID', 'Informe o ID do webhook.');

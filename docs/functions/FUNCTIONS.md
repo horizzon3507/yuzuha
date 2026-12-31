@@ -1,7 +1,7 @@
 # Referência das funções
 
 O function mode é opcional e é importado de `yuzuha/functions`.
-Esta referência é gerada do registro executável e cobre **495 funções**. Execute `npm run docs:generate` para atualizá-la.
+Esta referência é gerada do registro executável e cobre **508 funções**. Execute `npm run docs:generate` para atualizá-la.
 
 Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LANGUAGE.md) para índices e semântica.
 
@@ -216,15 +216,23 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$instanceBadges[opções?]` | Lista badges da instância com filtros opcionais; somente donos do bot. |  |
 | `$instanceInfo` | Retorna a descoberta da instância configurada; somente donos do bot. |  |
 | `$oauthApplications` | Lista aplicações OAuth sem clientSecret; somente donos do bot. |  |
+| `$operatorPassRelease` | Retorna a última edição pública do Operator Pass ou vazio. |  |
+| `$operatorPassState[país?]` | Consulta fase, moeda, preço em unidades menores e limite do Operator Pass. |  |
+| `$operatorPassWall[limite?;offset?]` | Lista até 100 operadores do mural público. O limite padrão é 25. |  |
+| `$premiumPrices[país?;distribuição?]` | Consulta moeda, IDs e preços mensais e anuais em unidades menores. |  |
+| `$publicApplication[aplicação]` | Lê o perfil público da aplicação sem credenciais ou URLs de redirecionamento. |  |
+| `$reportFlow[alvo;interface?;idioma?]` | Consulta as opções para denunciar message, user ou guild. Aceita in_app ou dsa. Não envia denúncia. |  |
 | `$resolveEmoji[emoji]` | Resolve emoji por texto, ID ou menção no servidor atual (quando disponível). |  |
 | `$searchDiscoveryGuilds[opções?]` | Busca servidores discovery com opções JSON opcionais; somente donos do bot. |  |
 | `$stickerMetadata[sticker]` | Retorna metadados do sticker pelo ID. |  |
 | `$stickerSource[sticker]` | Consulta o servidor de origem de um sticker; somente donos do bot. |  |
+| `$usernameTagAvailable[nome;tag]` | Informa se o nome e a tag estão disponíveis. Somente donos do bot. |  |
 
 ## invites
 
 | Função | Descrição | Aliases |
 |---|---|---|
+| `$channelInvites[canal?]` | Lista convites do canal. Exige ManageChannels do autor e do bot. |  |
 | `$createInvite[canal;maxUsos?;duracao?]` | Cria um convite; duração como 1h, 0 nunca expira. |  |
 | `$deleteInvite[codigo]` | Apaga um convite por código ou URL. |  |
 | `$invite[codigo]` | Mostra um convite por código ou URL. |  |
@@ -435,12 +443,14 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | Função | Descrição | Aliases |
 |---|---|---|
 | `$addRole[usuário;cargo]` | Adiciona cargo ao usuário. |  |
+| `$botRole[cargo;adicionar]` | Adiciona (true) ou remove (false) um cargo do bot. Exige ManageRoles dos dois e hierarquia. |  |
 | `$createRole[nome;cor?;permissões?]` | Cria cargo; cor #RRGGBB ou número; permissões separadas por vírgula. |  |
 | `$deleteRole[cargo]` | Exclui cargo do servidor. |  |
 | `$editRole[cargo;nome?;cor?;permissões?]` | Edita cargo; texto vazio mantém cada campo. |  |
 | `$hasRole[usuário;cargo]` | Verifica se o usuário possui o cargo. |  |
 | `$moveRole[cargo;posição]` | Move cargo com autorização e hierarquia do autor e do bot; posição a partir de 1. |  |
 | `$removeRole[usuário;cargo]` | Remove cargo do usuário. |  |
+| `$replaceSelfAssignableRoles[seções]` | Substitui todas as seções de cargos selecionáveis. Lista vazia apaga todas. Somente o dono do servidor. |  |
 | `$resetRoleHoistPositions` | Zera separadores de cargos; exige ManageRoles e hierarquia em todos os cargos afetados. |  |
 | `$role[cargo;propriedade?]` | Resolve cargo do servidor atual; retorna o cargo ou uma propriedade. |  |
 | `$roleHasPermission[cargo;permissão]` | Verifica uma permissão do cargo no servidor atual, respeitando Administrator. |  |
@@ -537,6 +547,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 | `$avatar[id;tamanho?]` | URL do avatar; tamanho de 16 a 4096; vazio se ausente. |  |
 | `$banInfo[propriedade;usuário]` | Busca banimento no servidor atual com BanMembers de autor e bot; vazio quando ausente. |  |
 | `$bans[limite?]` | Banimentos do servidor atual; padrão 50, máximo 1000. |  |
+| `$botNickname[apelido]` | Define o apelido local do bot. Vazio remove. Exige ManageNicknames do autor e ChangeNickname do bot. |  |
 | `$channelCounts[canal?;timeout?]` | Solicita contagens ao vivo do canal ao gateway, aguardando o evento correspondente. |  |
 | `$deleteMyMessages` | Pede a exclusão de todas as mensagens do bot no servidor atual, sem credenciais sudo; exige dono do bot e ManageMessages de autor e bot. |  |
 | `$discoveryStatus` | Consulta candidatura, elegibilidade e mínimo de membros; exige ManageGuild de autor e bot. |  |
@@ -595,6 +606,7 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 |---|---|---|
 | `$botVoiceChannel` | Retorna o canal da conexão do bot ou texto vazio. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers. |  |
+| `$entranceSound[canal]` | Toca o som de entrada do bot. Autor e bot precisam estar no canal de voz. |  |
 | `$soundboard[padrão?]` | Lista os sons do servidor. Use true para sons padrão. |  |
 | `$soundCreate[nome;dataURI;volume?]` | Cria um som MP3 ou OGG. Volume entre 0 e 1. |  |
 | `$soundDelete[som]` | Remove um som do servidor. |  |
@@ -625,12 +637,13 @@ Aliases não contam como funções adicionais. Consulte o [guia da linguagem](LA
 
 | Função | Descrição | Aliases |
 |---|---|---|
-| `$createWebhook[canal;nome]` | Cria webhook no canal e retorna suas informações. |  |
+| `$createWebhook[canal;nome]` | Cria webhook no canal e retorna os dados públicos sem o token. |  |
 | `$deleteWebhook[id;token?]` | Apaga webhook do servidor atual com ManageWebhooks; token não contorna autorização. |  |
 | `$deleteWebhookMessage[webhook;mensagem;thread?]` | Apaga uma mensagem do webhook com ManageWebhooks de autor e bot, sem passar o token no script. |  |
 | `$editWebhook[id;nome;token?]` | Renomeia webhook do servidor atual com ManageWebhooks; sem token usa a autenticação do bot. |  |
 | `$editWebhookMessage[webhook;mensagem;texto;thread?]` | Edita até 2000 caracteres de uma mensagem do webhook, sem menções automáticas; exige ManageWebhooks de autor e bot. |  |
 | `$fetchWebhookMessage[webhook;mensagem;thread?]` | Busca uma mensagem do webhook com ManageWebhooks de autor e bot; o script não recebe o token. |  |
+| `$guildWebhooks` | Lista webhooks do servidor sem tokens. Exige ManageWebhooks do autor e do bot. |  |
 | `$sendWebhook[id;token;texto]` | Envia via webhook do servidor atual com ManageWebhooks do autor e bot; token não contorna autorização. |  |
 | `$webhookInfo[propriedade;id]` | Lê webhook do servidor atual com ManageWebhooks de autor e bot; nunca expõe token. |  |
-| `$webhooks[canal?]` | Lista webhooks do canal (padrão: canal atual). |  |
+| `$webhooks[canal?]` | Lista webhooks sem tokens. Usa o canal atual por padrão. |  |

@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **495 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **508 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -216,15 +216,23 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$instanceBadges[options?]` | Lists instance badges with optional filters; bot owners only. |  |
 | `$instanceInfo` | Returns discovery info for the configured instance; bot owners only. |  |
 | `$oauthApplications` | Lists OAuth applications without clientSecret; bot owners only. |  |
+| `$operatorPassRelease` | Read the latest public Operator Pass release or return an empty string. |  |
+| `$operatorPassState[country?]` | Read the Operator Pass phase, currency, price in minor units and purchase limit. |  |
+| `$operatorPassWall[limit?;offset?]` | List up to 100 operators on the public wall. Defaults to 25. |  |
+| `$premiumPrices[country?;distribution?]` | Read currency, price IDs and monthly and yearly prices in minor units. |  |
+| `$publicApplication[application]` | Read an application's public profile without credentials or redirect URLs. |  |
+| `$reportFlow[target;surface?;locale?]` | Read reporting options for message, user or guild. Accepts in_app or dsa. Does not submit a report. |  |
 | `$resolveEmoji[emoji]` | Resolves an emoji by text, ID, or mention in the current server (when available). |  |
 | `$searchDiscoveryGuilds[options?]` | Searches discovery servers with optional JSON options; bot owners only. |  |
 | `$stickerMetadata[sticker]` | Returns sticker metadata by ID. |  |
 | `$stickerSource[sticker]` | Queries the source server of a sticker; bot owners only. |  |
+| `$usernameTagAvailable[name;tag]` | Check username and tag availability. Bot owners only. |  |
 
 ## invites
 
 | Function | Description | Aliases |
 |---|---|---|
+| `$channelInvites[channel?]` | List channel invites. The author and bot need ManageChannels. |  |
 | `$createInvite[channel;maxUses?;duration?]` | Creates an invite; duration like 1h, 0 never expires. |  |
 | `$deleteInvite[code]` | Deletes an invite by code or URL. |  |
 | `$invite[code]` | Shows an invite by code or URL. |  |
@@ -435,12 +443,14 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | Function | Description | Aliases |
 |---|---|---|
 | `$addRole[user;role]` | Adds a role to the user. |  |
+| `$botRole[role;add]` | Add (true) or remove (false) a bot role. Requires ManageRoles for both actors and checks hierarchy. |  |
 | `$createRole[name;color?;permissions?]` | Creates a role; color as #RRGGBB or number; comma-separated permissions. |  |
 | `$deleteRole[role]` | Deletes a role from the server. |  |
 | `$editRole[role;name?;color?;permissions?]` | Edits a role; empty text keeps each field unchanged. |  |
 | `$hasRole[user;role]` | Checks whether the user has the role. |  |
 | `$moveRole[role;position]` | Moves a role with author and bot authorization and hierarchy checks; position starts at 1. |  |
 | `$removeRole[user;role]` | Removes a role from the user. |  |
+| `$replaceSelfAssignableRoles[sections]` | Replace all self-assignable role sections. An empty list removes all sections. Guild owner only. |  |
 | `$resetRoleHoistPositions` | Resets role hoist positions to zero; requires ManageRoles and hierarchy over all affected roles. |  |
 | `$role[role;property?]` | Resolves a role in the current server; returns the role or a property. |  |
 | `$roleHasPermission[role;permission]` | Checks a role permission in the current server, respecting Administrator. |  |
@@ -537,6 +547,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$avatar[id;size?]` | Avatar URL; size from 16 to 4096; empty if absent. |  |
 | `$banInfo[property;user]` | Fetches a ban in the current server with BanMembers for both author and bot; empty when absent. |  |
 | `$bans[limit?]` | Bans of the current server; default 50, maximum 1000. |  |
+| `$botNickname[nickname]` | Set the bot's nickname in this guild. Empty clears it. The author needs ManageNicknames and the bot needs ChangeNickname. |  |
 | `$channelCounts[channel?;timeout?]` | Requests live channel counts from the gateway, waiting for the matching event. |  |
 | `$deleteMyMessages` | Requests deletion of all the bot's messages in the current server, without sudo credentials; requires bot owner and ManageMessages for both author and bot. |  |
 | `$discoveryStatus` | Looks up the application, eligibility and member minimum; requires ManageGuild for both author and bot. |  |
@@ -595,6 +606,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 |---|---|---|
 | `$botVoiceChannel` | Returns the channel of the bot's connection or empty text. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Updates the bot's mute/deaf; requires the bot's same channel or MoveMembers. |  |
+| `$entranceSound[channel]` | Play the bot's entrance sound. The author and bot must be in the voice channel. |  |
 | `$soundboard[default?]` | List guild sounds or pass true for default sounds. |  |
 | `$soundCreate[name;dataURI;volume?]` | Create an MP3 or OGG sound with volume from 0 to 1. |  |
 | `$soundDelete[sound]` | Remove a guild sound. |  |
@@ -625,12 +637,13 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$createWebhook[channel;name]` | Creates a webhook in the channel and returns its info. |  |
+| `$createWebhook[channel;name]` | Create a webhook and return its public details without a token. |  |
 | `$deleteWebhook[id;token?]` | Deletes a webhook in the current server with ManageWebhooks; token does not bypass authorization. |  |
 | `$deleteWebhookMessage[webhook;message;thread?]` | Deletes a webhook message with author and bot ManageWebhooks, without passing the token in the script. |  |
 | `$editWebhook[id;name;token?]` | Renames a webhook in the current server with ManageWebhooks; without a token, uses bot authentication. |  |
 | `$editWebhookMessage[webhook;message;text;thread?]` | Edits up to 2000 characters of a webhook message, without automatic mentions; requires author and bot ManageWebhooks. |  |
 | `$fetchWebhookMessage[webhook;message;thread?]` | Fetches a webhook message with author and bot ManageWebhooks; the script does not receive the token. |  |
+| `$guildWebhooks` | List guild webhooks without tokens. The author and bot need ManageWebhooks. |  |
 | `$sendWebhook[id;token;text]` | Sends via a webhook in the current server with author and bot ManageWebhooks; token does not bypass authorization. |  |
 | `$webhookInfo[property;id]` | Reads a webhook in the current server with author and bot ManageWebhooks; never exposes the token. |  |
-| `$webhooks[channel?]` | Lists webhooks in the channel (default: current channel). |  |
+| `$webhooks[channel?]` | List webhooks without tokens. Defaults to the current channel. |  |

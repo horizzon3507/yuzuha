@@ -1,10 +1,10 @@
 {
   "createWebhook": {
-    "description": "Creates a webhook in the channel and returns its info.",
+    "description": "Create a webhook and return its public details without a token.",
     "usage": "$createWebhook[channel;name]"
   },
   "webhooks": {
-    "description": "Lists webhooks in the channel (default: current channel).",
+    "description": "List webhooks without tokens. Defaults to the current channel.",
     "usage": "$webhooks[channel?]"
   },
   "sendWebhook": {

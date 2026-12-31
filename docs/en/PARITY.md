@@ -12,7 +12,7 @@ syntax. Both modes use the same context and the same services.
 
 The SDK matrix classifies **1,001 of 1,001 in-scope items** across 1,945 IDs.
 It maps 461 directly and 540 through equivalent operations. It excludes 944,
-with zero pending IDs. The registry has **495 canonical functions**.
+with zero pending IDs. The registry has **508 canonical functions**.
 The [HTTP client](FLUXER-API.md) has its own scope and tests.
 These counts do not measure every argument, response or permission.
 
@@ -122,7 +122,7 @@ to list added, changed and removed declarations, including overloads.
 | State and cases | `ctx.data`, TTL, userFor, cross-key transaction, and stores | Variables, TTL, increments, lists, cases, and dataTransaction with declarative operations |
 | Scheduling | `ctx.scheduler`, cron/timezones, bounded concurrency, history, heartbeat, and controls | schedule, scheduleEvery, scheduleCron, controls, history, re-execution, and retry with jitter |
 | HTTP | `request`, `requestBytes`, `stream`, `multipart`, `withPolicy`, and cancellation | `$http`, `$httpJson`, `$httpMultipart`, and image downloads with per-command network policy |
-| CLI, plugins, commands, and middleware | Yuzuha-native features; lint/catalogs/scenarios and data maintenance | 495 canonical functions; script commands and script events |
+| CLI, plugins, commands, and middleware | Yuzuha-native features; lint/catalogs/scenarios and data maintenance | 508 canonical functions; script commands and script events |
 | Card composition | `ctx.canvas`, `yuzuha/canvas` (in-process napi), and `yuzuha/canvas/card` (isolated builder), with optional peer `@napi-rs/canvas`; sending through context | 12 `$canvas*` functions for private per-execution scenes; sending without automatic return |
 
 Yuzuha's native layer — the primary path — adds argument and flag schemas
