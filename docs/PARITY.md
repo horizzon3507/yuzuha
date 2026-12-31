@@ -11,7 +11,7 @@ Yuzuha. Os dois modos usam o mesmo contexto e os mesmos serviços.
 ## O que significa paridade
 
 A matriz do SDK classifica **1.001 dos 1.001 itens no escopo** entre 1.945 IDs.
-São 461 mapeamentos diretos, 540 equivalências, 944 exclusões e zero IDs
+São 464 mapeamentos diretos, 537 equivalências, 944 exclusões e zero IDs
 pendentes. O registro tem **508 funções canônicas**.
 O [cliente HTTP](FLUXER-API.md) tem escopo e testes próprios.
 Essas contagens não medem cada argumento, resposta ou permissão.

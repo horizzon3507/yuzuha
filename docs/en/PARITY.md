@@ -11,7 +11,7 @@ syntax. Both modes use the same context and the same services.
 ## What parity means
 
 The SDK matrix classifies **1,001 of 1,001 in-scope items** across 1,945 IDs.
-It maps 461 directly and 540 through equivalent operations. It excludes 944,
+It maps 464 directly and 537 through equivalent operations. It excludes 944,
 with zero pending IDs. The registry has **508 canonical functions**.
 The [HTTP client](FLUXER-API.md) has its own scope and tests.
 These counts do not measure every argument, response or permission.

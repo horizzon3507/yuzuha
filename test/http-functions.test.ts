@@ -137,3 +137,36 @@ test('som de entrada exige conexão e permissões efetivas de autor e bot', asyn
     assert.deepEqual(calls, []);
   }
 });
+
+test('listas autorizadas usam a entidade certa do SDK por canal ou servidor', async () => {
+  const { createInvitesResources } = await import('../src/infrastructure/fluxer/resources/invites.js');
+  const { createWebhooksResources } = await import('../src/infrastructure/fluxer/resources/webhooks.js');
+  const calls: string[] = [];
+  const invite = { code: 'abc', guildSnapshot: { id: '100', features: [] }, channelSnapshot: { id: '200' },
+    isGuild: () => true, isGroupDM: () => false };
+  const hook = { id: '2', name: 'updates', channelId: '200', guildId: '100', token: 'secret' };
+  const client = {
+    channels: { async fetch(id: string) {
+      return { isGuild: () => true, createWebhook() {},
+        async fetchInvites() { calls.push('invites:' + id); return [invite]; },
+        async fetchWebhooks() { calls.push('channel:' + id); return [hook]; } };
+    } },
+    guilds: { async resolve(id: string) {
+      return { async fetchWebhooks() { calls.push('guild:' + id); return [hook]; } };
+    } },
+  } as unknown as Client;
+  const resources = mockResources({
+    channels: { async get(id) { return { id, name: 'test', type: 0, guildID: '100', position: 0,
+      topic: null, slowmode: 0, nsfw: false, parentID: null }; } },
+    webhooks: createWebhooksResources(client), invites: createInvitesResources(client),
+  });
+  const ctx = new CommandContext({ resources, transport: new MockTransport(), store: new MemoryStore(),
+    command: { name: 'test' }, cooldown: () => 0, message: mockMessage('!test') });
+  const runtime = registerBuiltins(new Runtime());
+  for (const script of ['$channelInvites', '$webhooks', '$guildWebhooks']) {
+    const result = await runtime.execute(runtime.compile(script), ctx);
+    assert.ok(Array.isArray(result) && result.length === 1);
+    assert.doesNotMatch(JSON.stringify(result), /secret/);
+  }
+  assert.deepEqual(calls, ['invites:200', 'channel:200', 'guild:100']);
+});

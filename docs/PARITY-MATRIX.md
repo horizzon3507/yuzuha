@@ -19,8 +19,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 
 | Status | Itens |
 |---|---:|
-| function | 461 |
-| equivalent | 540 |
+| function | 464 |
+| equivalent | 537 |
 | excluded | 944 |
 | pending | 0 |
 
@@ -1302,7 +1302,7 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#Guild.fetchSticker` | method | equivalent | $sticker | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Guild.fetchStickers` | method | equivalent | $stickers | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#Guild.fetchVanityURL` | method | function | $vanity | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
-| `@fluxerjs/core#Guild.fetchWebhooks` | method | equivalent | $webhooks | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
+| `@fluxerjs/core#Guild.fetchWebhooks` | method | function | $guildWebhooks | Lista webhooks do servidor com ManageWebhooks dos dois atores e omite tokens. |
 | `@fluxerjs/core#Guild.icon` | property | equivalent | $guild | $guild expõe icon no objeto normalizado e na leitura por propriedade; objetos/arrays são JSON, null é vazio. |
 | `@fluxerjs/core#Guild.iconURL` | method | function | $guildIcon | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
 | `@fluxerjs/core#Guild.id` | property | equivalent | $guild, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
@@ -1356,8 +1356,8 @@ Pacotes: @fluxerjs/core, @fluxerjs/builders, @fluxerjs/types, @fluxerjs/voice, @
 | `@fluxerjs/core#GuildChannel.createInvite` | method | equivalent | $createInvite | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#GuildChannel.createWebhook` | method | equivalent | $createWebhook | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
 | `@fluxerjs/core#GuildChannel.edit` | method | function | $editChannel | Operação por builtin e recurso/serviço compartilhado; ver contrato de argumentos na referência. |
-| `@fluxerjs/core#GuildChannel.fetchInvites` | method | equivalent | $invites, $arrayFilter, $prop | Lista convites do servidor atual com ManageGuild de autor e bot; filtrar channelID seleciona os convites do canal, sem manager SDK. |
-| `@fluxerjs/core#GuildChannel.fetchWebhooks` | method | equivalent | $webhooks | Acesso por builtin ao recurso autorizado correspondente; resolve/fetch usa busca normalizada, não instância SDK. |
+| `@fluxerjs/core#GuildChannel.fetchInvites` | method | function | $channelInvites | Lista convites do canal com ManageChannels do autor e do bot. |
+| `@fluxerjs/core#GuildChannel.fetchWebhooks` | method | function | $webhooks | Lista webhooks do canal com ManageWebhooks dos dois atores e omite tokens. |
 | `@fluxerjs/core#GuildChannel.guildId` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#GuildChannel.name` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
 | `@fluxerjs/core#GuildChannel.parentId` | property | equivalent | $channel, $prop | Valor normalizado pelo recurso da entidade; $prop seleciona o campo (IDs usam sufixo ID). |
