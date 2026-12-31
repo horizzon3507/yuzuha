@@ -304,8 +304,8 @@ export interface NormalizedBaseline {
   history: { seq: number; signature: string }[];
 }
 
-function caseSignature(item: CaseRecord): string {
-  return JSON.stringify([
+function caseValues(item: CaseRecord) {
+  return [
     item.action,
     item.targetID,
     item.moderatorID,
@@ -315,11 +315,11 @@ function caseSignature(item: CaseRecord): string {
     item.channelID !== undefined ? 1 : 0,
     item.duration ?? null,
     item.enabled === undefined ? null : (item.enabled ? 1 : 0),
-  ]);
+  ];
 }
 
-function scheduleSignature(item: ScheduleRecord): string {
-  return JSON.stringify([
+function scheduleValues(item: ScheduleRecord) {
+  return [
     item.guildID,
     item.channelID,
     item.authorID,
@@ -340,7 +340,7 @@ function scheduleSignature(item: ScheduleRecord): string {
     item.timezone ?? null,
     item.missedRun ?? null,
     schedulePresentFields(item),
-  ]);
+  ];
 }
 
 function historySignature(item: ScheduleExecutionRecord): string {
@@ -420,7 +420,7 @@ export function readNormalizedStateWithBaseline(
     casesBaseline.set(JSON.stringify([record.guildID, record.id]), {
       guildID: record.guildID,
       id: record.id,
-      signature: caseSignature(record),
+      signature: JSON.stringify(caseValues(record)),
     });
   }
 
@@ -428,7 +428,7 @@ export function readNormalizedStateWithBaseline(
   const selectHistory = statements?.selectHistory ?? db.prepare('SELECT seq, id, task_json, started_at, finished_at, status, retryable, error_code FROM yuzuha_schedule_history ORDER BY seq ASC');
   const schedules = selectSchedules.all().map(row => {
     const item = hydrateScheduleRow(row);
-    schedulesBaseline.push({ id: item.id, signature: scheduleSignature(item) });
+    schedulesBaseline.push({ id: item.id, signature: JSON.stringify(scheduleValues(item)) });
     return item;
   });
   const history = selectHistory.all().map(row => {
@@ -459,102 +459,32 @@ export function readNormalizedState(db: DatabaseSync, statements?: SQLiteStateme
   return readNormalizedStateWithBaseline(db, statements).state;
 }
 
-function runInsertSchedule(stmt: StatementSync, item: ScheduleRecord): void {
-  stmt.run(
-    item.id,
-    item.guildID,
-    item.channelID,
-    item.authorID,
-    item.command,
-    item.input,
-    item.due,
-    item.interval ?? null,
-    item.attempts,
-    item.runningAt ?? null,
-    item.paused ? 1 : 0,
-    item.claimID ?? null,
-    item.maxAttempts ?? null,
-    item.retryDelayMs ?? null,
-    item.retryBackoff ?? null,
-    item.priority ?? 0,
-    item.retryJitter ?? null,
-    item.cron ?? null,
-    item.timezone ?? null,
-    item.missedRun ?? null,
-    schedulePresentFields(item),
-  );
-}
-
-function runUpdateSchedule(stmt: StatementSync, item: ScheduleRecord): void {
-  stmt.run(
-    item.guildID,
-    item.channelID,
-    item.authorID,
-    item.command,
-    item.input,
-    item.due,
-    item.interval ?? null,
-    item.attempts,
-    item.runningAt ?? null,
-    item.paused ? 1 : 0,
-    item.claimID ?? null,
-    item.maxAttempts ?? null,
-    item.retryDelayMs ?? null,
-    item.retryBackoff ?? null,
-    item.priority ?? 0,
-    item.retryJitter ?? null,
-    item.cron ?? null,
-    item.timezone ?? null,
-    item.missedRun ?? null,
-    schedulePresentFields(item),
-    item.id,
-  );
-}
-
 function syncVariables(
   db: DatabaseSync,
   state: Readonly<State>,
-  statements: SQLiteStatements | undefined,
+  statements: SQLiteStatements,
   baseline: NormalizedBaseline | undefined,
 ): void {
   const expirations = state.variableExpirations ?? {};
-  const insertScoped = statements?.insertVariable
-    ?? db.prepare('INSERT OR REPLACE INTO yuzuha_variables (scope, subject, name_key, name_json, value_json, expires_at) VALUES (?, ?, ?, ?, ?, ?)');
-  const insertRaw = statements?.insertRawVariable
-    ?? db.prepare('INSERT OR REPLACE INTO yuzuha_raw_variables (key, value_json, expires_at) VALUES (?, ?, ?)');
+  const insertScoped = statements.insertVariable;
+  const insertRaw = statements.insertRawVariable;
 
-  if (!baseline) {
-    db.exec('DELETE FROM yuzuha_variables; DELETE FROM yuzuha_raw_variables;');
-    for (const [key, value] of Object.entries(state.variables)) {
-      const expiry = Object.hasOwn(expirations, key) ? expirations[key]! : null;
-      const parts = variableIdentity(key);
-      if (parts) {
-        insertScoped.run(parts[0], parts[1], variableNameKey(parts[2]), JSON.stringify(parts[2]), JSON.stringify(value), expiry);
-      } else {
-        insertRaw.run(key, JSON.stringify(value), expiry);
-      }
-    }
-    for (const [key, expiry] of Object.entries(expirations)) {
-      if (!Object.hasOwn(state.variables, key)) insertRaw.run(key, null, expiry);
-    }
-    return;
-  }
-
-  const seenScoped = new Set<string>();
-  const seenRaw = new Set<string>();
+  if (!baseline) db.exec('DELETE FROM yuzuha_variables; DELETE FROM yuzuha_raw_variables;');
+  const seenScoped = baseline && new Set<string>();
+  const seenRaw = baseline && new Set<string>();
   for (const [key, value] of Object.entries(state.variables)) {
     const expiry = Object.hasOwn(expirations, key) ? expirations[key]! : null;
     const valueJson = JSON.stringify(value);
     const parts = variableIdentity(key);
     if (parts) {
-      seenScoped.add(key);
-      const prev = baseline.scopedVars.get(key);
+      seenScoped?.add(key);
+      const prev = baseline?.scopedVars.get(key);
       if (!prev || prev.valueJson !== valueJson || prev.expiresAt !== expiry) {
         insertScoped.run(parts[0], parts[1], variableNameKey(parts[2]), JSON.stringify(parts[2]), valueJson, expiry);
       }
     } else {
-      seenRaw.add(key);
-      const prev = baseline.rawVars.get(key);
+      seenRaw?.add(key);
+      const prev = baseline?.rawVars.get(key);
       if (!prev || prev.valueJson !== valueJson || prev.expiresAt !== expiry) {
         insertRaw.run(key, valueJson, expiry);
       }
@@ -562,19 +492,19 @@ function syncVariables(
   }
   for (const [key, expiry] of Object.entries(expirations)) {
     if (Object.hasOwn(state.variables, key)) continue;
-    seenRaw.add(key);
-    const prev = baseline.rawVars.get(key);
+    seenRaw?.add(key);
+    const prev = baseline?.rawVars.get(key);
     if (!prev || prev.valueJson !== null || prev.expiresAt !== expiry) {
       insertRaw.run(key, null, expiry);
     }
   }
 
-  const deleteScoped = statements?.deleteVariable
-    ?? db.prepare('DELETE FROM yuzuha_variables WHERE scope=? AND subject=? AND name_key=?');
+  if (!baseline || !seenScoped || !seenRaw) return;
+  const deleteScoped = statements.deleteVariable;
   for (const [key, prev] of baseline.scopedVars) {
     if (!seenScoped.has(key)) deleteScoped.run(prev.scope, prev.subject, prev.nameKey);
   }
-  const deleteRaw = statements?.deleteRawVariable ?? db.prepare('DELETE FROM yuzuha_raw_variables WHERE key=?');
+  const deleteRaw = statements.deleteRawVariable;
   for (const key of baseline.rawVars.keys()) {
     if (!seenRaw.has(key)) deleteRaw.run(key);
   }
@@ -583,40 +513,24 @@ function syncVariables(
 function syncCases(
   db: DatabaseSync,
   state: Readonly<State>,
-  statements: SQLiteStatements | undefined,
+  statements: SQLiteStatements,
   baseline: NormalizedBaseline | undefined,
 ): void {
-  const insertCase = statements?.insertCase
-    ?? db.prepare('INSERT OR REPLACE INTO yuzuha_cases (guild_id, id, action, target_id, moderator_id, reason, created_at, channel_id, channel_id_present, duration, enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-  if (!baseline) {
-    db.exec('DELETE FROM yuzuha_cases;');
-    for (const list of Object.values(state.cases)) {
-      for (const item of list) {
-        insertCase.run(
-          item.guildID, item.id, item.action, item.targetID, item.moderatorID, item.reason, item.createdAt,
-          item.channelID ?? null, item.channelID !== undefined ? 1 : 0,
-          item.duration ?? null, item.enabled === undefined ? null : (item.enabled ? 1 : 0),
-        );
-      }
-    }
-    return;
-  }
-
+  if (!baseline) db.exec('DELETE FROM yuzuha_cases;');
   const seen = new Set<string>();
   for (const list of Object.values(state.cases)) {
     for (const item of list) {
-      const mapKey = JSON.stringify([item.guildID, item.id]);
-      seen.add(mapKey);
-      const signature = caseSignature(item);
-      if (baseline.cases.get(mapKey)?.signature === signature) continue;
-      insertCase.run(
-        item.guildID, item.id, item.action, item.targetID, item.moderatorID, item.reason, item.createdAt,
-        item.channelID ?? null, item.channelID !== undefined ? 1 : 0,
-        item.duration ?? null, item.enabled === undefined ? null : (item.enabled ? 1 : 0),
-      );
+      const values = caseValues(item);
+      if (baseline) {
+        const mapKey = JSON.stringify([item.guildID, item.id]);
+        seen.add(mapKey);
+        if (baseline.cases.get(mapKey)?.signature === JSON.stringify(values)) continue;
+      }
+      statements.insertCase.run(item.guildID, item.id, ...values);
     }
   }
-  const deleteCase = statements?.deleteCase ?? db.prepare('DELETE FROM yuzuha_cases WHERE guild_id=? AND id=?');
+  if (!baseline) return;
+  const deleteCase = statements.deleteCase;
   for (const [mapKey, prev] of baseline.cases) {
     if (!seen.has(mapKey)) deleteCase.run(prev.guildID, prev.id);
   }
@@ -625,18 +539,14 @@ function syncCases(
 function syncSchedules(
   db: DatabaseSync,
   schedules: readonly ScheduleRecord[],
-  statements: SQLiteStatements | undefined,
+  statements: SQLiteStatements,
   baseline: NormalizedBaseline | undefined,
 ): void {
-  const insertSchedule = statements?.insertSchedule ?? db.prepare(`INSERT INTO yuzuha_schedules (
-    id, guild_id, channel_id, author_id, command, input, due, interval_ms, attempts,
-    running_at, paused, claim_id, max_attempts, retry_delay_ms, retry_backoff,
-    priority, retry_jitter, cron, timezone, missed_run, present_fields
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const insert = (item: ScheduleRecord) => statements.insertSchedule.run(item.id, ...scheduleValues(item));
 
   if (!baseline) {
     db.exec('DELETE FROM yuzuha_schedules;');
-    for (const item of schedules) runInsertSchedule(insertSchedule, item);
+    for (const item of schedules) insert(item);
     return;
   }
 
@@ -667,82 +577,63 @@ function syncSchedules(
 
   if (!canDelta) {
     db.exec('DELETE FROM yuzuha_schedules;');
-    for (const item of schedules) runInsertSchedule(insertSchedule, item);
+    for (const item of schedules) insert(item);
     return;
   }
 
-  const deleteSchedule = statements?.deleteSchedule ?? db.prepare('DELETE FROM yuzuha_schedules WHERE id=?');
+  const deleteSchedule = statements.deleteSchedule;
   for (const prev of baseline.schedules) {
     if (!nextIDs.has(prev.id)) deleteSchedule.run(prev.id);
   }
-  const updateSchedule = statements?.updateSchedule ?? db.prepare(`UPDATE yuzuha_schedules SET
-    guild_id=?, channel_id=?, author_id=?, command=?, input=?, due=?, interval_ms=?, attempts=?,
-    running_at=?, paused=?, claim_id=?, max_attempts=?, retry_delay_ms=?, retry_backoff=?,
-    priority=?, retry_jitter=?, cron=?, timezone=?, missed_run=?, present_fields=?
-    WHERE id=?`);
+  const updateSchedule = statements.updateSchedule;
   for (const item of schedules) {
     const prev = prevByID.get(item.id);
-    if (!prev) runInsertSchedule(insertSchedule, item);
-    else if (prev.signature !== scheduleSignature(item)) runUpdateSchedule(updateSchedule, item);
+    if (!prev) insert(item);
+    else {
+      const values = scheduleValues(item);
+      if (prev.signature !== JSON.stringify(values)) updateSchedule.run(...values, item.id);
+    }
   }
+}
+
+// Longest suffix of persisted rows that is also a prefix of the requested history.
+// A prefix table keeps repeated execution records linear even after a large rotation.
+function retainedHistory(previous: NormalizedBaseline['history'], history: readonly ScheduleExecutionRecord[]): number {
+  const n = Math.min(previous.length, history.length);
+  if (!n) return 0;
+  const next = history.slice(0, n).map(historySignature);
+  const prefix = new Uint32Array(n);
+  const advance = (length: number, value: string) => {
+    while (length && next[length] !== value) length = prefix[length - 1]!;
+    return next[length] === value ? length + 1 : 0;
+  };
+  for (let i = 1; i < n; i++) prefix[i] = advance(prefix[i - 1]!, next[i]!);
+  let kept = 0;
+  for (let i = previous.length - n; i < previous.length; i++) kept = advance(kept, previous[i]!.signature);
+  return kept;
 }
 
 function syncHistory(
   db: DatabaseSync,
   history: readonly ScheduleExecutionRecord[],
-  statements: SQLiteStatements | undefined,
+  statements: SQLiteStatements,
   baseline: NormalizedBaseline | undefined,
 ): void {
-  const insertHistory = statements?.insertHistory
-    ?? db.prepare('INSERT INTO yuzuha_schedule_history (id, task_json, started_at, finished_at, status, retryable, error_code) VALUES (?, ?, ?, ?, ?, ?, ?)');
-  if (!baseline || history.length === 0) {
-    if (!baseline || baseline.history.length > 0) db.exec('DELETE FROM yuzuha_schedule_history;');
-    for (const item of history) {
-      insertHistory.run(item.id, JSON.stringify(item.task), item.startedAt, item.finishedAt, item.status, item.retryable ? 1 : 0, item.errorCode ?? null);
-    }
-    return;
-  }
-
-  const prev = baseline.history;
-  const nextSignatures = history.map(historySignature);
-  let overlapOffset = prev.length;
-  for (let offset = 0; offset < prev.length; offset++) {
-    const remaining = prev.length - offset;
-    if (remaining > history.length) continue;
-    let matches = true;
-    for (let i = 0; i < remaining; i++) {
-      if (prev[offset + i]!.signature !== nextSignatures[i]) {
-        matches = false;
-        break;
-      }
-    }
-    if (matches) {
-      overlapOffset = offset;
-      break;
-    }
-  }
-
-  if (overlapOffset === prev.length && prev.length > 0) {
-    db.exec('DELETE FROM yuzuha_schedule_history;');
-    for (const item of history) {
-      insertHistory.run(item.id, JSON.stringify(item.task), item.startedAt, item.finishedAt, item.status, item.retryable ? 1 : 0, item.errorCode ?? null);
-    }
-    return;
-  }
-
-  const deleteSeq = statements?.deleteHistorySeq ?? db.prepare('DELETE FROM yuzuha_schedule_history WHERE seq=?');
-  for (let i = 0; i < overlapOffset; i++) deleteSeq.run(prev[i]!.seq);
-  const kept = prev.length - overlapOffset;
+  const previous = baseline?.history ?? [];
+  const kept = retainedHistory(previous, history);
+  if (!baseline || (kept === 0 && previous.length > 0)) db.exec('DELETE FROM yuzuha_schedule_history;');
+  else for (let i = 0; i < previous.length - kept; i++) statements.deleteHistorySeq.run(previous[i]!.seq);
   for (let i = kept; i < history.length; i++) {
     const item = history[i]!;
-    insertHistory.run(item.id, JSON.stringify(item.task), item.startedAt, item.finishedAt, item.status, item.retryable ? 1 : 0, item.errorCode ?? null);
+    statements.insertHistory.run(item.id, JSON.stringify(item.task), item.startedAt, item.finishedAt,
+      item.status, item.retryable ? 1 : 0, item.errorCode ?? null);
   }
 }
 
 export function writeNormalizedState(
   db: DatabaseSync,
   state: Readonly<State>,
-  statements?: SQLiteStatements,
+  statements: SQLiteStatements = prepareSQLiteStatements(db),
   baseline?: NormalizedBaseline,
 ): void {
   const seenScheduleIDs = new Set<string>();
@@ -756,8 +647,7 @@ export function writeNormalizedState(
   const hasExpirations = state.variableExpirations !== undefined;
   const hasHistory = state.scheduleHistory !== undefined;
   if (!baseline || baseline.hasExpirations !== hasExpirations || baseline.hasHistory !== hasHistory) {
-    const upsertMeta = statements?.upsertMeta
-      ?? db.prepare('INSERT OR REPLACE INTO yuzuha_meta (id, schema_version, has_expirations, has_history) VALUES (1, ?, ?, ?)');
+    const upsertMeta = statements.upsertMeta;
     upsertMeta.run(SQLITE_SCHEMA_VERSION, hasExpirations ? 1 : 0, hasHistory ? 1 : 0);
   }
 
