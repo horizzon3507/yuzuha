@@ -59,10 +59,10 @@ try {
   const consumer = join(temporary, 'consumer');
   await mkdir(consumer);
   await writeFile(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module',
-    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.4.0', '@fluxerjs/collection': '3.4.0',
-      '@fluxerjs/core': '3.4.0', '@fluxerjs/rest': '3.4.0', '@fluxerjs/sharding': '3.4.0', '@fluxerjs/sharding-redis': '3.4.0', '@fluxerjs/types': '3.4.0',
-      '@fluxerjs/util': '3.4.0', '@fluxerjs/voice': '3.4.0', '@fluxerjs/ws': '3.4.0' },
-    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.4.0' }, '@fluxerjs/sharding-redis': { '@fluxerjs/core': '3.4.0' } } }));
+    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.5.0', '@fluxerjs/collection': '3.5.0',
+      '@fluxerjs/core': '3.5.0', '@fluxerjs/rest': '3.5.0', '@fluxerjs/sharding': '3.5.0', '@fluxerjs/sharding-redis': '3.5.0', '@fluxerjs/types': '3.5.0',
+      '@fluxerjs/util': '3.5.0', '@fluxerjs/voice': '3.5.0', '@fluxerjs/ws': '3.5.0' },
+    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.5.0' }, '@fluxerjs/sharding-redis': { '@fluxerjs/core': '3.5.0' } } }));
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
   await run(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';

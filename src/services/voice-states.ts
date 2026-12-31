@@ -144,6 +144,17 @@ export class VoiceStateTracker {
     for (const raw of states) this.apply(raw, guildID);
   }
 
+  /** O snapshot do palco não inclui a conexão do próprio bot. */
+  syncStage(guildID: string, channelID: string, states: readonly RawVoiceStatePayload[], selfID?: string): void {
+    if (!guildID || !channelID) return;
+    this.evictChannelFromGuild(guildID, channelID, selfID);
+    for (const state of states) {
+      if (!state || pickChannelID(state) !== channelID || (state.user_id ?? state.userId ?? state.userID) === selfID) continue;
+      if ((state.guild_id ?? state.guildId ?? state.guildID ?? guildID) !== guildID) continue;
+      this.apply({ ...state, guild_id: guildID });
+    }
+  }
+
   /** Aplica uma atualização individual de estado de voz (`voiceStateUpdate`). */
   apply(raw: RawVoiceStatePayload, fallbackGuildID?: string): void {
     if (!raw || typeof raw !== 'object') return;
@@ -189,11 +200,11 @@ export class VoiceStateTracker {
     members.set(userID, state);
   }
 
-  private evictChannelFromGuild(guildID: string, channelID: string): void {
+  private evictChannelFromGuild(guildID: string, channelID: string, preserveID?: string): void {
     const members = this.guilds.get(guildID);
     if (!members) return;
     for (const [userID, state] of members) {
-      if (state.channelID === channelID) {
+      if (state.channelID === channelID && userID !== preserveID) {
         members.delete(userID);
         this.total--;
       }

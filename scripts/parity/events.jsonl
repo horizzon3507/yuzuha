@@ -68,3 +68,12 @@
 {"id":"@fluxerjs/core#ClientEvents:guildHealthUpdate","area":"events","status":"function","note":"scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto.","functions":["$eventName","$eventData"]}
 {"id":"@fluxerjs/core#ClientEvents:operatorPassUpdate","area":"events","status":"function","note":"scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto.","functions":["$eventName","$eventData"]}
 {"id":"@fluxerjs/core#ClientEvents:voiceSignal","area":"events","status":"function","note":"scriptEvent adapta este evento com payload normalizado, limitado e redigido; $eventData e os seletores $event* leem seu contexto.","functions":["$eventName","$eventData"]}
+{"id":"@fluxerjs/core#ClientEvents:stageAudienceListUpdate","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:stageCountsUpdate","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:stageInstanceCreate","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:stageInstanceDelete","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:stageInstanceUpdate","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:stageVoiceStatesSync","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/core#ClientEvents:voiceJoinQueued","area":"events","status":"function","functions":["$eventData"],"note":"Evento de palco adaptado com campos públicos e limites de itens."}
+{"id":"@fluxerjs/voice#VoiceManagerEvents:connectionMigrate","area":"events","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceManagerEvents:stageJoinQueued","area":"events","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}

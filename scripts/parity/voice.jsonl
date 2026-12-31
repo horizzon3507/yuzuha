@@ -68,3 +68,65 @@
 {"id":"@fluxerjs/voice#defaultVoiceScheme","area":"voice","status":"excluded","note":"Configuração de esquema de voz é selecionada pela infraestrutura nativa, sem operação de script.","reason":"internal"}
 {"id":"@fluxerjs/voice#isLiveKitEndpoint","area":"voice","status":"excluded","note":"Predicado interno de roteamento LiveKit pertence ao adaptador de voz nativo.","reason":"internal"}
 {"id":"@fluxerjs/voice#resolveLiveKitToken","area":"voice","status":"excluded","note":"Token de sessão de voz é credencial efêmera e não é exposto a scripts.","reason":"credentials"}
+{"id":"@fluxerjs/core#Channel.isStage","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#Channel.isVoiceBased","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#Guild.maxStageVideoChannelUsers","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#Guild.stageInstances","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageChannel._patchCounts","area":"voice","status":"excluded","reason":"internal","note":"Referência interna ao cliente ou atualização privada de cache."}
+{"id":"@fluxerjs/core#StageChannel.counts","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.createStageInstance","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.fetchStageInstance","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.inviteToSpeak","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.isLive","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.moveToAudience","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.setRequestToSpeak","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.setSuppressed","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageChannel.stageInstance","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageCounts","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageCountsUpdatePayload","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageInstance","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageInstance._patch","area":"voice","status":"excluded","reason":"internal","note":"Referência interna ao cliente ou atualização privada de cache."}
+{"id":"@fluxerjs/core#StageInstance.channel","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.channelId","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.client","area":"voice","status":"excluded","reason":"internal","note":"Referência interna ao cliente ou atualização privada de cache."}
+{"id":"@fluxerjs/core#StageInstance.constructor","area":"voice","status":"excluded","reason":"lifecycle","note":"Construção gerenciada pelo SDK."}
+{"id":"@fluxerjs/core#StageInstance.createdAt","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.createdTimestamp","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.delete","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.discoverableDisabled","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.edit","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.guild","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.guildId","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.guildScheduledEventId","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.id","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.privacyLevel","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.setTopic","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.toJSON","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstance.topic","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/core#StageInstanceCreateOptions","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageInstanceDeleteOptions","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/core#StageInstanceEditOptions","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#APIStageCount","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#APIStageInstance","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayStageAudienceListItem","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayStageAudienceListUpdateDispatchData","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayStageCountsUpdateDispatchData","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayStageInstanceDispatchData","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayStageVoiceStatesSyncDispatchData","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GatewayVoiceJoinQueuedDispatchData","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#GuildStageVoiceChannelCreateRequest","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#RESTPatchCurrentUserVoiceStateBody","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#RESTPatchStageInstanceBody","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#RESTPatchUserVoiceStateBody","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#RESTPostStageInstanceBody","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/types#StageInstancePrivacyLevel","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/types#stageVoiceRole","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/types#StageVoiceRole","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/voice#parseParticipantUserId","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceJoinOptions","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}
+{"id":"@fluxerjs/voice#VoiceManager.getSelfVoiceState","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceManager.getStageRole","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceManager.setStageRequestToSpeak","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceManager.setStageSpeaker","area":"voice","status":"pending","note":"Operação de palco ou voz do SDK 3.5.0 em revisão."}
+{"id":"@fluxerjs/voice#VoiceManagerEvents","area":"voice","status":"excluded","reason":"data-only","note":"Declaração de tipo ou identidade de classe. Operações classificadas separadamente."}

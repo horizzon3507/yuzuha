@@ -401,6 +401,23 @@ export function adaptClientEvent<K extends ClientEventName>(name: K, args: Reado
       }
       break;
     }
+    case 'stageInstanceCreate':
+    case 'stageInstanceUpdate':
+    case 'stageInstanceDelete':
+    case 'stageCountsUpdate': {
+      const stage = raw[name === 'stageInstanceUpdate' ? 1 : 0] as ClientEvents['stageCountsUpdate'][0] | undefined;
+      event.guildID = stage?.guildId ?? null;
+      event.channelID = stage?.channelId ?? null;
+      break;
+    }
+    case 'stageVoiceStatesSync':
+    case 'stageAudienceListUpdate':
+    case 'voiceJoinQueued': {
+      const [data] = raw as Readonly<ClientEvents['voiceJoinQueued']>;
+      event.guildID = data?.guild_id ?? null;
+      event.channelID = data?.channel_id ?? null;
+      break;
+    }
     case 'voiceStatesSync': {
       const [data] = raw as Readonly<ClientEvents['voiceStatesSync']>;
       if (data) event.guildID = data.guildId ?? null;

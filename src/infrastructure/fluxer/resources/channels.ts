@@ -297,7 +297,7 @@ function validatePermission(name: string): void {
 }
 function lockPermission(channel: GuildChannel, permission?: string): string {
   if (permission !== undefined) { validatePermission(permission); return permission; }
-  if (channel.isVoice()) return 'Connect';
+  if ((channel.isVoiceBased?.() ?? channel.isVoice())) return 'Connect';
   if (channel.isText()) return 'SendMessages';
   throw new GuardError('Este tipo de canal não suporta bloqueio.', 'INVALID_ARGUMENT');
 }
