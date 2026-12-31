@@ -1,4 +1,4 @@
-import { encodePath } from './api/path.js';
+import { encodeHeaders, encodePath, type Data } from './api/path.js';
 import type { REST, RequestOptions } from '@fluxerjs/rest';
 import type { Operations } from './api/contracts.js';
 import { routes } from './api/routes.js';
@@ -22,8 +22,7 @@ export class FluxerAPI {
 
   request<K extends Operation>(operation: K, ...args: {} extends ApiInput<K>
     ? [input?: ApiInput<K>] : [input: ApiInput<K>]): Promise<ApiOutput<K>>;
-  async request(operation: Operation, input: {
-    path?: Record<string, unknown>; query?: Record<string, unknown>; body?: unknown;
+  async request(operation: Operation, input: Data & {
     signal?: AbortSignal; reason?: string; files?: RequestOptions['files'];
   } = {}): Promise<unknown> {
     if (!Object.hasOwn(routes, operation)) throw new TypeError('Operação HTTP desconhecida.');
@@ -45,7 +44,10 @@ export class FluxerAPI {
     if ('body' in spec && input.body === undefined) throw new TypeError('Corpo obrigatório: ' + operation);
     if (input.files && !('multipart' in spec)) throw new TypeError('Operação sem suporte a arquivos.');
     const options: RequestOptions = { auth: spec.auth === 'bot', signal: input.signal, body: input.body, files: input.files };
-    if (input.reason !== undefined) options.headers = { 'X-Audit-Log-Reason': encodeURIComponent(input.reason) };
+    if (input.header || input.reason !== undefined) {
+      options.headers = target?.headers ?? encodeHeaders(operation, input.header);
+      if (input.reason !== undefined) options.headers['X-Audit-Log-Reason'] = encodeURIComponent(input.reason);
+    }
     const output = await this.client.rest[spec.method](query.size ? path + '?' + query : path, options);
     return validation === 'strict' ? validator!.validateResponse(operation, output) : output;
   }

@@ -21,6 +21,19 @@ export interface Data {
   body?: unknown;
 }
 
+export function encodeHeaders(operation: string, header?: Data['header']) {
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(header ?? {})) {
+    const allowed = operation === 'execute_github_webhook' && (key === 'x-github-event' || key === 'x-github-delivery')
+      || operation === 'list_user_gifts' && key === 'x-fluxer-capabilities';
+    if (!allowed) throw new TypeError('Cabeçalho HTTP desconhecido.');
+    if (value == null) continue;
+    if (typeof value !== 'string' || /[^\x20-\x7e]/.test(value)) throw new TypeError('Cabeçalho HTTP inválido.');
+    result[key] = value;
+  }
+  return result;
+}
+
 export function encodePath(template: string, input: Data) {
   const path = template.replace(/\{(\w+)\}/g, (_, name: string) => segment(input.path?.[name], name));
   const query = new URLSearchParams();

@@ -125,3 +125,20 @@ test('falhas HTTP, de rede e de decodificação omitem tokens, URL e corpo', asy
     });
   }
 });
+
+test('Slack aceita texto e GitHub envia somente os cabeçalhos de evento e entrega', async () => {
+  const requests: Request[] = [];
+  const client = new FluxerHTTP({ baseURL, fetch: async (url, init) => {
+    requests.push(new Request(url, init));
+    return String(url).endsWith('/slack') ? new Response('ok') : new Response(null, { status: 204 });
+  } });
+  const path = { webhook_id: '123', token: 'offline' };
+  assert.equal(await client.request('execute_slack_webhook', { path, body: { text: 'test' } }), 'ok');
+  const body = { sender: { id: 1, login: 'test', html_url: '', avatar_url: '' } };
+  await client.request('execute_github_webhook', { path, body, header: { 'x-github-event': 'push', 'x-github-delivery': '1' } });
+  assert.equal(requests[1]?.headers.get('x-github-event'), 'push');
+  assert.equal(requests[1]?.headers.get('x-github-delivery'), '1');
+  assert.equal(requests[1]?.headers.has('authorization'), false);
+  await assert.rejects(client.request('execute_github_webhook', { path, body, header: { 'x-github-event': 'x\ny' } }), FluxerValidationError);
+  assert.equal(requests.length, 2);
+});

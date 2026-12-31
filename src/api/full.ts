@@ -91,12 +91,10 @@ export class FluxerHTTP {
   } = {}): Promise<unknown> {
     const { auth, signal, reason, files, ...data } = input;
     signal?.throwIfAborted();
-    const { checked, path, query } = prepareRequest(operation, data);
+    const { checked, path, query, headers: fields } = prepareRequest(operation, data);
     const spec = definitions[operation];
-    const headers = new Headers();
+    const headers = new Headers(fields);
     authorize(operation, headers, auth);
-    const capabilities = checked.header?.['x-fluxer-capabilities'];
-    if (typeof capabilities === 'string') headers.set('x-fluxer-capabilities', capabilities);
     if (reason !== undefined) headers.set('X-Audit-Log-Reason', encodeURIComponent(reason));
     const body = payload(spec.encoding, headers, checked.body, files);
     const base = operation === 'get_well_known_fluxer' ? new URL(this.#base).origin : this.#base;
@@ -120,7 +118,12 @@ export class FluxerHTTP {
     }
     if (variant === 'binary') return new Uint8Array(await response.arrayBuffer());
     let output: unknown;
-    try { output = await response.json(); }
+    try {
+      if (operation === 'execute_slack_webhook') {
+        const text = await response.text();
+        output = text.trim() === 'ok' ? 'ok' : JSON.parse(text);
+      } else output = await response.json();
+    }
     catch {
       signal?.throwIfAborted();
       throw new FluxerValidationError(operation, 'output');

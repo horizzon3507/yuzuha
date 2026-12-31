@@ -1,5 +1,5 @@
 import type { FullOperations } from './contracts.js';
-import { encodePath, type Data } from './path.js';
+import { encodeHeaders, encodePath, type Data } from './path.js';
 import { definitions, schemas } from './definitions.js';
 
 type ID = keyof FullOperations;
@@ -152,16 +152,15 @@ export function prepareRequest(operation: ID, data: unknown) {
     }
   }
   const checked = value as Data;
-  const capabilities = checked.header?.['x-fluxer-capabilities'];
-  if (capabilities != null && (typeof capabilities !== 'string' || /[^\x20-\x7e]/.test(capabilities))) {
-    throw new FluxerValidationError(operation, 'input.header.x-fluxer-capabilities');
-  }
+  let headers;
+  try { headers = encodeHeaders(operation, checked.header); }
+  catch { throw new FluxerValidationError(operation, 'input.header'); }
   try {
     const { path, query } = encodePath(spec.path, checked);
     for (const name of spec.request.properties?.query?.required ?? []) {
       if (!query.has(name)) throw new FluxerValidationError(operation, 'input.query.' + name);
     }
-    return { checked, path, query };
+    return { checked, path, query, headers };
   } catch (error) {
     if (error instanceof FluxerValidationError) throw error;
     throw new FluxerValidationError(operation, 'input.path');

@@ -87,6 +87,14 @@ for (const [path, methods] of Object.entries(api.paths)) {
     const script = !auth ? '—' : fn ? '`$' + fn + '`' : 'só nativo';
     rows.push('| `' + id + '` | `' + method.toUpperCase() + ' ' + path + '` | ' +
       (auth ?? 'fora do cliente de bot') + ' | ' + (schemes.join(', ') || 'sem esquema declarado') + ' | ' + script + ' |');
+    // https://docs.fluxer.com/http-api/webhooks/ documents two optional headers omitted from this snapshot.
+    const parameters = [...op.parameters ?? []];
+    if (id === 'execute_github_webhook') {
+      for (const name of ['x-github-event', 'x-github-delivery']) {
+        assert.ok(!parameters.some(p => p.in === 'header' && p.name.toLowerCase() === name), 'Revise o cabeçalho ' + name);
+        parameters.push({ in: 'header', name, schema: { type: 'string' } });
+      }
+    }
     const input = [], requiredQuery = [];
     const request = { type: 'object', properties: {}, required: [], additionalProperties: false };
     const security = id === 'get_gateway_bot' ? [{ botToken: [] }] : op.security ?? api.security ?? [];
@@ -96,9 +104,9 @@ for (const [path, methods] of Object.entries(api.paths)) {
     }
     const credentials = Object.assign({}, ...security);
     const definition = { method: method.toUpperCase(), path, credentials, request, responses: {} };
-    assert.ok((op.parameters ?? []).every(p => ['path', 'query', 'header'].includes(p.in)), id);
+    assert.ok(parameters.every(p => ['path', 'query', 'header'].includes(p.in)), id);
     for (const group of ['path', 'query', 'header']) {
-      const params = (op.parameters ?? []).filter(p => p.in === group);
+      const params = parameters.filter(p => p.in === group);
       if (!params.length) continue;
       const required = params.filter(p => p.required).map(p => p.name);
       if (group === 'query') requiredQuery.push(...required);
