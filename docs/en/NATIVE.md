@@ -239,7 +239,7 @@ Direct calls to the client require your own mocks or fixtures.
 
 `yuzuha/sdk` re-exports the public root exports of the SDK. This lets you
 import `Events`, `AttachmentBuilder`, `EmbedBuilder`, and the Fluxer.js types.
-The full signature of these classes comes from the SDK pinned at 3.4.0.
+The full signature of these classes comes from the SDK pinned at 3.5.0.
 
 SDK subpaths are also mirrored: `yuzuha/sdk/client`, `yuzuha/sdk/errors`,
 `yuzuha/sdk/message`, `yuzuha/sdk/cluster`, and `yuzuha/sdk/internal` correspond to the

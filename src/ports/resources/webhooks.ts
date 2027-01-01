@@ -37,9 +37,19 @@ export interface WebhookMessageEditInput {
   threadID?: string;
 }
 
+export interface WebhookCallback {
+  service: 'github' | 'slack' | 'instatus' | 'libredesk';
+  body: Record<string, unknown>;
+  event?: string;
+  delivery?: string;
+}
+
 export interface WebhooksResources {
+  profile?(id: string, signal?: AbortSignal, token?: string): Promise<WebhookInfo>;
+  callback?(id: string, input: WebhookCallback, signal?: AbortSignal, token?: string): Promise<void>;
   fetch(webhookID: string): Promise<WebhookInfo>;
   create(channelID: string, name: string, reason?: string): Promise<WebhookInfo>;
+  listGuild?(guildID: string): Promise<WebhookInfo[]>;
   list(channelID: string): Promise<WebhookInfo[]>;
   send(webhookID: string, token: string, input: WebhookSendInput): Promise<string | null>;
   edit(webhookID: string, token: string | null, input: string | WebhookEditInput, reason?: string): Promise<void>;

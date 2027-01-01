@@ -26,7 +26,15 @@ for (const file of files) {
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
 if (lock.version !== manifest.version || lock.packages[''].version !== manifest.version) failures.push('package.json e lockfile têm versões diferentes.');
-const changelog = await readFile(join(root, 'CHANGELOG.md'), 'utf8');
-if (!changelog.includes(`## v${manifest.version} · `)) failures.push('O changelog não contém a versão do pacote no formato Hory.');
+const changelogs = [];
+for (const file of ['CHANGELOG.md', 'docs/en/CHANGELOG.md']) {
+  const content = await readFile(join(root, file), 'utf8');
+  const headings = content.match(/^## .+$/gm) ?? [];
+  if (!headings[0]?.startsWith(`## ${manifest.version} · `) || headings.some(title => /^## v\d/.test(title))) {
+    failures.push(`${file}: use versões sem prefixo, começando por ${manifest.version}.`);
+  }
+  changelogs.push(headings.join('\n'));
+}
+if (changelogs[0] !== changelogs[1]) failures.push('Versões ou datas divergentes entre os changelogs.');
 if (failures.length) throw new Error(failures.join('\n'));
 console.log(`Documentação conferida: ${files.length} arquivos, links locais e versão ${manifest.version}.`);

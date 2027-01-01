@@ -43,16 +43,34 @@ export function variablePage(entries: VariableEntry[], limit: number): VariableP
   return { entries: page, nextCursor: more ? page.at(-1)!.name : null };
 }
 
-export function queryState(state: Readonly<State>, query: VariableQuery, now: number): VariablePage {
+export function variableNames(state: Readonly<State>, query: VariableQuery): string[] {
+  const prefix = JSON.stringify([query.scope, query.subject]).slice(0, -1) + ',';
+  const names: string[] = [];
+  for (const key of Object.keys(state.variables)) {
+    if (!key.startsWith(prefix)) continue;
+    const parsed = variableIdentity(key);
+    if (parsed) names.push(parsed[2]);
+  }
+  return names.sort();
+}
+
+export function queryState(state: Readonly<State>, query: VariableQuery, now: number,
+  names: readonly string[] = variableNames(state, query)): VariablePage {
+  const { prefix, after, limit } = query;
+  let lo = 0, hi = names.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2), name = names[mid]!;
+    if (name < prefix || (after !== undefined && name <= after)) lo = mid + 1;
+    else hi = mid;
+  }
   const entries: VariableEntry[] = [];
-  for (const [key, value] of Object.entries(state.variables)) {
-    const parts = variableIdentity(key);
-    if (!parts || parts[0] !== query.scope || parts[1] !== query.subject || !parts[2].startsWith(query.prefix)
-      || (query.after !== undefined && parts[2] <= query.after)) continue;
+  for (let i = lo; i < names.length && entries.length <= limit; i++) {
+    const name = names[i]!;
+    if (!name.startsWith(prefix)) break;
+    const key = variableKey(query.scope, query.subject, name);
     const expiry = state.variableExpirations?.[key];
     if (expiry !== undefined && expiry <= now) continue;
-    entries.push({ name: parts[2], value, ttlMs: expiry === undefined ? -1 : expiry - now });
+    entries.push({ name, value: state.variables[key]!, ttlMs: expiry === undefined ? -1 : expiry - now });
   }
-  entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-  return variablePage(entries, query.limit);
+  return variablePage(entries, limit);
 }

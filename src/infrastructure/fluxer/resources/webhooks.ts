@@ -9,7 +9,8 @@ import {
   validateWebhookToken,
 } from '../../../domain/webhooks.js';
 import type { WebhookFileInput } from '../../../domain/webhooks.js';
-import { YuzuhaError } from '../../../errors.js';
+import { GuardError, PartialModerationError, ScriptError, StopExecution, YuzuhaError } from '../../../errors.js';
+import { FluxerAPI, type Schemas } from '../../../api.js';
 import type { WebhookInfo, WebhooksResources } from '../../../ports/resources/webhooks.js';
 import { allowedMentions, embedBuilder, wireAllowedMentions } from '../payload.js';
 import { toMessageInfo } from './messages.js';
@@ -115,8 +116,44 @@ async function resolveUploadFiles(builders: readonly AttachmentBuilder[]): Promi
   return resolved;
 }
 
+// SDK errors can include the token-bearing request path. Keep it outside script diagnostics.
+async function webhookRequest<T>(request: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  try { return await request(); }
+  catch (error) {
+    signal?.throwIfAborted();
+    if (error instanceof GuardError || error instanceof PartialModerationError || error instanceof ScriptError || error instanceof StopExecution) throw error;
+    if (error instanceof TypeError) throw new GuardError('Formato de webhook inválido.', 'INVALID_ARGUMENT');
+    throw new YuzuhaError('WEBHOOK_REQUEST', 'Falha na integração de webhook.');
+  }
+}
+
 export function createWebhooksResources(client: Client): WebhooksResources {
+  const api = new FluxerAPI(client, { validation: 'strict' });
+  const endpoint = async (id: string, token?: string) => ({
+    webhook_id: validateWebhookID(id),
+    token: validateWebhookToken(token ?? (await Webhook.fetch(client, id)).token),
+  });
   return {
+    async profile(id, signal, token) {
+      const path = await endpoint(id, token);
+      const data = await webhookRequest(() => api.request('get_webhook_with_token', { path, signal }), signal);
+      return { id: data.id, guildID: data.guild_id, channelID: data.channel_id,
+        name: data.name, avatar: data.avatar, type: data.type, token: null };
+    },
+    async callback(id, { service, body, event, delivery }, signal, token) {
+      const path = await endpoint(id, token);
+      await webhookRequest(async () => {
+        switch (service) {
+          case 'github':
+            return api.request('execute_github_webhook', { path, signal, body: body as Schemas['GitHubWebhook'],
+              header: { 'x-github-event': event, 'x-github-delivery': delivery } });
+          case 'instatus': return api.request('execute_instatus_webhook', { path, signal, body });
+          case 'libredesk': return api.request('execute_libredesk_webhook', { path, signal, body: body as Schemas['LibredeskWebhook'] });
+          case 'slack': await api.request('execute_slack_webhook', { path, signal, body }); return;
+          default: throw new GuardError('Integração de webhook desconhecida.', 'INVALID_ARGUMENT');
+        }
+      }, signal);
+    },
     fetch: async webhookID => toWebhookInfo(await Webhook.fetch(client, validateWebhookID(webhookID))),
     create: async (channelID, name, reason) => {
       if (!name.trim()) throw new YuzuhaError('WEBHOOK_NAME', 'Informe o nome do webhook.');
@@ -128,6 +165,9 @@ export function createWebhooksResources(client: Client): WebhooksResources {
         ...reasonHeaders(reason),
       });
       return toWebhookInfo(new Webhook(client, data as never));
+    },
+    async listGuild(guildID) {
+      return (await (await client.guilds.resolve(guildID)).fetchWebhooks()).map(toWebhookInfo);
     },
     list: async channelID => {
       const channel = await webhookChannel(client, channelID, 'Webhooks só existem em canais de servidor.');

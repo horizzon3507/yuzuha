@@ -65,9 +65,10 @@ function harness() {
 
 test('webhooks cobrem criação, envio, edição e remoção com e sem token', async () => {
   const { run, calls } = harness();
-  assert.deepEqual(await run('$createWebhook[200;logs]'), webhook);
-  assert.deepEqual(await run('$webhooks'), [webhook]);
-  assert.deepEqual(await run('$webhooks[200]'), [webhook]);
+  const { token, ...visible } = webhook;
+  assert.deepEqual(await run('$createWebhook[200;logs]'), visible);
+  assert.deepEqual(await run('$webhooks'), [visible]);
+  assert.deepEqual(await run('$webhooks[200]'), [visible]);
   assert.equal(await run('$sendWebhook[10;tok;olá]'), '30');
   assert.equal(await run('$editWebhook[10;novo;tok]'), '');
   assert.equal(await run('$editWebhook[10;novo]'), '');

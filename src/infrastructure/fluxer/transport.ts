@@ -73,6 +73,7 @@ export class FluxerTransport implements Transport {
     });
   }
   async member(guildID: string, userID: string, channelID?: string): Promise<ModerationMember> {
+    const revision = this.memberCache?.revision;
     const cached = this.memberCache?.get(guildID, userID, channelID);
     if (cached) return cached;
     const fetchMember = async () => {
@@ -98,7 +99,7 @@ export class FluxerTransport implements Transport {
       id: userID, owner: guild.ownerId === userID, permissions,
       rank: topRole.position, topRoleID: topRole.id,
     };
-    this.memberCache?.set(guildID, userID, result, channelID);
+    if (revision === this.memberCache?.revision) this.memberCache?.set(guildID, userID, result, channelID);
     return result;
   }
 
@@ -156,7 +157,7 @@ export class FluxerTransport implements Transport {
   async moderate(guildID: string, action: ModerationAction, targetID: string, reason: string, duration?: number, voice?: VoiceModerationOptions): Promise<void> {
     if (action === 'move' && voice?.channelID) {
       const channel = await this.client.channels.fetch(voice.channelID);
-      if (!channel.isGuild() || !channel.isVoice() || channel.guildId !== guildID) {
+      if (!channel.isGuild() || !(channel.isVoiceBased?.() ?? channel.isVoice()) || channel.guildId !== guildID) {
         throw new TransportError('VOICE_CHANNEL', 'O destino deve ser um canal de voz do mesmo servidor.');
       }
     }

@@ -47,22 +47,22 @@ test('CLI search arguments normalize terms and reject missing, empty or repeated
 
 test('CLI searches names, aliases and descriptions while preserving order and metadata', async () => {
   const all = JSON.parse((await invoke(['functions', '--json'])).stdout) as { name: string; category: string; usage: string; description: string }[];
-  assert.equal(all.length, 471);
+  assert.equal(all.length, 513);
   assert.equal(all.length, builtinFunctions.length);
   const named = JSON.parse((await invoke(['functions', '--search', '  $NiCkNaMe ', '--json'])).stdout);
-  assert.deepEqual(named, all.filter(fn => fn.name === 'nickname'));
-  assert.equal(named.length, 1);
+  assert.deepEqual(named, all.filter(fn => ['nickname', 'botNickname'].includes(fn.name)));
+  assert.equal(named.length, 2);
   const alias = JSON.parse((await invoke(['functions', '--search', '$ONLYGUILD', '--json'])).stdout);
   assert.deepEqual(alias, all.filter(fn => fn.name === 'requireGuild'));
   assert.equal(alias.length, 1);
   const described = JSON.parse((await invoke(['functions', '--search', 'ALTERA APELIDO', '--json'])).stdout);
-  assert.deepEqual(described, named);
+  assert.deepEqual(described, all.filter(fn => fn.name === 'nickname'));
   const messages = JSON.parse((await invoke(['functions', '--category', 'messages', '--search', 'MENSAGEM', '--json'])).stdout);
   assert.ok(messages.length > 0);
   assert.deepEqual(messages, all.filter(fn => fn.category === 'messages' && fn.description.toLowerCase().includes('mensagem')));
   const text = (await invoke(['functions', '--search', 'nickname'])).stdout.trimEnd();
-  const nickname = named[0]; assert.ok(nickname);
-  assert.equal(text, `${nickname.usage.padEnd(52)} ${nickname.description}`);
+  assert.equal(text, all.filter(fn => ['nickname', 'botNickname'].includes(fn.name))
+    .map(fn => fn.usage.padEnd(52) + ' ' + fn.description).join('\n'));
   const catalog = JSON.parse((await invoke(['functions', '--catalog', '--search', 'nickname'])).stdout);
   assert.deepEqual(catalog, { version: 1, functions: named });
 });

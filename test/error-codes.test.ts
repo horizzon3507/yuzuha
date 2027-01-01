@@ -71,6 +71,7 @@ test('YUZUHA_ERROR_CODES está ordenado alfabeticamente e sem duplicatas', () =>
     'SHUTDOWN_OPTIONS',
     'JSON_STORE_OPTIONS',
     'WEBHOOK_ID',
+    'WEBHOOK_REQUEST',
     'WEBHOOK_TOKEN',
     'WEBHOOK_CONTENT',
     'EMBED_URL',

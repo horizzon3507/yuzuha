@@ -1,5 +1,6 @@
 import { GuardError, YuzuhaError } from '../../errors.js';
 import type { FunctionCall } from '../runtime/types.js';
+import { publicWebhook } from './native-webhooks.js';
 import { defineFunctions } from './definition.js';
 import { userID } from '../../domain/values.js';
 import { hasPermission } from '../../domain/permissions.js';
@@ -13,10 +14,10 @@ const GUILD = ['id', 'name', 'ownerID', 'iconURL', 'bannerURL', 'memberCount', '
   'splashHeight', 'splashWidth', 'splashCardAlignment', 'embedSplash', 'verificationLevel', 'mfaLevel', 'nsfwLevel',
   'nsfw', 'contentWarningLevel', 'contentWarningText', 'disabledOperations', 'defaultMessageNotifications',
   'explicitContentFilter', 'messageHistoryCutoff', 'systemChannelFlags', 'systemChannelId', 'rulesChannelId',
-  'vanityURLCode', 'onlineCount', 'permissions', 'partial'];
+  'maxStageVideoChannelUsers', 'vanityURLCode', 'onlineCount', 'permissions', 'partial'];
 const CHANNEL = ['id', 'name', 'type', 'guildID', 'parentID', 'position', 'topic', 'slowmode', 'nsfw', 'url',
   'recipientIDs', 'ownerID', 'contentWarningLevel', 'contentWarningText', 'createdTimestamp', 'icon',
-  'createdAt', 'lastPinTimestamp', 'lastMessageId', 'nsfwOverride', 'bitrate', 'userLimit', 'voiceConnectionLimit', 'rtcRegion',
+  'createdAt', 'lastPinTimestamp', 'lastMessageId', 'nsfwOverride', 'bitrate', 'userLimit', 'voiceConnectionLimit', 'rtcRegion', 'stageLive', 'stageCounts',
   'defaultAutoArchiveDuration', 'defaultThreadRateLimitPerUser', 'defaultForumLayout', 'nicks', 'permissionOverwrites', 'partial', 'rtcP2p'];
 const THREAD = ['id', 'name', 'parentID', 'archived', 'locked', 'messageCount', 'ownerID', 'guildID',
   'archiveTimestamp', 'autoArchiveDuration', 'memberCount', 'totalMessageSent', 'appliedTags', 'rateLimitPerUser',
@@ -72,7 +73,7 @@ export const entityInfoFunctions = defineFunctions(fn => {
   });
   fn('webhookInfo', 'webhooks', 2, 2, '[propriedade;id]', 'Lê webhook do servidor atual com ManageWebhooks de autor e bot; nunca expõe token.', async c => {
     const key = property(await c.text(0), EXTRA.webhook);
-    return value(await c.ctx.resources.webhooks.fetch(await c.text(1)), key);
+    return value(publicWebhook(await c.ctx.resources.webhooks.fetch(await c.text(1))), key);
   });
   fn('banInfo', 'users', 2, 2, '[propriedade;usuário]', 'Busca banimento no servidor atual com BanMembers de autor e bot; vazio quando ausente.', async c => {
     const key = property(await c.text(0), EXTRA.ban), guildID = c.ctx.requireGuild(), id = userID(await c.text(1));

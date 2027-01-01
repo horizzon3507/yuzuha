@@ -511,3 +511,33 @@ test('failed login and mid-login destroy symmetrically clean up 100% of gateway 
     assert.equal(midClient.listenerCount(name), 0, `after late login cleanup: ${name}`);
   }
 });
+
+test('destroy durante prepareLogin impede religar listeners e iniciar a conexão', async () => {
+  const preparation = deferred();
+  class DelayedBot extends Yuzuha {
+    protected override prepareLogin() { return preparation.promise; }
+  }
+  const client = new Client();
+  let attempts = 0;
+  Reflect.set(client, 'login', async () => { attempts++; });
+  const bot = new DelayedBot({ client, transport: new MockTransport(), scheduler: false });
+  const login = assert.rejects(bot.login('offline'), { code: 'BOT_CLOSED' });
+  const closed = bot.destroy();
+  preparation.resolve();
+  await Promise.all([closed, login]);
+  assert.equal(attempts, 0);
+  assert.equal(client.listenerCount(Events.MessageCreate), 0);
+  assert.equal(client.listenerCount(Events.VoiceStateUpdate), 0);
+});
+
+test('uma segunda chamada sem token não desmonta o rastreador em uso', async t => {
+  const client = new Client();
+  Reflect.set(client, 'login', async () => {});
+  const bot = new Yuzuha({ client, transport: new MockTransport(), scheduler: false });
+  t.after(() => bot.destroy());
+  await bot.login('offline');
+  bot.voiceStates.apply({ guildID: '1', userID: '2', channelID: '3' });
+  await assert.rejects(bot.login(' '), { code: 'TOKEN_MISSING' });
+  assert.equal(bot.voiceStates.userChannel('1', '2'), '3');
+  assert.equal(client.listenerCount(Events.VoiceStateUpdate), 1);
+});

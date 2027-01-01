@@ -81,3 +81,32 @@ test('SQLite query index refreshes after another connection, rollback, raw write
   await a.update(s => { s.variables = { [variableKey('guild', '100', 'replacement')]: null }; });
   assert.deepEqual((await second.query('guild')).entries.map(e => e.name), ['replacement']);
 });
+
+test('índice de nomes acompanha substituição, exclusão, cursores fora do prefixo e rollback', async () => {
+  const store = new MemoryStore();
+  const service = new VariableService(store, { guildID: '17', authorID: '2' });
+  const page = (after?: string) => service.query('guild', { prefix: 'a', after, limit: 2 });
+  await service.set('guild', 'aa', { n: 1 });
+  assert.equal((await page()).entries.length, 1);
+  await service.set('guild', 'aa', { n: 2 });
+  assert.deepEqual((await page('0')).entries[0]?.value, { n: 2 });
+  await service.set('guild', 'ab', 3);
+  await service.set('guild', 'ac', 4);
+  assert.equal((await page()).nextCursor, 'ab');
+  await service.delete('guild', 'ab');
+  assert.deepEqual((await page('aa')).entries.map(v => v.name), ['ac']);
+  await assert.rejects(store.update(state => { state.variables = {}; throw new Error('rollback'); }));
+  assert.equal((await page()).entries.length, 2);
+  await store.update(state => { state.variables = { [variableKey('guild', '17', 'az')]: 9, broken: 7 }; });
+  assert.deepEqual((await page()).entries.map(v => v.name), ['az']);
+  assert.equal((await page('b')).entries.length, 0);
+});
+
+test('consultas em JSON respeitam a barreira de fechamento', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'yuzuha-query-close-'));
+  t.after(() => rm(dir, { recursive: true }));
+  const store = new JsonStore(join(dir, 'data.json'));
+  const service = new VariableService(store, { guildID: '1', authorID: '2' });
+  await store.close();
+  await assert.rejects(service.query('guild'), { code: 'STORE_CLOSED' });
+});

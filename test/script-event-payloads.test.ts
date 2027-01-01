@@ -35,7 +35,7 @@ function fixture() {
 
 test('todo evento seguro do SDK é aceito por scriptEvent; debug e WebAuthn ficam fora', async t => {
   const f = fixture(); t.after(() => f.bot.destroy());
-  assert.equal(scriptEventNames.length, 73);
+  assert.equal(scriptEventNames.length, 92);
   for (const event of scriptEventNames) f.bot.scriptEvent({ event, code: '' });
   for (const event of ['debug', 'webauthnCredentialsUpdate']) {
     assert.throws(() => f.bot.scriptEvent({ event: event as never, code: '' }),
@@ -213,4 +213,47 @@ test('$eventData lê caminhos, aplica padrão, recusa caminho inválido, comando
   f.bot.command({ name: 'bad', code: '$try[$eventData;engolido]' });
   assert.equal(await f.bot.handle(mockMessage('!bad')), 'guarded');
   assert.match(f.transport.messages.at(-1)?.payload.content ?? '', /contexto de evento/);
+});
+
+test('eventos do Gateway além do SDK chegam sem duplicação, conexão, sessão ou ator inventado', async t => {
+  const { EventEmitter } = await import('node:events');
+  const { onGatewayDispatch } = await import('../src/api.js');
+  const f = fixture();
+  t.after(() => f.bot.destroy());
+  const socket = new EventEmitter();
+  f.listen('messagePollVoteAdd');
+  f.listen('messagePollVoteRemoveMany');
+  f.listen('voiceChannelEffectSend', { once: true });
+  f.listen('guildSoundboardSoundsUpdate');
+  Object.defineProperty(f.bot.client, 'ws', { configurable: true, get: () => socket });
+  f.emit('ready');
+  f.emit('ready');
+  assert.equal(socket.listenerCount('dispatch'), 1);
+  const send = (name: string, data: object) => socket.emit('dispatch', { shardId: 2, payload: { t: name, d: data } });
+  const common = { guild_id: '100', channel_id: '300', message_id: '400', session_id: 'secret', token: 'secret' };
+  const votes = Array(120).fill({ answer_id: 1, user_id: '2', session_id: 'secret' });
+  send('MESSAGE_POLL_VOTE_ADD', common);
+  send('MESSAGE_POLL_VOTE_REMOVE_MANY', { ...common, votes });
+  send('VOICE_CHANNEL_EFFECT_SEND', { ...common, sound_id: '99', user_id: '7' });
+  send('VOICE_CHANNEL_EFFECT_SEND', common);
+  send('GUILD_SOUNDBOARD_SOUNDS_UPDATE', { ...common, soundboard_sounds: [{ sound_id: '8', token: 'secret' }] });
+  send('MESSAGE_POLL_VOTE_ADD', {});
+  const raw: unknown[] = [];
+  const detach = onGatewayDispatch(f.bot.client, 'STREAM_UPDATE', (data, shard) => raw.push([data, shard]));
+  send('STREAM_UPDATE', { key: 'example' });
+  detach();
+  send('STREAM_UPDATE', {});
+  await flush();
+  assert.deepEqual(raw, [[{ key: 'example' }, 2]]);
+  assert.deepEqual(f.errors, []);
+  assert.equal(f.seen.length, 4);
+  assert.doesNotMatch(JSON.stringify(f.seen), /secret/);
+  const single = f.seen.find(v => v.name === 'messagePollVoteAdd')!;
+  assert.equal(single.actor, '');
+  const batch = f.seen.find(v => v.name === 'messagePollVoteRemoveMany')!.data as { votes: object[]; votesCount: number };
+  assert.equal(batch.votesCount, 120);
+  assert.equal(batch.votes.length, 100);
+  assert.equal(f.seen.find(v => v.name === 'voiceChannelEffectSend')?.actor, '7');
+  await f.bot.destroy();
+  assert.equal(socket.listenerCount('dispatch'), 0);
 });

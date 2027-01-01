@@ -2,7 +2,10 @@ import { PermissionFlags } from '@fluxerjs/core';
 import { YuzuhaError } from '../shared/errors.js';
 
 const normalize = (name: string): string => name.replaceAll('_', '').toLowerCase();
-const flags = new Map(Object.entries(PermissionFlags).map(([key, value]) => [normalize(key), value]));
+// Fluxer HTTP permissions that are not yet named by Fluxer.js 3.5.0.
+export const fluxerPermissions = Object.freeze({ ...PermissionFlags, UseSoundboard: 1n << 42n,
+  UseExternalSounds: 1n << 45n, SendPolls: 1n << 49n, ModerateStage: 1n << 55n, SeeVotesOnAnonymousPolls: 1n << 56n });
+const flags = new Map(Object.entries(fluxerPermissions).map(([key, value]) => [normalize(key), value]));
 
 export function permission(name: string): bigint {
   const value = flags.get(normalize(name));

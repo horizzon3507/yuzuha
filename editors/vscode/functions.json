@@ -1281,7 +1281,7 @@
     "minArgs": 2,
     "maxArgs": 2,
     "usage": "$createWebhook[canal;nome]",
-    "description": "Cria webhook no canal e retorna suas informações."
+    "description": "Cria webhook no canal e retorna os dados públicos sem o token."
   },
   {
     "name": "webhooks",
@@ -1289,7 +1289,7 @@
     "minArgs": 0,
     "maxArgs": 1,
     "usage": "$webhooks[canal?]",
-    "description": "Lista webhooks do canal (padrão: canal atual)."
+    "description": "Lista webhooks sem tokens. Usa o canal atual por padrão."
   },
   {
     "name": "sendWebhook",
@@ -3607,9 +3607,9 @@
     "name": "voiceJoin",
     "category": "voice",
     "minArgs": 0,
-    "maxArgs": 1,
-    "usage": "$voiceJoin[canal?]",
-    "description": "Conecta ao canal do autor ou informado; exige Connect do autor e Connect/Speak do bot."
+    "maxArgs": 2,
+    "usage": "$voiceJoin[canal?;papel?]",
+    "description": "Conecta por voz. Para palco, use audience ou speaker."
   },
   {
     "name": "voiceStatus",
@@ -3650,6 +3650,342 @@
     "maxArgs": 2,
     "usage": "$botVoiceState[selfMute?;selfDeaf?]",
     "description": "Atualiza mute/deaf do bot; exige mesmo canal do bot ou MoveMembers."
+  },
+  {
+    "name": "roleMemberCounts",
+    "category": "roles",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$roleMemberCounts",
+    "description": "Conta membros por cargo sem @everyone. Exige ManageRoles de autor e bot."
+  },
+  {
+    "name": "createForumTag",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$createForumTag[canal;nome;moderada?]",
+    "description": "Cria uma tag e retorna as tags atuais do fórum ou canal de mídia."
+  },
+  {
+    "name": "editForumTag",
+    "category": "channels",
+    "minArgs": 3,
+    "maxArgs": 4,
+    "usage": "$editForumTag[canal;tag;nome;moderada?]",
+    "description": "Altera uma tag e retorna as tags atuais do canal."
+  },
+  {
+    "name": "deleteForumTag",
+    "category": "channels",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$deleteForumTag[canal;tag]",
+    "description": "Remove uma tag e retorna as tags restantes do canal."
+  },
+  {
+    "name": "stageInfo",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$stageInfo[canal]",
+    "description": "Consulta o palco ativo do canal."
+  },
+  {
+    "name": "stages",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$stages",
+    "description": "Lista os palcos visíveis em cache."
+  },
+  {
+    "name": "stageStart",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$stageStart[canal;tópico;notificar?]",
+    "description": "Inicia o palco. Notificar exige MentionEveryone."
+  },
+  {
+    "name": "stageTopic",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$stageTopic[canal;tópico]",
+    "description": "Muda o tópico do palco."
+  },
+  {
+    "name": "stageEnd",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 2,
+    "usage": "$stageEnd[canal;desconectar?]",
+    "description": "Encerra o palco. Desconectar todos exige MoveMembers."
+  },
+  {
+    "name": "stageSpeaker",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$stageSpeaker[canal;ativo;usuário?]",
+    "description": "Convida a falar ou move para a audiência. O alvo padrão é o bot."
+  },
+  {
+    "name": "stageRequest",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$stageRequest[canal;ativo]",
+    "description": "Levanta ou baixa a mão do bot no palco."
+  },
+  {
+    "name": "stageRole",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$stageRole[usuário?]",
+    "description": "Retorna o papel no palco. O usuário padrão é o bot."
+  },
+  {
+    "name": "voiceParticipantID",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$voiceParticipantID[identidade]",
+    "description": "Extrai o ID de usuário de uma identidade de voz direta ou retransmitida."
+  },
+  {
+    "name": "createPoll",
+    "category": "messages",
+    "minArgs": 2,
+    "maxArgs": 5,
+    "usage": "$createPoll[pergunta;opções;horas?;múltipla?;anônima?]",
+    "description": "Cria enquete no canal atual com opções de $array. Retorna o ID da mensagem."
+  },
+  {
+    "name": "pollInfo",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$pollInfo[mensagem]",
+    "description": "Consulta a enquete e os resultados públicos da mensagem. Retorna vazio se não houver enquete."
+  },
+  {
+    "name": "pollVoters",
+    "category": "messages",
+    "minArgs": 2,
+    "maxArgs": 4,
+    "usage": "$pollVoters[mensagem;resposta;limite?;após?]",
+    "description": "Lista IDs de votantes de enquete pública com resultados visíveis."
+  },
+  {
+    "name": "endPoll",
+    "category": "messages",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$endPoll[mensagem]",
+    "description": "Encerra uma enquete do bot no canal atual. Exige ManageMessages do autor."
+  },
+  {
+    "name": "soundboard",
+    "category": "voice",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$soundboard[padrão?]",
+    "description": "Lista os sons do servidor. Use true para sons padrão."
+  },
+  {
+    "name": "soundSource",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$soundSource[servidor;som]",
+    "description": "Consulta o perfil público do servidor de origem de um som."
+  },
+  {
+    "name": "soundInfo",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$soundInfo[som]",
+    "description": "Consulta um som do servidor."
+  },
+  {
+    "name": "soundCreate",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundCreate[nome;dataURI;volume?]",
+    "description": "Cria um som MP3 ou OGG. Volume entre 0 e 1."
+  },
+  {
+    "name": "soundEdit",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundEdit[som;nome;volume?]",
+    "description": "Atualiza o nome e o volume do som."
+  },
+  {
+    "name": "soundDelete",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$soundDelete[som]",
+    "description": "Remove um som do servidor."
+  },
+  {
+    "name": "soundSend",
+    "category": "voice",
+    "minArgs": 2,
+    "maxArgs": 3,
+    "usage": "$soundSend[canal;som;servidorOrigem?]",
+    "description": "Toca um som no canal de voz conectado."
+  },
+  {
+    "name": "sharedPrivateChannelIDs",
+    "category": "channels",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$sharedPrivateChannelIDs",
+    "description": "Lista IDs de conversas privadas em comum com o bot. Só donos do bot em uma DM individual."
+  },
+  {
+    "name": "pinPrivateChannel",
+    "category": "channels",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$pinPrivateChannel[fixar]",
+    "description": "Fixa (true) ou desafixa (false) a conversa privada atual. Somente donos do bot que participam da conversa."
+  },
+  {
+    "name": "deleteMyChannelMessages",
+    "category": "messages",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$deleteMyChannelMessages",
+    "description": "Pede exclusão de todas as mensagens do bot no canal atual e suas threads. Somente donos do bot. Autor e bot precisam de ManageMessages e SendMessages."
+  },
+  {
+    "name": "botNickname",
+    "category": "users",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$botNickname[apelido]",
+    "description": "Define o apelido local do bot. Vazio remove. Exige ManageNicknames do autor e ChangeNickname do bot."
+  },
+  {
+    "name": "botRole",
+    "category": "roles",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$botRole[cargo;adicionar]",
+    "description": "Adiciona (true) ou remove (false) um cargo do bot. Exige ManageRoles dos dois e hierarquia."
+  },
+  {
+    "name": "replaceSelfAssignableRoles",
+    "category": "roles",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$replaceSelfAssignableRoles[seções]",
+    "description": "Substitui todas as seções de cargos selecionáveis. Lista vazia apaga todas. Somente o dono do servidor."
+  },
+  {
+    "name": "channelInvites",
+    "category": "invites",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$channelInvites[canal?]",
+    "description": "Lista convites do canal. Exige ManageChannels do autor e do bot."
+  },
+  {
+    "name": "webhookProfile",
+    "category": "webhooks",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$webhookProfile[webhook]",
+    "description": "Consulta o perfil de entrega pelo token interno sem retornar o segredo. Exige ManageWebhooks dos dois atores."
+  },
+  {
+    "name": "webhookCallback",
+    "category": "webhooks",
+    "minArgs": 3,
+    "maxArgs": 5,
+    "usage": "$webhookCallback[webhook;serviço;objeto;evento?;entrega?]",
+    "description": "Envia um objeto github, slack, instatus ou libredesk. Somente donos do bot. Evento e entrega são do GitHub."
+  },
+  {
+    "name": "guildWebhooks",
+    "category": "webhooks",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$guildWebhooks",
+    "description": "Lista webhooks do servidor sem tokens. Exige ManageWebhooks do autor e do bot."
+  },
+  {
+    "name": "entranceSound",
+    "category": "voice",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$entranceSound[canal]",
+    "description": "Toca o som de entrada do bot. Autor e bot precisam estar no canal de voz."
+  },
+  {
+    "name": "publicApplication",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 1,
+    "usage": "$publicApplication[aplicação]",
+    "description": "Lê o perfil público da aplicação sem credenciais ou URLs de redirecionamento."
+  },
+  {
+    "name": "usernameTagAvailable",
+    "category": "instance",
+    "minArgs": 2,
+    "maxArgs": 2,
+    "usage": "$usernameTagAvailable[nome;tag]",
+    "description": "Informa se o nome e a tag estão disponíveis. Somente donos do bot."
+  },
+  {
+    "name": "operatorPassRelease",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 0,
+    "usage": "$operatorPassRelease",
+    "description": "Retorna a última edição pública do Operator Pass ou vazio."
+  },
+  {
+    "name": "operatorPassState",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 1,
+    "usage": "$operatorPassState[país?]",
+    "description": "Consulta fase, moeda, preço em unidades menores e limite do Operator Pass."
+  },
+  {
+    "name": "operatorPassWall",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 2,
+    "usage": "$operatorPassWall[limite?;offset?]",
+    "description": "Lista até 100 operadores do mural público. O limite padrão é 25."
+  },
+  {
+    "name": "premiumPrices",
+    "category": "instance",
+    "minArgs": 0,
+    "maxArgs": 2,
+    "usage": "$premiumPrices[país?;distribuição?]",
+    "description": "Consulta moeda, IDs e preços mensais e anuais em unidades menores."
+  },
+  {
+    "name": "reportFlow",
+    "category": "instance",
+    "minArgs": 1,
+    "maxArgs": 3,
+    "usage": "$reportFlow[alvo;interface?;idioma?]",
+    "description": "Consulta as opções para denunciar message, user ou guild. Aceita in_app ou dsa. Não envia denúncia."
   },
   {
     "name": "musicSearch",

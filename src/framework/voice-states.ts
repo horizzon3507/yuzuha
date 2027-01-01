@@ -16,8 +16,13 @@ export function attachVoiceStates(client: Client, tracker: VoiceStateTracker): (
   };
 
   const onVoiceStatesSync: ClientEventListener<typeof Events.VoiceStatesSync> = payload => {
-    if (!payload || typeof payload.guildId !== 'string') return;
-    tracker.syncGuild(payload.guildId, Array.isArray(payload.voiceStates) ? payload.voiceStates : []);
+    if (typeof payload?.guildId !== 'string' || !Array.isArray(payload.voiceStates)) return;
+    tracker.syncGuild(payload.guildId, payload.voiceStates);
+  };
+
+  const onStageSync: ClientEventListener<typeof Events.StageVoiceStatesSync> = payload => {
+    if (!payload?.guild_id || !payload.channel_id || !Array.isArray(payload.voice_states)) return;
+    tracker.syncStage(payload.guild_id, payload.channel_id, payload.voice_states, client.user?.id);
   };
 
   const onGuildDelete: ClientEventListener<typeof Events.GuildDelete> = guild => {
@@ -43,6 +48,7 @@ export function attachVoiceStates(client: Client, tracker: VoiceStateTracker): (
 
   client.on(Events.VoiceStateUpdate, onVoiceStateUpdate as ClientEventListener<typeof Events.VoiceStateUpdate>);
   client.on(Events.VoiceStatesSync, onVoiceStatesSync);
+  client.on(Events.StageVoiceStatesSync, onStageSync);
   client.on(Events.GuildDelete, onGuildDelete);
   client.on(Events.ChannelDelete, onChannelDelete);
   client.on(Events.Ready, onReady as ClientEventListener<typeof Events.Ready>);
@@ -53,6 +59,7 @@ export function attachVoiceStates(client: Client, tracker: VoiceStateTracker): (
     detached = true;
     client.off(Events.VoiceStateUpdate, onVoiceStateUpdate as ClientEventListener<typeof Events.VoiceStateUpdate>);
     client.off(Events.VoiceStatesSync, onVoiceStatesSync);
+    client.off(Events.StageVoiceStatesSync, onStageSync);
     client.off(Events.GuildDelete, onGuildDelete);
     client.off(Events.ChannelDelete, onChannelDelete);
     client.off(Events.Ready, onReady as ClientEventListener<typeof Events.Ready>);

@@ -1,7 +1,7 @@
 # Function reference
 
 Function mode is optional and is imported from `yuzuha/functions`.
-This reference is generated from the executable registry and covers **471 functions**. Run `npm run docs:generate` to update it.
+This reference is generated from the executable registry and covers **513 functions**. Run `npm run docs:generate` to update it.
 
 Aliases do not count as additional functions. See the [language guide](LANGUAGE.md) for indexes and semantics.
 
@@ -46,14 +46,18 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$channels` | Lists the current server's channels by position. |  |
 | `$channelSlowmode[channel]` | Looks up the slow mode of a visible channel in the current server. |  |
 | `$createChannel[name;type?;category?]` | Creates a channel and shows its data. |  |
+| `$createForumTag[channel;name;moderated?]` | Add a tag and return the forum or media channel tags. |  |
 | `$createLinkChannel[name;url;category?]` | Creates a link channel with author and bot authorization. |  |
 | `$deleteChannel[channel]` | Deletes a channel. |  |
 | `$deleteChannelOverwrite[channel;target;reason?]` | Removes a local overwrite with ManageRoles for both author and bot and target hierarchy. |  |
+| `$deleteForumTag[channel;tag]` | Remove a tag and return the remaining channel tags. |  |
 | `$editChannel[channel;name?;topic?;slowmode?]` | Edits a channel; empty keeps the current value. |  |
+| `$editForumTag[channel;tag;name;moderated?]` | Edit a tag and return the channel tags. |  |
 | `$editLinkChannel[channel;url;reason?]` | Changes the URL of a link channel in the current server. |  |
 | `$fetchSlowmode[channel?]` | Looks up the up-to-date slow mode of the current server's channel. |  |
 | `$followAnnouncement[announcement;destination]` | Follows an announcement channel into the destination; requires ManageWebhooks for both author and bot in both channels. |  |
 | `$moveChannel[channel;position]` | Moves a channel to the given position, starting at 0. |  |
+| `$pinPrivateChannel[pin]` | Pin (true) or unpin (false) the current private channel. Restricted to bot owners who participate in the conversation. |  |
 | `$removeRecipient[user]` | Changes a recipient in the current group DM only; adding requires the owner, as does removing others. Does not change the bot. |  |
 | `$rtcRegions[channel?]` | Lists the RTC regions of the current server's voice channel. |  |
 | `$sendTyping[channel?]` | Sends a typing indicator in the current server; requires SendMessages for both author and bot. |  |
@@ -61,6 +65,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$setChannelPositions[positions]` | Repositions 1 to 100 channels by id/position; validates all of them in the current server with ManageChannels for both author and bot. |  |
 | `$setContentWarning[channel;level;text?;reason?]` | Sets a content warning: 0 inherits, 1 enables, empty removes the override. |  |
 | `$setDefaultForumLayout[channel;layout]` | Sets the forum's default/list/grid layout; empty removes the override. Requires ManageChannels for both author and bot. |  |
+| `$sharedPrivateChannelIDs` | List IDs of private channels shared with the bot. Restricted to bot owners in one-to-one DMs. |  |
 | `$slowmode[seconds;channel?]` | Sets slow mode (0 to 21600s). |  |
 | `$typing` | Sends a typing indicator in the current channel; requires SendMessages for both author and bot. |  |
 
@@ -213,15 +218,23 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$instanceBadges[options?]` | Lists instance badges with optional filters; bot owners only. |  |
 | `$instanceInfo` | Returns discovery info for the configured instance; bot owners only. |  |
 | `$oauthApplications` | Lists OAuth applications without clientSecret; bot owners only. |  |
+| `$operatorPassRelease` | Read the latest public Operator Pass release or return an empty string. |  |
+| `$operatorPassState[country?]` | Read the Operator Pass phase, currency, price in minor units and purchase limit. |  |
+| `$operatorPassWall[limit?;offset?]` | List up to 100 operators on the public wall. Defaults to 25. |  |
+| `$premiumPrices[country?;distribution?]` | Read currency, price IDs and monthly and yearly prices in minor units. |  |
+| `$publicApplication[application]` | Read an application's public profile without credentials or redirect URLs. |  |
+| `$reportFlow[target;surface?;locale?]` | Read reporting options for message, user or guild. Accepts in_app or dsa. Does not submit a report. |  |
 | `$resolveEmoji[emoji]` | Resolves an emoji by text, ID, or mention in the current server (when available). |  |
 | `$searchDiscoveryGuilds[options?]` | Searches discovery servers with optional JSON options; bot owners only. |  |
 | `$stickerMetadata[sticker]` | Returns sticker metadata by ID. |  |
 | `$stickerSource[sticker]` | Queries the source server of a sticker; bot owners only. |  |
+| `$usernameTagAvailable[name;tag]` | Check username and tag availability. Bot owners only. |  |
 
 ## invites
 
 | Function | Description | Aliases |
 |---|---|---|
+| `$channelInvites[channel?]` | List channel invites. The author and bot need ManageChannels. |  |
 | `$createInvite[channel;maxUses?;duration?]` | Creates an invite; duration like 1h, 0 never expires. |  |
 | `$deleteInvite[code]` | Deletes an invite by code or URL. |  |
 | `$invite[code]` | Shows an invite by code or URL. |  |
@@ -341,12 +354,15 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$clearReactions[message;emoji?;channel?]` | Removes all reactions or only those of one emoji. |  |
 | `$clearReadState` | Updates the read state of the current channel only; requires ReadMessageHistory for both author and bot. |  |
 | `$createDM[user]` | Opens a DM with a user by ID, without sending a message; returns the normalized channel. |  |
+| `$createPoll[question;answers;hours?;multiple?;anonymous?]` | Create a poll with answers from $array and return the message ID. |  |
 | `$crosspost[message;channel?]` | Publishes an announcement message; requires ManageMessages for both author and bot in the channel. |  |
 | `$crosspostSource[message;channel?]` | Looks up the source of a crossposted message; author and bot need ReadMessageHistory in the channel. |  |
 | `$deleteAttachment[message;attachment;channel?]` | Removes an attachment from a message; own author or ManageMessages, always with the bot's authority. |  |
 | `$deleteMessage[channelID;messageID]` | Deletes a message. |  |
+| `$deleteMyChannelMessages` | Request deletion of all bot messages in this channel and its threads. Bot owners only. Both actors need ManageMessages and SendMessages. |  |
 | `$dm[user;content]` | Sends a direct message and returns its ID; does not mention users automatically. |  |
 | `$editMessage[channelID;messageID;text or embed]` | Edits a message. |  |
+| `$endPoll[message]` | End the bot's poll. The author needs ManageMessages. |  |
 | `$fetchMessage[channel;message;property?]` | Fetches a message and returns the object or a property. |  |
 | `$fileBase64[base64;name;description?;spoiler?]` | Builds a base64 attachment for $sendAttachments; spoiler accepts true/false, without sending. |  |
 | `$forward[destination;sourceChannel;message]` | Forwards a message to another channel and returns the new ID. |  |
@@ -355,6 +371,8 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$pin[message;channel?]` | Pins a message in the channel. |  |
 | `$pinnedMessages[channel?;limit?]` | Lists pinned messages, from newest to oldest. |  |
 | `$pinnedMessagesPage[channel?;limit?;before?]` | Paginates messages by pin date; returns messages, pinnedAt, hasMore and nextBefore. ISO cursor from the previous page. |  |
+| `$pollInfo[message]` | Read a message poll and its public results. Return an empty string if there is no poll. |  |
+| `$pollVoters[message;answer;limit?;after?]` | List voter IDs for a public poll with visible results. |  |
 | `$preloadMessages[channels]` | Fetches the last message of up to 100 channels; takes an array of IDs and returns an object keyed by channel. |  |
 | `$purgeMessages[limit;author?;channel?]` | Deletes up to 100 recent messages with an optional filter; requires ManageMessages for both author and bot. |  |
 | `$react[emoji]` | Reacts to the message that ran the command. |  |
@@ -428,15 +446,18 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | Function | Description | Aliases |
 |---|---|---|
 | `$addRole[user;role]` | Adds a role to the user. |  |
+| `$botRole[role;add]` | Add (true) or remove (false) a bot role. Requires ManageRoles for both actors and checks hierarchy. |  |
 | `$createRole[name;color?;permissions?]` | Creates a role; color as #RRGGBB or number; comma-separated permissions. |  |
 | `$deleteRole[role]` | Deletes a role from the server. |  |
 | `$editRole[role;name?;color?;permissions?]` | Edits a role; empty text keeps each field unchanged. |  |
 | `$hasRole[user;role]` | Checks whether the user has the role. |  |
 | `$moveRole[role;position]` | Moves a role with author and bot authorization and hierarchy checks; position starts at 1. |  |
 | `$removeRole[user;role]` | Removes a role from the user. |  |
+| `$replaceSelfAssignableRoles[sections]` | Replace all self-assignable role sections. An empty list removes all sections. Guild owner only. |  |
 | `$resetRoleHoistPositions` | Resets role hoist positions to zero; requires ManageRoles and hierarchy over all affected roles. |  |
 | `$role[role;property?]` | Resolves a role in the current server; returns the role or a property. |  |
 | `$roleHasPermission[role;permission]` | Checks a role permission in the current server, respecting Administrator. |  |
+| `$roleMemberCounts` | Count members by role excluding @everyone. Both actors need ManageRoles. |  |
 | `$roles` | Lists server roles ordered by position. |  |
 | `$setMemberRoles[user;roles;reason]` | Atomically replaces a member's roles; up to 100 IDs as strings, empty array clears them. Requires ManageRoles and hierarchy. |  |
 | `$setRoleHoistPositions[positions]` | Sets hoist positions for 1 to 100 roles by id/position; null equals zero. Requires ManageRoles and hierarchy. |  |
@@ -529,6 +550,7 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 | `$avatar[id;size?]` | Avatar URL; size from 16 to 4096; empty if absent. |  |
 | `$banInfo[property;user]` | Fetches a ban in the current server with BanMembers for both author and bot; empty when absent. |  |
 | `$bans[limit?]` | Bans of the current server; default 50, maximum 1000. |  |
+| `$botNickname[nickname]` | Set the bot's nickname in this guild. Empty clears it. The author needs ManageNicknames and the bot needs ChangeNickname. |  |
 | `$channelCounts[channel?;timeout?]` | Requests live channel counts from the gateway, waiting for the matching event. |  |
 | `$deleteMyMessages` | Requests deletion of all the bot's messages in the current server, without sudo credentials; requires bot owner and ManageMessages for both author and bot. |  |
 | `$discoveryStatus` | Looks up the application, eligibility and member minimum; requires ManageGuild for both author and bot. |  |
@@ -587,10 +609,27 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 |---|---|---|
 | `$botVoiceChannel` | Returns the channel of the bot's connection or empty text. |  |
 | `$botVoiceState[selfMute?;selfDeaf?]` | Updates the bot's mute/deaf; requires the bot's same channel or MoveMembers. |  |
+| `$entranceSound[channel]` | Play the bot's entrance sound. The author and bot must be in the voice channel. |  |
+| `$soundboard[default?]` | List guild sounds or pass true for default sounds. |  |
+| `$soundCreate[name;dataURI;volume?]` | Create an MP3 or OGG sound with volume from 0 to 1. |  |
+| `$soundDelete[sound]` | Remove a guild sound. |  |
+| `$soundEdit[sound;name;volume?]` | Edit the name and volume of a sound. |  |
+| `$soundInfo[sound]` | Fetch a guild sound. |  |
+| `$soundSend[channel;sound;sourceGuild?]` | Play a sound in a connected voice channel. |  |
+| `$soundSource[guild;sound]` | Read the public profile of the guild that owns this sound. |  |
+| `$stageEnd[channel;disconnect?]` | End a stage. Disconnecting members requires MoveMembers. |  |
+| `$stageInfo[channel]` | Fetch the live stage in a channel. |  |
+| `$stageRequest[channel;enabled]` | Raise or lower the bot's hand on stage. |  |
+| `$stageRole[user?]` | Read a stage role. Defaults to the bot. |  |
+| `$stages` | List visible cached stages. |  |
+| `$stageSpeaker[channel;enabled;user?]` | Invite a user to speak or move them to the audience. Defaults to the bot. |  |
+| `$stageStart[channel;topic;notify?]` | Start a stage. Notification requires MentionEveryone. |  |
+| `$stageTopic[channel;topic]` | Edit a live stage topic. |  |
 | `$voiceChannelOf[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
-| `$voiceJoin[channel?]` | Connects to the author's or the given channel; requires Connect for the author and Connect/Speak for the bot. |  |
+| `$voiceJoin[channel?;role?]` | Joins voice. For a stage channel, use audience or speaker. |  |
 | `$voiceLeave[channel?]` | Leaves voice; requires the bot's same channel or MoveMembers, even without a connection. |  |
 | `$voiceMembers[channel?]` | Lists up to 100 participants; default: the author's voice channel. |  |
+| `$voiceParticipantID[identity]` | Extract the user ID of a direct or relayed voice participant. |  |
 | `$voiceState[user?]` | Looks up the user's voice state in the server; does not expose the authenticated session. |  |
 | `$voiceStates` | Lists up to 100 voice states of the server, without sessions. |  |
 | `$voiceStatus` | Returns connection, channel, server, playback and volume; does not expose endpoint/token. |  |
@@ -601,12 +640,15 @@ Aliases do not count as additional functions. See the [language guide](LANGUAGE.
 
 | Function | Description | Aliases |
 |---|---|---|
-| `$createWebhook[channel;name]` | Creates a webhook in the channel and returns its info. |  |
+| `$createWebhook[channel;name]` | Create a webhook and return its public details without a token. |  |
 | `$deleteWebhook[id;token?]` | Deletes a webhook in the current server with ManageWebhooks; token does not bypass authorization. |  |
 | `$deleteWebhookMessage[webhook;message;thread?]` | Deletes a webhook message with author and bot ManageWebhooks, without passing the token in the script. |  |
 | `$editWebhook[id;name;token?]` | Renames a webhook in the current server with ManageWebhooks; without a token, uses bot authentication. |  |
 | `$editWebhookMessage[webhook;message;text;thread?]` | Edits up to 2000 characters of a webhook message, without automatic mentions; requires author and bot ManageWebhooks. |  |
 | `$fetchWebhookMessage[webhook;message;thread?]` | Fetches a webhook message with author and bot ManageWebhooks; the script does not receive the token. |  |
+| `$guildWebhooks` | List guild webhooks without tokens. The author and bot need ManageWebhooks. |  |
 | `$sendWebhook[id;token;text]` | Sends via a webhook in the current server with author and bot ManageWebhooks; token does not bypass authorization. |  |
+| `$webhookCallback[webhook;service;object;event?;delivery?]` | Send a github, slack, instatus or libredesk object. Bot owners only. Event and delivery are for GitHub. |  |
 | `$webhookInfo[property;id]` | Reads a webhook in the current server with author and bot ManageWebhooks; never exposes the token. |  |
-| `$webhooks[channel?]` | Lists webhooks in the channel (default: current channel). |  |
+| `$webhookProfile[webhook]` | Look up the delivery profile with an internal token. Both actors need ManageWebhooks. The token stays private. |  |
+| `$webhooks[channel?]` | List webhooks without tokens. Defaults to the current channel. |  |

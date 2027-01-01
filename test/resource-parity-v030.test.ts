@@ -321,11 +321,11 @@ test('transferOwnership exige dono e membro não-bot', async () => {
 
 test('deleteAttachment exige ManageMessages salvo em mensagem própria', async () => {
   const calls: string[] = [];
-  const mk = (authorID: string, msgAuthor: string, perms: bigint) => {
+  const mk = (authorID: string, msgAuthor: string, perms: bigint, guildID = '100') => {
     const transport = new MockTransport();
     transport.member = async (_g: string, id: string) =>
       member(id, id === transport.botID ? (msgAuthor === 'bot' ? 0n : perms) : perms) as never;
-    const source = mockResources({ messages: {
+    const source = mockResources({ channels: { get: async () => ({ ...channel, guildID }) }, messages: {
       fetch: async () => ({ id: '9', channelID: '200', authorID: msgAuthor === 'bot' ? transport.botID : msgAuthor,
         authorName: 'x', content: '', createdTimestamp: 0, pinned: false, attachments: [], embeds: [] }),
       deleteAttachment: async () => { calls.push('del'); },
@@ -337,6 +337,10 @@ test('deleteAttachment exige ManageMessages salvo em mensagem própria', async (
   assert.deepEqual(calls, ['del']);
   const denied = mk('2', '4', 0n);
   await assert.rejects(denied.messages.deleteAttachment('200', '9', 'a1'), GuardError);
+  const foreign = mk('2', '2', PermissionFlags.Administrator, '101');
+  await assert.rejects(foreign.messages.deleteAttachment('200', '9', 'a1'), GuardError);
+  await assert.rejects(own.messages.deleteAttachment('200', '11', 'a1'), GuardError);
+  assert.deepEqual(calls, ['del']);
 });
 
 test('hoist positions exige ManageRoles e hierarquia', async () => {

@@ -1,3 +1,4 @@
+import type { StagesResources, PollsResources, SoundboardResources } from './resources/community.js';
 import type { CacheResources } from './resources/cache.js';
 import type { ChannelsResources } from './resources/channels.js';
 import type { CollectorsResources } from './resources/collectors.js';
@@ -14,6 +15,9 @@ import type { WebhooksResources } from './resources/webhooks.js';
 
 /** Operações nativas usadas pelas funções de script, agrupadas por recurso. */
 export interface Resources {
+  readonly stages?: StagesResources;
+  readonly polls?: PollsResources;
+  readonly soundboard?: SoundboardResources;
   readonly users: UsersResources;
   readonly roles: RolesResources;
   readonly channels: ChannelsResources;

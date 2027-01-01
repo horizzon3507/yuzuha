@@ -50,7 +50,7 @@ export const voiceFunctions = defineFunctions(fn => {
     return channel ? list(c, c.ctx.voiceStates.channel(guild, channel)) : [];
   });
   fn('botVoiceChannel', 'voice', 0, 0, '', 'Retorna o canal da conexão do bot ou texto vazio.', c => c.ctx.voice.channelID(c.ctx.requireGuild()) ?? '');
-  fn('voiceJoin', 'voice', 0, 1, '[canal?]', 'Conecta ao canal do autor ou informado; exige Connect do autor e Connect/Speak do bot.', async c => {
+  fn('voiceJoin', 'voice', 0, 2, '[canal?;papel?]', 'Conecta por voz. Para palco, use audience ou speaker.', async c => {
     const guildID = c.ctx.requireGuild();
     const voice = c.ctx.voice;
     const raw = c.count ? (await c.text(0)).trim() : '';
@@ -58,8 +58,15 @@ export const voiceFunctions = defineFunctions(fn => {
     if (!channel) throw new YuzuhaError('VOICE_CHANNEL', 'Entre em um canal de voz ou informe um canal.');
     const authorization = new AuthorizationService(c.ctx.transport, { guildID, authorID: c.ctx.authorID });
     await authorization.requireBothPermissions('Connect', channel);
-    await authorization.requirePermission('Speak', true, undefined, channel);
-    await c.wait(voice.join(channel, { guildID }));
+    const role = c.count > 1 ? (await c.text(1)).trim() : '';
+    if (role) {
+      const info = await c.wait(c.ctx.resources.channels.get(channel));
+      if (info.type !== 13 || info.guildID !== guildID || !['speaker', 'audience'].includes(role)) {
+        throw new YuzuhaError('VOICE_CHANNEL', 'Escolha speaker ou audience em um canal de palco.');
+      }
+      if (role === 'speaker') await authorization.requireBothPermissions('MuteMembers', channel);
+    } else await authorization.requirePermission('Speak', true, undefined, channel);
+    await c.wait(voice.join(channel, { guildID, ...(role && { speaker: role === 'speaker' }) }));
     return channel;
   });
   fn('voiceStatus', 'voice', 0, 0, '', 'Retorna conexão, canal, servidor, reprodução e volume; não expõe endpoint/token.', c => {

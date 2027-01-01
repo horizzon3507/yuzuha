@@ -112,15 +112,18 @@ export type { EventData, ScriptEventData, ScriptEventName, VoiceEvent, VoiceEven
 export type { NativeAccess } from './ports/native.js';
 export type { ScriptEngine, ScriptFunctionDefinition, ScriptLimits } from './ports/script-engine.js';
 export type { NativeVoice, FluxerVoiceConnection, FluxerVoiceDriver } from './ports/voice.js';
+export type { StageInfo, StagesResources, PollInput, PollInfo, PollsResources, SoundInfo, SoundInput, SoundboardResources } from './ports/resources/community.js';
 export type { Resources } from './ports/resources.js';
 export type {
   UserInfo, MemberInfo, GuildInfo, BanInfo, AuditLogInfo, AuditLogChangeInfo, AuditLogOptionsInfo, AuditLogQueryInput,
   UsersResources, GuildEditInput, MemberSearchPage,
   ProfileInfo, UserProfileInfo, LiveCountsInput, GuildCountsInfo, ChannelCountsInfo,
 } from './ports/resources/users.js';
+export type { SelfRoleSection } from './domain/self-roles.js';
 export type { RoleInfo, RoleCreateInput, RoleEditInput, RolesResources } from './ports/resources/roles.js';
 export type {
   ChannelInfo, ChannelCreateInput, ChannelEditInput, ChannelOverwriteInput, ChannelsResources,
+  ForumTagInput, ForumTagChange, ForumTagInfo,
 } from './ports/resources/channels.js';
 export type { AttachmentInfo, MessageInfo, MessagesResources, MessageCursor, MessageSearchInput, MessageSearchPage,
   PinnedMessagesInput, PinnedMessagesPage, ReactionUsersPage,
@@ -135,7 +138,7 @@ export type {
   CollectorsResources,
   ReactionVote,
 } from './ports/resources/collectors.js';
-export type { WebhookEditInput, WebhookInfo, WebhookMessageEditInput, WebhookMessageOptions, WebhookSendInput, WebhooksResources } from './ports/resources/webhooks.js';
+export type { WebhookCallback, WebhookEditInput, WebhookInfo, WebhookMessageEditInput, WebhookMessageOptions, WebhookSendInput, WebhooksResources } from './ports/resources/webhooks.js';
 export type { EmojiInfo, EmojiCreateInput, EmojiBulkResult, StickerInfo, StickerCreateInput, StickerEditInput, ExpressionsResources } from './ports/resources/expressions.js';
 export type { ThreadInfo, ThreadMemberInfo, ThreadMemberDetails, ThreadCreateInput, ForumPostInput, ThreadsResources, ThreadEditInput, ThreadSearchInput, ThreadSearchPage, ArchivedThreadsInput, ThreadListPage } from './ports/resources/threads.js';
 export type { InviteInfo, InviteCreateInput, InvitesResources } from './ports/resources/invites.js';

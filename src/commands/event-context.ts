@@ -6,7 +6,8 @@ import type { EventData, FrameworkEventName, VoiceEvent } from '../domain/events
 import type { IncomingMessage } from '../domain/messages.js';
 import type { HttpPolicy } from '../services/http.js';
 
-type EventArgs<K extends FrameworkEventName> = K extends ClientEventName ? ClientEvents[K] : [Readonly<VoiceEvent>];
+type EventArgs<K extends FrameworkEventName> = K extends ClientEventName ? ClientEvents[K] : K extends import('../domain/gateway.js').GatewayEventName
+  ? [Readonly<EventData<K>>] : [Readonly<VoiceEvent>];
 
 export interface EventContextOptions<K extends FrameworkEventName = FrameworkEventName>
   extends Omit<ContextOptions, 'message' | 'command' | 'event' | 'messageAvailable' | 'actor'> {

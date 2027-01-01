@@ -44,6 +44,9 @@ export function mockResources(overrides: MockResourceOverrides = {}): Resources 
     },
   }) as Resources[K];
   return {
+    stages: resource('stages'),
+    soundboard: resource('soundboard'),
+    polls: resource('polls'),
     users: resource('users'),
     roles: resource('roles'),
     channels: resource('channels'),

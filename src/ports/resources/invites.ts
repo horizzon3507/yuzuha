@@ -33,6 +33,7 @@ export interface InvitesResources {
   get(codeOrURL: string): Promise<InviteInfo>;
   create(channelID: string, input?: InviteCreateInput): Promise<InviteInfo>;
   delete(codeOrURL: string): Promise<void>;
+  listChannel?(channelID: string): Promise<InviteInfo[]>;
   list(guildID: string): Promise<InviteInfo[]>;
   vanity(guildID: string): Promise<{ code: string | null; uses: number }>;
   setVanity(guildID: string, code: string | null): Promise<{ code: string | null; uses: number }>;

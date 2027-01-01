@@ -12,6 +12,7 @@ const DEFAULT_MAX_ENTRIES = 10_000;
 const MAX_ENTRIES_LIMIT = 1_000_000;
 
 interface CacheEntry {
+  memberKey: string;
   value: ModerationMember;
   expiresAt: number;
 }
@@ -25,6 +26,9 @@ export class MemberCache {
   private readonly ttlMs: number;
   private readonly max: number;
   private readonly now: () => number;
+  private readonly byMember = new Map<string, Set<string>>();
+  private readonly insertionOrder = new Set<string>();
+  private epoch = 0;
   private readonly entries = new Map<string, CacheEntry>();
 
   constructor(options: MemberCacheOptions) {
@@ -46,6 +50,19 @@ export class MemberCache {
     this.now = options.now ?? Date.now;
   }
 
+  /** Changes whenever gateway invalidation may have overtaken a REST read. */
+  get revision(): number { return this.epoch; }
+
+  private remove(key: string): void {
+    const entry = this.entries.get(key);
+    if (!entry) return;
+    this.entries.delete(key);
+    this.insertionOrder.delete(key);
+    const keys = this.byMember.get(entry.memberKey)!;
+    keys.delete(key);
+    if (!keys.size) this.byMember.delete(entry.memberKey);
+  }
+
   get size(): number {
     return this.entries.size;
   }
@@ -55,7 +72,7 @@ export class MemberCache {
     const entry = this.entries.get(key);
     if (!entry) return undefined;
     if (this.now() >= entry.expiresAt) {
-      this.entries.delete(key);
+      this.remove(key);
       return undefined;
     }
     this.entries.delete(key);
@@ -66,45 +83,44 @@ export class MemberCache {
   set(guildID: string, userID: string, member: ModerationMember, channelID?: string): void {
     const key = cacheKey(guildID, userID, channelID);
     const now = this.now();
-    if (this.entries.has(key)) {
-      this.entries.delete(key);
-    } else if (this.entries.size >= this.max) {
-      for (const [candidateKey, candidate] of this.entries) {
-        if (now >= candidate.expiresAt) this.entries.delete(candidateKey);
-        if (this.entries.size < this.max) break;
-      }
-      while (this.entries.size >= this.max) {
-        const oldest = this.entries.keys().next().value;
-        if (oldest === undefined) break;
-        this.entries.delete(oldest);
-      }
+    const value = structuredClone(member);
+    this.remove(key);
+    if (this.entries.size >= this.max) {
+      // All entries share one TTL. Reads refresh LRU order but not expiry.
+      const first = this.insertionOrder.values().next().value!;
+      this.remove(this.entries.get(first)!.expiresAt <= now ? first : this.entries.keys().next().value!);
     }
-    this.entries.set(key, { value: structuredClone(member), expiresAt: now + this.ttlMs });
+    const memberKey = cacheKey(guildID, userID);
+    const keys = this.byMember.get(memberKey) ?? new Set<string>();
+    keys.add(key);
+    this.byMember.set(memberKey, keys);
+    this.insertionOrder.add(key);
+    this.entries.set(key, { memberKey, value, expiresAt: now + this.ttlMs });
   }
 
   invalidateMember(guildID: string, userID: string): void {
-    for (const key of this.entries.keys()) {
-      const [entryGuild, entryUser] = key.split('\0');
-      if (entryGuild === guildID && entryUser === userID) this.entries.delete(key);
-    }
+    this.epoch++;
+    const keys = this.byMember.get(cacheKey(guildID, userID));
+    if (keys) for (const key of keys) this.remove(key);
   }
 
   invalidateGuild(guildID: string): void {
-    for (const key of this.entries.keys()) {
-      const [entryGuild] = key.split('\0');
-      if (entryGuild === guildID) this.entries.delete(key);
-    }
+    this.epoch++;
+    const prefix = guildID + '\0';
+    for (const key of this.entries.keys()) if (key.startsWith(prefix)) this.remove(key);
   }
 
   invalidateChannel(channelID: string): void {
     if (!channelID) return;
-    for (const key of this.entries.keys()) {
-      const [, , entryChannel] = key.split('\0');
-      if (entryChannel === channelID) this.entries.delete(key);
-    }
+    this.epoch++;
+    const suffix = '\0' + channelID;
+    for (const key of this.entries.keys()) if (key.endsWith(suffix)) this.remove(key);
   }
 
   clear(): void {
+    this.epoch++;
     this.entries.clear();
+    this.byMember.clear();
+    this.insertionOrder.clear();
   }
 }

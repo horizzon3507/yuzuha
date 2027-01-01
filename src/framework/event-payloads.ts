@@ -108,6 +108,12 @@ function presence(value: unknown): EventValue {
 }
 
 /** Estado de voz sem session_id, connection_id nem chaves de stream. */
+function stage(value: unknown): EventValue {
+  return value ? { id: read(value, 'id'), guildID: read(value, 'guildId'), channelID: read(value, 'channelId'),
+    topic: read(value, 'topic'), privacyLevel: read(value, 'privacyLevel'), discoverableDisabled: read(value, 'discoverableDisabled'),
+    guildScheduledEventID: read(value, 'guildScheduledEventId'), createdTimestamp: read(value, 'createdTimestamp') } : null;
+}
+
 function voiceState(value: unknown): EventValue {
   const object = record(value);
   if (!object) return null;
@@ -204,6 +210,30 @@ export function eventPayload(name: ClientEventName, raw: readonly unknown[]): Ev
       hasEndpoint: typeof record(a)?.['endpoint'] === 'string', redacted: true };
     case 'entranceSoundPlay': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'), userID: read(a, 'user_id'),
       soundID: read(a, 'sound_id'), url: read(a, 'url'), durationMs: read(a, 'duration_ms'), contentType: read(a, 'content_type') };
+    case 'stageInstanceCreate':
+    case 'stageInstanceDelete': return { stage: stage(a) };
+    case 'stageInstanceUpdate': return update(a, b, stage);
+    case 'stageCountsUpdate': return { guildID: read(a, 'guildId'), channelID: read(a, 'channelId'),
+      listenerCount: read(a, 'listenerCount'), speakerCount: read(a, 'speakerCount'),
+      requestCount: read(a, 'requestCount'), videoEnabled: read(a, 'videoEnabled') };
+    case 'voiceJoinQueued': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'),
+      retryAfterMs: read(a, 'retry_after_ms') };
+    case 'stageVoiceStatesSync': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'),
+      ...counted('states', record(a)?.['voice_states'], voiceState) };
+    case 'stageAudienceListUpdate': {
+      let remaining = MAX_ITEMS;
+      return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'), count: read(a, 'count'),
+        ...counted('ops', record(a)?.['ops'], op => {
+          const range = record(op)?.['range'];
+          const items = record(op)?.['items'];
+          const batch = Array.isArray(items) ? items.slice(0, remaining) : [];
+          remaining -= batch.length;
+          return { op: read(op, 'op'), range: Array.isArray(range) ? range.slice(0, 2).map(scalar) : [],
+            items: batch.map(item => ({ userID: read(item, 'user_id'), suppress: read(item, 'suppress'),
+              moderator: read(item, 'moderator'), requestToSpeakTimestamp: read(item, 'request_to_speak_timestamp'),
+              nick: read(item, 'nick'), user: user(record(item)?.['user']) })) };
+        }) };
+    }
     case 'voiceStatesSync': return { guildID: read(a, 'guildId'), ...counted('states', record(a)?.['voiceStates'], voiceState) };
     case 'guildHealthUpdate': return { guildID: read(a, 'guild_id'), degraded: Boolean(record(a)?.['degraded']) };
     case 'voiceSignal': return { guildID: read(a, 'guild_id'), channelID: read(a, 'channel_id'), userID: read(a, 'user_id'),
@@ -240,4 +270,32 @@ export function freezePayload<T>(value: T): T {
     Object.freeze(value);
   }
   return value;
+}
+
+export function publicDispatch(name: import('../domain/gateway.js').GatewayEventName, raw: unknown) {
+  const source = record(raw);
+  if (!source) return;
+  const id = (value: unknown, key: string) => {
+    const field = read(value, key);
+    return typeof field === 'string' && /^\d{1,128}$/.test(field) ? field : null;
+  };
+  const sound = (item: unknown) => ({
+    soundID: id(item, 'sound_id'), name: read(item, 'name'), volume: read(item, 'volume'),
+    available: read(item, 'available'), emojiID: id(item, 'emoji_id'), emojiName: read(item, 'emoji_name'),
+  });
+  const vote = (item: unknown) => ({ userID: id(item, 'user_id'), answerID: read(item, 'answer_id') });
+  const poll = name.startsWith('messagePoll');
+  const effect = name === 'voiceChannelEffectSend';
+  const guildID = id(source, 'guild_id'), channelID = poll || effect ? id(source, 'channel_id') : null;
+  const messageID = poll ? id(source, 'message_id') : null;
+  if ((poll && (!messageID || !channelID)) || (effect && !channelID) || (!poll && !effect && !guildID)) return;
+  const userID = (poll && !name.endsWith('Many')) || effect ? id(source, 'user_id') : null;
+  const common = { guildID, channelID, messageID, userID };
+  const data = poll ? (name.endsWith('Many') ? counted('votes', source.votes, vote) : vote(source))
+    : effect ? { soundID: id(source, 'sound_id'), volume: read(source, 'sound_volume'),
+      animationType: read(source, 'animation_type'), animationID: read(source, 'animation_id'), emoji: emoji(source.emoji) }
+    : name === 'soundboardSounds' || name === 'guildSoundboardSoundsUpdate'
+      ? counted('sounds', source.soundboard_sounds, sound) : sound(source);
+  return freezePayload({ name, ...common, userName: null, userBot: false, content: null,
+    oldContent: null, emoji: null, data: { ...common, ...data } });
 }

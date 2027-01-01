@@ -1,13 +1,12 @@
 import { GuardError, YuzuhaError } from '../../errors.js';
 import { userID } from '../../domain/values.js';
 import type { FunctionCall } from '../runtime/types.js';
-import { contextChannel } from './entities-info.js';
 import { defineFunctions } from './definition.js';
 
 async function channel(c: FunctionCall, index: number) {
   const id = c.count > index ? (await c.text(index)).trim() : c.ctx.message.channelID;
   if (!id) throw new YuzuhaError('ARGUMENT', 'Informe o canal.');
-  await contextChannel(c, id); return id;
+  return id;
 }
 async function limit(c: FunctionCall, index: number, fallback = 100) {
   const raw = c.count > index ? await c.text(index) : String(fallback), value = Number(raw);
@@ -25,7 +24,7 @@ export const entityMessageFunctions = defineFunctions(fn => {
     const id = await channel(c, 1), input = await c.arg(0);
     if (!Array.isArray(input) || input.length < 1 || input.length > 100
       || input.some(id => typeof id !== 'string' || !/^\d{1,20}$/.test(id))) throw new GuardError('Informe array de 1 a 100 IDs numéricos como textos.', 'INVALID_ARGUMENT');
-    return c.ctx.resources.messages.bulkDelete(id, [...new Set(input as string[])]);
+    return c.ctx.resources.messages.bulkDelete(id, input as string[]);
   });
   fn('purgeMessages', 'messages', 1, 3, '[limite;autor?;canal?]', 'Apaga até 100 mensagens recentes com filtro opcional; exige ManageMessages de autor e bot.', async c => {
     const count = await limit(c, 0), id = await channel(c, 2), actor = c.count > 1 ? (await c.text(1)).trim() : '';

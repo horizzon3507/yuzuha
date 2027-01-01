@@ -451,3 +451,26 @@ test('backup e restore com StateMaintenance e CLI funcionam entre v2 e v3', asyn
     await reopenedDest.close();
   }
 });
+
+test('histórico SQLite mantém a maior sobreposição após rotações com registros repetidos', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'yuzuha-rotation-'));
+  const path = join(dir, 'state.sqlite');
+  const store = new SQLiteStore(path);
+  t.after(async () => { await store.close(); await rm(dir, { recursive: true, force: true }); });
+  const records = richState().scheduleHistory!;
+  const history = (ids: string) => [...ids].map(id => structuredClone(records[Number(id)]!));
+  let previous = '', lastSeq = 0;
+  for (const ids of ['010101', '01011', '11', '1100', '000001', '000000', '1', '', '101', '101']) {
+    let overlap = Math.min(previous.length, ids.length);
+    while (overlap && !previous.endsWith(ids.slice(0, overlap))) overlap--;
+    await store.update(state => { state.scheduleHistory = history(ids); });
+    assert.deepEqual(await store.read(state => state.scheduleHistory), history(ids));
+    const db = new DatabaseSync(path, { readOnly: true });
+    try {
+      const rows = db.prepare('SELECT seq FROM yuzuha_schedule_history ORDER BY seq').all();
+      if (overlap) assert.equal(Number(rows[0]!['seq']), lastSeq - overlap + 1);
+      lastSeq = Number(rows.at(-1)?.['seq'] ?? 0);
+    } finally { db.close(); }
+    previous = ids;
+  }
+});

@@ -1,6 +1,6 @@
 {
   "name": "yuzuha",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Fluxer bots with simple scripts and typed JavaScript/TypeScript.",
   "type": "module",
   "license": "Apache-2.0",
@@ -61,6 +61,14 @@
     "./canvas/card": {
       "types": "./dist/canvas/card.d.ts",
       "import": "./dist/canvas/card.js"
+    },
+    "./api/full": {
+      "types": "./dist/api/full.d.ts",
+      "import": "./dist/api/full.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
     }
   },
   "bin": {
@@ -90,7 +98,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "examples:canvas": "npm run build && tsx examples/canvas/render.ts",
-    "check": "npm run typecheck && npm run check:architecture && npm test && npm run build && npm run check:editor && node scripts/generate-functions.mjs --check && node scripts/parity-matrix.mjs --check && npm run check:docs",
+    "check": "npm run typecheck && npm run check:architecture && npm test && npm run build && npm run check:editor && node scripts/generate-functions.mjs --check && node scripts/parity-matrix.mjs --check && node scripts/sdk-contracts.mjs && npm run check:docs",
     "prepack": "npm run build",
     "docs:generate": "npm run build && node scripts/generate-functions.mjs && node scripts/parity-matrix.mjs && node scripts/generate-english-reference.mjs",
     "smoke:package": "node scripts/smoke-package.mjs",
@@ -103,36 +111,37 @@
     "bench:refinement": "npm run build && node --expose-gc benchmarks/refinement.mjs",
     "check:editor": "tsc -p editors/vscode/tsconfig.json",
     "package:editor": "node scripts/package-editor.mjs",
-    "website:build": "node website/build.mjs"
+    "website:build": "node website/build.mjs",
+    "api:generate": "node scripts/generate-api.mjs"
   },
   "dependencies": {
-    "@fluxerjs/builders": "3.4.0",
-    "@fluxerjs/collection": "3.4.0",
-    "@fluxerjs/core": "3.4.0",
-    "@fluxerjs/rest": "3.4.0",
-    "@fluxerjs/types": "3.4.0",
-    "@fluxerjs/util": "3.4.0",
-    "@fluxerjs/ws": "3.4.0",
+    "@fluxerjs/builders": "3.5.0",
+    "@fluxerjs/collection": "3.5.0",
+    "@fluxerjs/core": "3.5.0",
+    "@fluxerjs/rest": "3.5.0",
+    "@fluxerjs/types": "3.5.0",
+    "@fluxerjs/util": "3.5.0",
+    "@fluxerjs/ws": "3.5.0",
     "tsx": "^4.20.0",
     "ws": "^8.22.0"
   },
   "devDependencies": {
-    "@fluxerjs/sharding": "3.4.0",
-    "@fluxerjs/voice": "3.4.0",
+    "@fluxerjs/sharding": "3.5.0",
+    "@fluxerjs/voice": "3.5.0",
     "@napi-rs/canvas": "1.0.13",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.140.0",
     "@types/ws": "^8.18.2",
     "sharp": "0.35.5",
     "typescript": "^5.9.0",
-    "@fluxerjs/sharding-redis": "3.4.0"
+    "@fluxerjs/sharding-redis": "3.5.0"
   },
   "peerDependencies": {
-    "@fluxerjs/sharding": "^3.4.0",
-    "@fluxerjs/voice": "^3.4.0",
+    "@fluxerjs/sharding": "^3.5.0",
+    "@fluxerjs/voice": "^3.5.0",
     "@napi-rs/canvas": "^1.0.13",
     "sharp": "^0.35.5",
-    "@fluxerjs/sharding-redis": "^3.4.0"
+    "@fluxerjs/sharding-redis": "^3.5.0"
   },
   "peerDependenciesMeta": {
     "@fluxerjs/sharding": {
@@ -153,10 +162,10 @@
   },
   "overrides": {
     "@fluxerjs/sharding": {
-      "@fluxerjs/core": "3.4.0"
+      "@fluxerjs/core": "3.5.0"
     },
     "@fluxerjs/sharding-redis": {
-      "@fluxerjs/core": "3.4.0"
+      "@fluxerjs/core": "3.5.0"
     },
     "undici": "7.30.3"
   }

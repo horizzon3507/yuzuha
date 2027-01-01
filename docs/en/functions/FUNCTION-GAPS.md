@@ -1,7 +1,7 @@
 # Safe coverage and exclusions
 
-The v0.9.0 contract for the SDK version pinned in the lockfile is **100,00%
-safe coverage (957/957), with zero pending entries** in the current inventory.
+The inventory for the SDK pinned in the lockfile shows **100.00%
+safe coverage (1001/1001), with zero pending entries** in the current inventory.
 Canonical functions and their aliases are listed in the
 [generated reference](FUNCTIONS.md).
 
@@ -18,7 +18,7 @@ and coverage percentages, consult the matrix.
 | pure | CDN, inviteUrl, constants/flags/bitfields, parsing/guards, errors, instance helpers, and declarative collection operations | ctx.cdn, SDK helpers, and array/text functions; no arbitrary JS access |
 | resources | No pending entries; administrative operations use owner guards and normalized return values | ctx.resources.instance/cache/self/gateway/webhooks/collectors and shard/cluster snapshots |
 | entities | Normalized fields and guild/channel/thread/member/message operations: discovery, ownership transfer, role hoist, group DMs, acks/read-state, per-user thread settings, and batch sticker operations | users/channels/threads/messages/roles/expressions ports; shared authorization and mocks |
-| events | Safe ClientEvents events with actor information, partial context, and sensitive data redaction | Native contextual events already cover the SDK; script-events.ts adapts safe SDK events and six voice events |
+| events | Safe ClientEvents events with actor information, partial context, and sensitive data redaction | Native contextual events already cover the SDK; script-events.ts adapts safe SDK events and eight voice events |
 | voice | Voice states, participants, and declarative audio/music controls | VoiceStateTracker, voice/music ports, FluxerVoice, the Lavalink plugin, and queues |
 
 All five areas have no pending entries in this release. For new SDK APIs, add

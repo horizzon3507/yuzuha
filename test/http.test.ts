@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { performance } from 'node:perf_hooks';
 import assert from 'node:assert/strict';
 import { CommandContext, HttpService, MemoryStore } from '../src/index.js';
 import { Runtime, defaultLimits, registerBuiltins } from '../src/functions.js';
@@ -118,18 +119,25 @@ test('$http exige serviço configurado', async () => {
   await assert.rejects(run('$http[GET;https://exemplo.com]'), /HTTP não foi fornecido/);
 });
 
-test('$http não consome o prazo de execução do script', async () => {
+test('$http não consome o prazo de execução do script', async t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
   const transport = new MockTransport();
   const ctx = new CommandContext({ message: mockMessage('!test'), command: { name: 'test', code: '' },
     transport, store: new MemoryStore(), cooldown: () => 0,
     http: { request: async () => {
-      await new Promise(resolve => setTimeout(resolve, 40));
+      await Promise.resolve();
+      now += 40;
       return { status: 200, ok: true, headers: {}, body: '{"ok":true}' };
     } } as Partial<HttpService> as HttpService });
   const runtime = registerBuiltins(new Runtime({ ...defaultLimits, timeoutMs: 10 }));
   const run = (source: string) => runtime.execute(runtime.compile(source, 'net.yz'), ctx);
   assert.equal(await run('$http[GET;https://exemplo.com]'), '{"ok":true}');
   assert.deepEqual(await run('$httpJson[GET;https://exemplo.com]'), { ok: true });
+  assert.equal(now, 80);
+  runtime.register({ name: 'work', category: 'test', minArgs: 0, maxArgs: 0, usage: '$work', description: 'test',
+    execute() { now += 11; return ''; } });
+  await assert.rejects(run('$try[$work;ignored]'), { code: 'EXECUTION_LIMIT' });
 });
 
 test('HTTP binário preserva bytes que não são UTF-8', async () => {

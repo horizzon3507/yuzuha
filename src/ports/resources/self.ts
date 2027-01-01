@@ -23,6 +23,8 @@ export interface SelfGuildInfo {
 
 /** Operações sobre o usuário autenticado (`client.user`). */
 export interface SelfResources {
+  nickname?(guildID: string, value: string | null, signal?: AbortSignal): Promise<void>;
+  role?(guildID: string, roleID: string, add: boolean, signal?: AbortSignal): Promise<void>;
   fetch(): Promise<UserInfo>;
   guilds(input?: { withCounts?: boolean }): Promise<SelfGuildInfo[]>;
   leaveGuild(guildID: string, verification?: SudoVerification): Promise<void>;

@@ -1,3 +1,5 @@
+import { roleID, selfRoleSections } from '../domain/self-roles.js';
+import { authorizeCommunity } from './community-authorization.js';
 import type { ModerationMember } from '../domain/moderation.js';
 import { isAbove } from '../domain/moderation.js';
 import { auditLogQueryInput } from '../domain/audit-log.js';
@@ -7,6 +9,7 @@ import { hasPermission, permission } from '../domain/permissions.js';
 import { emojiBatch, stickerBatch } from '../domain/resource-batches.js';
 import { discoveryInput, memberEditInput, positionBatch } from '../domain/entity-operations.js';
 import type { MemberEditInput } from '../ports/resources/users.js';
+import type { ChannelInfo } from '../ports/resources/channels.js';
 import type { Resources } from '../ports/resources.js';
 import type { RoleInfo } from '../ports/resources/roles.js';
 import type { ThreadDefaultsInput, ThreadSelfEditInput } from '../ports/resources/threads.js';
@@ -72,24 +75,31 @@ export function bindAuthorizedResources(
       await roleHierarchy(target);
       return target;
     };
+    const scopedChannel = async (id: string) => {
+      const target = await source.channels.get(id);
+      if (target.id !== id) throw new GuardError('O canal retornado não corresponde ao solicitado.', 'GENERIC');
+      if (target.guildID !== null) guild(target.guildID);
+      return target;
+    };
     const channel = async (id: string, flag = 'ManageChannels') => {
       requireGuild(scope.guildID, t);
-      const target = await source.channels.get(id);
-      guild(target.guildID ?? '');
+      const target = await scopedChannel(id);
+      if (target.guildID === null) throw new GuardError('A operação exige um canal do servidor.', 'GENERIC');
       await allowed(flag, id);
       return target;
     };
-    const dm = async (id: string) => {
-      const target = await source.channels.get(id);
+    const checkDM = (target: ChannelInfo) => {
       if (target.guildID !== null || !target.recipientIDs?.includes(scope.authorID)) {
         throw new GuardError('Esta operação exige um canal de DM do qual o autor participe.', 'GENERIC');
       }
       return target;
     };
+    const dm = async (id: string) => checkDM(await scopedChannel(id));
     const readable = async (id: string, flag: string) => {
-      const target = await source.channels.get(id);
-      if (target.guildID === null) return dm(id);
-      return channel(id, flag);
+      const target = await scopedChannel(id);
+      if (target.guildID === null) return checkDM(target);
+      await allowed(flag, id);
+      return target;
     };
     const parent = async (id: string) => {
       const target = await channel(id);
@@ -98,6 +108,7 @@ export function bindAuthorizedResources(
     const webhook = async (id: string) => {
       requireGuild(scope.guildID, t);
       const target = await source.webhooks.fetch(id);
+      if (target.id !== id) throw new GuardError('Webhook incorreto.', 'GENERIC');
       guild(target.guildID);
       await channel(target.channelID, 'ManageWebhooks');
       return target;
@@ -117,7 +128,7 @@ export function bindAuthorizedResources(
     };
     return {
       authorization, guild, allowed, actors, permissions, roleHierarchy, memberHierarchy,
-      role, channel, dm, readable, parent, webhook, expressions, permissionsFromRole,
+      role, channel, scopedChannel, dm, checkDM, readable, parent, webhook, expressions, permissionsFromRole,
     };
   };
   const sharedGuards = sharedMemo ? createGuards(sharedMemo) : undefined;
@@ -127,7 +138,7 @@ export function bindAuthorizedResources(
     finally { sharedMemo?.clear(); }
   };
 
-  return { users: Object.assign(Object.create(source.users), {
+  return { ...authorizeCommunity(source, transport, scope, sharedMemo), users: Object.assign(Object.create(source.users), {
     async editMember(guildID: string, userID: string, input: MemberEditInput) {
       const g = guards(); g.guild(guildID);
       const value = memberEditInput(input);
@@ -194,7 +205,10 @@ export function bindAuthorizedResources(
   }), messages: Object.assign(Object.create(source.messages), {
     async deleteAttachment(channelID: string, messageID: string, attachmentID: string) {
       const g = guards();
+      const target = await g.scopedChannel(channelID);
+      if (target.guildID === null) throw new GuardError('A remoção exige um canal do servidor.', 'GENERIC');
       const message = await source.messages.fetch(channelID, messageID);
+      if (message.channelID !== channelID || message.id !== messageID) throw new GuardError('Mensagem fora do canal solicitado.', 'GENERIC');
       const needAuthor = message.authorID !== scope.authorID;
       const needBot = message.authorID !== transport.botID;
       if (needAuthor && needBot) await g.authorization.requireBothPermissions('ManageMessages', channelID);
@@ -222,11 +236,11 @@ export function bindAuthorizedResources(
     async clearReadState(channelID: string) { const g = guards(); await g.readable(channelID, 'ReadMessageHistory'); return source.messages.clearReadState(channelID); },
     async purgeDM(channelID: string) {
       const g = guards();
-      const channel = await source.channels.get(channelID);
+      const channel = await g.scopedChannel(channelID);
       if (channel.type === 999) {
         throw new GuardError('O canal de anotações pessoais só pode ser esvaziado por bot.resources.messages.purgeDM.', 'GENERIC');
       }
-      await g.dm(channelID);
+      g.checkDM(channel);
       return source.messages.purgeDM(channelID);
     },
   }), collectors: source.collectors,
@@ -238,8 +252,75 @@ export function bindAuthorizedResources(
     },
     async editSelf(threadID: string, input: ThreadSelfEditInput) { const g = guards(); await g.channel(threadID, 'ViewChannel'); return source.threads.editSelf(threadID, input); },
     async editDefaults(parentID: string, input: ThreadDefaultsInput) { const g = guards(); await g.channel(parentID); return source.threads.editDefaults(parentID, input); },
-  }), invites: source.invites, gateway: source.gateway,
-    instance: source.instance, self: source.self, cache: source.cache, expressions: {
+  }), invites: {
+    get: code => source.invites.get(code),
+    async create(id, input) {
+      const options = input && { ...input };
+      const { maxAge, maxUses, temporary, unique } = options ?? {};
+      if (maxAge !== undefined && (!Number.isSafeInteger(maxAge) || maxAge < 0 || maxAge > 604800)
+        || maxUses !== undefined && (!Number.isSafeInteger(maxUses) || maxUses < 0 || maxUses > 100)
+        || temporary !== undefined && typeof temporary !== 'boolean' || unique !== undefined && typeof unique !== 'boolean') {
+        throw new GuardError('Limites do convite inválidos.', 'INVALID_ARGUMENT');
+      }
+      await guards().channel(id, 'CreateInstantInvite');
+      return source.invites.create(id, options);
+    },
+    async delete(code) {
+      const g = guards();
+      requireGuild(scope.guildID, t);
+      const invite = await source.invites.get(code);
+      if (!invite.guildID) throw new GuardError('Convite sem servidor.', 'GENERIC');
+      g.guild(invite.guildID);
+      if (invite.channelID) await g.channel(invite.channelID, 'ManageChannels');
+      else await g.allowed('ManageGuild');
+      return source.invites.delete(code);
+    },
+    async listChannel(id) {
+      const g = guards();
+      await g.channel(id, 'ManageChannels');
+      if (!source.invites.listChannel) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Convites de canal indisponíveis.');
+      const invites = await source.invites.listChannel(id);
+      return invites.filter(item => item.guildID === scope.guildID && item.channelID === id);
+    },
+    async list(id) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageGuild');
+      return (await source.invites.list(id)).filter(item => item.guildID === id);
+    },
+    async vanity(id) { guards().guild(id); return source.invites.vanity(id); },
+    async setVanity(id, code) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageGuild');
+      return source.invites.setVanity(id, code);
+    },
+  }, gateway: source.gateway,
+    instance: source.instance, self: {
+      fetch: () => source.self.fetch(),
+      guilds: input => source.self.guilds(input),
+      leaveGuild: (...args) => source.self.leaveGuild(...args),
+      deleteMyMessages: (...args) => source.self.deleteMyMessages(...args),
+      async nickname(id, value, signal) {
+        const g = guards(); g.guild(id);
+        if (value !== null && (typeof value !== 'string' || value.length > 32)) {
+          throw new GuardError('O apelido aceita até 32 caracteres.', 'INVALID_ARGUMENT');
+        }
+        await g.authorization.requirePermission('ManageNicknames');
+        await g.authorization.requirePermission('ChangeNickname', true);
+        await g.memberHierarchy(transport.botID);
+        if (!source.self.nickname) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Apelido do bot indisponível.');
+        return mutate(() => source.self.nickname!(id, value || null, signal));
+      },
+      async role(id, target, add, signal) {
+        const g = guards(); g.guild(id);
+        if (typeof add !== 'boolean') throw new GuardError('Use true ou false.', 'INVALID_ARGUMENT');
+        const role = await g.role(id, roleID(target));
+        if (role.id !== target || role.guildID && role.guildID !== id) throw new GuardError('Cargo incorreto.');
+        await g.memberHierarchy(transport.botID);
+        if (add) await g.permissionsFromRole(role);
+        if (!source.self.role) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Cargo do bot indisponível.');
+        return mutate(() => source.self.role!(id, target, add, signal));
+      },
+    }, cache: source.cache, expressions: {
     emoji: source.expressions.emoji.bind(source.expressions), emojis: source.expressions.emojis.bind(source.expressions),
     sticker: source.expressions.sticker.bind(source.expressions), stickers: source.expressions.stickers.bind(source.expressions),
     async createEmoji(...args) {
@@ -294,8 +375,33 @@ export function bindAuthorizedResources(
       return source.expressions.createEmojisBulk(guildID, batch);
     },
   }, roles: {
+    async replaceSelfAssignable(id, input, signal) {
+      const g = guards(); g.guild(id);
+      const sections = selfRoleSections(input);
+      const [author] = await g.authorization.requireBothPermissions('ManageGuild');
+      if (!author.owner) throw new GuardError('Somente o dono do servidor pode substituir as seções.', 'PERMISSION_MISSING_AUTHOR');
+      await g.allowed('ManageRoles');
+      if (!source.roles.replaceSelfAssignable) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Seções indisponíveis.');
+      const roles = new Map((await source.roles.list(id)).map(role => [role.id, role]));
+      for (const section of sections) {
+        for (const key of section.requiredRoleIDs ?? []) if (!roles.has(key)) throw new GuardError('Pré-requisito desconhecido.');
+        for (const item of section.roles) {
+          const role = roles.get(item.id);
+          if (!role || role.guildID && role.guildID !== id) throw new GuardError('Cargo fora do servidor.');
+          await g.roleHierarchy(role);
+          if (role.permissions !== '0') throw new GuardError('O cargo selecionável deve estar sem permissões de servidor.', 'HIERARCHY');
+        }
+      }
+      return mutate(() => source.roles.replaceSelfAssignable!(id, sections, signal));
+    },
     resolve: source.roles.resolve.bind(source.roles), list: source.roles.list.bind(source.roles),
     has: source.roles.has.bind(source.roles),
+    memberCounts: source.roles.memberCounts && (async (guildID, signal) => {
+      const g = guards();
+      g.guild(guildID);
+      await g.allowed('ManageRoles');
+      return source.roles.memberCounts!(guildID, signal);
+    }),
     async add(guildID, userID, query) {
       const g = guards();
       const target = await g.role(guildID, query);
@@ -361,6 +467,38 @@ export function bindAuthorizedResources(
       return mutate(() => source.roles.move(guildID, target.id, position));
     },
   }, channels: {
+    async sharedPrivateIDs(userID, signal) {
+      if (scope.guildID || !scope.authorID || userID !== scope.authorID) throw new GuardError('Consulta restrita às próprias conversas privadas.');
+      if (!source.channels.sharedPrivateIDs) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Conversas privadas indisponíveis.');
+      return source.channels.sharedPrivateIDs(userID, signal);
+    },
+    async pinPrivate(id, pinned, signal) {
+      if (scope.guildID || !scope.authorID || typeof pinned !== 'boolean') throw new GuardError('Fixação restrita a conversas privadas.');
+      const dm = await guards().dm(id);
+      if (dm.type !== 1 && dm.type !== 3) throw new GuardError('Canal privado inválido.');
+      if (!source.channels.pinPrivate) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Fixação de conversa indisponível.');
+      return source.channels.pinPrivate(id, pinned, signal);
+    },
+    changeForumTag: source.channels.changeForumTag && (async (id, change, signal) => {
+      const input = { ...change };
+      if (!['create', 'edit', 'delete'].includes(input.action)
+        || (input.action !== 'create' && (typeof input.id !== 'string' || !/^\d{1,20}$/.test(input.id)))) {
+        throw new GuardError('Operação ou ID de tag inválido.', 'INVALID_ARGUMENT');
+      }
+      if (input.action !== 'delete') {
+        const { name, moderated, emojiID, emojiName } = input.tag ?? {};
+        if (typeof name !== 'string' || !name.trim() || name.trim().length > 50
+          || (moderated !== undefined && typeof moderated !== 'boolean')
+          || (emojiID != null && (typeof emojiID !== 'string' || !/^\d{1,20}$/.test(emojiID)))
+          || (emojiName != null && (typeof emojiName !== 'string' || !emojiName.trim() || emojiID != null))) {
+          throw new GuardError('Nome, moderação ou emoji da tag inválido.', 'INVALID_ARGUMENT');
+        }
+        input.tag = { name: name.trim(), moderated, emojiID, emojiName };
+      }
+      const target = await guards().channel(id);
+      if (![15, 16].includes(target.type)) throw new GuardError('Use um fórum ou canal de mídia.', 'INVALID_ARGUMENT');
+      return source.channels.changeForumTag!(id, input, signal);
+    }),
     async setChannelPositions(guildID, updates) {
       const g = guards(); g.guild(guildID); await g.allowed('ManageChannels');
       const batch = positionBatch(updates);
@@ -458,16 +596,43 @@ export function bindAuthorizedResources(
       return mutate(() => source.channels.unlock(id, options));
     },
   }, webhooks: {
-    async fetch(id) {
-      const g = guards();
-      requireGuild(scope.guildID, t);
-      const target = await source.webhooks.fetch(id);
-      g.guild(target.guildID);
-      await g.channel(target.channelID, 'ManageWebhooks');
-      return target;
+    async fetch(id) { return guards().webhook(id); },
+    async profile(id, signal) {
+      const hook = await guards().webhook(id);
+      if (!hook.token) throw new GuardError('Webhook sem token.');
+      if (!source.webhooks.profile) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Perfil de webhook indisponível.');
+      const data = await source.webhooks.profile(id, signal, hook.token);
+      if (data.id !== id || data.guildID !== hook.guildID || data.channelID !== hook.channelID) {
+        throw new GuardError('Perfil de webhook fora do canal autorizado.');
+      }
+      return { ...data, token: null };
+    },
+    async callback(id, input, signal) {
+      const { service, body, event, delivery } = input ?? {};
+      if (!['github', 'slack', 'instatus', 'libredesk'].includes(service) || !body || typeof body !== 'object' || Array.isArray(body)
+        || (event !== undefined || delivery !== undefined) && service !== 'github'
+        || event !== undefined && (typeof event !== 'string' || !/^[a-z_]{1,64}$/.test(event))
+        || delivery !== undefined && (typeof delivery !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(delivery))) {
+        throw new GuardError('Dados de integração inválidos.', 'INVALID_ARGUMENT');
+      }
+      const g = guards(), hook = await g.webhook(id);
+      if (!hook.token) throw new GuardError('Webhook sem token.');
+      await g.allowed('ViewChannel', hook.channelID);
+      await g.allowed('SendMessages', hook.channelID);
+      if (!source.webhooks.callback) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Integração de webhook indisponível.');
+      return source.webhooks.callback(id, { service, body, event, delivery }, signal, hook.token);
+    },
+    async listGuild(id) {
+      const g = guards(); g.guild(id);
+      await g.allowed('ManageWebhooks');
+      if (!source.webhooks.listGuild) throw new YuzuhaError('NATIVE_UNAVAILABLE', 'Webhooks de servidor indisponíveis.');
+      return (await source.webhooks.listGuild(id)).filter(item => item.guildID === id);
     },
     async create(id, name, reason) { const g = guards(); await g.channel(id, 'ManageWebhooks'); return source.webhooks.create(id, name, reason); },
-    async list(id) { const g = guards(); await g.channel(id, 'ManageWebhooks'); return source.webhooks.list(id); },
+    async list(id) {
+      await guards().channel(id, 'ManageWebhooks');
+      return (await source.webhooks.list(id)).filter(item => item.guildID === scope.guildID && item.channelID === id);
+    },
     async send(id, token, input) { const g = guards(); await g.webhook(id); return source.webhooks.send(id, token, input); },
     async fetchMessage(id, token, messageID, options) {
       const g = guards();

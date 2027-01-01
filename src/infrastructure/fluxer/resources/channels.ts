@@ -1,4 +1,6 @@
-import { OverwriteType, ForumLayout, PermissionFlags, PermissionOverwrite } from '@fluxerjs/core';
+import { FluxerAPI } from '../../../api.js';
+import { fluxerPermissions as PermissionFlags } from '../../../domain/permissions.js';
+import { OverwriteType, ForumLayout, PermissionOverwrite } from '@fluxerjs/core';
 import { Routes } from '@fluxerjs/types';
 import type { ChannelEditOptions, ChannelType, Client, DMChannel, GuildChannel, PermissionResolvable } from '@fluxerjs/core';
 import type { ChannelCreateInput, ChannelEditInput, ChannelInfo, ChannelOverwriteInput, ChannelsResources } from '../../../ports/resources/channels.js';
@@ -25,6 +27,7 @@ type ChannelExtras = {
 export function toChannelInfo(channel: GuildChannel): ChannelInfo {
   const extras = channel as GuildChannel & ChannelExtras;
   return {
+    ...(channel.isStage?.() && { stageLive: channel.isLive, stageCounts: channel.counts && { ...channel.counts } }),
     createdTimestamp: channel.createdTimestamp,
     ...(Reflect.get(channel, 'partial') ? { partial: true } : {}),
     createdAt: channel.createdAt?.toISOString(),
@@ -105,7 +108,32 @@ async function overwriteKind(client: Client, channel: GuildChannel, targetID: st
 }
 
 export function createChannelsResources(client: Client): ChannelsResources {
+  const api = new FluxerAPI(client);
   return {
+    async sharedPrivateIDs(userID, signal) {
+      const channels = await new FluxerAPI(client, { validation: 'strict' }).request('list_private_channels', { signal });
+      return channels.filter(item => item.guild_id == null && (item.type === 1 || item.type === 3)
+        && item.recipients?.some(recipient => recipient.id === userID)).map(item => item.id);
+    },
+    async pinPrivate(channel_id, pinned, signal) {
+      await api.request(pinned ? 'pin_direct_message_channel' : 'unpin_direct_message_channel', { path: { channel_id }, signal });
+    },
+    async changeForumTag(channel_id, change, signal) {
+      const result = await request();
+      return (result.available_tags ?? []).map(tag => ({ id: tag.id, name: tag.name, moderated: tag.moderated,
+        emojiID: tag.emoji_id, emojiName: tag.emoji_name }));
+
+      function request() {
+        if (change.action === 'delete') {
+          return api.request('delete_forum_tag', { path: { channel_id, tag_id: change.id }, signal });
+        }
+        const { name, moderated, emojiID, emojiName } = change.tag;
+        const body = { name, moderated, emoji_id: emojiID, emoji_name: emojiName };
+        return change.action === 'create'
+          ? api.request('create_forum_tag', { path: { channel_id }, body, signal })
+          : api.request('update_forum_tag', { path: { channel_id, tag_id: change.id }, body, signal });
+      }
+    },
     async deleteOverwrite(channelID, targetID, reason) {
       const channel = await guildChannel(client, channelID);
       if (reason === undefined) await channel.permissionOverwrites.delete(targetID);
@@ -121,7 +149,8 @@ export function createChannelsResources(client: Client): ChannelsResources {
       const channel = await client.channels.fetch(channelID);
       if (channel.isDM()) {
         return { id: channel.id, name: channel.name ?? '', type: Number(channel.type), guildID: null,
-          createdTimestamp: channel.createdTimestamp, icon: channel.icon, lastPinTimestamp: channel.lastPinTimestamp,
+          ...(channel.isStage?.() && { stageLive: channel.isLive, stageCounts: channel.counts && { ...channel.counts } }),
+    createdTimestamp: channel.createdTimestamp, icon: channel.icon, lastPinTimestamp: channel.lastPinTimestamp,
           createdAt: channel.createdAt?.toISOString(),
           lastMessageId: channel.lastMessageId ?? null, nicks: { ...channel.nicks },
           parentID: null, position: 0, topic: null, slowmode: 0, nsfw: false,
@@ -293,11 +322,11 @@ export function createChannelsResources(client: Client): ChannelsResources {
 }
 
 function validatePermission(name: string): void {
-  if (!(name in PermissionFlags)) throw new GuardError(`Permissão desconhecida: ${name}.`, 'INVALID_ARGUMENT');
+  if (!Object.hasOwn(PermissionFlags, name)) throw new GuardError(`Permissão desconhecida: ${name}.`, 'INVALID_ARGUMENT');
 }
 function lockPermission(channel: GuildChannel, permission?: string): string {
   if (permission !== undefined) { validatePermission(permission); return permission; }
-  if (channel.isVoice()) return 'Connect';
+  if ((channel.isVoiceBased?.() ?? channel.isVoice())) return 'Connect';
   if (channel.isText()) return 'SendMessages';
   throw new GuardError('Este tipo de canal não suporta bloqueio.', 'INVALID_ARGUMENT');
 }

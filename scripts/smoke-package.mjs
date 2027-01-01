@@ -23,6 +23,10 @@ newFunctions.push('cdnURL', 'inviteURL', 'instanceValue', 'sdkConstant', 'flags'
 newFunctions.push('instanceInfo', 'cacheStats', 'fetchGatewayMembers', 'collectMessages', 'editWebhookMessage', 'shardInfo', 'botReadiness');
 newFunctions.push('crosspost', 'crosspostSource', 'followAnnouncement', 'announcementFollowerStats', 'emojiSource', 'stickerSource',
   'discoveryCategories', 'searchDiscoveryGuilds', 'experiments', 'refreshAttachmentUrls', 'instanceBadges', 'channelPostData');
+newFunctions.push('sharedPrivateChannelIDs', 'pinPrivateChannel', 'deleteMyChannelMessages');
+newFunctions.push('botNickname', 'botRole', 'replaceSelfAssignableRoles', 'channelInvites', 'guildWebhooks',
+  'webhookProfile', 'webhookCallback', 'entranceSound', 'publicApplication', 'usernameTagAvailable', 'operatorPassRelease', 'operatorPassState',
+  'operatorPassWall', 'premiumPrices', 'reportFlow');
 const options = cwd => ({ cwd, env: { ...process.env, FLUXER_BOT_TOKEN: '' }, timeout: 120_000, maxBuffer: 4_000_000 });
 async function run(binary, args, cwd) {
   try { return (await exec(binary, args, options(cwd))).stdout; }
@@ -36,6 +40,7 @@ try {
   const tarball = join(temporary, info.filename);
   assert.ok(info.files.some(file => file.path === 'dist/index.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/functions.d.ts'));
+  assert.ok(info.files.some(file => file.path === 'dist/api.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/tooling.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/metrics.d.ts'));
   assert.ok(info.files.some(file => file.path === 'dist/music.d.ts'));
@@ -59,16 +64,26 @@ try {
   const consumer = join(temporary, 'consumer');
   await mkdir(consumer);
   await writeFile(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module',
-    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.4.0', '@fluxerjs/collection': '3.4.0',
-      '@fluxerjs/core': '3.4.0', '@fluxerjs/rest': '3.4.0', '@fluxerjs/sharding': '3.4.0', '@fluxerjs/sharding-redis': '3.4.0', '@fluxerjs/types': '3.4.0',
-      '@fluxerjs/util': '3.4.0', '@fluxerjs/voice': '3.4.0', '@fluxerjs/ws': '3.4.0' },
-    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.4.0' }, '@fluxerjs/sharding-redis': { '@fluxerjs/core': '3.4.0' } } }));
+    dependencies: { yuzuha: `file:${tarball}`, '@fluxerjs/builders': '3.5.0', '@fluxerjs/collection': '3.5.0',
+      '@fluxerjs/core': '3.5.0', '@fluxerjs/rest': '3.5.0', '@fluxerjs/sharding': '3.5.0', '@fluxerjs/sharding-redis': '3.5.0', '@fluxerjs/types': '3.5.0',
+      '@fluxerjs/util': '3.5.0', '@fluxerjs/voice': '3.5.0', '@fluxerjs/ws': '3.5.0' },
+    overrides: { '@fluxerjs/sharding': { '@fluxerjs/core': '3.5.0' }, '@fluxerjs/sharding-redis': { '@fluxerjs/core': '3.5.0' } } }));
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], consumer);
   await run(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
     import * as upstream from '@fluxerjs/core';
     import * as sdk from 'yuzuha/sdk';
     import * as native from 'yuzuha';
+    import { FluxerAPI, operations, onGatewayDispatch } from 'yuzuha/api';
+    import { FluxerHTTP, fullOperations, validateRequest } from 'yuzuha/api/full';
+    assert.equal(fullOperations.length, 492);
+    const full = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1', fetch: async () => Response.json([]) });
+    assert.deepEqual(await full.request('list_messages', { path: { channel_id: '1' }, auth: { scheme: 'botToken', token: 'offline' } }), []);
+    assert.throws(() => validateRequest('get_channel', { path: { channel_id: '-1' } }));
+    assert.equal(operations.length, 183);
+    assert.equal(typeof onGatewayDispatch, 'function');
+    const api = new FluxerAPI({ rest: { get: async path => path } });
+    assert.equal(await api.request('get_channel', { path: { channel_id: '123' } }), '/channels/123');
     import { script, functions } from 'yuzuha/functions';
     import { transformImage } from 'yuzuha/images';
     await assert.rejects(transformImage(new Uint8Array([1])), { code: 'IMAGE_DEPENDENCY' });
@@ -324,7 +339,7 @@ try {
   const metadata = JSON.parse(await readFile(join(editor, 'functions.json'), 'utf8'));
   assert.ok(metadata.some(fn => fn.name === 'searchMessages'));
   const sourceMetadata = JSON.parse(await readFile(join(root, 'editors/vscode/functions.json'), 'utf8'));
-  assert.equal(metadata.length, 471);
+  assert.equal(metadata.length, 513);
   assert.equal(metadata.length, sourceMetadata.length);
   for (const name of newFunctions) assert.ok(metadata.some(fn => fn.name === name), name);
   assert.ok(metadata.some(fn => fn.name === 'modMuteMember'));
@@ -333,8 +348,8 @@ try {
   assert.equal(catalog.functions.length, metadata.length);
   assert.deepEqual(catalog.functions.map(fn => fn.name).sort(), metadata.map(fn => fn.name).sort());
   const search = JSON.parse(await run(process.execPath, [cli, 'functions', '--search', '  $NiCkNaMe ', '--json'], consumer));
-  assert.deepEqual(search, catalog.functions.filter(fn => fn.name === 'nickname'));
-  assert.equal(search.length, 1);
+  assert.deepEqual(search, catalog.functions.filter(fn => ['nickname', 'botNickname'].includes(fn.name)));
+  assert.equal(search.length, 2);
   assert.equal((await run(process.execPath, [cli, 'functions', '--search', 'yuzuha-no-such-function-017'], consumer)).trim(), 'Nenhuma função encontrada.');
   const lintFile = join(consumer, 'smoke.yz');
   await writeFile(lintFile, '$reply[$formatBytes[1024]]');
@@ -396,6 +411,21 @@ try {
       await writeFile(join(directory, 'extra-types.ts'), `
         import { arg, defineCommand, EventContext, GuildSettings, guildPrefix, HttpService, StateMaintenance } from 'yuzuha';
         import type { GuildSettingsOptions, GuildSettingsValidator } from 'yuzuha';
+        import { Client } from 'yuzuha/sdk';
+        import { FluxerAPI, onGatewayDispatch, type ApiOutput } from 'yuzuha/api';
+        const client = new Client();
+        import { FluxerHTTP, type FullOutput } from 'yuzuha/api/full';
+        const http = new FluxerHTTP({ baseURL: 'https://example.invalid/api/v1' });
+        const info: Promise<FullOutput<'get_oauth2_userinfo'>> = http.request('get_oauth2_userinfo', {
+          auth: { scheme: 'oauth2Token', token: 'offline' }
+        });
+        void info;
+        // @ts-expect-error bot credentials cannot be used here
+        http.request('get_oauth2_userinfo', { auth: { scheme: 'botToken', token: 'offline' } });
+        const api = new FluxerAPI(client);
+        const history: Promise<ApiOutput<'list_messages'>> = api.request('list_messages', { path: { channel_id: '1' }, query: { limit: '25' } });
+        const stop = onGatewayDispatch(client, 'MESSAGE_POLL_VOTE_ADD', () => {});
+        void [history, stop];
         import { createTestBot, TestClock } from 'yuzuha/testing';
         import { MockMusicBackend, mockTrack } from 'yuzuha/testing';
         import { transformImage } from 'yuzuha/images';

@@ -8,13 +8,14 @@ import { entityProperty } from './entities-info.js';
 const channelTypes: Record<string, number> = {
   texto: 0, text: 0,
   voz: 2, voice: 2,
+  palco: 13, stage: 13,
   categoria: 4, category: 4,
   anuncio: 5, 'anúncio': 5, announcement: 5,
   forum: 15, 'fórum': 15,
   midia: 16, 'mídia': 16, media: 16,
 };
 
-const channelTypeNames = 'texto, voz, categoria, anuncio, forum ou midia';
+const channelTypeNames = 'texto, voz, palco, categoria, anuncio, forum ou midia';
 
 function linkURL(value: string): string {
   let url: URL;
@@ -46,7 +47,7 @@ function channelType(raw: string): number {
   if (mapped !== undefined) return mapped;
   if (/^\d+$/.test(key)) {
     const numeric = Number(key);
-    if (numeric === 0 || numeric === 2 || numeric === 4 || numeric === 5 || numeric === 15 || numeric === 16) return numeric;
+    if (Object.values(channelTypes).includes(numeric)) return numeric;
   }
   throw new YuzuhaError('CHANNEL_TYPE', `Tipo de canal inválido. Use ${channelTypeNames}.`);
 }

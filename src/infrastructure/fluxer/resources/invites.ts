@@ -48,6 +48,11 @@ export function createInvitesResources(client: Client): InvitesResources {
     async delete(codeOrURL): Promise<void> {
       await (await Invite.fetch(client, extractCode(codeOrURL))).delete();
     },
+    async listChannel(channelID) {
+      const channel = await client.channels.fetch(channelID);
+      if (!channel.isGuild()) throw new YuzuhaError('CHANNEL', 'Canal não pertence a um servidor.');
+      return (await channel.fetchInvites()).map(toInviteInfo);
+    },
     async list(guildID) { return (await (await client.guilds.resolve(guildID)).fetchInvites()).map(toInviteInfo); },
     async vanity(guildID) { return (await client.guilds.resolve(guildID)).fetchVanityURL(); },
     async setVanity(guildID, code) { return (await client.guilds.resolve(guildID)).editVanityURL(code); },

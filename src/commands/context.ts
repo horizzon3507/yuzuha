@@ -297,7 +297,8 @@ export class CommandContext {
     const collectors = source.collectors;
     const gateway = source.gateway;
     const mergeSignal = (signal?: AbortSignal): AbortSignal => signal ? AbortSignal.any([this.signal, signal]) : this.signal;
-    return this.scopedResources = { users: source.users, roles: source.roles, channels: source.channels,
+    return this.scopedResources = { stages: source.stages, polls: source.polls, soundboard: source.soundboard,
+      users: source.users, roles: source.roles, channels: source.channels,
       messages: source.messages, webhooks: source.webhooks, expressions: source.expressions,
       threads: source.threads, invites: source.invites, gateway: {
         requestMembers: input => gateway.requestMembers(input),

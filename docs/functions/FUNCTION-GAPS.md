@@ -1,7 +1,7 @@
 # Cobertura segura e exclusões
 
-Contrato da v0.9.0 sobre o SDK fixado no lockfile: **100,00% de cobertura
-segura (957/957), zero pending** no inventário atual. As funções canônicas e
+O inventário do SDK fixado no lockfile indica **100,00% de cobertura
+segura (1001/1001), zero pending** no inventário atual. As funções canônicas e
 seus aliases estão na [referência gerada](FUNCTIONS.md).
 
 A fonte de verdade é a [matriz semântica](../PARITY-MATRIX.md), gerada dos
@@ -16,7 +16,7 @@ contagens e a porcentagem atualizadas; este documento não as duplica.
 | pure | CDN, inviteUrl, constantes/flags/bitfields, parsing/guards, erros, helpers de instância e operações declarativas de coleção | ctx.cdn, helpers SDK e funções de arrays/texto; não é acesso JS arbitrário |
 | resources | Sem entradas pendentes; operações administrativas usam guardas de dono e retornos normalizados | ctx.resources.instance/cache/self/gateway/webhooks/collectors e snapshots de shard/cluster |
 | entities | Campos normalizados e operações de guild/canal/thread/membro/mensagem: discovery, transferência de dono, role hoist, grupo de DM, acks/read-state, self settings de thread, stickers em lote | Ports users/channels/threads/messages/roles/expressions; autorização e mocks compartilhados |
-| events | Eventos seguros de ClientEvents com ator, contexto parcial e redação de dados sensíveis | Eventos contextuais nativos já abrangem o SDK; script-events.ts adapta os eventos seguros do SDK e seis eventos de voz |
+| events | Eventos seguros de ClientEvents com ator, contexto parcial e redação de dados sensíveis | Eventos contextuais nativos já abrangem o SDK; script-events.ts adapta os eventos seguros do SDK e oito eventos de voz |
 | voice | Estados de voz, participantes e controle declarativo de áudio/música | VoiceStateTracker, ports voice/music, FluxerVoice, plugin Lavalink e filas |
 
 As cinco áreas estão sem pendências nesta release. Para novas APIs do SDK,

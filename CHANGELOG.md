@@ -7,21 +7,33 @@ são entregues no mesmo pacote npm.
 <details>
 <summary>Para saber mais sobre o versionamento, expanda aqui.</summary>
 
-As versões do pacote usam SemVer simples, como `0.1.0`. Os títulos do histórico
-e eventuais tags Git incluem `v`, como `v0.1.0`.
+O pacote, a CLI, os títulos do changelog e as novas tags Git usam a mesma
+versão SemVer, sem prefixo. As tags anteriores a `0.10.0` mantêm o nome original.
 
-O Yuzuha é uma biblioteca com CLI incluída. Não há sufixo `m`, divisão por
-superfícies ou canais `-alpha`, `-beta` e `-stable` no histórico. A série `0.x`
-continua em desenvolvimento inicial; ausência de sufixo não significa validação
-de operação no Fluxer real.
-
-Cada entrada usa `## vX.Y.Z · DD/MM/YYYY`, um resumo humano e a lista de mudanças.
-Publicar um pacote ou criar uma tag é uma operação separada da atualização destes
-documentos. Veja a [política completa](VERSIONING.md).
+Cada entrada usa `## X.Y.Z · DD/MM/YYYY`, um resumo e a lista de mudanças.
+A série `0.x` está em desenvolvimento inicial. Atualizar o histórico não publica
+o pacote nem cria uma tag. Consulte a [política de versões](VERSIONING.md).
 
 </details>
 
-## v0.9.1 · 18/12/2026
+## 0.10.0 · 01/01/2027
+
+A Yuzuha integra o Fluxer.js 3.5.0 e oferece dois clientes HTTP tipados.
+O function mode passa de 471 para 513 funções.
+
+- `yuzuha/api` usa o cliente do bot para 183 operações. `yuzuha/api/full` cobre
+  os 492 contratos da API e valida as requisições e respostas por padrão.
+- Scripts têm funções para palcos, enquetes, sons, convites e webhooks.
+  A [matriz HTTP](docs/HTTP-MATRIX.md) relaciona 173 operações de bot a funções.
+- **Mudança incompatível.** `$webhooks` e `$createWebhook` deixam de retornar
+  tokens. Mantenha a credencial no adaptador nativo. Revise também as
+  [permissões de convites e webhooks](docs/FLUXER-API.md).
+- O bot compartilha a inicialização entre chamadas simultâneas e respeita
+  pedidos de encerramento durante a preparação.
+- O cache de membros descarta leituras invalidadas durante a consulta.
+  As consultas de variáveis copiam apenas a página solicitada.
+
+## 0.9.1 · 18/12/2026
 
 O editor analisa arquivos com muitos scripts mais rápido e a ajuda padrão
 responde mais rápido em bots com muitos subcomandos.
@@ -31,13 +43,13 @@ responde mais rápido em bots com muitos subcomandos.
 - Mantém a ordem dos comandos, os aliases e a visibilidade na ajuda.
 - Atualiza o link da documentação para [yuzuha.js.org](https://yuzuha.js.org/).
 
-## v0.9.0 · 02/12/2026
+## 0.9.0 · 02/12/2026
 
 Fluxer.js 3.4.0 com paridade ampliada, bootstrap opcional para composição de
 bots, configuração aninhada compatível, integração de sharding com entrypoints
 `src/index`, website estático compatível com js.org, documentação navegável e
 relicenciamento para Apache 2.0 — a atualização da biblioteca Yuzuha foi
-preparada em 02/12/2026 (v0.9.0).
+preparada em 02/12/2026 (0.9.0).
 
 **Notas de comportamento**
 - A licença do pacote e da extensão de editor muda de MIT para Apache 2.0.
@@ -91,12 +103,12 @@ preparada em 02/12/2026 (v0.9.0).
   README, documentação e website passam a declarar Apache 2.0 com copyright da
   horyworks.
 
-## v0.8.0 · 19/11/2026
+## 0.8.0 · 19/11/2026
 
 Paridade segura do SDK no function mode, 459 funções, eventos redigidos,
 controles de voz e música e menor custo de despacho, execução de scripts e
 persistência — a atualização da biblioteca Yuzuha foi preparada em 19/11/2026
-(v0.8.0).
+(0.8.0).
 
 **Notas de comportamento**
 - Paridade significa toda operação segura alcançável por funções, com exclusões
@@ -148,9 +160,9 @@ persistência — a atualização da biblioteca Yuzuha foi preparada em 19/11/20
   música, seis eventos de voz normalizados, limpeza de listeners e integração
   ao contexto sem expor áudio bruto, sessão ou processos.
 
-## v0.7.0 · 17/11/2026
+## 0.7.0 · 17/11/2026
 
-Sharding nativo na biblioteca e na CLI, supervisor multi-bot `YuzuhaCluster`, eventos com contexto generalizados para todo o SDK, logs de gateway, busca aguardável de membros, rastreamento de estados de voz, auditoria filtrada e protegida, webhooks ricos, filtros em collectors, rotação de presença, sweepers de cache e descoberta de instância — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.7.0).
+Sharding nativo na biblioteca e na CLI, supervisor multi-bot `YuzuhaCluster`, eventos com contexto generalizados para todo o SDK, logs de gateway, busca aguardável de membros, rastreamento de estados de voz, auditoria filtrada e protegida, webhooks ricos, filtros em collectors, rotação de presença, sweepers de cache e descoberta de instância — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (0.7.0).
 
 **Notas de comportamento**
 - `ctx.resources.users.auditLogs(guildID, input?)` passa a validar o servidor atual e exigir `ViewAuditLog` para o autor e para o bot quando a autorização de recursos está ativa (padrão); chamadas administrativas confiáveis fora do contexto de um usuário devem usar `bot.resources.users.auditLogs(...)`.
@@ -162,9 +174,9 @@ Sharding nativo na biblioteca e na CLI, supervisor multi-bot `YuzuhaCluster`, ev
 - **Webhooks ricos, filtros em collectors e presença rotativa:** `webhooks.send` e `webhooks.editMessage` aceitam payloads ricos (até 10 embeds, arquivos binários/URL, `allowedMentions` e `threadID`, validados com `WEBHOOK_ATTACHMENT` / `WEBHOOK_OPTIONS`), `webhooks.edit` aceita `{ name?, avatar?, channelID? }` e `reason` (verificando `ManageWebhooks` nos canais de origem e destino ao mover) e novo `webhooks.fetchMessage` lê mensagens normalizadas com autorização; `awaitMessage`, `awaitReaction` (posicional ou `AwaitReactionInput`), `collectMessages` e `collectReactions` expõem `IncomingMessage` completo e predicado síncrono `filter` com limpeza imediata de listeners e timers em exceções; `users.setPresence` e `bot.setPresence` aceitam `PresenceInput` completo (`activities`, `customStatus`, `afk`) ao lado de `bot.rotatePresence({ entries, intervalMs, random? })` (`PRESENCE_OPTIONS`).
 - **Sweepers periódicos de cache, discovery de instância e `doctor`:** nova opção `YuzuhaOptions.cacheSweepers` (`messages`, `members`, `users` com `CACHE_SWEEPER_OPTIONS`) e controles `bot.startCacheSweepers()` / `bot.stopCacheSweepers()` integrados ao ciclo de `login()` e `destroy()`; nova opção `YuzuhaOptions.discovery` e fábrica `Yuzuha.fromDiscovery(origin, options?, connectOptions?)` (`DISCOVERY_OPTIONS`) resolvem endpoints via `Client.fromDiscovery` rebindando transporte, recursos, CDN, eventos, logs e estados de voz; `defineConfig` aceita `clientOptions`, `discovery` e `cacheSweepers`, e `yuzuha doctor` adiciona a checagem offline `client` para diagnóstico de shards, discovery e caches.
 
-## v0.6.0 · 17/11/2026
+## 0.6.0 · 17/11/2026
 
-Catálogo de mensagens multi-idioma, argumentos tipados ricos e customizáveis, cooldowns por escopo, controle de donos e gate, ciclo de vida de plugins com container DI, métricas Prometheus, servidor HTTP de healthcheck e `GuildSettings` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.6.0).
+Catálogo de mensagens multi-idioma, argumentos tipados ricos e customizáveis, cooldowns por escopo, controle de donos e gate, ciclo de vida de plugins com container DI, métricas Prometheus, servidor HTTP de healthcheck e `GuildSettings` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (0.6.0).
 
 **Notas de comportamento**
 - `ArgumentValue` passa a `unknown` para acomodar `arg.custom<T>(...)`, `arg.member()` (`MemberInfo`) e `arg.url()` (`URL`); `defineCommand` preserva a inferência estática completa em `ctx.args` e `ctx.flags`, enquanto chamadas diretas a `parseArgumentsAsync` / `parseFlagsAsync` atendem parsers assíncronos fora do despacho automático do bot.
@@ -177,9 +189,9 @@ Catálogo de mensagens multi-idioma, argumentos tipados ricos e customizáveis, 
 - **Renderizador de ajuda, despacho, DI e ciclo de vida de plugins:** `YuzuhaOptions.helpRenderer` personaliza `bot.help`, `ctx.help`, `$help` e a ajuda de grupos filtrando comandos ocultos, ao lado de `mentionPrefix` (`<@botID>` / `<@!botID>`) e `allowBots` (sempre bloqueando o próprio `transport.botID`); novo container DI tipado com `createServiceKey<T>(description)`, `bot.provide`/`hasService`/`get`/`resolve` e `ctx.get`/`resolve`; `YuzuhaPlugin` ganha `dependsOn`, `setup` sync/async com rollback atômico em falhas, `teardown` reverso (LIFO) em `destroy()` e `await bot.unplugin(name)` removendo comandos, middlewares, eventos, funções (`unregisterAll`), tipos de argumento e serviços do plugin.
 - **Observabilidade (`MetricsSink`, `yuzuha/metrics`, `health`) e `GuildSettings`:** novo port `MetricsSink` (`YuzuhaOptions.metrics`, resiliente a exceções) e exportador texto Prometheus 0.0.4 sem dependências em `yuzuha/metrics` (`PrometheusMetrics`, `createPrometheusMetrics`); `bot.health()`, `startHealthServer` (`/health`, `/healthz`, `/metrics`) e flags `--health-port` / `--health-host` em `yuzuha run` e `yuzuha dev`; novo serviço `GuildSettings<Schema>` sobre `Store` com validação declarativa, cache LRU+TTL, coalescência por servidor, invalidação explícita e auxiliar `guildPrefix(settings, key, fallback)` integrado a `prefixCache`.
 
-## v0.5.0 · 17/11/2026
+## 0.5.0 · 17/11/2026
 
-Snapshots copy-on-write em memória, coalescência compacta no `JsonStore`, SQLite normalizado em schema 3 e ports distribuídos `RateLimiter` e `Lock` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.5.0).
+Snapshots copy-on-write em memória, coalescência compacta no `JsonStore`, SQLite normalizado em schema 3 e ports distribuídos `RateLimiter` e `Lock` — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (0.5.0).
 
 **Notas de comportamento**
 - **Mudança de schema interno do SQLite (`schema 3`):** ao abrir um banco SQLite legado (`yuzuha_state`, schema 2) em modo de escrita, o `SQLiteStore` migra automaticamente e em transação para tabelas normalizadas; versões anteriores da biblioteca não abrem bancos já migrados para v3. Faça backup prévio (`yuzuha data backup`). `State` e `StateBackup` permanecem compatíveis.
@@ -192,9 +204,9 @@ Snapshots copy-on-write em memória, coalescência compacta no `JsonStore`, SQLi
 - **Ports distribuídos (`RateLimiter` e `Lock`):** novos contratos `RateLimiter` (`MemoryRateLimiter`, `YuzuhaOptions.rateLimiter`) para cooldowns e deduplicação síncronos ou assíncronos e `Lock` / `LockLease` (`MemoryLock`, `YuzuhaOptions.lock`, `SchedulerOptions.lock`, validados com `ConfigError('LOCK_OPTIONS')`) para exclusão mútua, renovação de lease no heartbeat e coordenação entre processos no `Scheduler`, preservando a posse do chamador sobre instâncias injetadas.
 - **Benchmark de stores:** `benchmarks/store-throughput.mjs` mede vazão (`updateSingle`, `readVariable` e `queryPrefix`) e tamanho em disco para 100 a 100.000 variáveis em `MemoryStore`, `JsonStore` e `SQLiteStore`.
 
-## v0.4.0 · 17/11/2026
+## 0.4.0 · 17/11/2026
 
-Despacho de alto volume, redução de chamadas REST, erros tipados, hooks de guarda, logger compatível com Pino e encerramento limitado — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (v0.4.0).
+Despacho de alto volume, redução de chamadas REST, erros tipados, hooks de guarda, logger compatível com Pino e encerramento limitado — a atualização da biblioteca Yuzuha foi preparada em 17/11/2026 (0.4.0).
 
 **Notas de comportamento**
 - `onCooldownCapacity` em `rateLimits` passa a usar `'evict'` como padrão ao atingir `maxCooldowns` (despejando o vencimento mais próximo e registrando `rate_limit.evicted` em vez de derrubar comandos com `COOLDOWN_CAPACITY`); passe `onCooldownCapacity: 'throw'` para manter o erro.
@@ -208,9 +220,9 @@ Despacho de alto volume, redução de chamadas REST, erros tipados, hooks de gua
 - **Erros, hooks e retry:** adicionados `YUZUHA_ERROR_CODES`, `isYuzuhaError(error, ...codes)`, `TransportError`, `StoreError` e `ConfigError`; `YuzuhaOptions.errorReply` personaliza respostas de erro; `YuzuhaOptions.hooks` (`onCooldown`, `onDenied`, `onUnknownCommand`) junto com `GuardError.remainingMs` e reason `'CHECK_FAILED'` interceptam guardas e comandos desconhecidos antes do erro padrão; `TransportRetryPolicy` adiciona `backoff`, `maxDelayMs`, `jitter`, `random`, `retryOn` e campo `delayMs` em `transport.retry`.
 - **Observabilidade e ciclo de vida:** novo `YuzuhaOptions.logger` (compatível com Pino, `false` para silenciar fallbacks) e `createConsoleLogger({ level? })` encaminham logs por nível sem alterar o resultado dos comandos; `currentExecution()` (`AsyncLocalStorage`) propaga `executionID`, origem e dono em handlers, retries, erros, TTL e agendamentos (`destroy()` só retorna antecipado para o dono da execução); `destroy({ timeoutMs })`, `bot.handleSignals()` e handlers de `timeoutMs`, `unhandledRejection` e `uncaughtException` na CLI limitam a drenagem e registram `shutdown.timeout`.
 
-## v0.3.2 · 09/11/2026
+## 0.3.2 · 09/11/2026
 
-Limpeza de mensagens com `ctx.purge`, TTL de mensagens existentes, resolver com autor padrão e registro de emoji — a atualização da biblioteca Yuzuha foi preparada em 09/11/2026 (v0.3.2).
+Limpeza de mensagens com `ctx.purge`, TTL de mensagens existentes, resolver com autor padrão e registro de emoji — a atualização da biblioteca Yuzuha foi preparada em 09/11/2026 (0.3.2).
 
 **Notas de comportamento**
 - `messages.bulkDelete` aceita um terceiro parâmetro opcional `{ fallback?: 'each' }`; a assinatura anterior continua válida.
@@ -225,9 +237,9 @@ Limpeza de mensagens com `ctx.purge`, TTL de mensagens existentes, resolver com 
 - `YuzuhaOptions.emoji` registra um mapa nome → emoji exposto por `bot.emoji` e `ctx.emoji` em comandos e eventos com contexto; o mapa é vivo — mutações refletem-se nos contextos, então ajustes em tempo de execução usam `bot.emoji` ou um novo bot com novas opções.
 - `CommandContextLike` tipa `purge`, `expire` e `emoji` junto aos membros anteriores.
 
-## v0.3.1 · 06/11/2026
+## 0.3.1 · 06/11/2026
 
-Erros tipados de guarda, retentativa de transporte, resolvers e helpers de canais e CDN — a atualização da biblioteca Yuzuha foi preparada em 06/11/2026 (v0.3.1).
+Erros tipados de guarda, retentativa de transporte, resolvers e helpers de canais e CDN — a atualização da biblioteca Yuzuha foi preparada em 06/11/2026 (0.3.1).
 
 **Notas de comportamento**
 - `GuardError.reason` é aditivo (`code: 'GUARD'` inalterado); `ctx.mod.can*` devolve `false` para `MEMBER_NOT_FOUND`.
@@ -248,9 +260,9 @@ Erros tipados de guarda, retentativa de transporte, resolvers e helpers de canai
 - Novo `cleanReason(texto, { maxLength? })` remove menções e trunca no limite de motivos para compor razões de moderação.
 - Novos exports `formatDuration(ms)` (pt-BR, ex.: `10 minutos`) e `MAX_TIMEOUT_MS` (28 dias), junto a `parseDuration`; `CaseRecord.duration` é sempre em milissegundos.
 
-## v0.3.0 · 04/11/2026
+## 0.3.0 · 04/11/2026
 
-Function mode isolado da raiz e `yuzuha/canvas` compatível com `@napi-rs/canvas`. Esta atualização da biblioteca Yuzuha foi preparada em 04/11/2026 (v0.3.0).
+Function mode isolado da raiz e `yuzuha/canvas` compatível com `@napi-rs/canvas`. Esta atualização da biblioteca Yuzuha foi preparada em 04/11/2026 (0.3.0).
 
 - `yuzuha/canvas` agora expõe a API napi em processo: `createCanvas`, `loadImage`, `registerFonts`, `GlobalFonts`, `Path2D`, `ImageData`, `DOMMatrix` e os demais exports de `@napi-rs/canvas`. `loadImage` baixa URLs HTTP(S) por `HttpService` com guarda de rede privada, limite de bytes, inspeção de formato e cancelamento. Sem o peer, os exports falham com `CANVAS_DEPENDENCY`.
 - `ctx.canvas.send(canvas)` aceita um canvas napi e envia o anexo com as mesmas opções do builder; `ctx.canvas.loadImage(source)` usa o HTTP e o sinal do contexto. `ctx.canvas` continua oferecendo o builder (`create`/`send(builder)`) sem alterações.
@@ -264,9 +276,9 @@ Function mode isolado da raiz e `yuzuha/canvas` compatível com `@napi-rs/canvas
 - Documentação refeita com foco na experiência nativa JS/TS: os guias do function mode foram para `docs/functions/`, com índice explicando ativação por `engine: functions()`.
 - SDK 3.3.0, Node >=22.13 e schema persistido 2 permanecem compatíveis. Veja [VERSIONING.md](VERSIONING.md#migrar-para-030) antes de atualizar.
 
-## v0.2.1 · 03/11/2026
+## 0.2.1 · 03/11/2026
 
-Paridade nativa ampliada com o Fluxer.js: subpaths do SDK espelhados, pacotes satélites reexportados e novas áreas de recursos para gateway, instância, usuário autenticado e cache. Esta atualização da biblioteca Yuzuha foi preparada em 03/11/2026 (v0.2.1).
+Paridade nativa ampliada com o Fluxer.js: subpaths do SDK espelhados, pacotes satélites reexportados e novas áreas de recursos para gateway, instância, usuário autenticado e cache. Esta atualização da biblioteca Yuzuha foi preparada em 03/11/2026 (0.2.1).
 
 - `yuzuha/sdk` passa a espelhar os subpaths de `@fluxerjs/core`: `yuzuha/sdk/client`, `/errors`, `/message`, `/cluster` e `/internal`. O teste de consumidor agora compara os exports de cada subpath ao pacote correspondente.
 - Os pacotes satélites do monorepo são reexportados como `yuzuha/sdk/types` (com `/routes`), `yuzuha/sdk/rest` (com `/request-manager`), `yuzuha/sdk/ws`, `yuzuha/sdk/builders`, `yuzuha/sdk/collection` e `yuzuha/sdk/util`, que viram dependências diretas. `yuzuha/sdk/voice` e `yuzuha/sdk/sharding` reexportam os peers opcionais homônimos.
@@ -276,9 +288,9 @@ Paridade nativa ampliada com o Fluxer.js: subpaths do SDK espelhados, pacotes sa
 - As novas áreas passam pela autorização compartilhada como autoridade direta, mesmo contrato de `users` e `messages`; o sinal do comando cancela os streams.
 - **Adaptação de integrações:** implementações completas próprias de `Resources` devem fornecer `gateway`, `instance`, `self` e `cache`; `CollectorsResources` e `MessagesResources` ganharam métodos. `@fluxerjs/sharding` declara peer exato em `@fluxerjs/core` 3.0.0 — consumidores que o instalarem precisam de `overrides` para o core fixado. Veja [VERSIONING.md](VERSIONING.md) antes de atualizar.
 
-## v0.2.0 · 02/11/2026
+## 0.2.0 · 02/11/2026
 
-Embeds completos em uma API só, nos modos nativo e function mode, com uma matriz automática de paridade com o SDK. Esta atualização da biblioteca Yuzuha foi preparada em 02/11/2026 (v0.2.0); a tag Git `v0.2.0` aponta para esta versão.
+Embeds completos em uma API só, nos modos nativo e function mode, com uma matriz automática de paridade com o SDK. Esta atualização da biblioteca Yuzuha foi preparada em 02/11/2026 (0.2.0); a tag Git `v0.2.0` aponta para esta versão.
 
 - `Embed` aceita `url`, `timestamp`, `author` com ícone e link, `footer.iconURL`, texto alternativo em imagem e miniatura, e `fields[].inline` opcional. Na função `$color` e em `$embedFromObject`, a cor aceita `#RRGGBB`, tupla `r,g,b` ou nome simples; o tipo `Embed` nativo continua recebendo número. `embed()` valida um embed tipado na API nativa e `yuzuha/sdk` continua expondo o `EmbedBuilder` do SDK.
 - Mensagens aceitam até 10 embeds, `tts`, `stickerIds`, `flags`, `allowedMentions` e `reply` na API nativa. O padrão continua sem menções e sem ping ao autor respondido. Relaxar menções exige `MentionEveryone` do autor, e TTS exige `SendTtsMessages`.
@@ -288,9 +300,9 @@ Embeds completos em uma API só, nos modos nativo e function mode, com uma matri
 - `npm run docs:generate` gera [PARITY-MATRIX.md](docs/PARITY-MATRIX.md), que classifica cada export do SDK como coberto por script, coberto pelo código nativo, só-SDK ou lacuna. Um teste falha quando o SDK ganha export sem área.
 - Catálogo do function mode: de 322 para **336** funções. [FUNCTION-GAPS.md](docs/functions/FUNCTION-GAPS.md) foi atualizado com a contagem real.
 
-## v0.1.9 · 29/10/2026
+## 0.1.9 · 29/10/2026
 
-Composição opcional de cartões para comandos, eventos e function mode, com fontes locais e renderização isolada. Esta atualização da biblioteca Yuzuha foi preparada em 29/10/2026 (v0.1.9).
+Composição opcional de cartões para comandos, eventos e function mode, com fontes locais e renderização isolada. Esta atualização da biblioteca Yuzuha foi preparada em 29/10/2026 (0.1.9).
 
 - `yuzuha/canvas` oferece builder tipado para texto, imagens, avatares, formas, gradientes, sombras, badges e progresso. A raiz e o function mode continuam importáveis sem instalar `@napi-rs/canvas`; o backend carrega somente no processo filho durante a renderização.
 - `ctx.canvas.send` e `bot.contextEvent` permitem anexar imagens em comandos e eventos sem mensagem. O canal é explícito quando o evento não o fornece.
@@ -300,9 +312,9 @@ Composição opcional de cartões para comandos, eventos e function mode, com fo
 - Perfil, boas-vindas e ranking têm versões JS, TS e function mode e geram nove PNGs offline. O tarball verifica imports sem os peers e renderização real com Canvas sem Sharp.
 - SDK 3.3.0, Node >=22.13 e schema persistido 2 permanecem compatíveis.
 
-## v0.1.8 · 28/10/2026
+## 0.1.8 · 28/10/2026
 
-Bases de bots, buscas e páginas do Fluxer.js, com autorização compartilhada e correções de limites, streams e cooldowns. Esta atualização da biblioteca Yuzuha foi preparada em 28/10/2026 (v0.1.8).
+Bases de bots, buscas e páginas do Fluxer.js, com autorização compartilhada e correções de limites, streams e cooldowns. Esta atualização da biblioteca Yuzuha foi preparada em 28/10/2026 (0.1.8).
 
 - A CLI oferece sete bases JS/TS com `templates` e `init --template`: simple, multifunctional, moderation, community, economy, entertainment e utility. A multifuncional reúne 24 comandos raiz; os projetos incluem configuração, exemplos e testes offline. O scaffold padrão e `--functions` continuam disponíveis.
 - A distribuição preserva o modo executável da CLI e testa a instalação, os tipos e o dispatch dos 14 pares de base/linguagem a partir do tarball.
@@ -320,9 +332,9 @@ Bases de bots, buscas e páginas do Fluxer.js, com autorização compartilhada e
 - Referências, catálogo do editor, guias e consumidores JS/TS acompanham os novos contratos. O SDK continua fixado em 3.3.0, o schema persistido em 2 e os sete entrypoints permanecem disponíveis.
 - **Adaptação de integrações:** implementações completas próprias de `MessagesResources` devem acrescentar `pinnedPage` e `reactionUsersPage`; `ThreadsResources` deve acrescentar `member`. Comandos antes autorizados apenas pelo bot podem receber `GuardError` nas mutações de expressões. Apesar da numeração patch, esta entrega altera esses contratos; veja [VERSIONING.md](VERSIONING.md) antes de atualizar.
 
-## v0.1.7 · 23/10/2026
+## 0.1.7 · 23/10/2026
 
-Loops controláveis, comparadores de arrays, regex isolada, decimais exatos e busca pela CLI, com o conteúdo preparado na 0.1.6. Esta atualização da biblioteca Yuzuha foi preparada em 23/10/2026 (v0.1.7).
+Loops controláveis, comparadores de arrays, regex isolada, decimais exatos e busca pela CLI, com o conteúdo preparado na 0.1.6. Esta atualização da biblioteca Yuzuha foi preparada em 23/10/2026 (0.1.7).
 
 - `yuzuha functions --search <termo>` filtra nomes, aliases e descrições por trecho, sem distinguir maiúsculas e minúsculas. Aceita `$` inicial e combina com categoria, JSON, exportação de catálogo e filtros de plugins, preservando a ordem dos resultados.
 - Buscas sem resultados encerram com sucesso e retornam uma mensagem no terminal ou uma lista vazia em JSON. Termos vazios, ausentes ou repetidos são recusados; categorias desconhecidas continuam sendo erros.
@@ -339,9 +351,9 @@ Loops controláveis, comparadores de arrays, regex isolada, decimais exatos e bu
 - O parser salta trechos de texto comum mantendo offsets, escapes e diagnósticos. A limpeza de `$httpStream` não bloqueia o comando quando a fonte deixa o cancelamento pendente.
 - Biblioteca e CLI voltam à raiz do repositório, com instalação npm, guias Markdown e exemplos incluídos no pacote. O site fica arquivado para uma etapa futura.
 
-## v0.1.6 · 22/10/2026
+## 0.1.6 · 22/10/2026
 
-Dispatch, argumentos, runtime e leituras de estado mais rápidos, com ferramentas nativas para música e integração Lavalink v4. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.6).
+Dispatch, argumentos, runtime e leituras de estado mais rápidos, com ferramentas nativas para música e integração Lavalink v4. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (0.1.6).
 
 - Deduplicação usa uma fila circular de 10000 entradas; mensagens ignoradas seguem um caminho curto. Prefixos estáticos são reaproveitados, o sinal de encerramento é compartilhado e serviços, mapas de argumentos e variáveis do contexto são criados sob demanda.
 - Registro individual de comandos valida conflitos antes de inserir, sem copiar todo o catálogo. Carga e recarga continuam atômicas. Argumentos simples usam tokenização por trechos; o caminho de aspas/apóstrofos evita inspecionar repetidamente a palavra em construção. Escapes, flags e erros de entrada são preservados.
@@ -356,9 +368,9 @@ Dispatch, argumentos, runtime e leituras de estado mais rápidos, com ferramenta
 - `FluxerLavalinkBridge` e o plugin `yuzuha-audio` conectam a saída Opus do Lavalink 4.2.2 ao SDK do Fluxer. Mantêm uma publicação entre faixas, pausa, seek e filtros; transmissão incremental, limites, cancelamento e reconexão liberam os recursos por servidor. A integração local usa áudio e decoder reais, com publicação LiveKit simulada.
 - `MockMusicBackend`, `mockTrack`, exemplo offline, guia de música e benchmarks adicionais acompanham a versão. Relatórios anteriores/atuais e método estão em [BENCHMARKS.md](docs/BENCHMARKS.md). SDK 3.3.0, schema 2 e 288 funções de script permanecem compatíveis.
 
-## v0.1.5 · 22/10/2026
+## 0.1.5 · 22/10/2026
 
-Subcomandos e flags tipadas, ajuda derivada das definições e testes nativos com relógio controlável, com projetos gerados prontos para compartilhar. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.5).
+Subcomandos e flags tipadas, ajuda derivada das definições e testes nativos com relógio controlável, com projetos gerados prontos para compartilhar. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (0.1.5).
 
 - Comandos aceitam árvores de subcomandos e flags com inferência de tipos, aliases, valores entre aspas e separador `--`. As restrições dos grupos são preservadas na execução dos filhos.
 - Ajuda detalha argumentos, flags, escolhas, valores padrão, exemplos e subcomandos. Erros de entrada incluem o uso esperado; metadados também ficam disponíveis no JSON de `check`.
@@ -366,9 +378,9 @@ Subcomandos e flags tipadas, ajuda derivada das definições e testes nativos co
 - `init` usa dependência npm por padrão; `--local` seleciona a instalação local explicitamente. Projetos JS/TS incluem teste offline de exemplo e `npm test`.
 - SDK permanece em 3.3.0 e o catálogo mantém 288 funções. Os contratos e exemplos novos são compartilhados com a documentação e a validação do pacote instalado.
 
-## v0.1.4 · 22/10/2026
+## 0.1.4 · 22/10/2026
 
-Eventos em scripts, cron com fuso, HTTP em streaming e ferramentas de manutenção e testes offline, com autorização compartilhada nos recursos. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (v0.1.4).
+Eventos em scripts, cron com fuso, HTTP em streaming e ferramentas de manutenção e testes offline, com autorização compartilhada nos recursos. Esta atualização da biblioteca Yuzuha foi preparada em 22/10/2026 (0.1.4).
 
 - **19 funções novas**, totalizando **288**: eventos, cron, HTTP multipart, conjuntos de arrays, bytes, percentuais, conversão exata de bases, pré-carga de mensagens e criação de emojis em lote. O SDK permanece em **3.3.0**.
 - Mutações de cargos, canais e webhooks em `ctx.resources` verificam autor e bot, servidor, permissões locais e hierarquia aplicável, tanto em scripts quanto em comandos nativos. IDs autorizados são usados na operação final; tokens de webhook não dispensam os guards.
@@ -382,9 +394,9 @@ Eventos em scripts, cron com fuso, HTTP em streaming e ferramentas de manutenç�
 - Catálogo do editor, referência gerada, documentação e testes do pacote instalado atualizados. Instruções de instalação pelo npm e de uso local incluídas; a validação funcional é offline, sem login no Fluxer.
 - Manifest usa o caminho normalizado da CLI para evitar avisos no publish; o teste do pacote instalado também verifica `npm exec --offline -- yuzuha --version`.
 
-## v0.1.3 · 21/10/2026
+## 0.1.3 · 21/10/2026
 
-Histórico de tarefas, diagnósticos no editor, variáveis com expiração e mais recursos do Fluxer, com cancelamento e logs integrados. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.3).
+Histórico de tarefas, diagnósticos no editor, variáveis com expiração e mais recursos do Fluxer, com cancelamento e logs integrados. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (0.1.3).
 
 - **24 funções novas**, totalizando **269**: moderação de voz, threads ativas/arquivadas, canais de link, avisos de conteúdo, perfis, contagens ao vivo, TTL, transações declarativas e histórico/reexecução de tarefas.
 - `ctx.mod.move`, `mute` e `deafen` compartilham guards de autor/bot, hierarquia, proteção de alvos e casos; falhas parciais continuam escapando de `$try` e impedem retry.
@@ -397,9 +409,9 @@ Histórico de tarefas, diagnósticos no editor, variáveis com expiração e mai
 - Contextos criam os adaptadores de HTTP/collectors sob demanda. Benchmarks acrescentam catálogo grande, payload maior, séries de memória e comparação com baseline compatível, com limiar opcional de regressão.
 - Documentação, exemplos de migração e verificações do pacote/editor atualizados. Validação continua offline, sem login ou publicação.
 
-## v0.1.2 · 21/10/2026
+## 0.1.2 · 21/10/2026
 
-Busca e envio de mensagens, gestão de membros e threads, tarefas editáveis, transações entre chaves e ferramentas de desenvolvimento. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.2).
+Busca e envio de mensagens, gestão de membros e threads, tarefas editáveis, transações entre chaves e ferramentas de desenvolvimento. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (0.1.2).
 
 - **21 funções novas**, totalizando **245**: mensagens diretas, encaminhamento, buscas, apelidos, servidor, threads, convites/vanity, clonagem, anexos e controles de agendamento.
 - Histórico com cursores `before`, `after` ou `around`; buscas preservam paginação e o estado de indexação do Fluxer.
@@ -414,9 +426,9 @@ Busca e envio de mensagens, gestão de membros e threads, tarefas editáveis, tr
 - Benchmarks reproduzíveis de dispatch, compilação, avaliação, memória e transações concorrentes, com aquecimento, amostras e JSON. Resultados locais não representam desempenho em rede.
 - Guias de migração, editor, benchmarks e cobertura atualizados; validação offline dos contratos novos e do tarball instalado.
 
-## v0.1.1 · 21/10/2026
+## 0.1.1 · 21/10/2026
 
-Mais recursos do Fluxer.js nos modos nativo e script, operações de arrays e correções de execução, JSON e HTTP. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (v0.1.1).
+Mais recursos do Fluxer.js nos modos nativo e script, operações de arrays e correções de execução, JSON e HTTP. Esta atualização da biblioteca Yuzuha foi preparada em 21/10/2026 (0.1.1).
 
 - **26 funções novas**, totalizando **224**: reações de mensagens, membros de threads, edição de emojis, criação/edição/exclusão de stickers, posição de canais/cargos e categorias.
 - `$arrayMap`, `$arrayFilter`, `$arraySome`, `$arrayEvery`, `$arrayFind`, `$arrayReduce` e `$arraySortBy`, com expressões reavaliadas por item, curto-circuito, restauração de variáveis e os mesmos orçamentos do runtime. `$loopAccumulator` expõe o acumulador da redução.
@@ -431,7 +443,7 @@ Mais recursos do Fluxer.js nos modos nativo e script, operações de arrays e co
 - `mockResources` aceita implementações parciais por método, mantém `this` para campos privados e informa recursos ausentes com `NATIVE_UNAVAILABLE`.
 - Referência gerada, inventário de lacunas, exemplos e testes offline atualizados. O SDK continua fixado em **@fluxerjs/core 3.3.0**; os wrappers ampliam a cobertura sem prometer uma função para cada método do SDK.
 
-## v0.1.0 · 20/10/2026
+## 0.1.0 · 20/10/2026
 
 Primeira versão do Yuzuha como framework para Fluxer.js com function mode opcional. Um bot nativo ganha comandos tipados, guards, estado, moderação, recursos, agendamentos e HTTP sem carregar o runtime de scripts; quem quiser a sintaxe curta ativa `yuzuha/functions`.
 

@@ -1,3 +1,4 @@
+import { FluxerAPI } from '../../../api.js';
 import type { Client } from '@fluxerjs/core';
 import type { APIApplicationMe, APIInstance, APIInstanceEndpoints, APIOAuthApplication } from '@fluxerjs/types';
 import type {
@@ -62,7 +63,40 @@ function applicationInfo(application: APIApplicationMe | APIOAuthApplication): A
 }
 
 export function createInstanceResources(client: Client): InstanceResources {
+  const api = new FluxerAPI(client, { validation: 'strict' });
   return {
+    async publicApplication(id, signal) {
+      const app = await api.request('get_public_application', { path: { id }, signal });
+      return { id: app.id, name: app.name, icon: app.icon, description: app.description,
+        botPublic: app.bot_public, botID: app.bot?.id ?? null };
+    },
+    async usernameTagAvailable(username, discriminator, signal) {
+      const data = await api.request('check_username_tag_availability', { query: { username, discriminator }, signal });
+      return !data.taken;
+    },
+    async operatorPassRelease(signal) {
+      const { release } = await api.request('get_operator_pass_latest_release', { signal });
+      return release && { year: release.year, tag: release.tag, releasedAt: release.released_at, names: [...release.names] };
+    },
+    async operatorPassState(country_code, signal) {
+      const data = await api.request('get_operator_pass_state', { query: { country_code }, signal });
+      return { phase: data.phase, currency: data.currency, priceMinor: data.price_minor,
+        maxQuantity: data.max_quantity, now: data.now };
+    },
+    async operatorPassWall(signal) {
+      const { version, operators } = await api.request('get_operator_pass_wall', { signal });
+      return { version, operators: operators.map(item => ({ id: item.id, name: item.name, tier: item.tier, avatarURL: item.avatar_url })) };
+    },
+    async premiumPrices(country_code, distribution, signal) {
+      const data = await api.request('get_price_ids', { query: { country_code, distribution }, signal });
+      return { currency: data.currency, monthly: data.monthly ?? null, yearly: data.yearly ?? null,
+        monthlyMinor: data.monthly_amount_minor ?? null, yearlyMinor: data.yearly_amount_minor ?? null };
+    },
+    async reportFlow(target_type, surface, locale, signal) {
+      const flow = await api.request('get_report_flow', { path: { target_type }, query: { surface, locale }, signal });
+      return { locale: flow.locale, startScreenID: flow.start_screen_id, guidelinesURL: flow.guidelines_url,
+        screens: flow.screens.map(({ id, title, options }) => ({ id, title, options: options.map(({ id, label }) => ({ id, label })) })) };
+    },
     async describe() {
       const resolved = client.instance;
       const fetched = await client.fetchInstance();

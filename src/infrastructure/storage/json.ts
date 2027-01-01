@@ -208,6 +208,11 @@ export class JsonStore extends MemoryStore {
     return super.read(reader);
   }
 
+  override queryVariables(query: import('../../domain/variable-query.js').VariableQuery, clock: () => number) {
+    if (this.closing || this.closed) return Promise.reject(closedError());
+    return super.queryVariables(query, clock);
+  }
+
   override readVariable(key: string, now: () => number): Promise<JsonValue | undefined> {
     if (this.closing || this.closed) return Promise.reject(closedError());
     return super.readVariable(key, now);

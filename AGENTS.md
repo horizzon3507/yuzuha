@@ -35,4 +35,4 @@ são relativos a `src/`. A documentação é Markdown em `docs/`, com exemplos e
 - `destroy()` externo aguarda o encerramento; dentro de um handler, confirma o pedido e drena após o retorno.
 - Stores fornecidos ao bot continuam sob responsabilidade do chamador; a CLI fecha os stores de sua config.
 - Valide estado e copie o retorno antes de confirmar qualquer transação.
-- Changelog usa Hory para bibliotecas: SemVer simples, títulos `vX.Y.Z`, sem `m` ou canais.
+- Use SemVer sem prefixo no pacote, na CLI, nos títulos do changelog (`X.Y.Z`) e em novas tags Git.

@@ -40,6 +40,7 @@ export interface MemberInfo extends UserInfo {
 }
 
 export interface GuildInfo {
+  maxStageVideoChannelUsers?: number | null;
   permissions?: string;
   available?: boolean;
   partial?: boolean;

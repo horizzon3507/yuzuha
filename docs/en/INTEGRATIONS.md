@@ -1,7 +1,7 @@
 # Integrations and platform support
 
 The 23/10/2026 audit covered the installed exports and declarations for
-`@fluxerjs/core 3.4.0` and `@fluxerjs/builders 3.4.0`. Features from other packages
+`@fluxerjs/core 3.5.0` and `@fluxerjs/builders 3.5.0`. Features from other packages
 or versions do not become Yuzuha contracts just because an SDK page mentions them.
 
 ## Guilds and attachments
@@ -36,7 +36,7 @@ the external page alone, which may track newer versions.
 
 ## Sharding and multiple instances
 
-Core 3.4.0 accepts `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
+Core 3.5.0 accepts `ClientOptions.shardCount`, `shardIds`, `buildStrategy`,
 `sessionStore`, and `identifyThrottler`. Yuzuha exposes shard context in the
 native API through `bot.shard` and `ctx.shard` (`BotShard` / `ShardInfo`):
 
@@ -97,7 +97,7 @@ guide](SCHEDULER.md).
 ### Redis for sharding across machines
 
 `yuzuha/sdk/sharding-redis` mirrors the optional peer `@fluxerjs/sharding-redis`
-3.4.0. The package provides `RedisBroker`, `RedisClusterCoordinator`, and
+3.5.0. The package provides `RedisBroker`, `RedisClusterCoordinator`, and
 `RedisSessionStore` to coordinate shard leases across machines, relay cluster
 messages, and preserve gateway sessions for resumption. It requires the `redis`
 peer and connected clients supplied by the caller:

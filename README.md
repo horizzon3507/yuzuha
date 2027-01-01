@@ -4,13 +4,18 @@ Framework TypeScript para bots do [Fluxer](https://fluxer.app), com comandos
 tipados em JavaScript/TypeScript e uma linguagem opcional de scripts.
 Os dois modos compartilham permissões, moderação, estado e recursos.
 
-O Yuzuha usa **Fluxer.js 3.4.0**. Você continua tendo acesso ao client original
+O Yuzuha usa **Fluxer.js 3.5.0**. Você continua tendo acesso ao client original
 por `bot.client`, aos exports do SDK em `yuzuha/sdk` e a todos os subpaths e
 pacotes satélites por `yuzuha/sdk/*` (client, errors, message, cluster, internal,
 types, rest, ws, builders, collection e util, além de voice, sharding e sharding-redis
 como peers opcionais).
 
-[0.9.1](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
+O cliente [`yuzuha/api`](docs/FLUXER-API.md) usa o REST do SDK e traz tipos
+para 183 operações. O cliente independente `yuzuha/api/full` cobre os 492 contratos
+da [matriz HTTP](docs/HTTP-MATRIX.md). As 309 operações adicionais não recebem
+credenciais do bot. Confira as exigências da instância e da rota antes de chamar.
+
+[0.10.0](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
 [Começar](#começar) · [Comandos](#escrever-comandos) · [Recursos](#recursos) · [Testes](#testar-sem-token) · [Documentação](#documentação)
 
@@ -19,7 +24,7 @@ como peers opcionais).
 ### Criar um bot
 
 ```sh
-npx yuzuha@0.9.1 init ./meu-bot --ts
+npx yuzuha@0.10.0 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check
@@ -45,7 +50,7 @@ para incluir um comando de exemplo com scripts.
 ### Usar em um projeto existente
 
 ```sh
-npm install yuzuha@0.9.1
+npm install yuzuha@0.10.0
 ```
 
 Use `"type": "module"` no `package.json`. O [guia inicial](docs/QUICKSTART.md)
@@ -92,7 +97,7 @@ bot.command(script({
 }));
 ```
 
-O function mode tem **471 funções** para mensagens, guards, moderação, variáveis,
+O function mode tem **513 funções** para mensagens, guards, moderação, variáveis,
 JSON, arrays, loops, eventos e agendamentos.
 
 As funções seguem as assinaturas e regras do runtime do Yuzuha. Consulte a
