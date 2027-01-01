@@ -99,11 +99,7 @@ function renderInline(source, markdownPath, outputPath, markdownFiles) {
     const [targetPath, hash] = href.split('#');
     const rewrittenHash = hash ? `#${slugify(hash)}` : '';
     const englishSource = markdownPath === 'en' || markdownPath.startsWith('en/');
-    const virtualMarkdownPath = markdownPath === 'en/CHANGELOG.md'
-      ? '../CHANGELOG.md'
-      : markdownPath === 'en/VERSIONING.md'
-        ? '../VERSIONING.md'
-        : englishSource ? markdownPath.slice(3) : markdownPath;
+    const virtualMarkdownPath = englishSource ? markdownPath.slice(3) : markdownPath;
     const resolved = posix.normalize(posix.join(posix.dirname(virtualMarkdownPath), targetPath));
     if (resolved.startsWith('../')) {
       const githubPath = resolved.replace(/^(\.\.\/)+/, '');
@@ -227,7 +223,11 @@ function renderMarkdown(markdown, markdownPath, outputPath, markdownFiles) {
       closeList();
       const level = heading[1].length;
       const content = heading[2].trim();
-      html.push(`<h${level} id="${slugify(content)}">${inline(content)}</h${level}>`);
+      const id = slugify(content);
+      if (posix.basename(markdownPath) === 'CHANGELOG.md' && /^0\.\d\.\d+ · /.test(content)) {
+        html.push(`<span id="v${id}"></span>`);
+      }
+      html.push(`<h${level} id="${id}">${inline(content)}</h${level}>`);
       continue;
     }
 
@@ -567,7 +567,7 @@ ${body}
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <p>© ${year} horyworks — v${version} (<a href="${commitUrl}">${sha}</a>)</p>
+      <p>© ${year} horyworks — ${version} (<a href="${commitUrl}">${sha}</a>)</p>
       <div class="footer-controls">
         <a class="language-switch" href="${languageHref}" hreflang="${lang === 'en' ? 'pt-BR' : 'en'}" data-language-choice="${lang === 'en' ? 'pt' : 'en'}" aria-label="${text.languageLabel}">${text.language}</a>
         ${themeControlMarkup(text)}
@@ -892,4 +892,4 @@ for (const lang of ['pt', 'en']) {
   functionPageCount += result.functionPageCount;
 }
 
-console.log(`website/dist gerado para v${version} (${sha}) com ${docPageCount + functionPageCount} páginas de docs bilíngues (${functionsMetadata.length} funções por idioma)`);
+console.log(`website/dist gerado para ${version} (${sha}) com ${docPageCount + functionPageCount} páginas de docs bilíngues (${functionsMetadata.length} funções por idioma)`);

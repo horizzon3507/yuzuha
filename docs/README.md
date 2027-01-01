@@ -1,6 +1,6 @@
 # Documentação da Yuzuha
 
-Esta documentação cobre a Yuzuha 0.9.1, em JavaScript ESM e TypeScript, para
+Esta documentação cobre a Yuzuha 0.10.0, em JavaScript ESM e TypeScript, para
 Node >=22.13. O pacote usa `@fluxerjs/core` 3.5.0.
 
 JS/TS é o caminho principal da biblioteca. Function mode (`$...`) é opcional e
@@ -59,7 +59,7 @@ de uma cópia local. Os exemplos de testes e validação não se conectam ao Flu
 | [Plano](PLAN.md) | Objetivos, decisões e critérios de aceite |
 | [Validação](VALIDATION.md) | Evidência executada e limites offline |
 | [Contribuição](../CONTRIBUTING.md) | Onde mudar código e quais verificações executar |
-| [Versões](../VERSIONING.md) | SemVer, Hory e procedimento local |
+| [Versões](../VERSIONING.md) | SemVer e procedimento local |
 | [Changelog](../CHANGELOG.md) | Histórico por versão |
 
 Os exemplos usam imports públicos de `yuzuha`, `yuzuha/functions`, `yuzuha/sdk` e

@@ -15,7 +15,7 @@ para 183 operações. O cliente independente `yuzuha/api/full` cobre os 492 cont
 da [matriz HTTP](docs/HTTP-MATRIX.md). As 309 operações adicionais não recebem
 credenciais do bot. Confira as exigências da instância e da rota antes de chamar.
 
-[0.9.1](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
+[0.10.0](CHANGELOG.md) · [Website e docs](https://yuzuha.js.org/) · Node **22.13+** · ESM · [Apache 2.0](LICENSE)
 
 [Começar](#começar) · [Comandos](#escrever-comandos) · [Recursos](#recursos) · [Testes](#testar-sem-token) · [Documentação](#documentação)
 
@@ -24,7 +24,7 @@ credenciais do bot. Confira as exigências da instância e da rota antes de cham
 ### Criar um bot
 
 ```sh
-npx yuzuha@0.9.1 init ./meu-bot --ts
+npx yuzuha@0.10.0 init ./meu-bot --ts
 cd meu-bot
 npm install
 npm run check
@@ -50,7 +50,7 @@ para incluir um comando de exemplo com scripts.
 ### Usar em um projeto existente
 
 ```sh
-npm install yuzuha@0.9.1
+npm install yuzuha@0.10.0
 ```
 
 Use `"type": "module"` no `package.json`. O [guia inicial](docs/QUICKSTART.md)

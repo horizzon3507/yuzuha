@@ -1,23 +1,19 @@
 # Versionamento
 
-O Yuzuha aplica o formato Hory ao histórico e usa **SemVer simples** no pacote.
-A versão desta atualização é **0.9.1**.
+A Yuzuha usa [SemVer 2.0.0](https://semver.org/) sem prefixo. A biblioteca e a
+CLI compartilham o pacote npm e a versão **0.10.0**.
 
 ## Pacote e histórico
 
 | Lugar | Formato nesta versão |
 |---|---|
-| `package.json` e entrada raiz de `package-lock.json` | `0.9.1` |
-| Pacote npm e saída de `yuzuha --version` | `0.9.1` |
-| Título do changelog | `## v0.9.1 · 18/12/2026` |
-| Tag Git | `v0.9.1` |
+| `package.json` e entrada raiz de `package-lock.json` | `0.10.0` |
+| Pacote npm e saída de `yuzuha --version` | `0.10.0` |
+| Título do changelog | `## 0.10.0 · 01/01/2027` |
+| Nome da tag Git, se criada | `0.10.0` |
 
-O SDK e a CLI pertencem ao mesmo pacote. Para bibliotecas, a convenção Hory mantém
-SemVer sem `m`, sem seções por superfície e sem sufixos de canal.
-
-As datas dos títulos usam `DD/MM/YYYY`. Cada entrada começa com uma frase sobre
-o resultado da versão, menciona o produto, a data e a tag, e lista mudanças
-de uso ou manutenção. O histórico preserva as datas e os fatos anteriores.
+As novas tags usam o número do pacote. As tags históricas mantêm o prefixo
+original. Os dois changelogs usam as mesmas versões e datas em `DD/MM/YYYY`.
 
 ## Compatibilidade
 
@@ -29,18 +25,31 @@ Mudanças incompatíveis planejadas devem entrar numa versão minor enquanto
 estivermos em `0.x`. Ao chegar a `1.0.0`, mudanças incompatíveis exigem major;
 novas funcionalidades compatíveis, minor; correções compatíveis, patch.
 
-Os exports públicos são `yuzuha`, `yuzuha/functions`, `yuzuha/sdk`,
-`yuzuha/sdk/*`, `yuzuha/testing`, `yuzuha/tooling`, `yuzuha/metrics`, `yuzuha/music`,
-`yuzuha/images`, `yuzuha/canvas` e `yuzuha/canvas/card`. A organização interna de `src/` não cria
-estabilidade de deep
-imports. Schema persistido,
-gramática e funções documentadas também fazem parte da compatibilidade.
+Os exports públicos são `yuzuha`, `yuzuha/functions`, `yuzuha/api`, `yuzuha/api/full`,
+`yuzuha/sdk`, `yuzuha/sdk/*`, `yuzuha/testing`, `yuzuha/tooling`, `yuzuha/metrics`,
+`yuzuha/music`, `yuzuha/images`, `yuzuha/canvas` e `yuzuha/canvas/card`.
+O contrato inclui o esquema persistido, a gramática e as funções documentadas.
+Caminhos internos de `src/` podem mudar.
 
 A versão do SDK é fixada separadamente. Atualizá-la exige revisar
 [PARITY.md](docs/PARITY.md), o adaptador e o teste de consumidor. A versão do bot
 gerado por `init` pertence ao consumidor e não precisa acompanhar a biblioteca.
 
 ## Preparar uma atualização
+
+### Migrar para 0.10.0
+
+- Atualize o Fluxer.js para **3.5.0** se o projeto também o instala diretamente.
+  Confira os peers opcionais de voz e sharding usados pelo bot.
+- Use `yuzuha/api` com o cliente do bot. A validação padrão é `basic`.
+  Em `yuzuha/api/full`, configure a instância e forneça a credencial exigida
+  por cada operação. A validação padrão é `strict`. Veja o [guia HTTP](docs/FLUXER-API.md).
+- **Mudança incompatível.** Scripts que liam `token` de `$webhooks` ou
+  `$createWebhook` devem manter essa credencial no adaptador nativo. Para
+  entregas compatíveis, use `$webhookCallback` com o ID do webhook.
+  Confira as permissões do autor e do bot antes de gerenciar convites.
+- Adaptadores próprios podem implementar os recursos opcionais `stages`,
+  `polls` e `soundboard` para habilitar os comandos correspondentes.
 
 ### Migrar para 0.9.0
 
@@ -284,7 +293,7 @@ opção `merge` de `channels.overwrite`.
 
 ### Migrar para 0.3.0
 
-As interfaces `Resources` ganharam métodos obrigatórios; quem mantém um adaptador `Resources` próprio precisa implementá-los (veja o CHANGELOG `v0.3.0` para a lista).
+As interfaces `Resources` ganharam métodos obrigatórios; quem mantém um adaptador `Resources` próprio precisa implementá-los (veja o CHANGELOG `0.3.0` para a lista).
 
 A 0.3.0 isola o function mode da raiz e transforma `yuzuha/canvas` na API
 compatível com `@napi-rs/canvas`. Há três mudanças incompatíveis:
@@ -523,7 +532,7 @@ Os imports existentes e o schema 2 continuam válidos. Implementações própria
 de `Resources` precisam fornecer os novos métodos das áreas de mensagens,
 usuários, threads, convites e expressões. Mocks podem usar implementações parciais
 com `mockResources`. A extensão tem a mesma versão numérica da biblioteca e
-continua sendo uma ferramenta incluída, sem criar uma superfície Hory separada.
+continua incluída no pacote.
 
 Operações de agendamento em script agora respeitam autor e servidor; um ID de
 outro escopo retorna `false`. Tarefas em execução recusam edição/pausa/retomada.
@@ -535,7 +544,7 @@ externos para idempotência. Veja [NATIVE.md](docs/NATIVE.md) e
 ### Procedimento
 
 1. Atualize `package.json` e regenere `package-lock.json` para a mesma versão.
-2. Acrescente a entrada no [CHANGELOG.md](CHANGELOG.md), com data real e mudanças verificáveis.
+2. Atualize o [changelog](CHANGELOG.md) nos dois idiomas com a mesma versão e data.
 3. Atualize migração, cobertura e documentação quando o contrato mudar.
 4. Rode `npm run check` e `npm run smoke:package` e registre a evidência.
 5. Inspecione `npm pack --dry-run` para conferir a distribuição.
